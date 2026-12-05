@@ -1,0 +1,147 @@
+// src/views/results/results-list-view.js
+// Results list view (P1.2): displays graded results for an exam.
+
+import { View } from '../../utils/router.js';
+import { t } from '../../utils/i18n.js';
+import { gateResults } from '../../services/reports.js';
+
+export default class ResultsListView extends View {
+  render() {
+    this._build();
+    this.examId = this.ctx.query?.examId;
+    if (this.examId) {
+      void this._loadResults();
+    } else {
+      this.app.toast?.('Missing examId parameter');
+      this.app.routeTo('/exams');
+    }
+    return this.root;
+  }
+
+  _build() {
+    this.root = this.createElement('article', { class: 'view' }, [
+this.createElement('header', {}, [
+          this.createElement('h1', {}, [t('results.title')]),
+          this.backLink('/exams/list'),
+        ]),
+        this.createElement('div', { class: 'view__body' }, [
+        this.createElement('div', { class: 'results-list card' }, [this.loadingState(t('list.loading'))]),
+      ]),
+    ]);
+  }
+
+  async _loadResults() {
+    const listEl = this.root.querySelector('.results-list');
+    if (!listEl) return;
+
+    try {
+      const results = await this.app.getAllResults(this.examId);
+      listEl.innerHTML = '';
+
+      if (!results || results.length === 0) {
+        listEl.textContent = t('result.empty');
+        return;
+      }
+
+      // Sort by rank
+      const sorted = (results || []).sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
+
+      const table = this._buildTable(sorted);
+      listEl.appendChild(table);
+    } catch (err) {
+      listEl.textContent = `Error: ${err.message}`;
+    }
+  }
+
+  _buildTable(results) {
+    // Header
+    const header = this.createElement('div', { class: 'results-header grid grid--6' }, [
+      this.createElement('div', {}, [t('result.rank')]),
+      this.createElement('div', {}, [t('result.rollLabel')]),
+      this.createElement('div', {}, [t('result.nameLabel')]),
+      this.createElement('div', {}, [t('result.totalLabel')]),
+      this.createElement('div', {}, [t('result.detail.grade')]),
+      this.createElement('div', {}, [t('result.detail.status')]),
+    ]);
+
+    // Rows
+    const rowsContainer = this.createElement('div', { class: 'results-rows' });
+
+    for (const result of results) {
+      const row = this.createElement('div', {
+        class: 'result-row grid grid--6 clickable',
+        onClick: () => this.app.routeTo(`/results/detail?id=${result.id}`),
+      }, [
+        this.createElement('div', { class: 'result-rank' }, [t('result.rankWithValue', { rank: result.rank ?? '?' })]),
+        this.createElement('div', {}, [result.rollNumber ?? '?']),
+        this.createElement('div', { class: 'result-name' }, [result.studentName ?? '?']),
+        this.createElement('div', { class: 'result-score' }, [`${result.totalScore ?? 0}/${result.maxMarks ?? '?'}`]),
+        this.createElement('div', {}, [result.grade ?? '?']),
+        this.createElement('div', {
+          class: `result-status status-${result.status === 'complete' ? 'complete' : 'pending'}`,
+        }, [
+          result.status === 'complete' ? t('result.detail.status.complete') : t('result.detail.status.pending'),
+        ]),
+      ]);
+      rowsContainer.appendChild(row);
+    }
+
+    // Export buttons
+    const exportActions = this.createElement('div', { class: 'form-actions' }, [
+      this.createElement('button', {
+        class: 'btn',
+        onClick: () => this._exportCsv(results),
+      }, [t('result.export.csv')]),
+    ]);
+
+    return this.createElement('div', {}, [header, rowsContainer, exportActions]);
+  }
+
+  _exportCsv(results) {
+    if (!results || results.length === 0) return;
+
+    const headers = [
+      'Rank', 'Roll Number', 'Student Name', 'Score', 'Max Marks',
+      'Percentage', 'Grade', 'Status'
+    ];
+    const { complete } = gateResults(results);
+    if (complete.length === 0) return;
+
+    const rows = complete.map((r) => [
+      r.rank || '',
+      r.rollNumber || '',
+      r.studentName || '',
+      r.totalScore ?? 0,
+      r.maxMarks ?? 0,
+      r.percentage?.toFixed(2) || '',
+      r.grade || '',
+      r.status || '',
+    ]);
+
+    const csv = [headers, ...rows]
+      .map((row) => row.map((cell) => _escapeCsvCell(cell)).join(','))
+      .join('\r\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `results-${this.examId}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+}
+
+// Neutralize leading spreadsheet formula characters so a CSV cell that starts
+// with `=`, `+`, `-`, `@`, `!`, `$`, `%`, `^`, `&` or `(` cannot be interpreted
+// as a formula when the file is opened in Excel/Calc (prevents formula injection
+// via student-name / roll-number fields).
+export function _escapeCsvCell(cell) {
+  const value = String(cell).replace(/"/g, '""');
+  if (/^[=+\-@!$%^&()]/.test(value)) {
+    return `"'${value}'"`;
+  }
+  return `"${value}"`;
+}

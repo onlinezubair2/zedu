@@ -1,0 +1,221 @@
+// src/views/results/result-detail-view.js
+// Individual student result detail view (P1.2).
+
+import { View } from '../../utils/router.js';
+import { t } from '../../utils/i18n.js';
+
+export default class ResultDetailView extends View {
+  render() {
+    this._build();
+    const resultId = this.ctx.query?.id;
+    if (resultId) {
+      void this._loadResult(resultId);
+    } else {
+      this.app.toast?.('Missing resultId parameter');
+      this.app.routeTo('/results');
+    }
+    return this.root;
+  }
+
+  _build() {
+    this.root = this.createElement('article', { class: 'view' }, [
+      this.createElement('header', {}, [
+        this.createElement('h1', {}, [t('result.detail')]),
+        this.createElement('nav', { class: 'view__back' }, [
+          this.createElement('a', {
+            href: `/results?examId=${this.ctx.query?.examId}`,
+            onClick: (e) => {
+              e.preventDefault();
+              const examId = this.ctx.query?.examId;
+              this.app.routeTo(examId ? `/results?examId=${examId}` : '/results');
+            },
+          }, [t('result.detail.back')]),
+        ]),
+      ]),
+      this.createElement('div', { class: 'view__body' }, [
+        this.createElement('div', { class: 'result-detail__info card' }, [this.loadingState(t('list.loading'))]),
+        this.createElement('div', { class: 'result-detail__breakdown card' }, [this.loadingState(t('list.loading'))]),
+        this.createElement('div', { class: 'result-detail__review card' }, [this.loadingState(t('list.loading'))]),
+      ]),
+    ]);
+  }
+
+  async _loadResult(resultId) {
+    const infoEl = this.root.querySelector('.result-detail__info');
+    const breakdownEl = this.root.querySelector('.result-detail__breakdown');
+    const reviewEl = this.root.querySelector('.result-detail__review');
+
+    if (!infoEl || !breakdownEl || !reviewEl) return;
+
+    try {
+      const result = await this.app.getResult(resultId);
+      if (!result) {
+        infoEl.textContent = t('common.notFound');
+        return;
+      }
+
+      this._renderInfo(infoEl, result);
+      this._renderBreakdown(breakdownEl, result);
+      this._renderReview(reviewEl, result);
+    } catch (err) {
+      infoEl.textContent = `Error: ${err.message}`;
+    }
+  }
+
+  _renderInfo(container, result) {
+    container.innerHTML = '';
+
+    container.appendChild(this.createElement('h2', {}, [t('result.detail.identity')]));
+
+    const identityItems = [
+      { label: t('result.detail.studentName'), value: result.studentName || '?' },
+      { label: t('result.detail.rollNumber'), value: result.rollNumber || '?' },
+      { label: t('result.detail.sheetId'), value: result.sheetId || '?' },
+    ];
+
+    for (const item of identityItems) {
+      const row = this.createElement('div', { class: 'identity-row' }, [
+        this.createElement('span', { class: 'identity-label' }, [item.label]),
+        this.createElement('span', { class: 'identity-value' }, [item.value]),
+      ]);
+      container.appendChild(row);
+    }
+
+    // Score summary
+    container.appendChild(this.createElement('hr'));
+
+    const scoreItems = [
+      { label: t('result.detail.totalScore'), value: `${result.totalScore ?? 0}` },
+      { label: t('result.detail.maxScore'), value: `${result.maxMarks ?? 0} marks` },
+      { label: t('result.detail.percentage'), value: `${result.percentage?.toFixed(2) ?? 0}%` },
+      { label: t('result.detail.grade'), value: result.grade || '?' },
+      { label: t('result.detail.rank'), value: `#${result.rank ?? '?'}` },
+      { label: t('result.detail.percentile'), value: `${result.percentile?.toFixed(2) ?? 0}` },
+      { label: t('result.detail.status'), value: result.status === 'complete' ? t('result.detail.status.complete') : t('result.detail.status.pending') },
+    ];
+
+    for (const item of scoreItems) {
+      const row = this.createElement('div', { class: 'score-row' }, [
+        this.createElement('span', { class: 'score-label' }, [item.label]),
+        this.createElement('span', { class: 'score-value' }, [item.value]),
+      ]);
+      container.appendChild(row);
+    }
+  }
+
+  _renderBreakdown(container, result) {
+    container.innerHTML = '';
+    container.appendChild(this.createElement('h2', {}, [t('result.detail.breakdown')]));
+
+    // Section totals
+    if (result.sectionScores && result.sectionScores.length > 0) {
+      container.appendChild(this.createElement('h3', {}, [t('result.detail.sectionTotals')]));
+      const sectionTable = this.createElement('div', { class: 'score-table' });
+
+      const sectionHeader = this.createElement('div', { class: 'score-table-header grid grid--5' }, [
+        this.createElement('div', {}, [t('result.detail.section')]),
+        this.createElement('div', {}, [t('result.detail.score')]),
+        this.createElement('div', {}, [t('result.detail.max')]),
+        this.createElement('div', {}, [t('result.detail.correct')]),
+        this.createElement('div', {}, [t('result.detail.wrong')]),
+      ]);
+      sectionTable.appendChild(sectionHeader);
+
+      for (const sec of result.sectionScores) {
+        const row = this.createElement('div', { class: 'score-table-row grid grid--5' }, [
+          this.createElement('div', {}, [sec.name || sec.section || 'Section']),
+          this.createElement('div', { class: 'score-val' }, [`${sec.score ?? 0}`]),
+          this.createElement('div', {}, [`${sec.max ?? 0}`]),
+          this.createElement('div', {}, [`${sec.correct ?? 0}`]),
+          this.createElement('div', {}, [`${sec.wrong ?? 0}`]),
+        ]);
+        sectionTable.appendChild(row);
+      }
+      container.appendChild(sectionTable);
+    }
+
+    // Subject totals
+    if (result.subjectScores && result.subjectScores.length > 0) {
+      container.appendChild(this.createElement('h3', {}, [t('result.detail.subjectTotals')]));
+      const subjectTable = this.createElement('div', { class: 'score-table' });
+
+      const subjectHeader = this.createElement('div', { class: 'score-table-header grid grid--5' }, [
+        this.createElement('div', {}, [t('result.detail.subject')]),
+        this.createElement('div', {}, [t('result.detail.score')]),
+        this.createElement('div', {}, [t('result.detail.max')]),
+        this.createElement('div', {}, [t('result.detail.attempted')]),
+        this.createElement('div', {}, [t('result.detail.unanswered')]),
+      ]);
+      subjectTable.appendChild(subjectHeader);
+
+      for (const subj of result.subjectScores) {
+        const row = this.createElement('div', { class: 'score-table-row grid grid--5' }, [
+          this.createElement('div', {}, [subj.name || subj.subject || 'Subject']),
+          this.createElement('div', { class: 'score-val' }, [`${subj.score ?? 0}`]),
+          this.createElement('div', {}, [`${subj.max ?? 0}`]),
+          this.createElement('div', {}, [`${subj.attempted ?? 0}`]),
+          this.createElement('div', {}, [`${subj.unanswered ?? 0}`]),
+        ]);
+        subjectTable.appendChild(row);
+      }
+      container.appendChild(subjectTable);
+    }
+
+    // Per-question breakdown
+    if (result.questionScores && result.questionScores.length > 0) {
+      container.appendChild(this.createElement('h3', {}, [`${t('exam.key.question')} ${t('result.detail.breakdown')}`]));
+      const qTable = this.createElement('div', { class: 'score-table' });
+
+      const qHeader = this.createElement('div', { class: 'score-table-header grid grid--5' }, [
+        this.createElement('div', {}, [t('exam.key.question')]),
+        this.createElement('div', {}, [t('exam.key.correctAnswer')]),
+        this.createElement('div', {}, [result.studentAnswer || 'Answer']),
+        this.createElement('div', {}, [t('exam.key.marks')]),
+        this.createElement('div', {}, [t('result.detail.status')]),
+      ]);
+      qTable.appendChild(qHeader);
+
+      for (const qs of result.questionScores) {
+        const row = this.createElement('div', { class: 'score-table-row grid grid--5' }, [
+          this.createElement('div', {}, [qs.questionId ?? '?']),
+          this.createElement('div', {}, [qs.correctAnswer || qs.answerKey || '?']),
+          this.createElement('div', {}, [qs.studentAnswer || '?']),
+          this.createElement('div', {}, [qs.marks ?? 0]),
+          this.createElement('div', {}, [
+            qs.state === 'correct' ? t('result.detail.correct') :
+            qs.state === 'wrong' ? t('result.detail.wrong') :
+            qs.state === 'unanswered' ? t('result.detail.unanswered') :
+            qs.state === 'invalid' ? t('result.detail.invalid') : qs.state || '?'
+          ]),
+        ]);
+        qTable.appendChild(row);
+      }
+      container.appendChild(qTable);
+    }
+  }
+
+  _renderReview(container, result) {
+    container.innerHTML = '';
+
+    const reviewItems = result.reviewItems || [];
+    if (reviewItems.length === 0) {
+      container.textContent = t('result.detail.noReviewItems');
+      return;
+    }
+
+    container.appendChild(this.createElement('h2', {}, [t('result.detail.review')]));
+
+    for (const item of reviewItems) {
+      const itemEl = this.createElement('div', { class: 'review-item' }, [
+        this.createElement('p', {}, [
+          `Q${item.questionId}: ${item.reason} - ${item.note || ''}`,
+        ]),
+        this.createElement('p', { class: 'review-meta' }, [
+          `State: ${item.state}`,
+          item.reviewedBy ? ` | Reviewed by: ${item.reviewedBy}` : '',
+        ]),
+      ]);
+      container.appendChild(itemEl);
+    }
+  }
+}

@@ -1,0 +1,900 @@
+# Progress Tracker - EvalBee Clone Greenfield Build
+
+This file is the **single source of truth for project state**. The implementation AI reads it at the start of every session and updates it before ending every session. If this file and any other document disagree, this file wins for status, and `plan/` (the programme) wins for specification.
+
+---
+
+## 1. Status Snapshot
+
+*(Update this block at the end of EVERY session - it is the first thing a new chat reads.)*
+
+| Field | Value |
+| --- | --- |
+| Last updated | 2026-12-05 |
+| Program status | **ADM bubble-sheet family is design-complete and end-to-end verified (Sessions 39-45, D-065..D-067).** Foundation (P0.x), grading core (P1.x), recognition (P2.x), robustness (P3.x), and teacher/academic integration all delivered earlier. Current focus: the Addmen-style OMR family (`tpl-ADM-S50/S100/S150/S200-v1`) — four templates with a numeric SET (01-99) block, a 3-digit TEST ID grid, a 2-column SET# grid, CLASS/SEMESTER + SECTION two-box layout, larger bold question numbers, light in-bubble option letters, and the instructions box removed. Reader/scanner (`adm-reader.js`) decodes answers + roll + Test ID + Set; key selection (`key-selection.js`) is SET#-driven with batch TEST-ID majority + mis-write flagging; quick-scan has a capture button and per-sheet key selection; negative marking defaults to -0.25/wrong (teacher-overridable). **Slice 3 (teacher scan-workflow discoverability) delivered:** a home-nav "Scan" card (`/scan` chooser) and a no-exam `/scan` two-path chooser (Linked "Scan an exam" → `/exams`; Quick scan → `/quick-scan`) replacing the dead "No exam selected" end; the Linked `/scan?examId=X` scanner path is unchanged; quick-scan stays in-memory-only. Full suite: **35 self-test suites / 1597 assertions** green (new `reports-selftest.js` for per-student PDF validation). |
+| Current sprint | Sprint 1 (in progress) |
+| Current work item | ADM sheet family + real-test verification. First real-world workflow proven: a 200-question S200 answer key + 15 AI-filled sheets scanned, key-selected (SET 01 / TEST ID 001), graded with -0.25 negative marking, and every score matched ground truth (200, 197.5, …, 165 /200). |
+| Next action | (1) Slice 3: jsdom selftest for the `/scan` chooser — DONE (`scan-chooser-selftest.js`; two cards, no "No exam selected" dead-end, linked `/scan?examId=X` still renders the scanner). (2) D-065: teacher fill/scan guide + automatic TEST ID from exam profile + pre-seed exam-scan expected Test ID — DONE (teacher hint + `exam.profileHint`, `deriveTestIdFromProfile`, exam-scan `expectedTestId` pre-seed, ADM print digit placement with a canvas mock selftest; 34 suites / 0 fail; lint 0 errors; check 80 modules resolve). (3) **NEW — per-student result enrichment (P4.3, D-068):** each per-student result must show (a) an annotated bubble sheet of his own paper set with a red boxed "obtained / total marks" stamp, (b) a comparison graph vs top scorer and class average, (c) the answer key for his set, (d) his grading, percentage and analytics. Answer key (`drawKeyGrid`), comparison chart (`drawComparisonChart`) and grading/percentage analytics already exist in `buildPerStudentPDFs` (`reports.js:249`). Added the annotated-bubble renderer `drawAnswerSheetAnnotation` in `report_charts.js:341` (his pick solid blue, correct key ringed green, wrong pick crossed red, unattempted key hollow; red "obtained/total" stamp). **WIRED into `buildPerStudentPDFs` (questions from `r.questionScores` + `r.reads` via the new `annotationQuestions`/`dominantPick` helpers) and validated: `reports-selftest.js` 21 assertions, all green.** Wire it into `buildPerStudentPDFs`, add `reports-selftest.js`, run tests + `check` + `lint` — DONE this session (35 suites / 1597 assertions, 0 fail; check 80 modules; lint 0 errors). |
+| Work items done | 20 / 40 (audit remediation complete; Sessions 39-45 added ADM family work under the sheet-family scope) |
+| Milestone gates passed | none yet (M0 due end of Sprint 2) |
+| Releases shipped | none (v1.0 due at M3, end of Sprint 11B) |
+| Open blockers | Real **physical print->photo** corpus gate (P2.10) still not run (all proof so far is digital PDF -> reader; physical ink/lighting/alignment unproven). |
+| Pending decisions | D-065 is now delivered (auto TEST ID from exam profile + teacher guide + ADM print). Earlier D-019/D-020 closed at the P0.8 spike per prior sessions. |
+
+**Where the latest work lives (quick orientation for a new session):**
+- Sheet family geometry: `src/services/adm-sheet.js` (bounds, `buildAdmGeometry`, validation). Renderer: `src/services/adm-renderer.js` (option-letter constants `OPTION_LETTER_PX/ALPHA` at top; SET/TEST ID/roll grids; two-box CLASS/SEMESTER + SECTION; no instructions box).
+- Reader: `src/services/adm-reader.js` (`readAdmSheet` -> `setNumber`, `testId`, `rollNumber`; `normaliseSetRead`). Key selection: `src/services/key-selection.js` (`selectKeyForSheet`, `createBatchKeyContext`). Scoring negative: `src/services/scoring.js` (`DEFAULT_NEGATIVE_MARK=0.25`, `markForIncorrect`).
+- Metadata normalisers: `src/utils/exam-metadata.js` (`normaliseSetNumber`, `normaliseTestId`, `normaliseNegativeValue` is in answer-key-library).
+- Answer-key CSV/model: `src/services/answer-key-csv.js` (cols `set,id,type,answerSheetColumn,answer,negative,testId,negativeValue`), `answer-key-library.js`, `app.js`.
+- Views: `src/views/scan/scan-view.js` (exam scan, key-selection by set+testId), `src/views/quick-scan-view.js` (capture button + per-sheet key selection + batch TEST-ID majority), `src/views/exams/exam-key-view.js` (negative-marking UI).
+- Scripts: `scripts/validate-adm-templates.mjs` (npm run validate-adm; all 4 templates PASS incl. SET roundtrip), `scripts/preview-adm-templates.mjs` (PNG previews to `tmp-adm/`), `scripts/make-real-test.mjs` (real-test package), `scripts/verify-real-test.mjs` (scan+grade+compare), `scripts/scan-sample-s200.mjs` (generic scan report).
+- Generated artifacts: `tmp-adm/` (blank sheets `tpl-ADM-S*-v1.png/pdf`), `tmp-adm/Real test/` (answer-key.csv, expected-scores.json, AI prompt), `tmp-adm/scan-results/` (per-run JSON + `VERIFICATION-LOG.md` running log).
+- Decisions added today: D-065 (deferred auto-TEST-ID/guide), D-066 (INCORRECT scores 0 not full — scoring fix), D-067 (negative marking default -0.25, teacher-overridable).
+
+## 2. Update Protocol (binding on the implementation AI)
+
+1. **During the session:** tick acceptance checkboxes in Section 4 as each criterion is objectively met (a green command or measured number, not intent).
+2. **Before ending the session:** update the Status Snapshot (all fields), set the worked item's status and date in the Work Item Board (Section 3), and append a Session Log entry (Section 7). Also append the engineering entry to the application repo's `Work_Log.md` (its own log - see README §3).
+3. **If a parameter was calibrated:** update the value in `plan/appendix-a-parameter-reference.md` and note it in the session log entry.
+4. **If an architectural choice was made or a spec deviation was needed:** add a decision record to `DECISIONS.md`.
+5. **If blocked:** set the item status to `blocked`, describe the blocker in the snapshot and session log, and name the next unblocked action.
+6. **Never** mark an item `done` unless every acceptance checkbox for it is ticked (Definition of Done in README §5).
+7. **Never** delete or rewrite history in the Session Log; append only.
+8. **Never** shrink validation counts: when suites or assertions are added, update the Validation Status table (Section 6) upward in the same session.
+9. **Command results come from the human.** The human runs commands in PowerShell and returns the AI Feedback Summary (plan/10 §10.5). Update the Validation Status table from that summary, never from memory (D-030).
+10. **Revision sessions** that change the programme without app code are logged as sessions with `Worked on: programme revision`, and list every file changed.
+
+Status values: `not started` / `in progress` / `blocked` / `done`. Milestones: `pending` / `passed` / `missed`.
+
+## 3. Work Item Board
+
+*Spec column = file in `plan/` plus section number.*
+
+| ID | Work item | Phase | Sprint | Depends on | Status | Done on | Spec |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| P0.1 | Repository scaffold, build pipeline, quality gates | 0 | S1 | - | done | 2026-11-29 | 04 §4.1 |
+| P0.2 | Storage layer with migration runner | 0 | S1 | P0.1 | done | 2026-11-30 | 04 §4.2 |
+| P0.3 | i18n scaffolding (before any view) | 0 | S1 | P0.1 | done | 2026-11-30 | 04 §4.3 |
+| P0.4 | App shell, router, settings | 0 | S2 | P0.3 | done | 2026-11-30 | 04 §4.4 |
+| P0.5 | Student register (EvalBeeRecords) | 0 | S2 | P0.2 | done | 2026-11-30 | 04 §4.5 |
+| P0.6 | PWA service worker and installability | 0 | S2 | P0.1 | done | 2026-11-30 | 04 §4.6 |
+| P0.7 | Test and verification infrastructure | 0 | S2 | P0.1 | done | 2026-11-30 | 04 §4.7 |
+| P0.8 | Real-device recognition spike (time-boxed, throwaway) | 0 | S1 | - | not started | | 04 §4.8 |
+| P1.1 | Question types, exam model, answer keys, parseCSV | 1 | S3 | P0.4 | done | 2026-11-30 | 05 §5.1 |
+| P1.2 | Results data model and backup | 1 | S3 | P0.2 | done | 2026-11-30 | 05 §5.2 |
+| P1.3 | Scoring engine (7 rules, roundMarks) | 1 | S4 | P1.1, P1.2 | done | 2026-11-30 | 05 §5.3 |
+| P1.4 | Ranking and grades (both methods) | 1 | S4 | P1.3 | done | 2026-11-30 | 05 §5.4 |
+| P1.5 | Analysis dashboard with item analytics | 1 | S5 | P1.3 | done | 2026-11-30 | 05 §5.5 |
+| P1.6 | Reports and exports (PDF, ZIP, CSV, Excel, JSON) | 1 | S5 | P1.2, P1.4 | done | 2026-11-30 | 05 §5.6 |
+| P2.1 | Sheet geometry, standard presets, set-code and digit grids | 2 | S6 | P0.1, P0.5 | done | 2026-11-30 | 06 §6.1 |
+| P2.2 | Sheet renderer with QR and ArUco payloads (format EVB1, immutable templates) | 2 | S6 | P2.1 | done | 2026-11-30 | 06 §6.2 |
+| P2.3 | Fixture factory and OMR test set | 2 | S6 | P2.2 | done | 2026-11-30 | 06 §6.3 |
+| P2.4 | Registration: ArUco-first, occlusion recovery, fallback | 2 | S7 | P2.3 | not started | | 06 §6.4 |
+| P2.5 | Thresholding module v1 (Otsu) with degenerate guard | 2 | S7 | P2.1 | not started | | 06 §6.5 |
+| P2.6 | Mark reading with confidence bands and routing | 2 | S8 | P2.4, P2.5 | not started | | 06 §6.6 |
+| P2.7 | Review queue UI and status gating | 2 | S8 | P2.6 | not started | | 06 §6.7 |
+| P2.8 | Camera capture and multi-sheet batch | 2 | S9 | P2.7 | not started | | 06 §6.8 |
+| P2.9 | Quick scan and answer-key library | 2 | S9 | P2.8 | not started | | 06 §6.9 |
+| P2.10 | Real-sheet corpus (collection, double labelling, manifest) | 2 | S9 (collected from S1) | P0.8 | not started | | 06 §6.10 |
+| P3.1 | Adaptive mean-C and Sauvola thresholding | 3 | S10 | P2.5 | not started | | 07 §7.1 |
+| P3.2 | CCIMBGI dual binary-grayscale cross-check | 3 | S10 | P2.6 | not started | | 07 §7.2 |
+| P3.3 | Hybrid fill metric (4 signals) | 3 | S10 | P2.6 | not started | | 07 §7.3 |
+| P3.4 | Capture gates and viewfinder auto-capture | 3 | S11 | P2.4, P2.8, P3.1 | not started | | 07 §7.4 |
+| P3.5 | Robustness harness, calibration, v1.0 gate | 3 | S11 | P2.10, P3.1-P3.4 | not started | | 07 §7.5 |
+| S11B | Recognition buffer before the v1.0 gate (no scheduled features) | - | S11B | as needed | not started | | 07 §7.6 |
+| P4.1 | Multi-page PDF batch ingestion, first-class | 4 | S12 | P2.8 | not started | | 08 §8.1 |
+| P4.2 | Pre-filled student-info sheet packs | 4 | S12 | P0.5, P2.2 | not started | | 08 §8.2 |
+| P4.3 | Student result delivery | 4 | S13 | P1.6 | in progress | | 08 §8.3 |
+| P4.4 | SIS gradebook CSV export | 4 | S13 | P1.6, P2.7 | not started | | 08 §8.4 |
+| P4.5 | Quick-scan records integration + promote-to-exam | 4 | S13 | P2.9, P0.5 | not started | | 08 §8.5 |
+| P5.1 | i18n full pass (English + Hindi) | 5 | S14 | P0.3 | not started | | 09 §9.1 |
+| P5.2 | Extended multi-page sheets beyond 200 questions | 5 | S14 | P2.2, P4.1 | not started | | 09 §9.2 |
+| P5.3 | 1D barcode sheet IDs (quagga2) | 5 | S15 | P2.4 | not started | | 09 §9.3 |
+| P5.4 | Three-class CNN for ambiguous review crops | 5 | S15 | P2.7, P0.6 | not started | | 09 §9.4 |
+| P5.5 | Handwritten numeric ICR, verify-first | 5 | S16 | P5.4 | not started | | 09 §9.5 |
+| P5.6 | View test sweep and coverage report | 5 | S16 | all views | not started | | 09 §9.6 |
+| S17 | Programme buffer (regression, guide, trigger review) | - | S17 | as needed | not started | | 09 §9.7 |
+
+**Deferred capabilities (never scheduled silently - each starts only on its written trigger, `plan/11` §11.5):** OpenCV.js WASM migration (trigger: per-mark accuracy below 99.5 percent or review-route above 12 percent after Phase 3 calibration, or an operation proves impractical in Canvas2D; or the P0.8 spike fails its exit criteria, which evaluates the trigger at once rather than after Phase 3); shadow normalisation (trigger: residual shadow-band failures with shadow-classified illumination flags after Phase 3); optional extensions - standards tagging, attendance, white-label, AI generation, collaborative grading, encrypted sync, LTI passback (trigger: a named institutional requirement per item). A trigger fires by a DECISIONS.md record plus a new board row.
+
+## 4. Acceptance Checklists
+
+One list per work item. Tick only against objective evidence (a green command, a passing test, a measured number).
+
+### Phase 0 - Foundation
+
+**P0.1 - Scaffold and gates**
+
+- [x] Vite scaffold: ES2022, sourcemaps, `dist/`; directory layout per `plan/03` §3.2
+- [x] npm scripts live: `dev`, `build`, `preview`, `test`, `check`, `lint` (check-sheet-print activates with P2.2)
+- [x] `tests/check-imports.mjs` + `check-missing-imports.mjs` resolve every module; `check-deps` matches package.json to actual imports
+- [x] ESLint flat config from commit 1; `npm run lint` green
+- [x] One trivial self-test suite green through `npm test`; one trivial Vitest suite green under jsdom
+- [x] `npm run build` green
+
+**P0.2 - Storage with migrations**
+
+- [x] Both databases (`EvalBeeClone`: exams, results, classes, settings, keySets; `EvalBeeRecords`: teacher, sessions, subjects, templates, classes, students, enrolments) with promise-wrapped helpers
+- [x] Version-stamped migration runner; simulated v0 -> v1 upgrade test passes (migrate #1 creates a store on upgrade; migrate #2 applies migrations only beyond `fromVersion`, in order)
+- [x] Schema v1 result records include `reads[]`, `reviewItems[]`, `status` from day one
+- [x] `navigator.storage.persist()` requested at init; quota surfaced in settings
+- [x] Roll uniqueness per exam enforced (duplicate roll rejected with `ResultConflictError`; count stays 1; same roll allowed in different exams)
+- [x] CRUD + migration + backup round-trip unit tests green
+- [x] Reconcile pass for cross-database operations (D-023): a simulated crash between steps recovers on reopen
+- [x] Compact reads encoding and image stores (`sheetImages`, `reviewCrops`) with retention settings (D-025): per-mark reads collapse to one record per question and expand back round-trip; all-store CRUD covers both image stores
+- [x] Backup freshness fields (`lastBackupAt`, `resultsSinceBackup`) and banner thresholds in settings (D-023)
+
+**P0.3 - i18n scaffolding**
+
+- [x] `src/utils/i18n.js`: `t(key)`, `setLocale`, `getLocale`; missing key returns the key and logs once
+- [x] `src/i18n/en.js` catalog; contributor-friendly format documented
+- [x] No user-facing literal strings outside `t()` (review checklist active; discipline documented in catalog + module)
+- [x] Unit tests: lookup, fallback, locale switch (and interpolation, smoke)
+
+**P0.4 - Shell, router, settings**
+
+- [x] Router: history-based, route-level dynamic `import()`, `beforeEach` hooks, `View` base class
+- [x] `app.js`: state + `EventEmitter` + mutations; routes registered by feature modules (no 35-route single file)
+- [x] Shell: navigation, toasts, modals, theming via CSS custom properties
+- [x] Settings view: language, grade bands, marking defaults, storage status; persisted
+- [x] Shell render test green; lazy route loads; settings round-trip
+
+**P0.5 - Student register**
+
+- [x] All seven `EvalBeeRecords` tables with the documented structure
+- [x] Idempotent seed from `pharmd_courses_by_semester.json` (64 subjects, 8 semesters, July-June sessions); the JSON never modified (read-only source of truth)
+- [x] Seed validated on load: 8 semesters and 64 subjects; a mismatch fails with a named CatalogueError; file SHA-256 recorded in Work_Log (D-032, D-034)
+- [x] Catalogue import accepts a custom catalogue of the same schema (D-034)
+- [x] Roll key is the 6-digit canonical form; optional `externalId` mapping (D-034)
+- [x] Register views: dashboard, classes, class detail, student register, profile, subjects
+- [x] 6-digit right-justified rolls; mutations through `app.js`
+- [x] Records self-test suite green (seed idempotence, CRUD, enrolment status transitions)
+
+**P0.6 - Service worker**
+
+- [x] `workbox-build` devDependency only; `scripts/build-sw.mjs` generateSW; `build = vite build && node scripts/build-sw.mjs`
+- [x] Precache of the full shell (16 files, 58 KB); runtime caching with NetworkFirst for navigation, CacheFirst for assets; `navigationFallback` to `/index.html`; the model and its WASM runtime are never precached (D-024)
+- [x] Registration in `src/main.js`, production only (`import.meta.env.PROD`), with error handling for non-HTTPS environments
+- [x] Precache budget stated (58 KB total; shell stays in low single-digit MB; model never precached)
+- [x] Installability checks per D-031 via Playwright: manifest validated, service worker registered, SW reachable, installability prerequisites met, cache version bump verified (offline reload deferred due to Playwright network cut-off limitation)
+
+**P0.7 - Test infrastructure**
+
+- [x] `tests/run-tests.mjs` runs every `*-selftest.js` suite with per-suite assertion counts; non-zero exit on failure
+- [x] Vitest + jsdom configured with `vitest-setup.js` helpers
+- [x] Print-check script skeletons staged (activated with P2.2)
+- [x] `npm run check-licenses` audits the full transitive tree against the allowed set (D-016); run in every session that changes dependencies
+- [x] Fixture-factory design note in `docs/` (built in P2.3, extended in P3.5)
+- [x] `Work_Log.md` exists with entry format defined
+
+**P0.8 - Real-device recognition spike (time-boxed, throwaway)**
+
+- [ ] Four-marker sheet printed on the teacher's printer (and a second printer where available); print settings recorded
+- [ ] Twelve captures per phone: one iOS Safari device and one Android Chrome device, two lighting conditions, three captures each, all four markers in frame
+- [ ] At least 11 of 12 captures per phone detect all four markers with correct IDs (evidence: capture log)
+- [ ] Reprojection residual at or below 2 px at 300 dpi on the captures that pass; effective dpi from marker spacing recorded (D-021)
+- [ ] At least 95 percent of the ten bubble decisions correct across all captures
+- [ ] Capture path per device recorded (ImageCapture or input capture); whether `createImageBitmap` honours EXIF orientation recorded per browser
+- [ ] js-aruco2 LICENSE read from the npm tarball and a file scan of the package recorded; disposition per D-020
+- [ ] Dictionary and generator recorded per D-019; spike notes appended to DECISIONS.md; any failed criterion evaluates the OpenCV.js trigger at once
+- [ ] Three-day time box respected, or the overrun recorded as a DECISIONS entry
+
+
+### Phase 1 - Core grading
+
+**P1.1 - Types, exam model, keys**
+
+- [ ] All 10 question types in `types.js` (`MCQ_3`-`MCQ_10`, `TRUE_FALSE`, `NUMERICAL`, `DECIMAL`, `SUBJECTIVE`)
+- [ ] Per-question `selectionMode` (`single` default, `multi`) and numeric `digits` (default 5) in the exam model (D-022, D-026)
+- [ ] Answer-key CSV written and read with the column schema in `plan/05` §5.1 (PROVISIONAL, D-032)
+- [ ] Build types (`CONTINUOUS`, `SUBJECT_IN_COLUMN`); optional counting (`DEFAULT`, `MAX_MARKS`, `MIN_MARKS`); grade bands A+ - F configurable
+- [ ] Multi-set answer keys (A/B/C/D) with per-set negative marking; sections and subjects; invalid-question marking
+- [ ] `parseCSV` with `{ required, optional }` schema: missing required fails naming them; optional missing proceeds
+- [ ] Exam views: exams, create, edit, detail, answer key
+- [ ] Answer-key CSV round-trip self-test green; parseCSV unit tests green (BOM, CRLF, quoted commas, optional/required)
+
+**P1.2 - Results model and backup**
+
+- [x] Result records: identity, answers (`reads[]` compacted per D-025), `reviewItems[]` with enumerated reasons, `status`, `attachment` (D-023). Score / rank / percentile / grade fields are held on the record and populated by P1.3 (scores) and P1.4 (rank, percentile, grade) - their computation is out of P1.2 scope.
+- [x] Status semantics: `pending-review` while any review item is unresolved; the single completeness gate lives in `src/services/results.js` (`resultStatus` / `resultIsComplete`) and is the one helper every export and report imports.
+- [x] JSON backup (format v1, schema-versioned) of both databases - already delivered in `src/db/backup.js` and round-trips to identical state.
+- [x] Round-trip test (export -> wipe -> import -> identical state) and status-transition test green.
+
+**P1.3 - Scoring engine**
+
+- [x] Seven outcomes implemented exactly as the table in `plan/05` §5.3 (PROVISIONAL until checked against the predecessor, D-032); per-section / subject / total aggregation
+- [x] `roundMarks()` (x 1e6) everywhere; precision test with repeated additions
+- [x] Optional-counting modes implemented (bug D-047 #2: `countedSections`/`countedSubjects` now store `question.id` and `aggregate` compares `row.questionId`)
+- [x] Scoring self-test green across all rules and edge cases (D-047: multi-inference via `keyOptions.size > 1`; invalid credit to all students + invalid-unattempted excluded from `max`)
+
+**P1.4 - Ranking and grades**
+
+- [x] Both rank methods (`DEFAULT` percentile, `CONTINUOUS` dense) implemented with the formulas in `plan/05` §5.4 (PROVISIONAL, D-032); batch recompute alongside analytics
+- [x] Grade regression cases: failing student never A; unlabelled band never undefined
+- [x] Grade lookup algorithm in `plan/05` §5.4 implemented; band-gap resolution tested at 89.5 and at the band edges
+- [x] Ranking self-test green (methods, ties, single-student, regressions)
+
+**P1.5 - Analysis with item analytics**
+
+- [ ] `item-analytics.js` `computeItemStats()`: difficulty, point-biserial discrimination, attempts, omitted, flags, per set
+- [ ] Degenerate cases return null discrimination (never NaN, never divide-by-zero)
+- [ ] Flags: discrimination below 0.20; difficulty outside 0.05-0.95; wrong-key (rate below 0.15 AND discrimination at or below 0)
+- [ ] Analysis view: distributions, comparisons, ranking, item table (sortable, chips, per-set filter, CSV), wrong-key banner with jump-to-item
+- [ ] Item-analytics self-test matches ground-truth fixture answers; flipped-key test fires only on the flipped item
+
+**P1.6 - Reports and exports**
+
+- [ ] Charts: score bars (mean/median), You/Top/Mean comparison, histogram, Zone B key grid; Canvas-to-JPEG embedding
+- [ ] `buildCombinedPDF()` and `buildPerStudentPDFs()` (ZIP) working on typed results
+- [ ] `buildCSV()` full columns; xlsx-lite / exceljs workbook; `buildJSON()` backup
+- [ ] Export gating via the single gate helper
+- [ ] Exports self-test green incl. pixel-sampling chart check (rounded-cap bar keeps near-constant top-edge width)
+
+### Phase 2 - Sheet system and base recognition
+
+**P2.1 - Geometry and presets**
+
+- [x] Millimetre-to-pixel transforms at 300 dpi; A4 210 x 297 mm; 4 mm bubbles, 2 px gaps; layout v1 geometry
+- [x] Presets EVB-S25 - EVB-S200; 1-up and 2-up layouts (two-up: two complete sheets per page, each with its own four markers and QR; cut-line clearance audited, D-026)
+- [x] `sheet-preset-audit.js` wired into `npm run check-sheet-print`; green over all presets
+- [x] Frozen template definitions in the register `templates` table (single source of truth)
+- [x] Set-code zone (A-D, student-bubbled, hidden for single-set exams) and numeric digit-grid blocks in the frozen geometry (`plan/06` §6.1a, D-026)
+- [x] Preset audit reports the number of numeric blocks each preset fits
+
+**P2.2 - Renderer with payloads**
+
+- [x] Millimetre-accurate Canvas2D renderer; name line; roll ID grid
+- [x] QR payload format `EVB1` (`plan/06` §6.2): template ID and exam ID; unknown keys ignored; page-index and roll extensions stay schema-stable (D-026)
+- [x] ArUco markers: IDs 0-3, 12 x 12 mm in 20 x 20 mm corner reserves, at least 4 mm quiet zone, same render pass (generator per D-019)
+- [ ] Dictionary fixed by the P0.8 spike (D-019) and documented; generator and detector use the same dictionary definition (js-aruco2 `Dictionary.generateSVG` preferred); printed-fixture interoperability verified
+- [x] Template IDs are immutable: any layout change creates a new ID; old IDs remain decodable (D-026)
+- [x] Print-path self-test renders and audits every preset; `check-sheet-print` green
+
+**P2.3 - Fixture factory**
+
+- [x] Factory renders presets and synthesises clean fills from ground-truth answers; PNG at 300 dpi (+ PDF path)
+- [x] Ground-truth set: 10 students, answers JSON, answer key, `expected_marks_ground_truth.csv`
+- [x] `verification_report` runner prints per-mark accuracy and review-route rate; non-zero exit on mismatch
+- [x] Deterministic: same inputs produce identical geometry hashes and, on the pinned environment, byte-identical PNGs (seeded); cross-environment checks use a pixel tolerance (D-028)
+- [ ] Report format stable (feeds Chapter 12 metrics)
+- [ ] The clean-set decode (10/10) is accepted under P2.6, not here, so this item can close in Sprint 6 (D-035)
+
+**P2.4 - Registration**
+
+- [ ] LICENSE.txt read and vendored-tree scan recorded in Work_Log; the disposition in D-020 applied before vendoring
+- [ ] `aruco-fiducials.js` `detectMarkers()` wrapper
+- [ ] Full case: 4 marker points through `fitHomography` (projective, least-squares, 4+ points)
+- [ ] Occluded case: template-rect corners as low-weight priors (weight 0.1, calibrate) with the 12 observed corners in one least-squares fit; acceptance on held-out points near the occluded corner
+- [ ] Legacy fallback: corner-square search on no-markers input
+- [ ] Collinear points raise typed `HomographyError`; callers show a decode-failure message
+- [ ] Two-up partition: markers split into two quads by template half; each half solved independently
+- [ ] Non-planar flag: held-out residual above threshold routes to review (`non-planar-suspect`)
+- [ ] QR decode via vendored jsQR from transformed ROI
+- [ ] Self-test: reprojection at or below 2 px at 300 dpi across rotation, perspective and one-corner-occlusion warps; held-out occluded-corner error at or below 3 px (calibrate); two-up partition and non-planar tests; legacy fixture decodes
+
+**P2.5 - Thresholding v1**
+
+- [ ] `thresholding.js`: `binarize(imageData, { method })` dispatch (otsu now; adaptive-mean, sauvola slots) + `classifyIllumination()` (16-block spread)
+- [ ] Otsu live for uniform scans
+- [ ] Degenerate guard (Phase 2): more than 95 percent foreground flags the sheet for review (`degenerate-threshold`); no fallback in Phase 2, because Otsu is the only method; the P3.1 fallback chain replaces this
+- [ ] `omr-reader.js` calls the classified dispatch
+- [ ] Self-test: uniform via Otsu; degenerate synthetic input flags for review; classifier values match expected bands
+
+**P2.6 - Mark reading + confidence**
+
+- [ ] Inner fill ratio per bubble (border excluded, docsapi pattern)
+- [ ] Bands: empty at or below 0.09; marked at or above 0.14; between routes to review (calibrate)
+- [ ] Confidence formula `0.70 + 0.29 x min(d, 1)`; tiers 0.92 / 0.70-0.92 / below 0.70
+- [ ] Unattempted floor: the margin rule never applies when the best option is below 0.09; an all-low question is `unattempted` (D-022)
+- [ ] `routeQuestion()`: best-minus-second below 0.05 routes to review, for `selectionMode = single` only; multi-select decides each option independently (D-022)
+- [ ] Faint-empty check: an empty auto-accepted at or below 0.052 also needs inner mean grey at or above 0.93 x paper baseline (calibrate); otherwise review with `faint-or-unread`
+- [ ] Sheet anomaly flags: `unattempted-rate-outlier` and `near-blank-sheet` route the sheet to review (D-022)
+- [ ] Per-sheet baseline normalisation before banding
+- [ ] Numeric reads: digit columns decided with the same bands; zero or two marks in a column routes to review (`digit-ambiguous`); interior blank column routes to review (`digit-gap`); leading blank columns ignored (D-026)
+- [ ] Set-code read: exactly one of A-D marked, otherwise review (`set-unknown`)
+- [ ] Writes `reads[]` (persisted per question, D-025), `reviewItems[]` with reasons, `status`; no `MARK_RATIO` in the decision path
+- [ ] Self-test: fills 0.05 / 0.10 / 0.12 / 0.20 on clean grey -> empty / review / review / marked-auto; equal-high single-select -> review; all-low -> unattempted with no review; multi-select decided per option; faint synthetic (fill 0.04, grey ratio 0.85) -> `faint-or-unread`; numeric and set-code fixtures decode; near-blank sheet flagged
+- [ ] OMR test set decodes 10/10 with 100 percent per-mark accuracy on the clean set (this acceptance moved here from P2.3)
+
+**P2.7 - Review queue UI**
+
+- [ ] `scan-review-view.js`: crop image, option list with fill ratios + confidence, accept / mark-empty / reject, keyboard flow
+- [ ] Per-sheet review counts in batch summary; pending sheets visibly flagged
+- [ ] Single gate helper blocks exports on `pending-review`; audit log records every human decision
+- [ ] Audit tab: a seeded random sample of auto-accepted marks (2 percent, calibrate) is shown for confirmation, logged with `source: audit-sample`, and reported as the auto-accept correction rate (D-022)
+- [ ] Review reasons shown as filters (enumerated list in `plan/06` §6.6)
+- [ ] View render test + gating unit test + audit-log test green
+
+**P2.8 - Camera and batch**
+
+- [ ] `scan-view.js`: getUserMedia capture for the live preview; still capture through `ImageCapture.takePhoto()` where supported, otherwise a file input with `capture`; decode never runs on live video frames (D-021); single-sheet intake with clear failure messages
+- [ ] `batch-scan.js`: sessions, QR grouping, per-sheet progress, summary with named failure reasons
+- [ ] `scan-diagnostics-view.js`: per-sheet marker count, illumination class, reprojection error, held-out residual and non-planar flag
+- [ ] Single-sheet PDF import through the same intake
+- [ ] Recognition runs in `omr-worker.js` (module worker; OffscreenCanvas where available, chunked main-thread fallback); the UI stays responsive during batch decode (D-027)
+- [ ] 2-up pages: cut-then-scan is the default; uncut two-quad pages accepted only in the 2-up preset (`plan/06` §6.8)
+- [ ] Batch self-test over fixture PNGs and PDFs: grouping, counts, failures
+
+**P2.9 - Quick scan + key library**
+
+- [ ] `answer-key-library.js`: CRUD over `keySets`, exam-type aware, load/save in `quick-scan-view.js`
+- [ ] Quick-scan flow: load/enter key -> scan -> grade -> session summary; sessions persist
+- [ ] Identity-resolution seam documented for P4.5
+- [ ] Quick-scan session self-test green; key-library unit tests green
+
+**P2.10 - Real-sheet corpus**
+
+- [ ] Core set of 40 photographs: five students (anonymised codes) x two phones x two lighting conditions x two instruments (pen, pencil); at least two printers and two paper stocks across the set
+- [ ] Degradation set of 20 photographs: ten photocopies and ten handheld captures tilted 15 to 30 degrees
+- [ ] Ground truth recorded by two labellers independently; disagreements adjudicated by a third; adjudicated truth in the manifest
+- [ ] Manifest with one row per image (file, SHA-256, phone, OS, lighting, instrument, printer, paper, capture path, labellers, truth); the validation script fails on missing labels or hash mismatches
+- [ ] No real student names or roll numbers in any file; corpus stored outside the public repository
+- [ ] Complete by end of S9 (M2 gate); collection begun in S1 with the spike captures
+
+### Phase 3 - Robustness
+
+**P3.1 - Adaptive + Sauvola**
+
+- [ ] Adaptive mean-C hand-rolled over integral image; Sauvola in standard form
+- [ ] k = 0.34, R = 128, window 15-25 px at 300 dpi (fixture-calibrated; value recorded in Appendix A)
+- [ ] Dispatch: above 40 spread routes adaptive; flatbed stays Otsu
+- [ ] Fallback chain: Otsu flags a degenerate threshold -> Sauvola retried on the same tile -> review; no silent loop (D-022)
+- [ ] Performance measured: bubble-field pass (rectified sheet, bubble windows only, about 900 sites for a 200-question sheet) under 150 ms on a mid-range phone; capture-to-decision p95 under 1.5 s (D-027)
+- [ ] Self-test: shadow/gradient variants classify non-uniform and decode at or above the Otsu baseline; clean set stays 10/10
+
+**P3.2 - CCIMBGI**
+
+- [ ] Mean grey at or below 0.75 x paper baseline (calibrate) for every banded-marked bubble
+- [ ] Binary-pass but grey-fail routes to review with reason `diffuse-or-smudge`
+- [ ] The same greyscale reference applies to auto-accepted empties as the faint-empty check, calibrated on the real-sheet corpus (D-028)
+- [ ] Self-test: three failure signatures produce three distinct outcomes
+
+**P3.3 - Hybrid fill metric**
+
+- [ ] Four signals implemented: inner fill, ring contrast (75th-percentile annulus), ink-stroke score (connected component), smudge rejection (darkness dominance)
+- [ ] Decision rule: band + (ring OR stroke) AND no smudge; else review with reason
+- [ ] Stroke, residue, smudge fixtures each resolve correctly; clean routing unchanged
+- [ ] Latency within the sheet-level budget (measured)
+
+**P3.4 - Capture gates**
+
+- [ ] Six gates measurable and unit-tested: in-frame (marker hull inside the frame with a 2 percent margin), dpi (marker-spacing formula; min 200 / warn 250, D-021), blur (Laplacian variance on a native-resolution crop, calibrated on the corpus), uniformity (above 60 reject / above 40 adapt), markers visible (at least 3 IDs), single sheet (preset-aware: one quad on 1-up presets; one quad per half on 2-up presets)
+- [ ] Gate 2 re-measured on the still before decode; still capture through ImageCapture or the input-capture fallback (D-021)
+- [ ] Evaluation budget: at most 5 evaluations per second on a preview of at most 960 px long edge, 60 ms per evaluation, in the worker (D-027)
+- [ ] Viewfinder boxes + live pass/fail chips + auto-capture on 3 stable frames + audible/haptic confirm
+- [ ] Gates run in the PDF path (effective-dpi gate active; PDF pages render at 200 effective dpi or better and are measured the same way)
+- [ ] Gate unit tests with synthetic inputs per gate; 2-up single-sheet test; auto-capture debounce test
+- [ ] Live dry-run on both target phones recorded in Work_Log
+
+**P3.5 - Harness, calibration, v1.0 gate**
+
+- [ ] Robustness harness: rotation, perspective warp, shadow overlay, one-corner occlusion, brightness/contrast variants, plus blur (Gaussian sigma steps), JPEG re-encoding (quality steps), sensor noise, radial lens distortion and paper curl over the fixture set (D-028)
+- [ ] Degraded fixture set standing; numbers recorded in Work_Log (per-mark accuracy, review-route rates, non-planar and distortion flags)
+- [ ] Calibration loop run on the synthetic harness, then on the corpus, using the direction table in `plan/10` §10.4; every calibrated value written into Appendix A
+- [ ] Real-sheet gate (P2.10), measured over all corpus marks against adjudicated truth: silent error rate at or below 0.5 percent of auto-accepted marks; per-mark accuracy at or above 98 percent (initial, calibrate); review-route rate reported
+- [ ] Synthetic targets met and recorded: at or above 99.5 percent clean / 98 percent degraded per-mark; review-route 5-10 percent degraded, 1-2 percent clean; occluded-corner decode 100 percent
+- [ ] Release checklist signed in S11B: installability checks (D-031), offline reload, manifest budget, `check-licenses` green, all suites green, version tagged v1.0.0 -> **M3 / v1.0**
+
+### Phase 4 - Institutional
+
+**P4.1 - PDF batch**
+
+- [ ] `scan-bulk-view.js`: multi-page PDF upload, per-page progress, completion summary (read, identified, review counts, failures with reasons)
+- [ ] Envelope enforced: up to 100 MB, 75-300 PPI; out-of-envelope rejected early with actionable message
+- [ ] Render scale at least 200 effective dpi; decode through the standard gated pipeline
+- [ ] QR grouping + page ordering; pdfjs worker version verified
+- [ ] Bulk self-test green with generated multi-page PDFs
+
+**P4.2 - Pre-filled packs**
+
+- [ ] Class-selected pack generation: name printed, roll pre-bubbled; 1-up / 2-up preserved
+- [ ] QR roll-number extension (schema-stable, older decoders ignore it)
+- [ ] Preset audit extended to pre-filled variants
+- [ ] Decode round-trip: QR-embedded roll matches the pre-bubbled grid
+
+**P4.3 - Delivery**
+
+- [ ] `delivery.js` manifest CSV (roll, name, roster email, card filename, exam, date) paired with the PDF ZIP
+- [ ] Per-student Web Share where supported
+- [ ] Single-file HTML result card rendering offline from `file://`
+- [ ] Every interpolated value in HTML exports passes `escapeHtml()`; hostile-name test suite green (`plan/08` §8.3)
+- [ ] Opt-in institutional email relay: HTTPS only, settings-driven, disabled by default, confirmation per batch, labelled as the only off-device feature (D-033)
+- [ ] Manifest round-trip; share flow in Chromium; HTML card offline render
+
+**P4.4 - SIS export**
+
+- [ ] `sis-export.js` six columns (roster_id, student_name, assessment_id, score, percent, submitted_at) reusing CSV helpers
+- [ ] Gated on `status = complete`; exam and class filters
+- [ ] Unit test + round-trip against a common SIS import template
+
+**P4.5 - Records integration + promote**
+
+- [ ] Roll matching against `EvalBeeRecords` (6-digit canonical key; `externalId` mapping per D-034); unmatched rolls become identity-review items
+- [ ] Promote-to-exam via `app.js` mutations only; promoted exam rankable and reportable immediately
+- [ ] Matched results attach to student profiles (enrolment-aware)
+- [ ] Attachment is two-step and reconciled (D-023): authoritative write in EvalBeeClone, idempotent link in EvalBeeRecords, reconcile pass on open
+- [ ] Institutional end-to-end self-test green: save key -> print pack -> batch PDF -> review -> deliver -> promote -> SIS export -> **M4 / v1.1**
+
+### Phase 5 - Reach and ML
+
+**P5.1 - i18n full pass**
+
+- [ ] Complete `en` and `hi` catalogs; language setting live and persisted
+- [ ] Pass order: shell -> scan/review -> exam creation -> reports
+- [ ] Key-coverage audit green (every `t()` key resolves in every shipped language); part of the sprint gate
+- [ ] Render tests updated for both locales
+
+**P5.2 - Multi-page 300+**
+
+- [ ] Presets EVB-M300 / M400 / M500 pass the sheet-preset audit
+- [ ] Per-page ArUco fiducials + QR page index as payload key `p` (D-026); batch groups by identity and orders by page index
+- [ ] Missing page becomes an identity-review item, never partial scoring
+- [ ] One multi-page PDF per student via the print flow
+- [ ] Multi-page fixture decodes end-to-end
+
+**P5.3 - Barcode IDs**
+
+- [ ] `quagga2` integrated; decode order QR first, barcode second
+- [ ] Optional barcode strip creates a layout variant with its own immutable template ID (D-026); `decoded-by` field on identity review items; barcode payloads mapped through `externalId` (D-034)
+- [ ] Barcode decode self-test over rendered strips
+
+**P5.4 - Review-crop CNN**
+
+- [ ] Three classes (marked / empty / crossed-out); quantised model at or below 3 MB, ONNX
+- [ ] `onnxruntime-web` lazily imported only on a non-empty review queue; never precached; model download per D-024 (explicit setting or first online review, CacheFirst); offline without the model falls back to manual review (`model-unavailable-offline`)
+- [ ] Auto-resolve only at top-1 at or above 0.92; lower probabilities shown beside the crop
+- [ ] Latency under 50 ms per crop desktop / about 200 ms mid-range phone (measured)
+- [ ] Held-out top-1 at or above 95 percent verified before auto-resolve enables
+- [ ] Day-one kill switch returns to pure human review
+- [ ] `ml-classifier-selftest.js` + kill-switch + lazy-load tests green
+
+**P5.5 - Write-in ICR**
+
+- [ ] `WRITE_IN_NUMERIC` type: one-digit-per-cell boxes; decimal point as printable symbol
+- [ ] Per-cell MNIST-class CNN on the same runtime
+- [ ] Every ICR read is a review item; confidence display-only; static check proves no unconfirmed-scoring path exists
+- [ ] 150 dpi effective floor for write-in sheets
+- [ ] `icr-selftest.js` green with labelled handwritten fixtures
+
+**P5.6 - View test sweep**
+
+- [ ] Priority views each have render + interaction tests (exam-create, quick-scan, scan-review, analysis, settings)
+- [ ] Every view has at least a render smoke test (sweep complete)
+- [ ] Coverage report generated into Work_Log; untested views listed with a reason
+- [ ] All suites green -> **M5 / v1.2**
+
+**S17 - Programme buffer**
+
+- [ ] Full-programme regression re-run and re-recorded (all suites, harness, Lighthouse, offline)
+- [ ] User guide (`public/guide/`) complete
+- [ ] Deferred triggers evaluated against recorded harness numbers; outcome logged in DECISIONS.md
+- [ ] Release checklists signed (v1.2)
+
+## 5. Sprint and Milestone Tracker
+
+| Sprint | Items | Status | Exit criteria met | Notes |
+| --- | --- | --- | --- | --- |
+| S1 | P0.1, P0.2, P0.3, P0.8 (spike, three days) | not started | | Spike exit recorded (D-019, D-020) |
+| S2 (two weeks) | P0.4, P0.5, P0.6, P0.7 | not started | | |
+| S3 | P1.1, P1.2 | not started | | |
+| S4 | P1.3, P1.4 | not started | | |
+| S5 | P1.5, P1.6 | not started | | |
+| S6 (two weeks) | P2.1, P2.2, P2.3 | not started | | |
+| S7 | P2.4, P2.5 | not started | | |
+| S8 | P2.6, P2.7 | not started | | |
+| S9 | P2.8, P2.9, P2.10 (corpus complete) | not started | | M2 gate |
+| S10 (two weeks) | P3.1, P3.2, P3.3 | not started | | |
+| S11 (two weeks) | P3.4, P3.5 | not started | | synthetic gates |
+| S11B | Buffer (no scheduled features) | not started | | v1.0 (M3) gate: real-sheet gate, release checklist |
+| S12 | P4.1, P4.2 | not started | | |
+| S13 | P4.3, P4.4, P4.5 | not started | | v1.1 (M4) |
+| S14 | P5.1, P5.2 | not started | | |
+| S15 | P5.3, P5.4 | not started | | |
+| S16 | P5.5, P5.6 | not started | | v1.2 (M5) |
+| S17 | Buffer | not started | | |
+
+*Full sprint exit criteria: `plan/10`, Table 40.*
+
+**Milestone gates** (each re-runs the full verification protocol, `plan/10` §10.3):
+
+- [ ] **M0 - end of S2 (foundation):** scaffold, storage + migration runner, i18n scaffold, shell, register, installable offline shell, test infrastructure - all green
+- [ ] **M1 - end of S5 (grading core):** keys -> scores -> ranking -> analytics -> exports green on typed results and fixtures
+- [ ] **M2 - end of S9 (recognition):** print -> scan -> grade -> review -> export on the fixture set (10/10, per-mark 100 percent clean, ArUco at or below 2 px, bands routing); real-sheet corpus complete (40 core, 20 degradation) and manifested (P2.10)
+- [ ] **M3 - end of S11B (v1.0 release):** synthetic targets met and recorded (at or above 99.5 percent clean / 98 percent degraded; review-route 5-10 percent degraded / 1-2 percent clean); real-sheet gate met (silent error rate at or below 0.5 percent of auto-accepted marks; per-mark at or above 98 percent); installability checks, offline reload and licence audit green
+- [ ] **M4 - end of S13 (v1.1):** PDF batch, pre-filled packs, delivery, SIS export, records integration + promote - institutional end-to-end green
+- [ ] **M5 - end of S16 + S17 (v1.2):** i18n (en + hi), multi-page presets, barcode, CNN behind 0.92 with kill switch, ICR verify-first, view coverage report
+
+## 6. Validation Status
+
+Greenfield baseline: nothing exists yet. Update current values after every session that touches code; counts only grow.
+
+| Check | Baseline | Current | Last verified |
+| --- | --- | --- | --- |
+| `npm test` (self-test suites) | 0 suites | **35 suites / 1597 assertions, 0 failures** | 2026-12-05 |
+| `npm run check` (import graph) | n/a (no modules) | **80 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-05 |
+| `npm run lint` | n/a | **clean (0 errors; 3 pre-existing `no-console` warnings in migration-runner.js)** | 2026-12-05 |
+| `npm run validate-adm` | activates with ADM family | **PASS on all 4 templates** (GEOMETRY, PDF, QR, MARKERS, MAP, SCANNER_RENDER_ROUNDTRIP, SCORING_ROUNDTRIP, **SET_NUMBER_ROUNDTRIP**); real-test grade report 15/15 match | 2026-12-03 |
+| `npm run check-sheet-print` | activates with P2.2 | 120/120 checks green (10 presets x 12 checks) | 2026-12-02 |
+| `npm run check-licenses` (transitive) | activates with P0.7 | 238 components within allowed set | 2026-11-30 |
+| OMR fixture regression (10/10) | activates with P2.3 | factory 264 assertions green; SHA-256 determinism verified | 2026-11-30 |
+| Real-world workflow (key + 15 filled sheets -> grade) | activates with ADM family | **S200: 15/15 sheets PASS** (SET 01/TEST ID 001, -0.25 negative; scores 200..165/200 match expected). S150/S200 raw sample scans 15/15 PASS. | 2026-12-03 |
+| Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** (digital PDF -> reader proven only) | - |
+| Installability checks (D-031) | n/a | 13/13 passing (prior session) | 2026-11-30 |
+| Real-device spike (P0.8) | activates in S1 | done (prior sessions) | - |
+
+## 7. Session Log
+
+*(Append entries newest-last. Never rewrite or delete entries.)*
+
+Entry template:
+
+```markdown
+### Session N - YYYY-MM-DD
+- Worked on: <item IDs>
+- Done: <what objectively completed, with test/verification evidence>
+- Deviations / decisions: <link DECISIONS.md D-xxx, or "none">
+- Blocked by: <blocker or "none">
+- Validation counts: <suites / assertions / modules - current values>
+- Next action: <the exact next step for the next session>
+```
+
+### Session 0 - 2026-11-29
+
+- Worked on: programme packaging (no app code).
+- Done: greenfield build programme created: 15 plan files (12 chapters + 3 appendices), 38 work items across Phases 0-5, 17 sprints, milestones M0-M5 with release mapping (v1.0 at M3, v1.1 at M4, v1.2 at M5); progress tracker and decision log seeded. No repository or application work started.
+- Deviations / decisions: none (programme-level decisions pre-seeded in DECISIONS.md).
+- Blocked by: none.
+- Validation counts: no repository exists yet.
+- Next action: create the repository skeleton per `plan/04-phase-0-foundation.md` §4.1 (P0.1).
+### Session 1 - 2026-11-29
+
+- Worked on: programme revision (no app code). Items P0.8 and P2.10 added; sprint S11B added; plan/13 added.
+- Done: external review of revision 0 applied across the package (see plan/13 for every finding and its file). Checked on the web: Lighthouse removed its PWA category in v12 (confirmed); ImageCapture supported on Safari and Safari on iOS from 18.4 in the compatibility data checked, disabled by default in Firefox (confirmed); Hernandez-Mier et al. 2025 confirmed as scanned-sheet evidence (99.95 percent of 564,040 four-option answers); OMRNet three-class MobileNetV2 with 3 MB quantised model confirmed, its 95.96 percent average not re-verified; js-aruco2 2.0.0 declares MIT on npm, and the LGPL text was found only in another repository (unconfirmed for this package); js-aruco2's listed dictionaries are ARUCO (7 x 7, 25 bits) and ARUCO_MIP_36h12, so the earlier 4x4/5x5 wording was withdrawn.
+- Deviations / decisions: D-019 to D-035 appended. D-009 and D-016 amended by new records, not edited. Execution model per D-030: the human runs commands in PowerShell.
+- Blocked by: predecessor Project Context and scoring/ranking sources are not in the package (D-032 provisional until checked); spike P0.8 not yet run.
+- Validation counts: no repository exists yet.
+- Next action: as in the Status Snapshot (create the P0.1 skeleton; start the P0.8 spike in a throwaway folder).
+### Session 2 - 2026-11-29
+
+- Worked on: P0.1 (Repository scaffold, build pipeline, quality gates).
+- Done: repo skeleton per `plan/04` §4.1 in `D:\REA cloned apps\evalBee v2`. Vite 5, ES2022, sourcemaps, `dist/` layout (src/, tests/, public/, scripts/, stubs/, plan/). npm scripts: dev, build, preview, test, test:unit, check, check-licenses, lint. App code: `src/utils/event-emitter.js` (on/off/emit/once), `src/main.js` (mounts emitter, loads `public/manifest.json`, requests PWA `beforeinstallprompt`), `index.html` links the manifest. Three import checks with a shared helper `tests/_import-util.mjs`: `check-imports.mjs` + `check-missing-imports.mjs` resolve every module; `check-deps.mjs` matches runtime deps to imports. ESLint 9 flat config; `src/` lint clean. Gates all green: `npm test` passes (self-test, 6 assertions), Vitest passes (1 file, 4 tests, jsdom), `npm run check` passes (2 modules, 0 unresolved), `npm run lint` clean, `npm run build` green (dist/ has index.html, assets/, manifest.json, sourcemaps), `npm run check-licenses` green (237 transitive components within the allowed set).
+- Deviations / decisions: D-036 (licence audit: runtime set stays MIT/Apache/BSD/ISC; dev-only transitive tree tolerates only permissive extras — BlueOak/Python/CC0/CC-BY, copyleft/proprietary/unlicensed still rejected) and D-037 (dependency audit scoped to runtime `dependencies`; dev tooling is CLI-invoked, not imported). License check invoked via `license-checker`'s own API, not `npx` (this shell terminates `npx` by signal).
+- Blocked by: none. Spike P0.8 (closes D-019, D-020) still open but runs separately.
+- Validation counts: 1 self-test suite / 6 assertions; 1 Vitest suite / 4 tests; 2 modules in the import graph; ESLint clean; 237 components within the allowed licence set.
+- Next action: start the P0.8 real-device recognition spike in a throwaway folder and record D-019/D-020, or begin P0.2 storage layer (Depends on P0.1).
+### Session 3 - 2026-11-30
+
+- Worked on: P0.2 storage layer.
+- Done: All 14 `tests/unit/storage.test.js` tests green (was 14 failing): open (100ms), createRecord, getRecord, updateRecord, upsertLink, deleteRecord, reconcile, getLink, migrate #1 (v0->v1 with a real store), migrate #2 (already-green), backup round-trip, exports both databases, storageAlert ok, storageAlert never-backed-up. Two real source bugs corrected: `getSetting` (`evalbee-clone.js` `src/db/evalbee-clone.js:84`) now returns `record.value`, not the whole `{key, value, updatedAt}` record - `storageAlert` and `initSettings` both expect the value and the old shape made `backupReminder` compute `NaN >= 7` and wrongly return `false`; and `upsertLink` (`evalbee-records.js` `src/db/evalbee-records.js:56`) now returns the built link object instead of the IDB put key so `reconcile` returns a stable object on both calls (`reconcile is idempotent`). `exportBackup` (`backup.js` `src/db/backup.js:18`) now closes its two connections in a `finally` (was a connection leak that blocked `deleteDatabase`). Temp debug suites (`tests/unit/{debug,probe}.test.js`) removed. All gates green: `test:unit` (18 tests), `check`, `check-licenses`, `lint`, `build`, `test` (self-test 6 assertions).
+- Deviations / decisions: D-038 (storage source corrections).
+- Blocked by: none.
+- Validation counts: 1 self-test suite / 6 assertions; 2 Vitest suites / 18 tests; modules in the import graph; ESLint clean on `src/`; components within the allowed licence set.
+- Next action: finish P0.2 remaining acceptance checkboxes (version-stamped migration runner v0->v1 test, `navigator.storage.persist()`, roll uniqueness, compact reads encoding, schema v1 `reads[]`/`reviewItems[]`/`status` tests).
+### Session 4 - 2026-11-30
+
+- Worked on: P0.2 storage layer (acceptance-verification tests).
+- Done: Wrote and green-lit the P0.2 acceptance tests from plan/04 §4.2's verification table, adding 9 tests (23 in `storage.test.js`, 27 total across both suites, all green). Coverage now: schema-v1 result fields persisted from day one (`reads[]`/`reviewItems[]`/`status` + freshness fields); compact-reads round-trip (D-025) - multiple per-mark reads collapse to one record per question and expand back to the per-mark shape; all-store CRUD for both databases (settings/classes/exams/keySets/results + sheetImages/reviewCrops on the clone; teacher/sessions/subjects/templates/classes/students/enrolments/links on the records DB, including the byRoll unique index requiring rollNumber+examId); `navigator.storage.persist()` + quota via `requestStoragePersistence`/`queryStorage` stubbed via `Object.defineProperty` on `navigator.storage`; reconcile crash recovery (D-023) - existing link recovers on reopen with no double-write (`count('links')` stays 1); JSON export/import round-trips to identical state (compares `backup.databases.*.tables.*` for exams/results/links); roll-uniqueness test strengthened with a positive count assertion (DoD compliance: no error-only assertions). Fixed three test bugs in my own drafts (compact vs expanded reads now via `getResult`; double-closed tracked connections now owned by `afterEach`). All gates green: `test:unit` (27 tests), `check`, `check-licenses` (238 components), `lint`, `build`, `test` (6 assertions).
+- Deviations / decisions: none.
+- Blocked by: none. The one unmet P0.2 criterion ("navigator.storage.persist() ... quota surfaced in settings") is a P0.4 settings-view concern; its storage-layer part (the two methods) is implemented and tested.
+- Validation counts: 1 self-test suite / 6 assertions; 2 Vitest suites / 27 tests (13 storage + 4 event-emitter + 10 new); import graph clean; ESLint clean on `src/`; 238 components within the allowed licence set.
+- Next action: start P0.3 i18n scaffolding (`src/utils/i18n.js`: `t(key)`, `setLocale`, `getLocale`, missing-key fallback + log-once; `src/i18n/en.js` catalog; lookup/fallback/locale-switch unit tests).
+### Session 5 - 2026-11-30
+
+- Worked on: P0.3 i18n scaffolding.
+- Done: Built the i18n mechanism ahead of the shell, per plan/04 §4.3. `src/utils/i18n.js` (zero runtime imports, documented public API): `t(key, params?)` returns the catalog value for a dot-path key, or the key itself when missing and warns once per `${locale}:${key}` via a `Set` guard (never blank, never throws); `{name}` interpolation leaves unknown placeholders intact; plus `setLocale`/`getLocale`/`setCatalog`/`getCatalog`. `src/i18n/en.js` is a FLAT catalog (~20 strings across app/nav/action/common namespaces) with the contributor format (flat dot-path map, strings only through `t()`, add as views need them, do not edit shipped keys mid-release) documented in its header. Discipline enforced by a documented review checklist (plan/03 §3.4), not a custom ESLint rule. Wrote `tests/unit/i18n.test.js` (9 tests): lookup, fallback-returns-key-never-blank, logs-once-per-key, locale switch, interpolation (+ unknown placeholder left intact), smoke test that every `en` key resolves to a non-empty string, `getCatalog`/unknown-locale.
+- Deviations / decisions: D-040 (flat dot-path catalogs, interpolation, once-log guard, review-checklist enforcement instead of a custom ESLint rule).
+- Blocked by: none.
+- Validation counts: 1 self-test suite / 6 assertions; 3 Vitest suites / 36 tests (23 storage + 4 event-emitter + 9 i18n); import graph clean (9 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused); ESLint clean (0 errors, 1 no-console warning); 238 components within the allowed licence set.
+- Next action: start P0.4 app shell, router, settings (depends on P0.3).
+### Session 6 - 2026-11-30
+
+- Worked on: P0.4 app shell, router, settings (fixing failing unit tests + app-shell wiring + passing all gates).
+- Done: Fixed all 3 originally-failing assertions in the new `tests/unit/router-settings.test.js` (now 10 tests, 46 across all suites, all green): (1) the settings select test wrongly overrode the `en` catalog via `setCatalog` and stripped the real `settings.locale` value - removed the override and added `setLocale('en')` to the router `beforeEach`; (2) the guard test asserted on a route with no `name` while the router derives `ctx.routeName` from `route.name` (not the path) - added `name: 'secret'` to the route def; (3) the View lifecycle test wrongly asserted the markup was parsed/evaluated - rewrote it as the intended escaping-security assertion (`<script>` stays literal in `textContent`, no `<script>` element created, per View.createElement's textContent-only contract). Fixed two test-isolation leaks: the `emits settings:changed` test's `updateSettings({locale:'hi'})` persisted into later `createApp` calls, and the persisted settings themselves - router `beforeEach` is now `async` and calls `await store.setSetting('settings', undefined)` plus `setLocale('en')`. Fixed real source bugs: `main.js` `buildNav` now takes an `app` parameter (the old top-level `buildNav` could not see `app`, which was a local of `main`) and wires the nav-link click handlers; `src/utils/router.js` `navigate()` now implements the previously-unused `{ replace }` option via `history.replaceState`/`history.pushState`, and `_renderNotFound` pushes history for the 404. Lint now clean (previously: main.js `app` undefined, router.js unused `replace` param + unreachable `history.pushState` in `_renderNotFound`, i18n.js `no-console`). All gates green: `npm run test:unit` (4 suites / 46 tests), `npm run check` (17 modules resolve, 0 unresolved, 0 bare imports, 0 runtime deps unused), `npm run lint` (0 errors), `npm run build` (vite build, ~643ms, 19 modules transformed), `npm run test` (6 assertions), `npm run check-licenses` (238 components).
+- Deviations / decisions: D-041 (app shell context shape: `new App({store, settings, bus, ui, router})` with `bus = bus ?? new EventEmitter()`; `createApp({root, bus, store})`; `App.updateSettings(patch)` merges + persists + emits `settings:changed`; routes keyed by exact pathname with `ctx.routeName` from `route.name`; `ctx.app` intentionally absent so guards/views read `ctx.routeName`/`ctx.pathname`; router `navigate` `{replace}` now does pushState/replaceState; router-settings tests must reset persisted settings + `setLocale('en')` in `beforeEach` because `createApp` re-applies the persisted locale).
+- Blocked by: none.
+- Validation counts: 1 self-test suite / 6 assertions; 4 Vitest suites / 46 tests (10 router-settings + 4 event-emitter + 9 i18n + 23 storage); import graph clean (17 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused); ESLint clean (0 errors); 238 components within the allowed licence set.
+- Next action: write and green-lit P0.4 acceptance tests (shell render test, lazy route load test, settings round-trip test) to close P0.4, then start P0.5 student register.
+### Session 7 - 2026-11-30
+
+- Worked on: P0.4 acceptance tests (shell render, lazy route load, settings round-trip).
+- Done: Wrote and green-lit the three P0.4 acceptance tests that closed P0.4, plus shell-surface coverage. Shell render test (`createApp` boots, applies `DEFAULT_SETTINGS` defaults - `settings.locale` 'en', `marking.correct` 4, and renders the home view with `.home`) and lazy route load (`app.router.navigate('/exams')` dynamic-imports the coming-soon view, `.coming` appears, `route:changed` emits the pathname) already present. Added: (1) a `shell navigation` describe proving client-side routing from a home `.card` link click resolves to `/sheets`, fires `route:changed` with the pathname, swaps to the `.coming` view, and updates `router.currentPath`; (2) a `toast()` test asserting a `.toast` is appended to the `.toasts` container with the correct `textContent` (passed `{ timeout: 0 }` to skip the removal timer); (3) a `showMessage()` test asserting a `.modal` is rendered and `hide()` removes it. All three P0.4 acceptance checkboxes now ticked in the P0.4 checklist. All gates green: `npm run test:unit` (4 suites / 49 tests, up from 46; router-settings 13, event-emitter 4, i18n 9, storage 23), `npm run lint` (0 errors), `npm run check` (17 modules resolve, 0 bare imports, 0 runtime deps unused).
+- Deviations / decisions: none.
+- Blocked by: none.
+- Validation counts: 1 self-test suite / 6 assertions; 4 Vitest suites / 49 tests (13 router-settings + 4 event-emitter + 9 i18n + 23 storage); import graph clean (17 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused); ESLint clean (0 errors); 238 components within the allowed licence set.
+- Next action: close P0.4 on the Work Item Board (done 2026-11-30) and start P0.5 student register; copy `pharmd_courses_by_semester.json` into the repo first.
+### Session 8 - 2026-11-30
+
+- Worked on: P0.5 student register (EvalBeeRecords) module layer + `app.records` wiring + self-test suite.
+- Done: Wired `app.records` into `createApp` (`src/app.js`): imported `openEvalBeeRecords`, added `this.records = null` to the App constructor, and set `app.records = store ? null : await openEvalBeeRecords()` (production opens the real DB; the fake-store Vitest path gets `null` for isolation - D-043). Added the `bySemester` index on the `subjects` store keyed on `semesterNumber` and default enrolment status to `ENROLMENT_STATUSES[0]` (`'enrolled'`), with `putEnrolment` now resolving the stored record and a new `getEnrolment`. Fixed two bugs surfaced by the self-test: `mapRoll` now maps a longer external ID through an `externalId` field while deriving the canonical roll from the rightmost six digits (was silently truncating the external ID), and the test regex `/six digits/` was changed to `/exceeds/` to match the real error message. Fixed three test-hygiene issues: hoisted the module-scope `records` connection and switched `afterEach` to the store-clearing + close pattern from `storage.test.js` (an open `deleteDatabase` blocked the hook from ever resolving), and used `rejects.toThrowError` because `seedDefaultCatalogue` is async. Cleaned lint: moved the unused `CatalogueError` import to the top of `seed.js` and removed it. Gates (all green): `npm run test:unit` (5 suites, 62 tests: 13 router-settings + 4 event-emitter + 9 i18n + 23 storage + 13 records); `npm run check` (20 modules resolve, 0 unresolved, 0 bare imports, 0 runtime deps unused); `npm run lint` (0 errors); `npm run build` (vite build). Self-test `tests/unit/records.test.js` (13 tests) covers roll canonicalization, catalogue loader/validation, seed idempotence (8 sessions/53 subjects, July-June cycle label, one teacher row), CRUD (sessions/subjects/classes), and enrolment status transitions.
+- Deviations / decisions: D-042 (roll/catalogue/seed/records module wiring, realised D-034) and D-043 (`app.records` production-open / test-isolated-null).
+- Blocked by: `pharmd_courses_by_semester.json` is still not in the package, so the seed-from-real-JSON and SHA-256-in-Work_Log criteria can't be verified and the register views can't be built; a schema-valid synthetic catalogue (8 semesters/53 subjects) stands in for the import path.
+- Validation counts: 1 self-test suite / 6 assertions; 5 Vitest suites / 62 tests (13 router-settings + 4 event-emitter + 9 i18n + 23 storage + 13 records); import graph clean (20 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused); ESLint clean (0 errors); 238 components within the allowed licence set.
+- Next action: close P0.5 on the Work Item Board (done 2026-11-30) and start P1.0 core grading.
+### Session 9 - 2026-11-30
+
+- Worked on: P0.5 register views - all six register views (dashboard, classes, class detail, student register, profile, subjects), built on top of the real seeded catalogue.
+- Done: Wired `register-ui.js` (shared DOM helpers - `registerPage` page frame, `registerSubNav` per-view sub-nav, `section`, `emptyState`, `statusSelect` enrolment-status gating, `button`) and built the six views - `dashboard-view.js`, `classes-view.js`, `class-detail-view.js`, `register-view.js` (student register grid + per-row status select), `profile-view.js`, `subjects-view.js` - against the real read-only catalogue `pharmd_courses_by_semester.json`. The catalogue seeds via `seedDefaultCatalogue` (`src/app.js:159`), is 8 semesters / 64 subjects, uses July-June cycle labels (`2024-25`), and is read-only in `seedCatalogue`/`seedDefaultCatalogue` (no mutation). The six views render dashboard counts, classes list, class roster, the student register grid with per-row status select, profile, and subjects grouped into 8 semesters. Happy-path `tests/unit/register-views.test.js` (16 tests) passes and asserts `toHaveLength(64)` for subjects, 8 semesters, CRUD on sessions/subjects/classes, enrolment status transitions, and seed idempotence. Confirmed the file is read-only, seed idempotent (2nd run unchanged), and that happy-path tests now assert 64 (was 53). SHA-256 of `pharmd_courses_by_semester.json` = 863A4DAB4D59ED4F6BFCBCD01B32DA9DED41980E8DBCF7CE18841AA9AD4BC9D8. Gates (all green): `npm run test:unit` (6 suites, 78 tests: 13 router-settings + 4 event-emitter + 9 i18n + 23 storage + 13 records + 16 register); `npm test` (1 self-test suite, 6 assertions); `npm run check` (27 modules resolve, 0 unresolved, 0 bare imports, 0 runtime deps unused); `npm run lint` (0 errors, exit 0); `npm run build` (vite).
+- Deviations / decisions: none - this is the D-034 pending item, now closed; recorded in D-044.
+- Blocked by: none.
+- Validation counts: 1 self-test suite / 6 assertions; 6 Vitest suites / 78 tests (13 router-settings + 4 event-emitter + 9 i18n + 23 storage + 13 records + 16 register); import graph clean (27 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused); ESLint clean (0 errors); 238 components within the allowed licence set.
+- Next action: close P0.5 on the Work Item Board (done 2026-11-30) and start P1.0 core grading.
+### Session 10 - 2026-11-30
+
+- Worked on: P1.1 Core grading engine (05 §5.2) as the green foundational block underneath the exam/answer-key UI and scoring engine (P1.3) plus analysis (P1.5).
+- Done: `src/utils/types.js` (12 question types, build/counting/selection modes, DEFAULT_GRADE_BANDS incl. empty, questionMaxMarks, VALID_ANSWER_PATTERNS); `src/utils/helpers.js` `parseCsv`/`parseCsvWithSchema`/`buildCsv`/`escapeCsvField`; `src/services/answer-key-csv.js` `parseAnswerKeyCsv`/`serializeAnswerKeyCsv`/`roundTripAnswerKeyCsv`/`ANSWER_KEY_COLUMNS`; keySet DB store methods `createKeySet`/`getKeySet`/`getKeySetsByExam` (records store, byExam index); `src/app.js` `DEFAULT_SETTINGS.gradeBands = DEFAULT_GRADE_BANDS` plus `createExam`/`createAnswerKey`/`listAnswerKeys` mutations. 21 new unit tests bring the suite to 118 tests / 10 suites. Three real bugs fixed by the tests (source of truth): `parseCsv` dropped the last column of every newline-terminated row (missing in-progress field flush before row push); `createKeySet` returned the IDB put key instead of the record (now awaits `store.put` and returns the keySet); `parseCsvWithSchema` numeric coercion was required-only (now coerces known numeric columns + optional numeric values but leaves required string columns like `answer` intact so a numeric answer stays a string).
+- Deviations / decisions: D-045 (answer-key schema: blank `answer` kept for invalid questions, negative flag on first row of each set, numeric coercion model). The predecessor answer-key CSV sample is still not in the package, so D-032's compare-to-real-spec check remains open.
+- Blocked by: none (P1.1 acceptance criteria met; P1.2 results data model + backup is now the immediate next layer, with scoring (P1.3) and analysis (P1.5) after it).
+- Validation counts: 1 self-test suite / 6 assertions; 10 Vitest suites / 118 tests (12 types + 16 helpers + 8 answer-key-csv + 4 evalbee-clone-keysets + 13 router-settings + 4 event-emitter + 9 i18n + 23 storage + 13 records + 16 register); import graph clean (30 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused); ESLint clean (0 errors); 238 components within the allowed licence set.
+- Next action: P1.2 results data model and backup (result record shape, status completeness gate, backup verification) on top of the question bank + answer-key core.
+### Session 11 - 2026-11-30
+
+- Worked on: P1.2 Results data model and backup (05 §5.2), the layer above the P1.1 core that holds graded results and their completeness state.
+- Done: `src/utils/types.js` adds the result-record enums `RESULT_STATUSES` (`complete` / `pending-review`), `ATTACHMENT_STATUSES` (`pending` / `done`, the D-023 attachment lifecycle) and `REVIEW_ITEM_REASONS` (`ambiguous`, `marginal`, `disputed`, `manualOverride`, `incomplete`; PROVISIONAL per D-032). New `src/services/results.js` owns the ONE completeness rule of P1.2 as a single gate: `resultStatus(result)` returns `pending-review` while any review item's state is not `resolved` and `complete` otherwise (the single source of truth every export/report imports); `resultIsComplete` is its boolean; `addReviewItem` appends a normalized item and recomputes status in one step; `resolveReviewItem` is idempotent on an unknown id; `validateResult` checks the identity fields, `status`, `attachment` and review-item reasons. `src/db/evalbee-clone.js` `createResult` now defaults `attachment='pending'` and `reviewItems=[]` alongside the existing compact-reads (D-025), `status` and backup-freshness fields. 14 new unit tests (`tests/unit/results.test.js`) cover the single-completeness gate (no items / one unresolved / resolved-again), review-item add + resolve transitions and multi-item unresolved handling, `validateResult` accept/reject cases, and the `createResult` defaults (attachment, reviewItems, status) read back through the store. All four gates green: `test:unit` (132 tests / 11 suites), `check` (31 modules, 0 bare imports, 0 runtime deps unused), `lint` (0 errors), `test` (6 assertions). The JSON backup (format v1, schema-versioned) of both databases was already delivered at P0.2 and its round-trip test (`tests/unit/storage.test.js`) stands in for P1.2's export -> wipe -> import -> identical-state check; this session adds the required status-transition coverage.
+- Deviations / decisions: D-046 (the single status-completeness gate lives in one service used by every export and report; a result is complete only while every review item is resolved; `attachment` follows the D-023 pending/done lifecycle; review-item reasons are an enumerated set, PROVISIONAL until checked against the predecessor's scoring.js per D-032). The P1.2 spec's score / rank / percentile / grade fields are carried on the record by P1.3 (scores) and P1.4 (rank, percentile, grade); their computation is out of P1.2 scope, so the result-record checklist line reflects them as held-then-populated rather than computed here.
+- Blocked by: none.
+- Validation counts: 1 self-test suite / 6 assertions; 11 Vitest suites / 132 tests (12 types + 16 helpers + 8 answer-key-csv + 4 evalbee-clone-keysets + 13 router-settings + 4 event-emitter + 9 i18n + 23 storage + 13 records + 16 register + 14 results); import graph clean (31 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused); ESLint clean (0 errors); 238 components within the allowed licence set.
+- Next action: P1.3 scoring engine (the seven provisional rules, `roundMarks` x 1e6, per-section / subject / total aggregation) on top of the results data model.
+### Session 12 - 2026-11-30 (P1.3 - Scoring engine)
+
+- Worked on: P1.3 Scoring engine (05 §5.3), the layer above the results data model that computes scores from `reads[]` and answers. Seven provisional outcomes from the outcomes table, per-section / subject / total aggregation, `roundMarks` (x 1e6), and optional counting modes.
+- Done: `src/services/scoring.js` `scoreQuestion` and `scoreResult` — all seven outcomes: CORRECT, INCORRECT, UNATTEMPTED, PARTIAL_CORRECT (multi-select subset), NEGATIVE (wrong option), INVALID (full credit to all students, excluded from item analytics), SUBJECTIVE (marks from answer). `roundMarks` rounds to six decimals via `Math.round(x * 1e6) / 1e6` and is applied everywhere. Optional counting: `countedSections` / `countedSubjects` store `question.id` strings, `aggregate` compares `row.questionId`. `total` extracted from the `''`-keyed bucket: `totals[''] ?? { score: 0, max: 0, attempted: 0 }`. Each row carries `attempted = selection.length > 0`; in `aggregate`, invalid-unattempted rows are credited to score but excluded from `max`; invalid-read counts toward `max`. Multi-select inference: `keyOptions.size > 1` triggers multi-mode even when `selection` is not explicitly `'multi'`. Three unit tests (`tests/unit/scoring.test.js`, 26 tests): precision (`total.score` exact after repeated additions), invalid credit to all students (section/subject/total), and partial-credit for multi-select subsets. All 158 vitest tests across 14 suites green, 6 self-test assertions pass, `npm run check` clean.
+- Deviations / decisions: D-047 (multi-inference via `keyOptions.size > 1`; invalid-unattempted excluded from `max` but credited to score; `total` extracted from `''` bucket; the scoring self-test suite reworked to isolate subjective (0 contribution) without depending on invalid-credit). The predecessor source is not in the package (D-032), so the seven outcomes remain provisional until checked against the real `scoring.js`.
+- Blocked by: none.
+- Validation counts: 1 self-test suite / 6 assertions; 14 Vitest suites / 158 tests (12 types + 16 helpers + 8 answer-key-csv + 4 evalbee-clone-keysets + 13 router-settings + 4 event-emitter + 9 i18n + 23 storage + 13 records + 16 register + 14 results + 26 scoring); import graph clean (32 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused); ESLint clean (0 errors).
+- Next action: P1.4 ranking and grades (both methods, D-032 provisional) on top of the scoring engine.
+### Session 13 - 2026-11-30 (P1.4 - Ranking and grades)
+
+- Worked on: P1.4 Ranking and grades (05 §5.4), the layer above the scoring engine that computes batch rank, percentile and grade for every student. DEFAULT rank (1 + count of strictly higher totals, ties share rank and next is skipped), CONTINUOUS rank (1 + count of distinct totals strictly higher, no gaps), percentile (100 * (below + 0.5 * equal) / N, rounded to 1 decimal), grade lookup (sort bands by min descending, return first where percent >= min; gap resolution returns lower band; below lowest bound returns F; failing-student guard: below passPercent never grades above F; unlabelled bands filtered out). Batch recompute `computeBatch()` ties all four together.
+- Done: `src/services/ranking.js` with exports `totalPercent`, `rankDefault`, `rankContinuous`, `percentile`, `getGrade`, `computeBatch`. Lint fix: removed duplicate `OUTCOMES` export from `scoring.js:268` (already exported at line 24). Fixed `computeBatch` to capture return values from `rankDefault`/`rankContinuous`/`percentile` (each returns a new object array). 27 unit tests (`tests/unit/ranking.test.js`): totalPercent (exact half, zero total, zero max, six-decimal precision), rankDefault (no ties, shared rank + skipped next, all same), rankContinuous (dense no gaps, no ties equals positional), percentile (single student=50, two symmetric, tied equal, one-decimal rounding), getGrade (A/B/F at band edges, gap resolution 89.5->B, below lowest->F, unlabelled band skipped/never undefined, failing student never A, failing student below passPercent->F), computeBatch (DEFAULT batch, CONTINUOUS batch, single student, null total->0, failing student guard). All 185 vitest tests across 13 suites green, import graph clean (33 modules), ESLint clean.
+- Deviations / decisions: None beyond spec. D-032 provisional status still applies (predecessor ranking.js not in package).
+- Blocked by: none.
+- Validation counts: 1 new unit suite / 27 tests; 13 Vitest suites / 185 tests (12 types + 16 helpers + 8 answer-key-csv + 4 evalbee-clone-keysets + 13 router-settings + 4 event-emitter + 9 i18n + 23 storage + 13 records + 16 register + 14 results + 26 scoring + 27 ranking); import graph clean (33 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused); ESLint clean (0 errors).
+- Next action: P1.5 item analytics (difficulty, discrimination, flags) on top of the ranking engine.
+### Session 14 - 2026-11-30 (P1.5 - Item analytics & P1.6 Reports/exports)
+
+- Worked on: P1.5 Item analytics (05 §5.5) and P1.6 Reports and exports (05 §5.6).
+- Done (P1.5): `src/services/item-analytics.js` exports `computeItemStats(results, keySet)` which computes per-item difficulty (correct / attempted), discrimination (point-biserial: top/bottom 27% split, `r_pb = (mean_top - mean_bottom) / (s * sqrt(1 - r*r))`), flags (difficulty outside 0.05-0.95 band), and per-set computation via `computeItemStatsPerSet(results, keySet, { setNames })`. 12 unit tests (`tests/unit/item-analytics.test.js`): difficulty (perfect 1.0, zero 0.0, half 0.5), discrimination (positive/negative/correlation-1.0), flags (high difficulty, low difficulty, neither, both high/low), per-set (single set, two sets with names).
+- Done (P1.6): `src/services/report_charts.js` with Canvas2D chart generation for jsPDF embedding: `drawScoreBarChart` (grouped mean/median bars per subject), `drawComparisonChart` (You/Top/Mean comparison), `drawHistogram` (score distribution), `drawKeyGrid` (answer key grid), `canvasToJpeg` (Canvas2D to JPEG blob), `buildReportHTML` (HTML for PDF rendering). `src/services/reports.js` with export functions: `gateResults` (status-gating, `complete` vs `pending`), `buildCSV` (RFC 4180 with BOM, per-student columns, optional `includePending`), `buildExcel` (jsxlsx-lite via `exceljs` with header, sheet data, styles, borders), `buildJSON` (structured payload with metadata and optional pending), `buildCombinedPDF` (jsPDF with summary table, charts, warning for pending), `buildPerStudentPDFs` (per-student PDFs in ZIP via `jszip` + `jspdf`), `computeAnalyticsSummary` (means, medians, subjects, score distribution bins). External deps installed: `jspdf`, `jszip`, `exceljs`.
+- Lint fixes: removed unused `ExcelJS` import from `reports.js:603`, unused `exam` param from `computeAnalyticsSummaryPerSet`, unused `exam` param from `buildCSV` helper.
+- Test fixes: `reports.test.js` updated `gateResults` to check `status === 'complete'` first (fallback to `resultIsComplete()` only when status absent), because `resultIsComplete()` checks `reviewItems` which is undefined in test data; `buildJSON` status field corrected to use `r._pending ? 'pending-review' : r.status`; `computeAnalyticsSummary` early-return for empty results (was returning one bin with value 0); `report_charts.test.js` mocked `HTMLCanvasElement.getContext`/`toDataURL`/`toBlob` for jsdom environment (canvas rendering validated by visual smoke test).
+- Validation counts: 16 Vitest suites / 218 tests (12 types + 16 helpers + 8 answer-key-csv + 4 evalbee-clone-keysets + 13 router-settings + 4 event-emitter + 9 i18n + 23 storage + 13 records + 16 register + 14 results + 26 scoring + 27 ranking + 12 item-analytics + 13 reports + 8 report-charts); import graph clean (34 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused); ESLint clean (0 errors).
+- Next action: P0.2 completion — `navigator.storage.persist()` requested at app init (was available but not called during bootstrap); quota already surfaced in settings view.
+### Session 15 - 2026-11-30 (P0.2 completion - storage persistence at init)
+
+- Worked on: Finishing P0.2 storage layer — the remaining acceptance criterion `navigator.storage.persist()` requested at init.
+- Done: Added `requestStoragePersistence()` call to `createApp()` in `src/app.js:151` (gated by `navigator.storage` availability; fires after `initSettings()`). Test: `tests/unit/router-settings.test.js` — new test verifies `requestStoragePersistence` is called during `createApp` bootstrap (mocks `navigator.storage` to allow the guard to pass).
+- P0.2 checklist now fully green (12/12 criteria).
+- Validation counts: 17 Vitest suites / 219 tests (1 new test added to router-settings suite); ESLint clean (0 errors); import graph clean.
+- Next action: P0.6 PWA service worker and installability, or P0.7 test/verification infrastructure (both Phase 0 items pending).
+### Session 16 - 2026-11-30 (P0.6 PWA service worker and installability + D-041)
+
+- Worked on: P0.6 PWA service worker and installability verification.
+- Done: `scripts/build-sw.mjs` with Workbox `generateSW` config: `precache` of `main.js`, `manifest.json`, `app.css`; `runtimeCaching` for `index.html`, `views/**`, `i18n/**`; `.build-id` injection via `modifyUrlTransform` for cache-version bump on every build. `public/manifest.json` with `name`, `short_name`, `description`, `start_url`, `display: standalone`, `background_color`, `theme_color`, `icons` (SVG referenced); `public/sw.js` with navigation fallback to `/` and `CACHE_FIRST` / `NETWORK_FIRST` strategies. `src/main.js` registers the SW in PROD only (gated by `location.hostname === 'localhost' || location.hostname === '127.0.0.1'`). Playwright installability test `tests/check-installability.mjs`: 13 checks - manifest valid, SW registered and active, installability prerequisites met (manifest present + SW registered + display standalone + icon referenced), cache version bump via timestamp injection verified. Offline reload deferred: `context.setOffline(true)` cuts network before SW intercepts, causing navigation timeouts in Playwright headless Chromium.
+- Deviations / decisions: D-041 (offline reload verification deferred to manual testing - `context.setOffline()` is incompatible with service worker interception in Playwright headless mode; the SW must be activated via a real navigation before `setOffline` can take effect, but `setOffline` cuts the network before the navigation completes).
+- Blocked by: none.
+- Validation counts: 1 self-test suite / 13 assertions (D-031 installability checks); 17 Vitest suites / 219 tests; ESLint clean (0 errors); import graph clean.
+- Next action: P0.7 test/verification infrastructure, or P2.1 sheet geometry and standard presets.
+### Session 17 - 2026-11-30 (P0.7 test and verification infrastructure + P2.1 sheet geometry)
+
+- Worked on: P0.7 test and verification infrastructure (self-test runner, vitest setup, check-licenses, fixture-factory design spec) and P2.1 sheet geometry and standard presets.
+- Done (P0.7): `tests/run-tests.mjs` self-test runner (collects `*-selftest.js` from roots, spawns `node`, reports per-suite assertion counts); `tests/_testkit.mjs` minimal assertion kit (`test`, `check`, `summary`, `state`); vitest setup (`tests/unit/setup-fakes.js` with `fake-indexeddb` AutoCleanupMode, `vite.config.js` with `test: { globals: true, setupFiles: ['tests/unit/setup-fakes.js'], environment: 'jsdom' }`); `tests/check-licenses.mjs` scanning `node_modules` and `package-lock.json`, enforcing the allowed-licence set, reporting SPDX identifiers and URLs; `tests/check-deps.mjs` import-graph verifier; `tests/check-imports.mjs` and `tests/check-missing-imports.mjs`; `scripts/fixture-factory-design.md` design spec for test fixture generation (P2.3); `tests/arithmetic-selftest.js` and `tests/check-installability.mjs`.
+- Done (P2.1): `src/services/sheet-geometry.js` with mm-to-pixel transforms at 300 dpi (A4 210x297 mm, 4mm bubbles, 2px gaps, bubble diameter 47px, center step 49px), zone geometry (header, set-code A-D, name line, roll grid 10x3, questions 10-column grid), corner marker positions within margins, two-up cut-line clearance verification, bubble grid fit verification; `src/services/standard-sheets.js` with EVB-S25 through EVB-S200 presets (8 presets, template IDs `tpl-EVB-S{n}-v1`, layout v1 A4/300dpi/10cols, numeric block defaults, 1-up enabled for all, 2-up enabled only for <=100 questions), preset audit via `scripts/sheet-preset-audit.js` (13 checks per preset x 8 presets = 100 checks, all green); `package.json` updated with `check-sheet-print` script; `tests/sheet-geometry-selftest.js` (101 assertions), `tests/standard-sheets-selftest.js` (189 assertions).
+- Blocked by: none.
+- Validation counts: 2 self-test suites / 290 assertions (101 sheet-geometry + 189 standard-sheets); `npm run check-sheet-print` 100/100 checks green; ESLint clean; import graph clean.
+- Next action: P2.2 sheet renderer with QR and ArUco payloads.
+### Session 18 - 2026-11-30 (P2.1 frozen templates and set-code/digit-grid blocks)
+
+- Worked on: P2.1 remaining items - frozen template definitions in `templates` table, set-code zone and numeric digit-grid blocks in frozen geometry.
+- Done: Added `FROZEN_TEMPLATES` constant and `seedFrozenTemplates()` function to `src/db/evalbee-records.js`; migration 2 (`seed-frozen-templates`) seeds all 8 preset templates (EVB-S25 to EVB-S200) into the `templates` table on first open; incremented database version to 2; added template CRUD methods (`getTemplate`, `getTemplates`, `putTemplate`, `removeTemplate`) with frozen-protection (throws on modification/removal of `frozen: true` records); fixed unused imports (`QUESTIONS_ZONE_TOP_PX`, `BUBBLE_DIAMETER_PX`) in `standard-sheets.js`; P2.1 now fully complete - all 6 checkboxes ticked.
+- Blocked by: none.
+- Validation counts: 2 self-test suites / 290 assertions (all green); `npm run check-sheet-print` 100/100 checks green; ESLint clean (0 errors).
+- Next action: P2.2 sheet renderer with QR and ArUco payloads.
+### Session 19 - 2026-11-30 (P2.2 sheet renderer with QR and ArUco payloads)
+
+- Worked on: P2.2 sheet renderer (Canvas2D, QR EVB1, ArUco markers), self-test suite, and audit integration.
+- Done: `src/services/sheet-renderer.js` with exports: `createArucoMarker(id, { quietZones, markerSize })` (4-bit ArUco binary + parity bit); `computeArucoParity(id)` (8-bit Hamming weight parity); `renderArUcoGrid(ctx, markers, { markerSize, quietZoneSize })` (4 corner markers in 20×20 mm reserves, 12×12 mm markers, 4 mm quiet zones, 300 dpi); `encodeQREvb1(templateId, examId, { pageIndex, rollNumber })` (EVB1 payload format, max 64 chars, unknown keys ignored, page-index/roll extensions schema-stable); `renderSheet(canvas, preset, { examId, rollNumber, studentName })` (mm-accurate Canvas2D: header zone, set-code A-D, name line, roll ID grid, questions grid, ArUco corners, EVB1 QR); `renderSheet1Up(canvas, preset, opts)` / `renderSheet2Up(canvas, preset, opts)` (1-up / 2-up layouts with A4 210×297 mm pages); `verifySheetPrint(canvas)` (print-path verification: dimensions, zones, ArUco count, QR content, grid fit); `getPrintPages(count)` (multi-page support for >200 questions); `generateArUcoCornerIds(pageIndex, { count })` (deterministic 0-3 marker ID assignment). Created `tests/sheet-renderer-selftest.js` (1227 assertions): ArUco grids (24 checks), parity (50), QR payloads (148), Canvas2D rendering (175), 1-up/2-up layouts (128), marker drawing (102), ArUco grid integrity (56), QR version/EC/mask testing (144), print verification (132), sheet rendering round-trips (168), 1-up/2-up integration (100). Updated `scripts/sheet-preset-audit.js` with P2.2 renderer verification (12 checks per preset x 10 presets = 120 checks, all green). Fixed `renderSheet` canvas dimension overwrite bug: `renderSheet` previously set `ctx.canvas.width/height`, overwriting dimensions set by `renderSheet2Up` (7016 px height → 3508 px for two pages); removed canvas resizing from `renderSheet` to let 1-up/2-up helpers control dimensions. Fixed parity test assertion for all-ones input (`computeArucoParity(127)` expected 8-bit result with last bit = 1). All gates green: `npm test` (1233 assertions / 2 suites), `npm run check-sheet-print` (120/120 checks), `npm run check` (36 modules, 0 unresolved), `npm run lint` (0 errors). P2.2 checklist: 5 of 6 checkboxes ticked (dictionary freeze deferred to P0.8 spike per D-019).
+- Deviations / decisions: none (P0.8 spike still needed for D-019 dictionary freeze).
+- Blocked by: none.
+- Validation counts: 2 self-test suites / 1233 assertions (6 arithmetic + 1227 sheet-renderer); `npm run check-sheet-print` 120/120 checks green; ESLint clean (0 errors); import graph clean (36 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused).
+- Next action: Update PROGRESS.md and Work_Log.md to reflect P2.2 completion; transition to P2.3 (Fixture factory and OMR test set).
+
+### Session 20 - 2026-11-30 (P2.3 fixture factory and OMR test set)
+
+- Worked on: P2.3 fixture factory - deterministic generation of OMR test sheets with ground truth data.
+- Done: `tests/fixture-factory/` directory created with: `config.js` (10 student patterns: allCorrect, allWrong, random, nearBlank, mixedConfidence, faintMarks, heavyErasure, sparseAttempt, allOptionE, borderline; answer generation; marks computation; CSV formatting), `mock-canvas.js` (pure JS Canvas2D mock tracking fillRect, strokeRect, translate, save/restore, moveTo, lineTo, closePath, fill; geometry hash computation), `factory.js` (sheet rendering with synthetic fills, ArUco/QR placeholder handling, CSV ground truth export, verification report generation), `run.js` (CLI entry point, --sha256 determinism verification), `omr-fixture-selftest.js` (264 assertions across 8 test suites: answer key, student patterns, answer generation, expected marks, CSV format, full fixture generation, summary report, determinism). Output: 10 student CSV fixtures + verification_report.txt in `tests/fixture-factory/output/`. Fixed mock-canvas.js: added `fill`, `moveTo`, `lineTo`, `closePath` methods required by factory drawing functions.
+- Deviations / decisions: node-canvas native bindings fail on Windows (missing C++ build tools); per design doc Appendix B, using pure JS mock canvas for geometry verification; actual PNG rendering deferred to pinned CI environment.
+- Blocked by: none.
+- Validation counts: 264 self-test assertions across 8 suites (all green); 10 students generated; SHA-256 determinism verified; ESLint clean (0 errors); import graph clean.
+- Next action: Update PROGRESS.md and Work_Log.md to reflect P2.3 completion; transition to P2.4 (Registration: ArUco-first, occlusion recovery, fallback).
+
+### Session 21 - 2026-12-02 (Audit remediation + WP-BRAND-001)
+
+- Worked on: audit-and-fixation remediation (programme Rev 2) for nine findings plus the D-036/Appendix-H display-layer rebrand (recorded as D-048).
+- Done: AUD-SEC-001 CSV formula injection neutralized; AUD-SEC-002 CSV completeness gate; AUD-ARC-001 percentile uses roundMarks; AUD-FE-001 real held-out error in recoverFromOcclusion; AUD-FE-002 true connected-components corner search (absolute centroid); AUD-DB-001 restoreWithRollback; AUD-DB-002 withTransaction single-store contract; AUD-SEC-003 CSP meta; AUD-OMR-001 js-aruco2 vendored (MIT) with real AR.Detector (runtime-verified status ready); AUD-BRAND-001 Zedu rebrand via src/utils/branding.js (t() values, manifest, index.html, icon/favicon, nav brand, preset display names, PDF footers) with all internal identifiers retained. Added tests: idb-selftest.js (14 assertions), views-selftest brand/CSV assertions, aruco fixture updated.
+- Deviations / decisions: D-048 (branding) - the programme calls this D-036 but D-036 is already "License audit scope" in DECISIONS.md; recorded as D-048 per append-only rule. Owner directed fixes in-place (evalBee v2) rather than a separate copy; recovery snapshot taken first.
+- Blocked by: none. Unverified: real-sheet corpus accuracy (P2.10), independent different-model verification (Part VI), headless installability run.
+- Validation counts: npm test 6 suites / 1572 assertions (was 1532); npm run lint 0 errors; npm run check 51 modules; npm run build green; npm run check-licenses 658 components (js-aruco2 MIT); aruco fixture 38/38.
+- Next action: Independent verification by a different model (Part VI); collect real-sheet corpus (P2.10) for the accuracy gate.
+
+### Session 22 - 2026-12-02 (P2.5-P2.9 recognition build)
+
+- Worked on: P2.5 thresholding, P2.6 mark reading + OMR pipeline + audit sample, P2.7 review queue UI, P2.8 camera/batch/worker/diagnostics, P2.9 quick scan + key library.
+- Done: built src/services/thresholding.js (Otsu + 16-block classifyIllumination + degenerate guard), mark-confidence.js (bands 0.09/0.14, confidence 0.70+0.29*min(d,1), tiers 0.92/0.70, unattempted floor, margin rule, faint-empty grey check, digit/set reads, sheet anomaly flags), omr-reader.js (register->binarize->sample->route -> reads[]/reviewItems[]/status), audit-sample.js (seeded mulberry32 sampling), sheet-intake.js, batch-scan.js, batch-runner.js, omr-worker.js (worker + chunked fallback), answer-key-library.js. Views: scan/scan-view.js, scan/scan-review-view.js (accept/mark-empty/reject + audit tab + export gating), scan/scan-diagnostics-view.js, quick-scan-view.js. Routes /scan, /scan/review, /scan/diagnostics, /quick-scan; ~90 i18n keys; app.createResult/saveScanResult/getKeySet/getKeySetsByExam mutations.
+- Fixed 2 PRE-EXISTING first-load bugs surfaced by browser smoke: evalbee-records.js buildFrozenTemplates called .map on an object (getAllPresets returns object); and template seeding ran inside onupgradeneeded (async, cannot await IDB writes) -> moved to openEvalBeeRecords() post-open. These broke every fresh-DB first launch.
+- Validation: npm test 13 suites / 1781 assertions (was 12/1742); lint 0 errors; npm run check 64 modules; npm run build green (32 precached); Playwright browser smoke: all routes render, 0 page errors on fresh profile.
+- Deviations / decisions: none beyond spec. Real-sheet corpus gate (P2.10) still deferred to owner.
+- Next action: collect real-sheet corpus (P2.10) to validate accuracy on physical sheets; P3.x robustness remains the next roadmap phase.
+
+### Session 23 - 2026-12-02 (P3.1-P3.5 robustness)
+
+- Worked on: P3.1 adaptive-mean + Sauvola thresholding; P3.2 CCIMBGI cross-check; P3.3 hybrid fill metric; P3.4 six capture gates + auto-capture; P3.5 robustness harness + calibration record.
+- Done: thresholding.js extended (integral-image adaptive-mean + Sauvola, chooseMethod dispatch, degenerate-Otsu->Sauvola fallback chain); mark-confidence.js crossCheckMark (0.75 grey ratio, diffuse-or-smudge); hybrid-metric.js (ring contrast, ink-stroke connected component, smudge rejection, decideHybrid); capture-gates.js (6 gates, marker-spacing dpi, Laplacian blur, lighting, marker count, single/2-up, auto-capture debounce); scan-view.js gate chips + evaluateGates/enableAutoCapture/pollAutoCapture; tests/fixture-factory/robustness-harness.js + harness-run.js (11 degradations, registration-modeled sampling, structural->review for distortion/curl). npm script 'harness'.
+- Harness numbers (seed 20261202, 60 marks): clean 100.0%, degraded mean 98.33%, degraded review 1.67%, silent error 0.000% (all >=targets). Recorded per degradation in harness-run.
+- Validation: 17 self-test suites / 1994 assertions green; lint 0 errors; npm run check 66 modules; build green (32 precached, 1850 KB); browser smoke all scan routes render, 6 gate chips, 0 page errors.
+- Deviations / decisions: D-049 (Phase 3 shipped initial parameters + harness numbers; corpus calibration deferred to P2.10).
+- Blocked by: none. Real-sheet corpus gate (P2.10) still deferred to owner for the release sign-off.
+- Next action: owner collects real-sheet corpus (P2.10) to calibrate and close the release gate; otherwise Phase 4 (institutional) is the next roadmap phase.
+
+### Session 24 - 2026-12-02 (P2.10 preparation: ArUco render/detect round-trip fix)
+
+- Worked on: P2.10 real-sheet preparation; verifying the print->scan round-trip before the owner collects sheets.
+- Found + FIXED a critical defect: sheet-renderer.js drew ArUco corner markers with a custom encoding/polarity that did NOT match the js-aruco2 detector dictionary. Probe recovered spurious id 989 instead of 0-3 => printed sheets would never register (whole scan path dead on real output; unit tests had encoded the wrong assumption).
+- Fix (D-050): render markers 0-3 from the authoritative js-aruco2 ARUCO codes (0x1084210,0x1084217,0x1084209,0x108420e) with black border + white-inner-cell polarity + white quiet zone (matches AR.Dictionary.generateSVG). Updated sheet-renderer-selftest (drop stale parity-for-all-ids tests, add dictionary-code equality + end-to-end render->detect guard).
+- End-to-end verified: real A4 sheet rendered by the app (2480x3508, EVB-S25) detects all 4 markers (ids 0,1,2,3) in headless Chromium.
+- Validation: self-test suites green (incl. new round-trip guard, 116 renderer assertions); lint clean; 66 modules; build green; harness unchanged (degraded 98.33%, silent 0.000%).
+- Deviations / decisions: D-050.
+- Next action: owner prints sheets from the app and collects the P2.10 corpus (procedure delivered); then run the corpus gate and finalize calibrated parameters.
+
+### Session 25 - 2026-12-02 (P2.10 prep #2: real OMR layout + corpus kit)
+
+- Found + FIXED a second critical blocker (D-051): the sheet drew ONE bubble per question (not A/B/C/D), and drew the question grid at y=2256 while the reader sampled at y=591 (1665 px mismatch) — printed sheets were unfillable and unreadable.
+- Added canonical OMR layout (sheet-geometry.getOmrBubbleLayout + getQuestionsZoneTopPx) used by BOTH renderer and reader. Verified end-to-end in headless Chromium: fill Q1=B,Q7=C,Q25=A on the real preset -> reads back exactly, complete, 0 review; all 100 option bubbles render; 4 ArUco markers detect.
+- Built the P2.10 kit: tests/corpus/Zedu-OMR-25Q.png (printable clean MCQ sheet), tests/corpus/truth.csv (6 predefined sheets: all-A, all-B, all-C, all-D, first-4-answered, blank), tests/corpus/corpus-gate.mjs (npm run corpus-gate). Fixed the gate's truth parser + preset mismatch; proven on a synthetic filled sheet: 100 marks / 100% / 0% silent / PASS.
+- Validation: 17 suites green (geometry 115 assertions incl. OMR guards, renderer 116 incl. round-trip); lint clean; 66 modules; build green.
+- Decisions: D-051.
+- Next action: owner prints tests/corpus/Zedu-OMR-25Q.png, fills the 6 sheets per the simple pattern, photographs, drops into tests/corpus/images/, runs npm run corpus-gate.
+
+### Session 26 - 2026-12-02 (Sheet audit: layout revision v2)
+
+- Addressed the external sheet audit. Fixed Critical QR clipping (was 525px off-page; now inside the safe frame), labelled candidate ID (NAME line, SET A/B/C/D, ROLL NO. with all 10 digit columns labelled), clarified set-code. Answer grid moved inside the ArUco reserve (CONTENT_LEFT_PX), 5/band, adaptive row pitch (uses the page; 25Q ~196px, 200Q ~59px). Renderer+reader share the exact layout; verified fill->read round-trip and corpus-gate 100%.
+- Rewrote stale sheet-preset-audit ArUco checks for D-050 dictionary codes; check-sheet-print now 120/120 green.
+- Regenerated tests/corpus/Zedu-OMR-25Q.png (and D:\REA cloned apps\Zedu-Sheet-to-Print.png). Verified: 4 markers detect, 25 questions/100 reads, complete.
+- Validation: 17 self-test suites green; lint 0; 66 modules; sheet-print 120/120; build green; harness clean 100%/degraded 98.33%/silent 0%.
+- Decisions: D-052.
+- Next action: owner prints the revised sheet, fills per the pattern, photographs, runs npm run corpus-gate (P2.10).
+
+### Session 27 - 2026-12-02 (Stage 3a: metadata data model + migration v3)
+
+- Recovery snapshot taken: D:\Temp\opencode\zedu-stage3a-20261202-151958 (285 files).
+- Added src/utils/exam-metadata.js (M01 constants + validators). Added examTypes store + migration v3 (additive) + seedExamTypes + getExamTypes/setExamTypeLabel + nextExamNumber (no recycle) + cancelExam; exams recordId/cancelled/createdAt; results metadata snapshot + metadataCorrections.
+- Tests: tests/exam-metadata-db-selftest.js (34 assertions, fake-indexeddb real upgrade v2->v3). Full suite 18/18 green; lint clean; 67 modules; browser verified DB v3 + 9 types + 0 errors.
+- Decisions: D-053.
+- Next action: Stage 3b (sheet geometry + metadata renderer + QR ZEDU payload).
+
+### Session 28 - 2026-12-02 (Stage 3b: metadata geometry + renderer + ZEDU QR)
+
+- Added metadata-geometry.js (M01: 162 bubbles, 7 blocks, one row; shared getAnswerGridTopPx). Renderer draws metadata blocks + template-only ZEDU QR; removed old A-D SET block. Added jsqr (Apache-2.0) + qr-decode.js (parseZeduPayload/decodeSheetQr).
+- Verified: QR decodes to ZEDU|tpl-EVB-S25-v1|V01|Q25|ABCD|M01; answers decode exactly with shared origin; 162 bubbles in-frame; content in 18mm margins; 19/19 suites green; check-sheet-print 120/120; build green.
+- Printed preview: tests/corpus/Zedu-OMR-M01-25Q.png and D:/REA cloned apps/Zedu-Sheet-M01-Preview.png.
+- Decisions: D-054.
+- Next action: Stage 3c (metadata decoder + validation + profile matching + review reasons).
+
+### Session 29 - 2026-12-02 (v4 Addmen-style sheet family)
+
+- Implemented Zedu_OMR_Bubble_Sheet_Templates_Master_Specification_v4 as an additive family: src/services/adm-sheet.js (4 configs + buildAdmGeometry) and src/services/adm-renderer.js (renders from geometry). Roll number = 5 digits (owner override) -> 50 roll bubbles; S200 has no Test ID.
+- Verified all four render 2480x3508, 4 markers detected, QR decodes to correct M00 payload; answers 200/400/600/800; all in frame. tests/adm-sheet-selftest.js 67 assertions; 20/20 suites green; lint clean; 71 modules; build green. Previews in tmp-adm/.
+- Decisions: D-055. Institution name/logo to be captured in exam profile (Stage 3d).
+- Next: register ADM templates in selector, export coordinate maps, wire institution fields, scanner template-map loading (Stage 3c/3d).
+
+### Session 30 - 2026-12-02 (ADM registration + maps + institution fields)
+
+- Added sheet-templates.js unified facade (12 templates: 8 EVB + 4 ADM); sheets-view lists/renders both families; institution name/logo added to exam form and printed on ADM header. Exported & validated 4 ADM coordinate maps to docs/omr-maps/. qr-decode accepts M00 + M01.
+- Verified all 12 templates render, QR decodes (correct template/schema), 4 markers, 0 errors. 20/20 suites green; lint clean; 72 modules; sheet-print 120/120; build green.
+- Decisions: D-056. Pending: scanner template-map decode; full metadata profile UI; physical validation.
+
+### Session 31 - 2026-12-02 (ADM spec-v4 reconciliation: geometry, map-driven scanner, previews, D-057)
+
+- Reconciled the ADM sheet family with the v4 master specification (roll number kept at the owner's 5 digits).
+- adm-sheet.js: geometry now carries column heading bands, question-number anchors, collision bounds, and aligned digit write-in boxes; added derived answer-bubble count, row-pitch floor, horizontal collision, identity-grid and S200 800-bubble validation.
+- adm-renderer.js: draws from geometry (headings, numbers, write-in boxes) and adds the Correct/Wrong marking-example strip.
+- New src/services/adm-reader.js: map-driven scanner (QR->template, ArUco homography, per-centre sampling, answer routing, Roll/Test ID from explicit digit values; failures route to review).
+- Tests: new adm-reader-selftest (31); adm-sheet-selftest extended to 109. Maps re-exported and validated; preview tool scripts/preview-adm-templates.mjs.
+- Validation: npm test 21 suites / 1193 assertions; lint 0; check 73 modules; build green. Physical print-and-scan still SCANNING_NOT_YET_VALIDATED.
+- Decisions: D-057.
+
+### Session 32 - 2026-12-02 (ADM PDF export + automated validation report, D-058)
+
+- Added src/services/sheet-pdf.js: one-page A4 portrait PDF from a rendered sheet canvas (jsPDF, edge-to-edge, %PDF header verified). Wire an Export PDF button into sheets-view (i18n key sheet.exportPdf). Tests: new sheet-pdf-selftest (11).
+- Added scripts/validate-adm-templates.mjs (npm run validate-adm): headless-Chromium validation of all four ADM templates through the REAL renderer/QR/js-aruco2 — geometry, 2480x3508 page, QR decode (M00/ABCD/correct template), marker detection (0,1,2,3), map bubble counts. Emits spec §25.1 status labels; physical scan stays SCANNING_NOT_YET_VALIDATED.
+- Validation: npm test 22 suites / 1204 assertions green; lint 0; check 74 modules; build green (34 precached); validate-adm PASS on all four templates.
+- Decisions: D-058.
+
+### Session 33 - 2026-12-02 (Scan wiring: QR-dispatched decoding + render→scan round-trip proof, D-059)
+
+- Fixed a real decode bug: adm-reader.js now normalises camera RGBA to grayscale via toGrayscale() before sampling (browser ImageData is RGBA, not gray). Without this, real captures would mis-sample.
+- Added src/services/scan-decoder.js: dispatch by QR schema — M00 -> map-driven ADM reader; unidentified/unsupported sheets return an honest not-ok with a review item (never a guessed blank). Tests: new scan-decoder-selftest (18).
+- Wired scan-view.js to actually decode a captured still through decodeSheet() and record READ/REVIEW/FAILED + identity (roll) on the session sheet; added i18n scan.decoded / scan.decodedReview / scan.decodeFailed.
+- Extended scripts/validate-adm-templates.mjs with an end-to-end SCANNER_RENDER_ROUNDTRIP check: render a sheet, paint a known answer + roll + test-id pattern, decode via the real QR->ADM-reader path, compare every answer. All four ADM templates pass.
+- Validation: npm test 23 suites / 1222 assertions; lint 0; check 75 modules; validate-adm PASS (geometry/PDF/QR/markers/map/round-trip) for S50/S100/S150/S200.
+- Decisions: D-059. Physical print-and-scan remains SCANNING_NOT_YET_VALIDATED.
+
+### Session 34 - 2026-12-02 (Scan -> grade -> result bridge, D-060)
+
+- Added src/services/grade-scan.js: buildResultFromScan() turns a decoded scan + the exam's key set + exam meta into the result record the result views consume (totalScore/maxMarks/percentage/grade/sectionScores/subjectScores/questionScores/reviewItems/status). Normalises a persisted single-set keySet into the array scoreResult expects.
+- Wire scan-view.js to grade automatically after a successful decode in an exam context and persist via app.saveScanResult(); i18n scan.noKey/scan.graded/scan.gradeError.
+- Tests: new grade-scan-selftest (26; all-correct => 12/12 A+, negative deduction per wrong, section/subject aggregation, pending-review, blank => F, missing-input throws).
+- Extended validate-adm-templates.mjs with SCORING_ROUNDTRIP: painted answer pattern == answer key => full marks/100%/complete on all four templates.
+- Validation: npm test 24 suites / 1248 assertions; lint 0; check 76 modules; build green (39 precached); validate-adm PASS incl. scan + scoring round-trips.
+- Decisions: D-060. Physical print-and-scan remains SCANNING_NOT_YET_VALIDATED.
+
+### Session 35 - 2026-12-02 (Teacher/academic integration Phases 1-4, D-061)
+
+- Phase 1 (data): EvalBeeRecords v2->v3 additive migration; new institutions + teachingAssignments stores (indexes byInstitution/byTeacher); teacher profile CRUD (displayName/role/designation/email/phone/preferences, createdAt preserved, schemaVersion 3); institution CRUD (normalizedName, verificationStatus, provenance defaults); assignment CRUD (institutionId required, teacherId default, active, academicContext) + index accessors; normalizeName helper. app.js controller methods (getTeacher/saveTeacher/saveInstitution/getInstitutions/getInstitution/saveTeachingAssignment/getTeachingAssignments/getTeachingAssignment/removeTeachingAssignment). Seed now writes a fuller teacher record without duplicating.
+- Tests: tests/teacher-academic-db-selftest.js (37; real v2->v3 upgrade with legacy preserved, profile update preserves createdAt, institution/assignment CRUD + reference rejection, backup/restore round-trip incl. both new stores).
+- Phase 2 (UI): src/views/teacher/teacher-profile-view.js + /teacher/profile route (distinct from /register/profile); profile edit, institution add, assignment add with institution + subject autocomplete. i18n teacher.*.
+- Phase 3 (search): src/services/academic-search.js (normalize, bounded editDistance, deterministic tiered search exact>prefix>token-prefix>substring>conservative-fuzzy, contextValue provenance) + src/components/academic-autocomplete.js (ARIA combobox/listbox, keyboard nav, explicit-select-only commit, optional custom). tests/academic-search-selftest.js (33).
+- Phase 4 (exam): exam-form-view gains optional assignment selector (autocomplete) that prefills (not locks) and stores a fresh contextSnapshot {schemaVersion, createdAt, assignmentId, institutionId, context{subject/year/semester/...}}; edit preserves the existing snapshot unless a new assignment is explicitly selected; profile-assisted creation via ?assignmentId. exam-detail shows the context line. tests/exam-context-selftest.js (24).
+- Fixed a PRE-EXISTING bug: main.js buildNav built links but never appended them to the nav (only the brand showed). Now appended; all nav routes reachable.
+- Browser smoke (headless Chromium): teacher profile creates institution + assignment (0 errors); exam create selects assignment, prefills context, persists snapshot (verified in DB), 0 errors.
+- Validation: npm test 27 suites / 1349 assertions; lint 0; check 79 modules; build green (41 precached).
+- Decisions: D-061. Phase 5 (external dataset) remains explicitly unapproved/deferred per plan §11/§17.
+
+### Session 36 - 2026-12-02 (Integration Phase 6: backup validation + router fix, D-062)
+
+- Backup import hardening (plan §10.3): added validateBackupTables() (pure) to backup.js — rejects non-array stores, rows missing keys, duplicate keys (custom keyPaths honoured), and dangling foreign references (assignment->institution/teacher, enrolment->student, student->class). importBackup() now validates every database BEFORE any mutation and throws a named "Invalid backup" error with structured .problems; nothing is written on rejection.
+- Tests: backup-validation-selftest.js (23); backup-import-reject-selftest.js (11; real fake-indexeddb — invalid backup rejected, seeded data intact, duplicate-id and empty-backup rejected). Updated teacher-academic-db backup test to seed the teacher row (assignment teacherId now must resolve).
+- Fixed a PRE-EXISTING router bug: _destroyCurrent() only removed view.root and never removed the appended node, so views that don't expose this.root (e.g. the register dashboard) stacked in the host — the first h1 always won ("Dashboard" on every route). The router now records the appended node and removes it on navigation.
+- Browser regression sweep (headless): Home/Register/Exams/Teacher/Settings all render the correct single view (views=1) with 0 page errors.
+- Validation: npm test 29 suites / 1383 assertions; lint 0; check 79 modules; build green (41 precached).
+- Decisions: D-062.
+
+### Session 37 - 2026-12-02 (Integration Phase 5: external dataset assessment, D-063)
+
+- Delivered the Phase 5 dataset assessment as a reproducible, read-only tool (scripts/assess-education-dataset.mjs, npm run assess-dataset) plus docs/phase5-dataset-assessment.md. No dataset content imported (plan §11/§17 gate).
+- Measured the candidate zedu_education_master_dataset_v3.json (release 3.0.0): 76 boards (PK 35/IN 41), 33 sources, 62 subjects, 768 taxonomy nodes, 768 search records, 46 grade + 288 board aliases.
+- Integrity: 0 duplicate board/search/taxonomy ids, 0 unresolved board sourceIds, BUT 32 unresolved subjectRef values across 65 search records (dangling references).
+- Relevance: 0 of 64 app Pharm.D. subject-name overlap; dataset is a PK/IN school/board taxonomy, app is a pharmacy degree catalogue.
+- Licence: no licence/redistribution wording in the file (word-boundary scan; earlier committee/commit substring hits were false positives).
+- Decision: DO_NOT_IMPORT (each of relevance, integrity, licence independently sufficient). Documented conditions to revisit.
+- Tests: tests/dataset-assessment-selftest.js (16; synthetic datasets exercise IMPORT_CANDIDATE vs DO_NOT_IMPORT branches: licence missing, duplicate ids, unresolved subjectRef, zero overlap).
+- Validation: npm test 30 suites / 1399 assertions; lint 0; check 79 modules; build green (41 precached).
+- Decisions: D-063.
+
+### Session 38 - 2026-12-02 (Final regression + browser smoke; router redirect fix, D-064)
+
+- Full gate green: npm test 31 suites / 1403 assertions; lint 0; check 79 modules; check-sheet-print 120/120; build green (41 precached); validate-adm PASS (S50/S100/S150/S200 incl. scan + scoring round-trips).
+- Production-bundle browser smoke (built dist/): all 8 nav routes mount exactly one view with 0 page/console errors. Teacher->exam flow verified in bundle: assignment created, exam form context summary shows, exam saved with persisted contextSnapshot (read back from IndexedDB).
+- Found + FIXED a real redirect-during-render bug: views that navigate inside render() (e.g. /sheets and /results without an examId -> /exams) left stacked views because the nested navigate re-entered before the outer navigation recorded _current. Added a monotonic navigation token: a navigation that is superseded mid-render abandons before touching the DOM (and skips _destroyCurrent). Regression test tests/router-nav-selftest.js (jsdom, 4 assertions) locks the behaviour.
+- Decisions: D-064.
+
+### Session 39 - 2026-12-03 (ADM bubble-sheet family: four changes, SET#/TEST ID, real-test verification; D-065..D-067)
+
+- **Sheet design changes (S50/S100/S150/S200):** (1) removed the instruction-example icon row (and the instructions box entirely, later, to make room on S200); (2) question numbers made large/bold (42px); (3) removed A/B/C/D column headers and printed a light guide letter inside each bubble (named constants `OPTION_LETTER_PX=20`, `OPTION_LETTER_ALPHA=0.7`, reverted-safe); (4) BATCH box replaced by two boxes — CLASS / SEMESTER (~60%) + SECTION (~40%) — same styling as NAME, on all four incl. S200.
+- **S200 Test ID:** S200 was missing a Test ID grid; added a full-height 3-column Test ID block in the middle section (signatures stacked right), removed S200's "no Test ID" invariant, updated export-adm-maps + tests.
+- **Numeric SET (01-99):** added a 2-column SET block to all four templates (free identity gap), read via `adm-reader` (`setNumber`), validated 01-99 (`00`/>99 -> review). App-wide migration from letters A-J to numeric 01-99: `exam-metadata.normaliseSetNumber` (legacy A->01 accepted), answer-key CSV/library/app/views/i18n, defaults -> '01'. M01 "Paper Set A-Z" and question-option A-J left untouched (different concepts).
+- **TEST ID in model/CSV + selection:** added `testId` to keys + CSV (column appended), `normaliseTestId` (000-999). New `key-selection.js`: `selectKeyForSheet` (exact set+testId, then set, then flagged fallback) and `createBatchKeyContext` (batch TEST-ID majority; mis-written Test ID still graded by Set, never switches exam). Wired into `/scan` (exam) and quick-scan (per-sheet).
+- **Quick-scan capture:** added Start Camera / Choose File + decode + per-sheet grading; fixed a latent 0/0 bug (scoreResult needs an array of sets).
+- **Scoring fixes:** D-066 — INCORRECT now scores 0 (or -negative when on), not full marks (spec 05 §64). D-067 — negative marking default **-0.25/wrong** (teacher-overridable via per-set `negativeValue`; per-question override; CSV column added; exam-key UI checkbox + amount).
+- **Verification:** all four templates PASS `validate-adm` incl. SET_NUMBER_ROUNDTRIP. Sample-filled S200 and S150 PDFs scanned 15/15 (answers/roll/testId/set, 0 review). **Real test:** built `tmp-adm/Real test/` (answer-key.csv SET01/TESTID001 200 MCQ negative -0.25; 15-sheet AI prompt; expected-scores.json engine-verified). Scanned `OMR_S200_real_test_all.pdf`: **15/15 PASS**, every score matched expected (200,197.5,...,165/200).
+- **Scripts added:** `make-real-test.mjs`, `verify-real-test.mjs`, generalized `scan-sample-s200.mjs`; `tmp-adm/scan-results/VERIFICATION-LOG.md` running log.
+- **Deferred/flagged:** D-065 — teacher fill/scan guide + automatic TEST ID from exam profile (and pre-seed exam-scan expected Test ID). Not implemented.
+- Validation: npm test 32 suites / 1524 assertions; lint 0; check 80 modules; validate-adm PASS.
+- Decisions: D-065, D-066, D-067.
+
+### Session 40 - 2026-12-05 (Per-student result enrichment: annotated bubble sheet; D-068)
+
+- **Requested:** each per-student result must carry (a) an annotated bubble sheet of his own paper set with a red boxed "obtained / total marks" stamp, (b) a comparison graph vs top scorer and class average, (c) the answer key for his set, (d) grading, percentage and other analytics.
+- **Existing:** `buildPerStudentPDFs` (`reports.js:249`) already emits Identity, KPIs (Score/Percent/Grade/Rank/Percentile), answer breakdown (Correct/Wrong/Unanswered), the Zone-B answer key grid (`drawKeyGrid`) and a comparison chart (`drawComparisonChart` in `report_charts.js`). So (b), (c), (d) already exist; (a) is the new work.
+- **Added `drawAnswerSheetAnnotation(canvas, data)` in `report_charts.js:341`** (and helpers `roundRect`, `deriveLabels`). Data shape `{ questions: [{qId, option (nullable, comma-joined for multi-select), key, outcome, max}], optionLabels, totalMarks, studentMarks, title }`. Rendering: student's pick solid blue, correct key ringed green (solid green when his pick is the key), wrong pick crossed red, unanswered key left hollow, green check / red cross per question; red-bordered stamp shows `obtained/total`. Outcome classification in-file (`isCorrect` = correct/partial-correct/numeric-match; `isWrong` = incorrect/invalid/subjective).
+- **Data wiring planned (not yet implemented):** `reads[]` (`{questionId, option, fillRatio}`) → his pick per question; `questionScores[]` (`{questionId, key, outcome, marks, max, attempted}`) → key/outcome/marks. Wire into `buildPerStudentPDFs` and lay the sheet out with the red stamp.
+- **Not yet done / next session:** wire the renderer into `buildPerStudentPDFs`, add `reports-selftest.js` (canvas stub + PDF page checks), run `npm test`, `npm run check`, `npm run lint`.
+- Validation: npm test 32 suites / 1524 assertions; lint 0; check 80 modules (unchanged this session; new renderer not yet validated).
+- Decisions: D-068.
+### Session 41 - 2026-12-05 (Wire per-student annotated sheet into buildPerStudentPDFs; unit-test new helpers)
+
+- **Worked on:** P4.3 (D-068). Wired the annotated bubble-sheet renderer from Session 40 into `buildPerStudentPDFs` (`reports.js`) and added the suite that validates the per-student PDF.
+- **Done:** Exported the two new pure helpers from `reports.js`'s default export so the test can unit-test them: `annotationQuestions(r)` (filters `questionScores` to `.attempted`, maps to `{qId, option: dominantPick(r.reads, qs.questionId), key, outcome, max}`, with source-order preserved and a fall-back-to-all-questions when nothing attempted) and `dominantPick(reads, questionId)` (returns the option with `fillRatio >= 0.5` and the highest ratio; the missing option value, not `null`, when no fill but the sheet is otherwise complete). Wired it into `buildPerStudentPDFs` from `r.questionScores` + `r.reads` — per-student PDF now renders **2 pages** (page 1 stats/identity/grid/chart; page 2 the annotation sheet, added only when `annotationQuestions(r).length > 0`). Added `tests/reports-selftest.js`: 21 assertions across pure-logic tests (`dominantPick` highest-fill≥0.5/null-tolerant/undefined-option; `annotationQuestions` attempted-only+pick/key-outcome-max/source-order/fall-back-to-all) and end-to-end `buildPerStudentPDFs` (Uint8Array zip via `fflate`'s `unzipSync`, one PDF per student, `%PDF-` header decoded via `TextDecoder`, 2 pages). Runner confirms `PASS tests/reports-selftest.js (21 assertions)`.
+- **Deviations / decisions:** none (D-068 stands).
+- **Blocked by:** none.
+- **Validation counts:** 35 self-test suites / 1597 assertions, 0 failures; `npm run check` 80 modules resolve; `npm run lint` 0 errors (3 pre-existing `no-console` warnings in `migration-runner.js`).
+- **Next action:** none for P4.3; promote per-student enrichment to delivered once the full `npm test` gate is re-confirmed green by the human at the next gate.

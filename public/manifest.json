@@ -1,0 +1,23 @@
+{
+  "name": "Zedu — OMR Examination Grading",
+  "short_name": "Zedu",
+  "description": "Local-first OMR examination grading for teachers and institutions. No server, no account, no cloud.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2b6cb0",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

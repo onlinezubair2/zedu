@@ -1,0 +1,168 @@
+# EvalBee Clone - Greenfield Build Programme (Execution Package)
+
+A self-tracking, markdown-native execution package for building **EvalBee Clone from scratch**: a local-first, browser-based OMR exam evaluation app (register students -> create exams -> print OMR sheets -> scan with camera or PDF -> auto-grade -> reports and rankings - no server, no account, no cloud).
+
+- 6 phases (0 Foundation - 5 Reach and ML), **40 work items**, 16 working sprints plus 2 buffer sprints (S11B before the v1.0 gate, S17 after v1.2); 1 sprint = 1-2 weeks of solo development, with four two-week sprints (S2, S6, S10, S11)
+- Every work item is a self-contained spec: objective, exact parameters, target files, acceptance criteria
+- Full predecessor parity (10 question types, multi-set keys, negative marking, partial credit, ranking, analysis, exports, student register, batch + quick scan) **plus** the improved recognition architecture designed in from day one (confidence layer with review queue, ArUco fiducials, input-aware thresholding, capture gates)
+- First release: **v1.0 at the robustness gate** (end of Sprint 11B, after the real-sheet corpus gate); institutional (v1.1) and reach/ML (v1.2) follow as minors
+- `PROGRESS.md` is the single source of truth for project state - updated at the end of every work session
+
+---
+
+## 1. New session? Bootstrap in 3 steps
+
+1. **Read this file** (ground rules and definition of done - short, read it every session).
+2. **Read `PROGRESS.md`** - the Status Snapshot at the top states exactly where the build stands and the next action.
+3. **Open only the spec file named for the current work item** (see the Work Item Board in PROGRESS.md). Do not read the whole `plan/` folder; each work item is self-contained.
+
+Then: implement, run the validation commands, and update `PROGRESS.md` before ending the session (rules in the Update Protocol there).
+
+Copy-paste prompt for a brand-new chat:
+
+```text
+You are the implementation AI for the EvalBee Clone greenfield build.
+1. Read README.md fully.
+2. Read PROGRESS.md - the Status Snapshot and the Update Protocol.
+3. Continue the build from "Next action".
+Work one work item at a time. Follow every ground rule in README.md.
+Before ending the session, update PROGRESS.md (board, checklist, snapshot,
+session log) and record any new architectural decision in DECISIONS.md.
+```
+
+## 2. What is being built and how
+
+EvalBee Clone is built fresh in this programme, but not blind: it reproduces the complete feature inventory of the predecessor application (documented in the source Project Context) and incorporates every target of the predecessor's improvement plan as day-one architecture instead of retrofit. Two source insights drive the design:
+
+1. **Classical first, ML last:** a well-engineered classical OMR pipeline reaches 99.95 percent per-mark accuracy on 564,040 marks - so accuracy is won with fiducials, thresholding, dual cross-checks, and confidence routing; machine learning appears only in the final phase, as a 3 MB classifier on review-queue crops only.
+2. **Never silently resolve an ambiguous mark:** every ambiguous read (erasure residue, partial fills, double marks) is routed to a human review queue; exports are gated on review completion.
+
+Tech stack (fixed): vanilla ES modules + Vite, Vitest (jsdom), two IndexedDB databases with a real migration runner, pure Canvas2D recognition, Workbox-generated service worker. Details and module map: `plan/03-architecture-blueprint.md`.
+
+## 3. Repository map
+
+```text
+evalbee-build-plan/
+├── README.md                                  ← you are here (bootstrap + ground rules)
+├── PROGRESS.md                                ← PROJECT STATE: snapshot, board, checklists, session log
+├── DECISIONS.md                               ← decision log (pre-seeded ADRs + template)
+└── plan/                                      ← the programme, one file per chapter
+    ├── 01-programme-overview.md               ← goals, strategy, release plan, programme shape
+    ├── 02-product-definition.md               ← feature inventory, pipeline map, benchmark anchors
+    ├── 03-architecture-blueprint.md           ← stack, module map, data model, conventions
+    ├── 04-phase-0-foundation.md               ← specs P0.1-P0.8 (Sprints 1-2; spike P0.8 in S1)
+    ├── 05-phase-1-core-grading.md             ← specs P1.1-P1.6 (Sprints 3-5)
+    ├── 06-phase-2-sheet-recognition.md        ← specs P2.1-P2.10 (Sprints 6-9; P2.10 real-sheet corpus)
+    ├── 07-phase-3-robustness.md               ← specs P3.1-P3.5 (Sprints 10-11) and the S11B buffer (`plan/07` §7.6) → v1.0
+    ├── 08-phase-4-institutional.md            ← specs P4.1-P4.5 (Sprints 12-13) → v1.1
+    ├── 09-phase-5-reach-ml.md                 ← specs P5.1-P5.6 + buffer sprint (Sprints 14-17) → v1.2
+    ├── 10-roadmap-milestones.md               ← sprint plan, milestone gates, verification protocol
+    ├── 11-risk-register.md                    ← licensing, bundle, browser, scope/trigger risks
+    ├── 12-success-metrics.md                  ← metrics by milestone
+    ├── appendix-a-parameter-reference.md      ← every constant: value, module, source
+    ├── appendix-b-component-matrix.md         ← components: license, size, phase
+    ├── appendix-c-source-mapping.md           ← where every work item comes from
+    └── 13-review-remediation.md               ← audit response register (revision 1): every finding, its fix, its decision record
+```
+
+Two logs live in two places, deliberately: **this package's** session state is `PROGRESS.md` (project tracker); the **application repo** being built carries its own `Work_Log.md` (append-only engineering log, required by the conventions in `plan/03` §3.4) - update both, each in its own place.
+
+## 4. Ground rules (non-negotiable)
+
+1. **Local-first posture.** No account, no cloud, no telemetry. The only permitted off-device feature is the explicitly opt-in, disabled-by-default SMTP hook (P4.3).
+2. **License policy.** Only MIT / Apache-2.0 / BSD components may be vendored or depended on; AGPL, GPL, unlicensed, and proprietary are excluded (register: `plan/11` §11.1). The licence audit (`npm run check-licenses`) reads the full transitive tree. `js-aruco2` is accepted provisionally: its LICENSE is read and its vendored tree scanned in the P0.8 spike, and the disposition is recorded in DECISIONS.md (D-020) before vendoring in P2.4.
+3. **The validation gate runs every session that touches code.** `npm test`, `npm run check`, `npm run lint`; sheet-touching sprints add `npm run check-sheet-print`; recognition changes add the OMR fixture regression; release gates add the robustness harness, the real-sheet corpus gate (from P2.10), the installability checks (D-031), and `npm run check-licenses` whenever dependencies change. Counts live in PROGRESS.md - they grow with the codebase and never silently shrink.
+4. **Schema changes are additive only**, through the migration runner, each with an export/re-import round-trip test. Schema v1 already includes the confidence fields - never invent a backfill.
+5. **Conventions are binding** (`plan/03` §3.4): `textContent` only; views extend `View`; mutations through `app.js` only; route-level dynamic imports; 6-digit right-justified rolls; CSV conventions (BOM, CRLF, quoted commas); `roundMarks()` x 1e6; relative paths; UI strings only through `t()`.
+6. **Calibrate, do not guess.** Parameters marked *calibrate* in Appendix A get their final value from the fixture set and harness, written back into Appendix A.
+7. **Milestones block, never degrade.** A missed gate re-sequences work inside the next sprint; nothing ships half-finished. Deferred capabilities start only on their written triggers (`plan/11` §11.5).
+8. **One work item at a time**, per its spec. Spec deviations are recorded in DECISIONS.md, never made silently.
+9. **Execution model (D-030).** The AI designs, reviews and maintains the documents. The human runs every command in PowerShell (`pwsh`) from the project folder and returns the AI Feedback Summary defined in `plan/10` §10.5; the AI never needs full terminal logs and returns changed files in full.
+
+## 5. Definition of Done (per work item)
+
+A work item is Done only when all of the following hold:
+
+- Every acceptance checkbox for the item in `PROGRESS.md` is ticked, each against objective evidence (a green command, a passing test, a measured number).
+- The item's own test suites exist and the full validation gate is green.
+- The board row in PROGRESS.md shows `done` with the date; the session log has an entry; the app repo's Work_Log.md has the engineering entry.
+- Calibrated parameters are written into Appendix A; architectural choices are logged in DECISIONS.md.
+- For recognition items: the numbers are recorded in Work_Log and, from P2.10 onward, also measured on the real-sheet corpus wherever the item changes a decision.
+
+## 6. Working across chats (free-tier friendly)
+
+| Session type | Files to load | Approx. size |
+| --- | --- | --- |
+| Any session | README.md + PROGRESS.md (current item's board row + checklist) | small |
+| Implementation session | + the one phase spec file containing the current item | one chapter |
+| Calibration / parameters | + plan/appendix-a-parameter-reference.md | small |
+| Planning a sprint | + plan/10-roadmap-milestones.md | medium |
+
+Upload this folder (or the zip) at the start of a chat, paste the bootstrap prompt from Section 1, and the session continues seamlessly from the recorded state. `PROGRESS.md` is carried forward with edits every session. `DECISIONS.md` is only appended to, and Appendix A is edited only when a parameter is calibrated (with a DECISIONS record). Everything else is read-only reference. The update rules are in PROGRESS.md §2.
+
+## 7. Provenance
+
+This programme consolidates four inputs: the predecessor application's Project Context (v1.0.0 feature inventory, conventions, and fixture methodology), the OMR Competitive Gap Analysis, the OMR Recognition Accuracy Deep-Dive, and the predecessor's improvement plan (whose architecture targets - confidence bands, ArUco registration, thresholding, capture gates - are built in here from day one rather than retrofitted). Full mapping: `plan/appendix-c-source-mapping.md`. The predecessor's own execution package (`evalbee-improvement-plan/`) is superseded by this one and kept only as research reference.
+Revision 1 (2026-11-29) applies an external review of revision 0. Every finding, its resolution and the files it touches are listed in `plan/13-review-remediation.md`; the decisions it introduced are D-019 to D-035 in DECISIONS.md.
+
+---
+
+## For reviewers / audit
+
+This repository contains two things: the **build programme** above, and the
+**app itself** (the thing being built). The following describes the app.
+
+**What it is.** `evalbee-clone` — a local-first, browser-based OMR exam
+evaluation app. Register students/classes/subjects → create exams and answer
+keys → print OMR sheets → scan them (camera or PDF, with ArUco-fiducial
+registration) → auto-grade → reports, rankings and exports. No server, no
+account, no cloud. Data lives in two IndexedDB databases. Runs at
+http://localhost:5173/.
+
+**Intended users.** Teachers and examiners at schools, tutoring centres and
+exam bodies; a health/pharmacy faculty needs structured academic context
+(courses, semesters, question analytics).
+
+**Main features.** Full OMR pipeline (10 question types), multiple set keys,
+negative marking, partial credit, ranking, item analytics, exports (PDF/Excel),
+student register, batch + quick scan, and a review queue for ambiguous reads.
+Sheet templates: ADM S50 / S100 / S150 / S200.
+
+**Tech stack.** Vanilla ES modules + Vite, Vitest (jsdom), two IndexedDB
+databases with a real migration runner, Canvas2D recognition, Workbox-generated
+service worker. Vendored dependency `js-aruco2` lives in `package/`.
+
+**Setup and run.**
+```bash
+npm install        # install dependencies (lock file: package-lock.json)
+npm run dev        # http://localhost:5173/  (development)
+npm run build      # production build -> dist/ + service worker
+npm run preview    # serve the production build
+npm test           # run all self-test suites
+```
+No environment variables are required (local-first). See `.env.example` for the
+opt-in SMTP hook placeholders.
+
+**Folder layout.**
+```text
+src/            app source
+  views/        one file per screen (router: src/routes/index.js)
+  services/     OMR recognition + grading pipeline
+  db/           two IndexedDB stores, migration runner, backup, seed, roll
+  utils/        router, i18n, branding, helpers
+  routes/       route registry (dynamic import loaders)
+tests/          self-test suites (node tests/run-tests.mjs) + vitest config
+scripts/        dev/build tooling (service-worker build, sheet audit, export)
+stubs/          service-worker stub
+public/         static assets + manifest.json
+package/        vendored js-aruco2 (scan LICENSE.txt)
+docs/           CHECKS.md, screenshots/, omr-maps/, design notes
+```
+
+**Current status.** v0.0.0. The ADM bubble-sheet family is complete and
+verified — see `docs/CHECKS.md` for the gate results. The ML reach phase is not
+yet built.
+
+**Known issues / gaps.** See `AUDIT_BRIEF.md` §5 (chunk-size warning on
+`results-list-view`; `verify-app.mjs` timed out on the 6th route in this
+environment — likely a Playwright/browser issue, not confirmed an app bug).

@@ -1,0 +1,73 @@
+# 8. Phase 4 - Institutional Readiness (Sprints 12-13)
+
+[← Back to index](../README.md)
+
+Phase 4 makes the app viable for a school's real grading logistics rather than a single teacher's desk: multi-page PDF batch ingestion as a first-class workflow, pre-filled student-info sheet packs, result delivery, the SIS gradebook export, and the quick-scan records integration with promote-to-exam. All of it rides on the Phase 2/3 pipeline and changes no recognition behaviour; every item's verification runs through the same fixture set and the same gates.
+
+## 8.1 P4.1 - Multi-Page PDF Batch Ingestion as a First-Class Workflow
+
+Objective: the institutional intake path - one PDF upload, many sheets, per-page results.
+
+**Table 29: P4.1 specification**
+
+| Concern | Specification |
+| --- | --- |
+| Intake | `scan-bulk-view.js`: multi-page PDF upload with per-page progress and a completion summary (pages read, sheets identified, review counts, failures with reasons) |
+| Envelope | Up to 100 MB per upload, 75-300 PPI accepted (the documented competitor envelope); out-of-envelope pages rejected early with an actionable message |
+| Render scale | Pages render through pdfjs-dist at a scale yielding at least 200 effective dpi, measured with the marker-spacing formula of P3.4 Gate 2 (D-021), then decode through the standard gated pipeline |
+| Grouping | QR identity groups pages into sheets; ordering by the layout's page-index payload (extended in P5.2); the page-group seam left by P2.8 is completed here |
+| Worker | pdfjs worker served at the matching version (verified, not assumed) |
+| Verification | Bulk self-test with generated multi-page PDFs (via the fixture factory's PDF path): grouping, ordering, summary counts, envelope rejections |
+
+## 8.2 P4.2 - Pre-Filled Student-Info Sheet Packs
+
+Objective: reduce in-class bubbling errors by printing identity instead of hand-bubbling it.
+
+**Table 30: P4.2 specification**
+
+| Concern | Specification |
+| --- | --- |
+| Pack generation | Class-selected pack: one sheet per enrolled student; student name printed on the name line; roll number pre-bubbled in the ID grid; 1-up and 2-up layouts preserved |
+| QR extension | Optional `r=` key in the EVB1 payload (`plan/06` §6.2, D-026) embedding the roll number, so scans auto-match to the register; older decoders ignore unknown keys |
+| Audit | Sheet-preset audit extended to the pre-filled variants (fit A4, no overlap, scannable) |
+| Verification | Decode round-trip self-test: the QR-embedded roll matches the pre-bubbled grid on rendered packs |
+
+## 8.3 P4.3 - Student Result Delivery
+
+Objective: deliver the result cards the app already generates - through browser-native and explicitly opt-in institutional channels only. The local-first posture is a differentiator to preserve, not a gap to remove.
+
+**Table 31: P4.3 specification**
+
+| Concern | Specification |
+| --- | --- |
+| Manifest | `delivery.js`: manifest CSV (roll number, name, roster email, card filename, exam, date) paired with the per-student PDF ZIP - ready for any mail-merge |
+| Web Share | Per-student card share via `navigator.share()` where file share is supported, one student at a time from the student report view (the WhatsApp / SMS share target competitors use, without a server) |
+| HTML cards | Single-file read-only HTML result card export: result data and charts inlined, no network, renders offline from `file://` - publishable on any static host the school runs. Escaping spec (revision 1): every interpolated value passes through `escapeHtml()`, which escapes ampersand, less-than, greater-than, double quote and single quote. Embedded JSON is serialised with `<` written as `\u003c`, so that a student name cannot close a script element. Hostile-name test suite: script tags, quotes, ampersands, the text `</script>`, and mixed-script names |
+| Institutional email relay (D-033; formerly "SMTP hook") | Opt-in and disabled by default. The app sends an HTTPS POST to an endpoint the institution configures in settings; plain HTTP is refused. Payload schema `evalbee-delivery-v1`: a batch identifier and, per item, roll, name, roster email, exam, date, card filename, card bytes (base64) and SHA-256. A bearer token for the institution's endpoint is stored in settings; the risk is stated plainly, because IndexedDB is not a secret store, and the token can be rotated. Each batch shows a confirmation with the recipient count and the endpoint's host name before sending. The app keeps no send log beyond the batch summary. This is the only off-device feature (D-003), and the privacy note says so |
+| Verification | Manifest round-trips against the roster; share flow testable in Chromium; HTML card renders offline from `file://`; escaping suite green; relay payload matches the schema; the relay refuses http:// endpoints; no request is sent without confirmation (fake-endpoint test) |
+
+## 8.4 P4.4 - SIS Gradebook CSV Export
+
+Objective: the one-way institutional export schools treat as table stakes (CSV level; LTI passback stays deferred behind its trigger).
+
+**Table 32: P4.4 specification**
+
+| Concern | Specification |
+| --- | --- |
+| Columns | `roster_id` (6-digit right-justified), `student_name` (roster-matched, else scanned identity), `assessment_id` (exam ID with set suffix, e.g. examId-setA), `score` (roundMarks precision), `percent` (one decimal), `submitted_at` (ISO date) |
+| Module | `sis-export.js` reusing the existing CSV helpers (comma-only, quoted commas, UTF-8 BOM, CRLF) - no duplication |
+| Gate | Button in the reports panel, filter by exam and optionally class, enabled only when every included result has `status = complete` |
+| Verification | Unit test on the six-column format; round-trip against a common SIS import template (the template is an input the institution supplies; until then the test uses the documented six-column reference in this chapter); gating test |
+
+## 8.5 P4.5 - Quick-Scan Records Integration and Promote-to-Exam
+
+Objective: connect the quick-scan workflow to the student register - the predecessor's two highest-ranked next steps.
+
+**Table 33: P4.5 specification**
+
+| Concern | Specification |
+| --- | --- |
+| Roll matching | Decode path resolves rolls against `EvalBeeRecords` using the 6-digit canonical key; institutions whose IDs are longer map them through `externalId` (D-034); unmatched rolls surface as identity-review items (`roll-format-mismatch` when a payload cannot be mapped), rather than being dropped |
+| Promote to exam | Converts a quick-scan session + key set into exam and results records via `app.js` mutations only (never direct IndexedDB writes); the created exam is immediately rankable and reportable |
+| Attachment | Matched results attach to the right student profile (enrolment-aware). The attachment is two-step and reconciled (D-023): an authoritative write in EvalBeeClone with `attachment: pending`, an idempotent link upsert in EvalBeeRecords, `done` on success, and a reconcile pass on every open |
+| Verification | End-to-end self-test: save key, scan fixture, match rolls, promote, rank, export the promoted exam (the full institutional line: save key -> print pack -> batch PDF -> review -> deliver -> promote -> SIS export); reconcile test with a simulated crash between the two writes |

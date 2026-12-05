@@ -1,0 +1,57 @@
+node_modules/
+dist/
+build/
+logs/
+.vite/
+*.log
+vitedev.log
+.DS_Store
+coverage/
+*.local
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Service account keys & private key files
+*-service-account.json
+google-service-account*.json
+google*credentials*.json
+*credentials*.json
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_dsa
+
+# Local database files & data exports
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sql
+*.bak
+*.dump
+
+# Audit-tool output / snapshots (not part of the app)
+.audit-output/
+
+# Generated artifacts, temp folders & throwaway debug scripts
+tmp-adm/
+tmp-adm-latest/
+tests/fixture-factory/output/
+js-aruco2-inspect/
+Project Context files.zip
+smoke5.mjs
+tmp-check.mjs
+scratch-probe.mjs
+scratch-repro.mjs
+assess-education-dataset.mjs
+make-real-test.mjs
+verify-real-test.mjs
+scan-sample-s200.mjs
+EVALBEE_V2_TEACHER_ACADEMIC_INTEGRATION_SPEC.json
+vit.out

@@ -1,0 +1,108 @@
+{
+  "semesters": [
+    {
+      "semester": 1,
+      "courses": [
+        { "code": "PHC-101", "name": "Pharmaceutical Chemistry I", "credits": 3 },
+        { "code": "MED-101", "name": "Medicinal Chemistry I", "credits": 3 },
+        { "code": "HAN-101", "name": "Human Anatomy I", "credits": 3 },
+        { "code": "PHI-101", "name": "Human Physiology I", "credits": 4 },
+        { "code": "JUR-101", "name": "Pharmaceutical Jurisprudence", "credits": 2 },
+        { "code": "HER-101", "name": "Herbal Drug Technology I", "credits": 2 },
+        { "code": "COM-101", "name": "Communication Skills", "credits": 2 },
+        { "code": "MIC-101", "name": "Medical Microbiology I", "credits": 3 }
+      ]
+    },
+    {
+      "semester": 2,
+      "courses": [
+        { "code": "PHC-201", "name": "Pharmaceutical Chemistry II", "credits": 3 },
+        { "code": "MED-201", "name": "Medicinal Chemistry II", "credits": 3 },
+        { "code": "PHI-201", "name": "Human Physiology II", "credits": 4 },
+        { "code": "BIO-201", "name": "Biochemistry I", "credits": 3 },
+        { "code": "PHA-201", "name": "Pharmacology I", "credits": 3 },
+        { "code": "MIC-201", "name": "Medical Microbiology II", "credits": 2 },
+        { "code": "DSM-201", "name": "Drug Store Management", "credits": 2 },
+        { "code": "PAR-201", "name": "Pharmaceutical Analysis I", "credits": 3 }
+      ]
+    },
+    {
+      "semester": 3,
+      "courses": [
+        { "code": "MED-301", "name": "Medicinal Chemistry III", "credits": 3 },
+        { "code": "PHA-301", "name": "Pharmacology II", "credits": 3 },
+        { "code": "BIO-301", "name": "Biochemistry II", "credits": 3 },
+        { "code": "PHR-301", "name": "Pharmaceutics I", "credits": 3 },
+        { "code": "PK-301", "name": "Pharmacokinetics", "credits": 3 },
+        { "code": "MIC-301", "name": "Medical Microbiology III", "credits": 2 },
+        { "code": "PAR-301", "name": "Pharmaceutical Analysis II", "credits": 3 },
+        { "code": "PTH-301", "name": "Pathophysiology", "credits": 2 }
+      ]
+    },
+    {
+      "semester": 4,
+      "courses": [
+        { "code": "PHR-401", "name": "Pharmaceutics II", "credits": 3 },
+        { "code": "PHA-401", "name": "Pharmacology III", "credits": 3 },
+        { "code": "THR-401", "name": "Pharmacotherapy I", "credits": 3 },
+        { "code": "CLI-401", "name": "Clinical Pharmacology", "credits": 2 },
+        { "code": "BIO-401", "name": "Pharmaceutical Biotechnology", "credits": 3 },
+        { "code": "PAR-401", "name": "Pharmaceutical Analysis III", "credits": 2 },
+        { "code": "REG-401", "name": "Drug Regulatory Affairs", "credits": 2 },
+        { "code": "CLI-402", "name": "Clinical Pharmacy I", "credits": 2 }
+      ]
+    },
+    {
+      "semester": 5,
+      "courses": [
+        { "code": "THR-501", "name": "Pharmacotherapy II", "credits": 3 },
+        { "code": "CLI-501", "name": "Clinical Pharmacy II", "credits": 2 },
+        { "code": "CLI-502", "name": "Clinical Pharmacy III", "credits": 3 },
+        { "code": "PHA-501", "name": "Advanced Pharmacology", "credits": 3 },
+        { "code": "MED-501", "name": "Medicinal Chemistry IV", "credits": 2 },
+        { "code": "PHC-501", "name": "Pharmaceutical Chemistry IV", "credits": 3 },
+        { "code": "PHS-501", "name": "Pharmaceutical Analysis V", "credits": 2 },
+        { "code": "CLI-503", "name": "Clinical Pharmacy IV", "credits": 2 }
+      ]
+    },
+    {
+      "semester": 6,
+      "courses": [
+        { "code": "THR-601", "name": "Advanced Pharmacotherapy", "credits": 3 },
+        { "code": "CLI-601", "name": "Hospital Pharmacy Practice I", "credits": 3 },
+        { "code": "CLI-602", "name": "Industry Pharmacy Practice", "credits": 3 },
+        { "code": "CLI-603", "name": "Community Pharmacy Practice", "credits": 3 },
+        { "code": "PHA-601", "name": "Pharmacoepidemiology", "credits": 2 },
+        { "code": "REG-601", "name": "Advanced Regulatory Affairs", "credits": 2 },
+        { "code": "PHM-601", "name": "Pharmaceutical Microbiology", "credits": 2 },
+        { "code": "CLI-604", "name": "Clinical Drug Monitoring", "credits": 2 }
+      ]
+    },
+    {
+      "semester": 7,
+      "courses": [
+        { "code": "CLI-701", "name": "Hospital Pharmacy Practice II", "credits": 3 },
+        { "code": "CLI-702", "name": "Community Pharmacy Practice II", "credits": 3 },
+        { "code": "THR-701", "name": "Elective I", "credits": 2 },
+        { "code": "CLI-703", "name": "Clinical Rotations II", "credits": 3 },
+        { "code": "CLI-704", "name": "Pre-Internship Workshop", "credits": 2 },
+        { "code": "CLI-705", "name": "Evidence-Based Medicine", "credits": 2 },
+        { "code": "PHR-701", "name": "Pharmovigilance", "credits": 2 },
+        { "code": "BIO-701", "name": "Advanced Pharmaceutical Biotechnology", "credits": 3 }
+      ]
+    },
+    {
+      "semester": 8,
+      "courses": [
+        { "code": "CLI-801", "name": "Pre-Internship Rotations II", "credits": 4 },
+        { "code": "CLI-802", "name": "Internship I", "credits": 4 },
+        { "code": "CLI-803", "name": "Internship II", "credits": 4 },
+        { "code": "CLI-804", "name": "Internship III", "credits": 4 },
+        { "code": "CLI-805", "name": "Internship IV", "credits": 4 },
+        { "code": "CLI-806", "name": "Internship V", "credits": 4 },
+        { "code": "CLI-807", "name": "Advanced Clinical Elective", "credits": 3 },
+        { "code": "CLI-808", "name": "Pharmacy Practice Portfolio", "credits": 2 }
+      ]
+    }
+  ]
+}
