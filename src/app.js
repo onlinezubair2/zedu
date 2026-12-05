@@ -105,6 +105,13 @@ export class App {
     return this.records.putClass({ name, semester, section });
   }
 
+  // Bulk-add students to a class (Task 10). The view classifies the CSV itself
+  // via classifyStudentsCsv and passes the valid rows; this method persists
+  // them in a single transaction.
+  importStudents(classId, students) {
+    return this.records.putStudents(classId, students);
+  }
+
   addEnrolment({ roll, subjectId, status }) {
     const studentId = canonicalRoll(roll);
     return this.records.putEnrolment({

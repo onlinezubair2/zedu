@@ -31,11 +31,15 @@ export default class ScanReviewView extends View {
   render() {
     this.result = this._resultFromContext();
     this.auditLog = [];
+    this._navExamId = this.ctx && this.ctx.query ? (this.ctx.query.examId || null) : null;
 
     this.root = this.createElement('article', { class: 'view' }, [
       this.createElement('header', {}, [
         this.createElement('h1', {}, [t('review.title')]),
-        this.backLink('/results'),
+        this.backLink(this._navExamId ? `/results?examId=${this._navExamId}` : '/results'),
+        this.createElement('nav', { class: 'view__sheet' }, [
+          this.buildSheetLink(),
+        ]),
       ]),
       this.createElement('div', { class: 'view__body' }, [
         this.createElement('div', { class: 'tabs' }, [
@@ -66,6 +70,18 @@ export default class ScanReviewView extends View {
   setResult(result) {
     this._providedResult = result;
     return this;
+  }
+
+  buildSheetLink() {
+    const href = this._navExamId ? `/sheets?examId=${this._navExamId}` : '/exams';
+    return this.createElement('a', {
+      class: 'link',
+      href,
+      onClick: (event) => {
+        event.preventDefault();
+        this.app.routeTo(href);
+      },
+    }, [t('result.detail.sheetDetail')]);
   }
 
   _tabButton(label, active, onClick) {

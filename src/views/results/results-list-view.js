@@ -70,7 +70,7 @@ this.createElement('header', {}, [
     for (const result of results) {
       const row = this.createElement('div', {
         class: 'result-row grid grid--6 clickable',
-        onClick: () => this.app.routeTo(`/results/detail?id=${result.id}`),
+        onClick: () => this.app.routeTo(`/results/detail?id=${result.id}&examId=${result.examId}`),
       }, [
         this.createElement('div', { class: 'result-rank' }, [t('result.rankWithValue', { rank: result.rank ?? '?' })]),
         this.createElement('div', {}, [result.rollNumber ?? '?']),

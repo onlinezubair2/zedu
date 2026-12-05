@@ -18,18 +18,15 @@ export default class ResultDetailView extends View {
   }
 
   _build() {
+    this._navExamId = this.ctx.query?.examId || null;
     this.root = this.createElement('article', { class: 'view' }, [
       this.createElement('header', {}, [
         this.createElement('h1', {}, [t('result.detail')]),
         this.createElement('nav', { class: 'view__back' }, [
-          this.createElement('a', {
-            href: `/results?examId=${this.ctx.query?.examId}`,
-            onClick: (e) => {
-              e.preventDefault();
-              const examId = this.ctx.query?.examId;
-              this.app.routeTo(examId ? `/results?examId=${examId}` : '/results');
-            },
-          }, [t('result.detail.back')]),
+          this.backLink(this._navExamId ? `/exams/detail?id=${this._navExamId}` : '/exams'),
+        ]),
+        this.createElement('nav', { class: 'view__sheet' }, [
+          this.buildSheetLink(),
         ]),
       ]),
       this.createElement('div', { class: 'view__body' }, [
@@ -38,6 +35,23 @@ export default class ResultDetailView extends View {
         this.createElement('div', { class: 'result-detail__review card' }, [this.loadingState(t('list.loading'))]),
       ]),
     ]);
+  }
+
+  buildSheetLink() {
+    const examId = this._navExamId;
+    const href = examId ? `/sheets?examId=${examId}` : '/exams';
+    return this.backLink(href, t('result.detail.sheetDetail'));
+  }
+
+  _refreshNavLinks() {
+    const backNav = this.root.querySelector('.view__back a');
+    const sheetNav = this.root.querySelector('.view__sheet a');
+    if (backNav) {
+      backNav.setAttribute('href', this._navExamId ? `/exams/detail?id=${this._navExamId}` : '/exams');
+    }
+    if (sheetNav) {
+      sheetNav.setAttribute('href', this._navExamId ? `/sheets?examId=${this._navExamId}` : '/exams');
+    }
   }
 
   async _loadResult(resultId) {
@@ -54,6 +68,8 @@ export default class ResultDetailView extends View {
         return;
       }
 
+      this._navExamId = this._navExamId || (result.examId || null);
+      this._refreshNavLinks();
       this._renderInfo(infoEl, result);
       this._renderBreakdown(breakdownEl, result);
       this._renderReview(reviewEl, result);

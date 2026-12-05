@@ -211,6 +211,22 @@ export class EvalBeeRecords extends Database {
     return this._write('students', (store) => store.put(student));
   }
 
+  // Bulk insert a batch of students in one transaction (Task 10). Idempotent on
+  // roll (the record key), so re-importing the same rows overwrites in place
+  // rather than duplicating (D-034). All rows commit together or the import
+  // fails atomically. `classId` is a fallback for any record missing its own
+  // classId; each record's own classId takes precedence.
+  async putStudents(classId, students) {
+    return this._write('students', async (store) => {
+      for (const student of (students ?? [])) {
+        store.put({
+          ...student,
+          classId: String(student.classId ?? classId),
+        });
+      }
+    });
+  }
+
   async putEnrolment(enrolment) {
     const stored = { ...enrolment };
     stored.id = stored.id ?? `enrolment-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;

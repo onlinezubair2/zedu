@@ -109,11 +109,18 @@ export const ROUTES = {
     title: t('register.classes'),
     component: () => import('../views/register/classes-view.js'),
   },
-  '/register/class': {
-    name: 'register/class',
-    meta: { classView: true },
-    component: () => import('../views/register/class-detail-view.js'),
-  },
+   '/register/class': {
+     name: 'register/class',
+     meta: { classView: true },
+     component: () => import('../views/register/class-detail-view.js'),
+   },
+   // Class-scoped bulk student import (Task 10). Identified via the classId
+   // query param so the router keeps exact-pathname matching intact.
+   '/register/import': {
+     name: 'register/import',
+     title: t('register.import.title'),
+     component: () => import('../views/register/import-view.js'),
+   },
   '/register/register': {
     name: 'register/register',
     meta: { registerView: true },

@@ -41,8 +41,11 @@ export default class ClassDetailView extends View {
     }
 
     const subtitle = `${t('register.classes.semester')}: ${klass.semester ?? '—'} · ${t('register.classes.section')}: ${klass.section ?? '—'}`;
-    this._actions.appendChild(button(t('register.class.open'), 'btn btn--primary', () =>
+    this._actions.appendChild(button(t('register.class.open'), 'btn', () =>
       this.app.routeTo(`/register/register?classId=${encodeURIComponent(classId)}`),
+    ));
+    this._actions.appendChild(button(t('register.import.title'), 'btn btn--primary', () =>
+      this.app.routeTo(`/register/import?classId=${encodeURIComponent(classId)}`),
     ));
 
     const header = this.createElement('header', { class: 'register__detail' }, [
