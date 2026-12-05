@@ -297,7 +297,7 @@ export async function createApp({ root, bus, store }) {
   }
 
   router.start();
-  await router.navigate('/');
+  await router.navigate(location.pathname + location.search, { replace: true });
   return app;
 }
 

@@ -14,9 +14,6 @@ export default class SheetsView extends View {
     this._build();
     this.examId = this.ctx.query?.examId;
     this._currentPreset = null;
-    this._previewCanvas = null;
-    this._previewCtx = null;
-
     if (this.examId) {
       void this._loadExamIdentity();
       void this._loadPresets();

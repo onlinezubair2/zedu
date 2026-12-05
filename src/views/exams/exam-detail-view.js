@@ -20,7 +20,7 @@ export default class ExamDetailView extends View {
     this.root = this.createElement('article', { class: 'view' }, [
         this.createElement('header', {}, [
           this.createElement('h1', {}, [t('exam.detail.title')]),
-          this.backLink('/exams/list'),
+          this.backLink(`/exams/detail?id=${this.ctx.query?.id}`),
         ]),
         this.createElement('div', { class: 'view__body' }, [
         this.createElement('div', { class: 'exam-detail__info card' }, [this.loadingState(t('list.loading'))]),

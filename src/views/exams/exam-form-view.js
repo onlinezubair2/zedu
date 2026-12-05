@@ -135,7 +135,7 @@ export default class ExamFormView extends View {
     ]);
   }
 
-  populateTypeOptions() {
+  _populateTypeOptions() {
     for (const def of DEFAULT_EXAM_TYPES) {
       this._examTypeInput.appendChild(
         this.createElement('option', { value: String(def.code) }, [`${def.label}`]),

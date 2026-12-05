@@ -7,11 +7,14 @@ import { t } from '../utils/i18n.js';
 
 export default class ComingSoonView extends View {
   render() {
-    const title = this.ctx.title || this.ctx.meta?.title || this.ctx.routeName || '';
-
     this.root = this.createElement('section', { class: 'coming' }, [
-      title !== '' ? this.createElement('h2', { class: 'coming__title' }, title) : this.createElement('h2', { class: 'coming__title' }, t('common.comingSoon')),
-      this.createElement('p', { class: 'coming__text' }, t('common.comingSoon')),
+      this.createElement('h2', { class: 'coming__title' }, t('common.notFoundPage')),
+      this.createElement('div', { class: 'form-actions' }, [
+        this.createElement('button', {
+          class: 'btn btn--primary',
+          onClick: () => this.app.routeTo('/'),
+        }, [t('action.goToHome')]),
+      ]),
     ]);
 
     return this.root;

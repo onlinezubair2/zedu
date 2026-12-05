@@ -22,7 +22,7 @@ export default class ResultsListView extends View {
     this.root = this.createElement('article', { class: 'view' }, [
 this.createElement('header', {}, [
           this.createElement('h1', {}, [t('results.title')]),
-          this.backLink('/exams/list'),
+           this.backLink(`/exams/detail?id=${this.ctx.query?.examId}`),
         ]),
         this.createElement('div', { class: 'view__body' }, [
         this.createElement('div', { class: 'results-list card' }, [this.loadingState(t('list.loading'))]),

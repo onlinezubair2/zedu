@@ -34,15 +34,17 @@ const en = {
   'action.edit': 'Edit',
   'action.add': 'Add',
   'action.close': 'Close',
-  'action.back': 'Back',
-  'action.retry': 'Retry',
+   'action.back': 'Back',
+   'action.retry': 'Retry',
+   'action.goToHome': 'Go to Home',
 
   // Shared states
   'common.loading': 'Loading…',
   'common.none': 'None',
   'common.unnamed': 'Unnamed',
-  'common.comingSoon': 'Coming soon',
-  'common.notFound': 'Page not found',
+   'common.comingSoon': 'Coming soon',
+   'common.notFoundPage': 'We couldn\'t find this page.',
+   'common.notFound': 'Page not found',
   'common.questions': 'questions',
 
   // Settings (P0.4)

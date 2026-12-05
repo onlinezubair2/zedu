@@ -211,7 +211,7 @@ export class Router {
     }
 
     if (!match) {
-      await this._renderNotFound(pathname);
+      await this._renderNotFound(pathname, { replace });
       return false;
     }
 
@@ -255,7 +255,7 @@ export class Router {
     });
   }
 
-  _renderNotFound(pathname) {
+  _renderNotFound(pathname, { replace = false } = {}) {
     return this._destroyCurrent().then(async () => {
       try {
         const mod = await import('../views/coming-soon-view.js');
@@ -274,7 +274,11 @@ export class Router {
         this.root.appendChild(node);
         this._current = { view, route: ctx.route, pathname, node };
         this.currentPath = pathname;
-        history.pushState({}, '', pathname);
+        if (replace) {
+          history.replaceState({}, '', pathname);
+        } else {
+          history.pushState({}, '', pathname);
+        }
         this.app.bus.emit('route:changed', { pathname, ctx });
       } catch (err) {
         // eslint-disable-next-line no-console
