@@ -27,6 +27,12 @@ google*credentials*.json
 id_rsa
 id_dsa
 
+# Credential stores & temp git auth material
+Tempgit-cred-store.txt
+*cred-store*.txt
+*cred*.txt
+*credential*.txt
+
 # Local database files & data exports
 *.db
 *.sqlite
