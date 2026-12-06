@@ -88,6 +88,12 @@ body {
   color: var(--color-primary-text);
 }
 
+@media (max-width: 768px) {
+  .topnav {
+    flex-wrap: wrap;
+  }
+}
+
 /* Views */
 .view {
   background: var(--color-surface);
