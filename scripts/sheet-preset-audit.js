@@ -34,9 +34,24 @@ import {
 } from '../src/services/sheet-geometry.js';
 import { getPresetIds, getPresetById, countTotalNumericBlocks } from '../src/services/standard-sheets.js';
 import sheetRenderer from '../src/services/sheet-renderer.js';
+import admRenderer from '../src/services/adm-renderer.js';
+import admSheet from '../src/services/adm-sheet.js';
+import { parseZeduPayload, buildPresetPackPayload } from '../src/services/qr-decode.js';
 
 const results = [];
 let allGreen = true;
+
+// Minimal canvas 2D context stub: the pack audit never inspects pixels, only
+// the returned QR payload string.
+function makeCtx() {
+  return new Proxy({}, {
+    get: (target, prop) => {
+      if (prop === 'canvas') return { width: 0, height: 0 };
+      if (prop === 'measureText') return () => ({ width: 0 });
+      return () => {};
+    },
+  });
+}
 
 function report(presetId, name, ok, detail) {
   const status = ok ? 'OK' : 'FAIL';
@@ -255,13 +270,83 @@ checkArucoValidation();
 checkAllPresetsRenderable();
 
 console.log('\n========================');
+
+// ---------------------------------------------------------------------------
+// P4.2 - Pre-filled pack audit (ADM templates).
+//
+// For every ADM template, render a pre-filled variant (name printed, roll
+// pre-bubbled, QR payload carrying r=<roll>) and verify the spec §8.2 checks:
+// - fit A4 (render does not throw)
+// - roll fits the roll-number grid (<= rollNumberDigits)
+// - QR payload scannable: build -> parse -> embedded roll round-trips
+// - template-only core fields unchanged by the r= extension
+// ---------------------------------------------------------------------------
+
+console.log('\nP4.2 Pre-filled Pack Audit');
+console.log('===========================');
+
+const packResults = [];
+const ADM_IDS = admSheet.getAdmTemplateIds();
+const PACK_ROLLS = ['20240', '00007', '12345'];
+
+for (const id of ADM_IDS) {
+  const geo = admSheet.buildAdmGeometry(id);
+  const fitsGrid = geo.roll_number.digit_columns;
+  for (const roll of PACK_ROLLS) {
+    try {
+      const ok = roll.length <= fitsGrid;
+      report('ADM', `${id} roll-fits-grid (${roll})`, ok,
+        `${roll} digit(s) <= ${fitsGrid} grid columns`);
+      packResults.push(ok);
+      if (!ok) continue;
+
+      const meta = admRenderer.renderAdmSheet(makeCtx(), geo, {
+        instituteName: 'Zedu Institute',
+        title: 'OMR ANSWER SHEET',
+        roll,
+        name: roll,
+      });
+      const payloadOk = typeof meta.qrPayload === 'string';
+      report('ADM', `${id} pack-renderable (${roll})`, payloadOk, `${meta.qrPayload.length} char payload`);
+      packResults.push(payloadOk);
+      if (!payloadOk) continue;
+
+      const parsed = parseZeduPayload(meta.qrPayload);
+      const roundTripOk = parsed.ok && parsed.roll === roll &&
+        parsed.templateId === geo.template_id &&
+        parsed.questionCount === geo.config.questionCount;
+      report('ADM', `${id} pack-qr-round-trip (${roll})`, roundTripOk,
+        `embedded roll=${parsed.roll ?? 'MISSING'}`);
+      packResults.push(roundTripOk);
+    } catch (err) {
+      report('ADM', `${id} pack-renderable (${roll})`, false, err.message);
+      packResults.push(false);
+    }
+  }
+
+  // The r= extension must not corrupt the template-only payload for S200.
+  const basePayload = geo.qr_payload;
+  try {
+    const extended = buildPresetPackPayload(basePayload, '00001');
+    const parsed = parseZeduPayload(extended);
+    const safe = parsed.ok && !basePayload.includes('ABCDE') && !extended.includes('ABCDE');
+    report('ADM', `${id} payload-r-safe`, safe, 'no ABCDE introduced by r=');
+    packResults.push(safe);
+  } catch (err) {
+    report('ADM', `${id} payload-r-safe`, false, err.message);
+    packResults.push(false);
+  }
+}
+
+console.log('\n========================');
 const rendererGreen = rendererResults.every((r) => r);
-console.log(`Result: ${allGreen && rendererGreen ? 'ALL GREEN' : 'SOME FAILURES'}`);
-const totalChecks = results.length + rendererResults.length;
-const totalPassed = results.filter((r) => r.status === 'OK').length + rendererResults.filter((r) => r).length;
-const totalFailed = results.filter((r) => r.status === 'FAIL').length + rendererResults.filter((r) => !r).length;
+const packGreen = packResults.length > 0 && packResults.every((r) => r);
+console.log(`Result: ${allGreen && rendererGreen && packGreen ? 'ALL GREEN' : 'SOME FAILURES'}`);
+const totalChecks = results.length + rendererResults.length + packResults.length;
+const totalPassed = results.filter((r) => r.status === 'OK').length + rendererResults.filter((r) => r).length + packResults.filter((r) => r).length;
+const totalFailed = results.filter((r) => r.status === 'FAIL').length + rendererResults.filter((r) => !r).length + packResults.filter((r) => !r).length;
 console.log(`Total checks: ${totalChecks}, Passed: ${totalPassed}, Failed: ${totalFailed}`);
 
-if (!allGreen || !rendererGreen) {
+if (!allGreen || !rendererGreen || !packGreen) {
   process.exit(1);
 }

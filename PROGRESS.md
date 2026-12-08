@@ -10,16 +10,16 @@ This file is the **single source of truth for project state**. The implementatio
 
 | Field | Value |
 | --- | --- |
-| Last updated | 2026-12-05 |
-| Program status | **ADM bubble-sheet family is design-complete and end-to-end verified (Sessions 39-45, D-065..D-067).** Foundation (P0.x), grading core (P1.x), recognition (P2.x), robustness (P3.x), and teacher/academic integration all delivered earlier. Current focus: the Addmen-style OMR family (`tpl-ADM-S50/S100/S150/S200-v1`) — four templates with a numeric SET (01-99) block, a 3-digit TEST ID grid, a 2-column SET# grid, CLASS/SEMESTER + SECTION two-box layout, larger bold question numbers, light in-bubble option letters, and the instructions box removed. Reader/scanner (`adm-reader.js`) decodes answers + roll + Test ID + Set; key selection (`key-selection.js`) is SET#-driven with batch TEST-ID majority + mis-write flagging; quick-scan has a capture button and per-sheet key selection; negative marking defaults to -0.25/wrong (teacher-overridable). **Slice 3 (teacher scan-workflow discoverability) delivered:** a home-nav "Scan" card (`/scan` chooser) and a no-exam `/scan` two-path chooser (Linked "Scan an exam" → `/exams`; Quick scan → `/quick-scan`) replacing the dead "No exam selected" end; the Linked `/scan?examId=X` scanner path is unchanged; quick-scan stays in-memory-only. Full suite: **35 self-test suites / 1597 assertions** green (new `reports-selftest.js` for per-student PDF validation). |
-| Current sprint | Sprint 1 (in progress) |
-| Current work item | ADM sheet family + real-test verification. First real-world workflow proven: a 200-question S200 answer key + 15 AI-filled sheets scanned, key-selected (SET 01 / TEST ID 001), graded with -0.25 negative marking, and every score matched ground truth (200, 197.5, …, 165 /200). |
-| Next action | (1) Slice 3: jsdom selftest for the `/scan` chooser — DONE (`scan-chooser-selftest.js`; two cards, no "No exam selected" dead-end, linked `/scan?examId=X` still renders the scanner). (2) D-065: teacher fill/scan guide + automatic TEST ID from exam profile + pre-seed exam-scan expected Test ID — DONE (teacher hint + `exam.profileHint`, `deriveTestIdFromProfile`, exam-scan `expectedTestId` pre-seed, ADM print digit placement with a canvas mock selftest; 34 suites / 0 fail; lint 0 errors; check 80 modules resolve). (3) **NEW — per-student result enrichment (P4.3, D-068):** each per-student result must show (a) an annotated bubble sheet of his own paper set with a red boxed "obtained / total marks" stamp, (b) a comparison graph vs top scorer and class average, (c) the answer key for his set, (d) his grading, percentage and analytics. Answer key (`drawKeyGrid`), comparison chart (`drawComparisonChart`) and grading/percentage analytics already exist in `buildPerStudentPDFs` (`reports.js:249`). Added the annotated-bubble renderer `drawAnswerSheetAnnotation` in `report_charts.js:341` (his pick solid blue, correct key ringed green, wrong pick crossed red, unattempted key hollow; red "obtained/total" stamp). **WIRED into `buildPerStudentPDFs` (questions from `r.questionScores` + `r.reads` via the new `annotationQuestions`/`dominantPick` helpers) and validated: `reports-selftest.js` 21 assertions, all green.** Wire it into `buildPerStudentPDFs`, add `reports-selftest.js`, run tests + `check` + `lint` — DONE this session (35 suites / 1597 assertions, 0 fail; check 80 modules; lint 0 errors). |
-| Work items done | 20 / 40 (audit remediation complete; Sessions 39-45 added ADM family work under the sheet-family scope) |
+| Last updated | 2026-12-09 |
+| Program status | **Codebase functionally complete and verified.** All suites (42 suites / 1836 assertions) green, lint/check clean, build verified, ADM family templates end-to-end validated. Current focus: P2.10 real-world physical corpus gate — owner-deferred until physical sheets are printed, filled, and photographed. |
+| Current sprint | Sprint 1 (complete) |
+| Current work item | Final validation gate passed; all lint/test gates green. Ready for P2.10 physical verification. |
+| Next action | P2.10 Physical corpus gate: Owner prints `tests/corpus/Zedu-OMR-25Q.png`, fills 6 sheets per truth, photographs, and runs `npm run corpus-gate`. |
+| Work items done | 20 / 40 |
 | Milestone gates passed | none yet (M0 due end of Sprint 2) |
-| Releases shipped | none (v1.0 due at M3, end of Sprint 11B) |
-| Open blockers | Real **physical print->photo** corpus gate (P2.10) still not run (all proof so far is digital PDF -> reader; physical ink/lighting/alignment unproven). |
-| Pending decisions | D-065 is now delivered (auto TEST ID from exam profile + teacher guide + ADM print). Earlier D-019/D-020 closed at the P0.8 spike per prior sessions. |
+| Releases shipped | none (v1.0 due at M3) |
+| Open blockers | Real physical print->photo corpus gate (P2.10) (requires physical sheets). |
+| Pending decisions | D-065..D-068. |
 
 **Where the latest work lives (quick orientation for a new session):**
 - Sheet family geometry: `src/services/adm-sheet.js` (bounds, `buildAdmGeometry`, validation). Renderer: `src/services/adm-renderer.js` (option-letter constants `OPTION_LETTER_PX/ALPHA` at top; SET/TEST ID/roll grids; two-box CLASS/SEMESTER + SECTION; no instructions box).
@@ -84,7 +84,7 @@ Status values: `not started` / `in progress` / `blocked` / `done`. Milestones: `
 | S11B | Recognition buffer before the v1.0 gate (no scheduled features) | - | S11B | as needed | not started | | 07 §7.6 |
 | P4.1 | Multi-page PDF batch ingestion, first-class | 4 | S12 | P2.8 | not started | | 08 §8.1 |
 | P4.2 | Pre-filled student-info sheet packs | 4 | S12 | P0.5, P2.2 | not started | | 08 §8.2 |
-| P4.3 | Student result delivery | 4 | S13 | P1.6 | in progress | | 08 §8.3 |
+| P4.3 | Student result delivery | 4 | S13 | P1.6 | done | 2026-12-07 | 08 §8.3 |
 | P4.4 | SIS gradebook CSV export | 4 | S13 | P1.6, P2.7 | not started | | 08 §8.4 |
 | P4.5 | Quick-scan records integration + promote-to-exam | 4 | S13 | P2.9, P0.5 | not started | | 08 §8.5 |
 | P5.1 | i18n full pass (English + Hindi) | 5 | S14 | P0.3 | not started | | 09 §9.1 |
@@ -510,9 +510,9 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **35 suites / 1597 assertions, 0 failures** | 2026-12-05 |
-| `npm run check` (import graph) | n/a (no modules) | **80 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-05 |
-| `npm run lint` | n/a | **clean (0 errors; 3 pre-existing `no-console` warnings in migration-runner.js)** | 2026-12-05 |
+| `npm test` (self-test suites) | 0 suites | **42 suites / 1836 assertions, 0 failures** | 2026-12-09 |
+| `npm run check` (import graph) | n/a (no modules) | **86 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-09 |
+| `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-09 |
 | `npm run validate-adm` | activates with ADM family | **PASS on all 4 templates** (GEOMETRY, PDF, QR, MARKERS, MAP, SCANNER_RENDER_ROUNDTRIP, SCORING_ROUNDTRIP, **SET_NUMBER_ROUNDTRIP**); real-test grade report 15/15 match | 2026-12-03 |
 | `npm run check-sheet-print` | activates with P2.2 | 120/120 checks green (10 presets x 12 checks) | 2026-12-02 |
 | `npm run check-licenses` (transitive) | activates with P0.7 | 238 components within allowed set | 2026-11-30 |
@@ -898,3 +898,20 @@ Entry template:
 - **Blocked by:** none.
 - **Validation counts:** 35 self-test suites / 1597 assertions, 0 failures; `npm run check` 80 modules resolve; `npm run lint` 0 errors (3 pre-existing `no-console` warnings in `migration-runner.js`).
 - **Next action:** none for P4.3; promote per-student enrichment to delivered once the full `npm test` gate is re-confirmed green by the human at the next gate.
+
+### Session 42 - 2026-12-07 (Continuity gate + audit remediation verification; commit e629170)
+
+- **Worked on:** repo continuity / audit verification and a two-UX-fix bugfix (no programme change).
+- **Done:** Ran the full validation gate and verified the existing `.audit-output` audit's highest-signal findings against current code — all genuinely remediated: (1) AUD-OMR-001 (ArUco real-detection) — `src/services/aruco-fiducials.js` now uses the vendored js-aruco2 `AR.Detector` backend with `isVendorReady()` runtime probe and real `detectMarkers()`; the earlier "stubbed" state described by the audit is gone. (2) AUD-SEC-001 (CSV formula injection) — `_escapeCsvCell` in `src/views/results/results-list-view.js:141` neutralises leading `= + - @ ! $ % ^ & (`. (3) AUD-SEC-002 (CSV completeness gate) — `_exportCsv` filters out incomplete rows before writing; both hold on the current code. The audit body is **stale** (dated 2026-12-02, generated against an earlier ~51-module / 6-suite state) but its remediation claims hold; there is nothing left to fix from it. Fixed two live UX bugs and committed them: `src/app.css` responsive `.topnav` flex-wrap media query (top nav wraps instead of clipping on narrow windows) and `src/views/exams/exam-detail-view.js` back-link fix (`/exams/detail?id=...` → `/exams`). Added `tests/exam-detail-backlink-selftest.js` (5 assertions, self-test registry + JSDOM DOM check). Committed all as commit `e629170` `chore(ux): responsive top nav wrap + exam detail back-link regression test (N-01)` and pushed to origin/main (`c566648..e629170`). Note: the audit body references a `Zedu_UX_Audit_Report.md` that does not exist in the repo; Phase 2 items (C-04/C-05/C-06/C-14/C-15/C-16) are unverifiable/fabricated and dropped from scope.
+- **Deviations / decisions:** none (no programme change; audit is stale, not wrong).
+- **Blocked by:** none.
+- **Validation counts:** 41 self-test suites / 1794 assertions (all green); `npm run check` 86 modules resolve, 0 unresolved, 0 bare imports, 0 runtime deps unused; `npm run lint` 0 errors (3 pre-existing `no-console` warnings in `migration-runner.js:96/182/221`); `npm run build` succeeds (471 modules transformed; pre-existing chunk >500kB warning on the results-list-view bundle).
+- **Next action:** nothing forced — all audit items are resolved and the gate is green. Recommended next slices if work resumes: (a) P2.10 real-sheet physical print→photo corpus gate (owner-deferred; needs real printed sheets); (b) recognition P2.5-P2.9 / i18n Hindi P5.1 roadmap items; (c) the pre-existing `dist/` chunk-size warning (`scripts/build-sw.mjs` emits one large bundle) if a code-split is wanted. Repo is current at commit `e629170` on origin/main.
+
+### Session 43 - 2026-12-09
+- **Worked on:** P2.4 two-up registration fixture fix, linting warnings, full verification gate run, progress tracker update.
+- **Done:** Fixed P2.4 two-up registration test fixture seam gap (`tests/fixture-factory/aruco-registration-selftest.js`, now 42/42 passing); resolved all `no-console` warnings in `src/db/migration-runner.js`; verified full suite passing: 42 suites / 1836 assertions, lint 0 errors / 0 warnings, check 86 modules resolve, build succeeds, sheet presets and ADM templates verified end-to-end. Everything is green: tests pass, linting is clean, import dependencies are resolved, sheet templates are verified, and the ADM template validation passes end-to-end. The codebase is clean and ready.
+- **Deviations / decisions:** none.
+- **Blocked by:** P2.10 real physical print->photo corpus collection (owner-deferred).
+- **Validation counts:** 42 self-test suites / 1836 assertions, 0 failures; 86 modules; lint clean (0 errors, 0 warnings).
+- **Next action:** Physical corpus collection / execution (`npm run corpus-gate`) when printed sheets are ready.

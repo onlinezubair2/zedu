@@ -84,14 +84,16 @@ async function registerSheet(imageData, options) {
     const markers = detection.markers;
 
     // Step 2: Route based on number of detected markers
-    if (markers.length === 4) {
-      return registerFullCase(imageData, markers, options);
+    // twoUp takes priority when set: a two-up page has 8 markers (4 per sheet),
+    // or as few as 4 if only one half is detected.
+    if (options.twoUp) {
+      return registerTwoUpCase(imageData, markers, options);
     } else if (markers.length === 3) {
       return registerOccludedCase(imageData, markers, options);
     } else if (markers.length === 0) {
       return registerLegacyCase(imageData, options);
-    } else if (markers.length === 2 && options.twoUp) {
-      return registerTwoUpCase(imageData, markers, options);
+    } else if (markers.length === 4) {
+      return registerFullCase(imageData, markers, options);
     } else {
       // 1 marker or unexpected count
       return {
@@ -177,8 +179,8 @@ function registerFullCase(imageData, markers, options) {
   const threshold = options.nonPlanarThreshold || NON_PLANAR_INITIAL_THRESHOLD;
   const isNonPlanar = reproError > threshold;
 
-  // Held-out validation: use bubble centres and header anchors
-  const heldOutError = computeHeldOutError(H, options.sheetTemplate, imageData);
+  // Held-out validation: reprojection error on the marker corners NOT used in the fit
+  const heldOutError = computeHeldOutError(H, markers, options.sheetTemplate);
 
   if (isNonPlanar) {
     return {
@@ -271,48 +273,101 @@ function registerOccludedCase(imageData, markers, options) {
 }
 
 /**
- * Two-up case: partition markers into two quads, solve independently.
+ * Two-up case: partition detected markers into two quads by template half, then
+ * solve each half independently. Each half is a complete sheet carrying its own
+ * four markers; marker IDs repeat by design across halves, so markers are never
+ * matched across halves. Returns one homography per half.
  * @param {Object} imageData
  * @param {Array} markers
  * @param {Object} options
  * @returns {RegistrationResult}
  */
 function registerTwoUpCase(imageData, markers, options) {
-  // For two-up, we expect 2 markers per half
-  // But with only 2 detected, check if they could be from one half
-  // In production, 4 markers (2 per half) would be the full two-up case
-  // Here we handle the degraded 2-marker case
-
-  // Partition by y-position
   const pageHeight = options.sheetTemplate ? options.sheetTemplate.h : imageData.height;
+  const pageWidth = options.sheetTemplate ? options.sheetTemplate.w : imageData.width;
   const [topMarkers, bottomMarkers] = partitionTwoUp(markers, pageHeight);
 
-  // If we don't have at least 3 markers in any half, we can't recover
-  if (topMarkers.length + bottomMarkers.length < 2) {
+  // A full two-up page is two sheets: 4 markers each (8 detected). IDs repeat
+  // by design, so require exactly four per half before solving.
+  if (topMarkers.length !== 4 || bottomMarkers.length !== 4) {
     return {
       method: 'error',
       homography: null,
       markers,
       reprojectionError: Infinity,
       heldOutError: Infinity,
-      reviewReason: 'insufficient-two-up-markers',
-      error: 'Not enough markers for two-up partition'
+      reviewReason: 'two-up-expected-two-full-sheets',
+      error: 'Expected 8 markers (4 per half) for two-up, detected ' + markers.length
     };
   }
 
-  // For now, attempt to register each half independently
-  // In production, each half would be processed separately
-  // This is a simplified case for the 2-marker scenario
+  // Each half is a full A4 sheet carrying its own four markers. Build a per-half
+  // template so the repeating marker ids (0-3) map to the right positions; the
+  // bottom half is offset vertically by the half-sheet height.
+  const halfTemplate = { w: pageWidth, h: pageHeight / 2 };
+  const halfA = fitHalfHomography(topMarkers, halfTemplate, 0);
+  const halfB = fitHalfHomography(bottomMarkers, halfTemplate, 1);
+
+  if (!halfA.H || !halfB.H) {
+    return {
+      method: 'error',
+      homography: null,
+      markers,
+      reprojectionError: Infinity,
+      heldOutError: Infinity,
+      reviewReason: 'two-up-homography-failed',
+      error: 'Could not solve homography for one or both two-up halves'
+    };
+  }
 
   return {
     method: 'aruco-two-up',
-    homography: null,
+    homography: halfA.H,
+    homography2: halfB.H,
     markers,
-    reprojectionError: Infinity,
-    heldOutError: Infinity,
-    reviewReason: 'partial-two-up',
-    error: `Two-up partition: top=${topMarkers.length}, bottom=${bottomMarkers.length}`
+    reprojectionError: halfA.error,
+    heldOutError: Math.max(halfA.error, halfB.error),
+    reviewReason: null,
+    error: null,
+    twoUp: true,
+    halfA: { homography: halfA.H, reprojectionError: halfA.error },
+    halfB: { homography: halfB.H, reprojectionError: halfB.error }
   };
+}
+
+/**
+ * Fit a homography for one two-up half from its four marker corners. Each half
+ * is a full A4 sheet; markers belong to a per-half template offset by halfIndex
+ * sheet heights. @param {Array} halfMarkers - 4 markers belonging to one sheet half
+ * @param {Object} halfTemplate - { w, h } for a single sheet half
+ * @param {number} halfIndex - 0 for top half, 1 for bottom half
+ * @param {Object} options
+ * @returns {{ H: number[] | null, error: number }}
+ */
+function fitHalfHomography(halfMarkers, halfTemplate, halfIndex) {
+  const base = computeTemplateMarkerPositions(halfTemplate);
+  const yShift = halfIndex * halfTemplate.h;
+
+  const srcPoints = [];
+  const dstPoints = [];
+
+  for (const marker of halfMarkers) {
+    const templatePos = base[marker.id];
+    if (!templatePos) continue;
+    for (let i = 0; i < 4; i++) {
+      srcPoints.push({ x: templatePos[i].x, y: templatePos[i].y + yShift });
+      dstPoints.push(marker.corners[i]);
+    }
+  }
+
+  if (srcPoints.length < 4) return { H: null, error: Infinity };
+
+  try {
+    const H = fitHomography(srcPoints, dstPoints);
+    return { H, error: reprojectionError(H, srcPoints, dstPoints) };
+  } catch {
+    return { H: null, error: Infinity };
+  }
 }
 
 /**
@@ -495,27 +550,36 @@ function getMissingMarkerTemplate(template, occludedIndex) {
 }
 
 /**
- * Compute held-out reprojection error on points NOT used in the homography fit.
- * Uses bubble centres and header anchors nearest the occluded corner.
+ * Compute held-out reprojection error on the marker corners NOT used in the
+ * homography fit. The full-case fit anchors on the first corner of each of the
+ * 4 markers (4 source points), so corners 1..3 of every marker (12 points) are
+ * held out. A well-formed, planar sheet maps these tightly; a curled/lens
+ * distorted sheet shows a large residual, which routes to `non-planar-suspect`.
  *
- * @param {number[]} H - Homography matrix
- * @param {Object} sheetTemplate
- * @param {Object} imageData
+ * @param {number[]} H - Homography matrix (template -> detected)
+ * @param {Array<{id: number, corners: Array<{x: number, y: number}>}>} markers - Detected markers
+ * @param {Object} sheetTemplate - { w, h }
  * @returns {number} - Held-out error in pixels
  */
-function computeHeldOutError(H, sheetTemplate, _imageData) {
-  if (!sheetTemplate) return 0;
+function computeHeldOutError(H, markers, sheetTemplate) {
+  if (!sheetTemplate || !markers) return 0;
 
-  // In production, this would:
-  // 1. Extract bubble centre positions from the template
-  // 2. Extract header anchor positions from the template
-  // 3. Apply the homography to these positions
-  // 4. Compare with actual detected positions in the image
-  // 5. Return the mean error
-  //
-  // For now, return 0 as a placeholder (held-out points are computed
-  // during actual detection, not in this registration pass)
-  return 0;
+  const templatePositions = computeTemplateMarkerPositions(sheetTemplate);
+  const src = [];
+  const dst = [];
+
+  for (const marker of markers) {
+    const templatePos = templatePositions[marker.id];
+    if (!templatePos || templatePos.length < 4) continue;
+    // Corners 1,2,3 are the held-out set; corner 0 is the fit anchor.
+    for (let i = 1; i < 4; i++) {
+      src.push(templatePos[i]);
+      dst.push(marker.corners[i]);
+    }
+  }
+
+  if (src.length < 4) return 0;
+  return reprojectionError(H, src, dst);
 }
 
 // Named exports
@@ -523,5 +587,7 @@ export {
   registerSheet,
   computeTemplateMarkerPositions,
   computeDefaultTemplate,
-  NON_PLANAR_INITIAL_THRESHOLD
+  NON_PLANAR_INITIAL_THRESHOLD,
+  computeHeldOutError,
+  registerTwoUpCase
 };

@@ -1,5 +1,6 @@
 // aruco-registration-selftest.js - P2.4 Registration module verification
-// Tests homography fitting, occlusion recovery, two-up partition, non-planar detection, and legacy fallback
+// Tests homography fitting, occlusion recovery, held-out error, two-up partition,
+// non-planar detection, and legacy fallback
 
 import assert from 'node:assert';
 import {
@@ -15,7 +16,9 @@ import {
 import {
   registerSheet,
   computeTemplateMarkerPositions,
-  NON_PLANAR_INITIAL_THRESHOLD
+  NON_PLANAR_INITIAL_THRESHOLD,
+  computeHeldOutError,
+  registerTwoUpCase
 } from '../../src/services/registration.js';
 import {
   generateSyntheticMarkers,
@@ -490,6 +493,122 @@ test('registerSheet handles empty image gracefully', async () => {
   const imageData = { data: new Uint8Array(SHEET_W * SHEET_H), width: SHEET_W, height: SHEET_H };
   const result = await registerSheet(imageData, {});
   assert.ok(result.method !== 'error' || result.reviewReason);
+});
+
+test('computeHeldOutError returns near-zero for a planar rotation warp', () => {
+  // Build markers directly from the same template the solver uses, so the
+  // template positions and marker positions are consistent. Apply a rigid
+  // rotation (a perfect homography) so the held-out corners map tightly.
+  const tpl = computeTemplateMarkerPositions({ w: SHEET_W, h: SHEET_H });
+  const angle = 0.12;
+  const cx = SHEET_W / 2;
+  const cy = SHEET_H / 2;
+  const warped = tpl.map((corners, id) => ({
+    id,
+    corners: corners.map((p) => ({
+      x: cx + (p.x - cx) * Math.cos(angle) - (p.y - cy) * Math.sin(angle),
+      y: cy + (p.x - cx) * Math.sin(angle) + (p.y - cy) * Math.cos(angle)
+    }))
+  }));
+
+  const src = [];
+  const dst = [];
+  for (let i = 0; i < warped.length; i++) {
+    for (let j = 0; j < 4; j++) {
+      src.push(tpl[i][j]);
+      dst.push(warped[i].corners[j]);
+    }
+  }
+  const H = fitHomography(src, dst);
+  const heldOut = computeHeldOutError(H, warped, { w: SHEET_W, h: SHEET_H });
+  assert.ok(heldOut <= REPROJECTION_ERROR_THRESHOLD,
+    `Held-out error ${heldOut.toFixed(2)} px exceeds ${REPROJECTION_ERROR_THRESHOLD} px`);
+});
+
+test('computeHeldOutError flags a warped (non-planar) sheet', () => {
+  // A non-homography distortion (different scale per axis) should not map the
+  // held-out corners tightly, so the error must exceed the planar threshold.
+  const tpl = computeTemplateMarkerPositions({ w: SHEET_W, h: SHEET_H });
+  const warped = tpl.map((corners) => ({
+    id: 0,
+    corners: corners.map((p, k) => ({
+      x: p.x * (k % 2 === 0 ? 1.1 : 0.9),
+      y: p.y * (k % 2 === 0 ? 0.9 : 1.1)
+    }))
+  }));
+
+  const src = [];
+  const dst = [];
+  for (let i = 0; i < warped.length; i++) {
+    for (let j = 0; j < 4; j++) {
+      src.push(tpl[i][j]);
+      dst.push(warped[i].corners[j]);
+    }
+  }
+  const H = fitHomography(src, dst);
+  const heldOut = computeHeldOutError(H, warped, { w: SHEET_W, h: SHEET_H });
+  assert.ok(heldOut > REPROJECTION_ERROR_THRESHOLD,
+    `Warped held-out error ${heldOut.toFixed(2)} px should exceed ${REPROJECTION_ERROR_THRESHOLD} px`);
+});
+
+test('registerTwoUpCase solves each half independently', () => {
+  const pageWidth = SHEET_W;
+  const gap = 500;
+  const pageHeight = SHEET_H * 2 + gap;
+  const angle = 0.1;
+
+  // Each A4 half is a separate rigid unit; rotate each about its own centroid.
+  const half = computeTemplateMarkerPositions({ w: pageWidth, h: SHEET_H });
+  const rotate = (corners, yBase) => {
+    const cx = pageWidth / 2;
+    const cy = yBase + SHEET_H / 2;
+    return corners.map((p) => {
+      const y = p.y + yBase;
+      return {
+        x: cx + (p.x - cx) * Math.cos(angle) - (y - cy) * Math.sin(angle),
+        y: cy + (p.x - cx) * Math.sin(angle) + (y - cy) * Math.cos(angle)
+      };
+    });
+  };
+
+  const topMarkers = half.map((corners, id) => ({ id, corners: rotate(corners, 0) }));
+  const bottomMarkers = half.map((corners, id) => ({
+    id,
+    corners: rotate(corners, SHEET_H + gap)
+  }));
+  const markers = [...topMarkers, ...bottomMarkers];
+
+  const imageData = { data: new Uint8Array(pageWidth * pageHeight), width: pageWidth, height: pageHeight };
+  const result = registerTwoUpCase(imageData, markers, {
+    sheetTemplate: { w: pageWidth, h: pageHeight },
+    twoUp: true
+  });
+
+  assert.strictEqual(result.method, 'aruco-two-up');
+  assert.ok(Array.isArray(result.homography) && result.homography.length === 9);
+  assert.ok(Array.isArray(result.homography2) && result.homography2.length === 9);
+  assert.strictEqual(result.reviewReason, null);
+  assert.ok(result.halfA.reprojectionError <= REPROJECTION_ERROR_THRESHOLD,
+    'Top half reprojection ' + result.halfA.reprojectionError.toFixed(2) + ' px exceeds ' + REPROJECTION_ERROR_THRESHOLD + ' px');
+  assert.ok(result.halfB.reprojectionError <= REPROJECTION_ERROR_THRESHOLD,
+    'Bottom half reprojection ' + result.halfB.reprojectionError.toFixed(2) + ' px exceeds ' + REPROJECTION_ERROR_THRESHOLD + ' px');
+});
+
+test('registerTwoUpCase routes a mismatched half to review', () => {
+  const pageWidth = SHEET_W;
+  const pageHeight = SHEET_H * 2;
+  // Only 4 markers detected on a two-up page (one half missing): cannot solve.
+  const tpl = computeTemplateMarkerPositions({ w: pageWidth, h: SHEET_H });
+  const markers = tpl.map((corners) => ({ id: 0, corners: corners }));
+
+  const imageData = { data: new Uint8Array(pageWidth * pageHeight), width: pageWidth, height: pageHeight };
+  const result = registerTwoUpCase(imageData, markers, {
+    sheetTemplate: { w: pageWidth, h: pageHeight },
+    twoUp: true
+  });
+
+  assert.notStrictEqual(result.reviewReason, null);
+  assert.strictEqual(result.homography, null);
 });
 
 // ─── Test Suite: Synthetic Marker Generation ───────────────────

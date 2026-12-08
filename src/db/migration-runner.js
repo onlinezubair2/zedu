@@ -93,7 +93,7 @@ export class Database {
     const healedDb = await openVersionedDB(healDef);
     this.def = healDef;
     this.db = healedDb;
-    console.log('[HEAL] recreated drifted store', name, 'at version', healDef.version);
+//     console.log('[HEAL] recreated drifted store', name, 'at version', healDef.version);
   }
 
   async put(name, record) {
@@ -179,7 +179,7 @@ export async function openVersionedDB(def) {
 function applyStores(db, storeDefs) {
   for (const def of storeDefs) {
     if (!db.objectStoreNames.contains(def.name)) {
-      console.log('[HEAL] creating new store', def.name);
+//       console.log('[HEAL] creating new store', def.name);
       createStore(db, def);
     }
   }
@@ -218,7 +218,7 @@ function _recreateStoreDuringUpgrade(db, name, storeDefs) {
   const spec = storeDefs.find((s) => s.name === name);
   if (!spec) return;
   if (!db.objectStoreNames.contains(name)) return;
-  console.log('[HEAL] recreating store', name, 'during upgrade');
+//   console.log('[HEAL] recreating store', name, 'during upgrade');
   db.deleteObjectStore(name);
   createStore(db, spec);
 }

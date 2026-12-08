@@ -7,6 +7,7 @@
 
 import QRCode from 'qrcode-generator';
 import { ADM_ANSWER_BUBBLE, ADM_ID_BUBBLE } from './adm-sheet.js';
+import { buildPresetPackPayload } from './qr-decode.js';
 
 const FONT = 'Arial, Helvetica, sans-serif';
 
@@ -77,6 +78,33 @@ function fieldBox(ctx, box, title) {
   ctx.lineWidth = 2;
   ctx.strokeRect(box.x, box.y, box.w, box.h);
   label(ctx, title, box.x + 8, box.y + 24, { size: 16, bold: true });
+}
+
+// Pre-filled pack (P4.2): print the student's name inside the NAME box. The
+// font shrinks to fit the box width so long names never run off the edge; a
+// short fallback caps the length instead when the canvas cannot measure text.
+function drawName(ctx, name, box) {
+  const text = (name || '').slice(0, 64);
+  if (!text) return;
+  const left = box.x + 8;
+  const top = box.y + box.h / 2;
+  let size = 26;
+  if (ctx.measureText) {
+    ctx.font = `${size}px ${FONT}`;
+    while (ctx.measureText(text).width > box.w - 16 && size > 8) {
+      size -= 2;
+      ctx.font = `${size}px ${FONT}`;
+    }
+  } else if (text.length > Math.floor((box.w - 16) / 12)) {
+    ctx.font = `${Math.max(8, size)}px ${FONT}`;
+    ctx.fillText(text.slice(0, Math.floor((box.w - 16) / 12)), left, top);
+    return;
+  }
+  ctx.font = `${size}px ${FONT}`;
+  ctx.fillStyle = '#000000';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, left, top);
 }
 
 // D-065: draw the assigned identity number (roll number or test ID) into the
@@ -159,7 +187,16 @@ function drawAnswerGrid(ctx, geo) {
  * Render one Addmen template from its geometry manifest.
  * @param {CanvasRenderingContext2D} ctx
  * @param {object} geo - from buildAdmGeometry
- * @param {{instituteName?:string, title?:string}} [opts]
+ * @param {{instituteName?:string, title?:string,
+ *           testId?:string|null, roll?:string, name?:string}} [opts]
+ *   testId pre-fills the test-id grid (or clears it when null). roll pre-fills
+ *   the roll-number grid and extends the drawn QR payload with the `r=<roll>`
+ *   key (P4.2 pre-filled pack); name prints inside the NAME box.
+ * @returns {{ pageWidth:number, pageHeight:number, rollNumber:number,
+ *             questions:number, qrPayload:string }}
+ *   qrPayload is the payload drawn in the QR: the template-only payload for a
+ *   base render, or the base payload with the `r=<roll>` key appended for a
+ *   pre-filled pack.
  */
 export function renderAdmSheet(ctx, geo, opts = {}) {
   const W = geo.canvas_px[0];
@@ -174,6 +211,10 @@ export function renderAdmSheet(ctx, geo, opts = {}) {
   // D-065: the assigned TEST ID is printed into the write-in cells so students
   // fill the matching bubbles; only set on exam-bound ADM prints.
   const assignedTestId = opts.testId || null;
+
+  // P4.2 pre-filled pack: embed the student roll in the roll grid and in the QR
+  // payload so a scan resolves to the register entry.
+  const packRoll = opts.roll && opts.roll.length > 0 ? opts.roll : null;
 
   // Header band (standard) or institute block (compact)
   if (geo.header_bounds) {
@@ -208,11 +249,12 @@ export function renderAdmSheet(ctx, geo, opts = {}) {
     label(ctx, title, id.x + 4, textY + 36, { size: 18, bold: true });
   }
 
-  // QR
-  drawQr(ctx, geo.qr_payload, geo.qr_box);
+  // QR (P4.2: pre-filled packs carry the student roll in the payload).
+  const qrPayload = packRoll ? buildPresetPackPayload(geo.qr_payload, packRoll) : geo.qr_payload;
+  drawQr(ctx, qrPayload, geo.qr_box);
 
   // Identity grids
-  drawDigitGrid(ctx, geo.roll_number, 'ROLL NUMBER');
+  drawDigitGrid(ctx, geo.roll_number, 'ROLL NUMBER', packRoll);
   if (geo.test_id) drawDigitGrid(ctx, geo.test_id, 'TEST ID', assignedTestId);
   if (geo.set_number) drawDigitGrid(ctx, geo.set_number, 'SET');
 
@@ -220,6 +262,7 @@ export function renderAdmSheet(ctx, geo, opts = {}) {
   const cf = geo.candidate_fields;
   if (geo.right_section) {
     fieldBox(ctx, geo.right_section.name, 'NAME');
+    if (opts.name) drawName(ctx, opts.name, geo.right_section.name);
     fieldBox(ctx, geo.right_section.classSemester, 'CLASS / SEMESTER');
     fieldBox(ctx, geo.right_section.section, 'SECTION');
     fieldBox(ctx, geo.right_section.testDate, 'TEST DATE (DD / MM / YYYY)');
@@ -227,6 +270,7 @@ export function renderAdmSheet(ctx, geo, opts = {}) {
     fieldBox(ctx, geo.middle_section.invigilatorSignature, 'INVIGILATOR SIGNATURE');
   } else if (cf) {
     fieldBox(ctx, cf.name, 'NAME');
+    if (opts.name) drawName(ctx, opts.name, cf.name);
     fieldBox(ctx, cf.classSemester, 'CLASS / SEMESTER');
     fieldBox(ctx, cf.section, 'SECTION');
     fieldBox(ctx, cf.testDate, 'TEST DATE (DD / MM / YYYY)');
@@ -240,7 +284,7 @@ export function renderAdmSheet(ctx, geo, opts = {}) {
   // Registration markers
   for (const m of geo.markers) drawMarker(ctx, m);
 
-  return { templateId: geo.template_id, qrPayload: geo.qr_payload };
+  return { templateId: geo.template_id, qrPayload };
 }
 
 export default { renderAdmSheet };
