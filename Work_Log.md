@@ -416,5 +416,5 @@ pm run check-sheet-print (100/100 checks green across 8 presets), ESLint clean (
 - **New services:** authorization, historical-snapshot, question-schema (utils), question-import, question-docx-import (fflate), question-template, question-paper-docx, bubble-sheet-generation, exam-generation, generation-search, billing. Views: question-import-view, question-review-view. Routes /exams/import, /exams/review; buttons on exam detail.
 - **Key contracts:** deterministic generation (`zedu-exam-generation-v1`); atomic save (`saveGeneratedExam`) with conflict rule; committed generation immutable; QR off by default; billing disabled/shadow-only; no scoring/key-selection/scan-decoder/answer-key-csv changes.
 - **Dependency:** mammoth rejected (argparse PSF-2.0); DOCX via existing fflate. Licences 659.
-- **Gate:** 60 self-test suites / 2547 assertions, 0 failures; lint 0/0; check 103 modules; build green; licences 659; browser smoke import->review->accept 7/7.
+- **Gate:** 60 self-test suites / 2550 assertions, 0 failures; lint 0/0; check 105 modules; build green; licences 659; browser smokes import->review->accept 7/7 and full create->import->review->generate->commit 5/5. Generation UI (`/exams/generate`) added; `computeSourceVersion` awaits async `hashFn`. Commit `9608805` pushed to origin/main.
 - **Decisions:** D-072, D-073 (this tranche + generation defaults).

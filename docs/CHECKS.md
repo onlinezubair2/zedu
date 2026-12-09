@@ -1,81 +1,83 @@
 # Check Log — EvalBee (evalbee-clone)
 
-Results of the standard validation gates, run from a clean clone. Commands are
-run from the project root using PowerShell (`pwsh`) on Windows (Node, Vite 5).
+Results of the standard validation gates. Commands run from the project root
+using PowerShell (`pwsh`) on Windows (Node, Vite 5).
 
-> The project uses hand-written self-test **suites** in `tests/` (run through
-> `node tests/run-tests.mjs`), NOT the Vitest `*.test.js` matcher. See
-> `test:unit` below.
+> The project uses hand-written self-test **suites** in `tests/`
+> (run through `node tests/run-tests.mjs`), NOT the Vitest `*.test.js` matcher.
+> `test:unit` intentionally matches no files (see below).
 
-## Summary
+## Summary (last verified 2026-12-09, post Rev4 exam-production module)
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Install / dependency tree | `npm ls --depth=0` | Green; all 12 direct deps resolve (see note below) |
-| Production build | `npm run build` | Green (1 chunk-size warning) |
-| Build service worker | (part of `build`) | Green |
-| Static checks (imports/exports) | `npm run check` | Green |
-| ESLint | `npm run lint` | Green (3 pre-existing warnings) |
-| Self-test suites | `npm test` | Green |
-| License audit | `npm run check-licenses` | Green (661 components) |
-| Sheet-preset audit | `npm run check-sheet-print` | Green |
-| PWA installability | `npm run test:installability` | Green (13 passed, 0 failed) |
-| Smoke render (`verify`) | `node tests/verify-app.mjs` | 5 pages rendered, then Playwright timeout (see below) |
-| Vitest unit matcher | `npm run test:unit` | No test files (see below) |
+| Self-test suites | `npm test` | **Green — 60 suites / 2550 assertions, 0 failed** |
+| Static checks (imports/exports) | `npm run check` | **Green — 105 modules resolve, 6 bare imports declared, 6 runtime deps used** |
+| ESLint | `npm run lint` | **Green — 0 errors, 0 warnings** |
+| Production build | `npm run build` | **Green** (pre-existing >500 kB chunk warning; SW caches 51 files) |
+| License audit | `npm run check-licenses` | **Green — 659 components within the allowed set** |
+| Sheet-preset audit | `npm run check-sheet-print` | **Green — 200/200 checks** |
+| ADM template validation | `npm run validate-adm` | PASS on all 4 templates (geometry, PDF, QR, markers, map, render→scan→score round-trips) |
+| PWA installability | `npm run test:installability` | Green (13 passed; offline-reload sub-test skipped — Playwright limitation) |
+| Vitest unit matcher | `npm run test:unit` | No test files (expected; suites are under `tests/`) |
+| Physical corpus (P2.10) | `npm run corpus-gate` | **Not run** — owner task (needs printed/filled/photographed sheets) |
 
 ## Detail
 
-### `npm run build`
-`vite build && node scripts/build-sw.mjs`
-- Output: `dist/` (see below; largest bundle is `results-list-view` at ~942 kB / 272 kB gzipped).
-- Service worker built by `build-sw.mjs`: **cached 41 files (2081 KB)**.
-- Warning: some chunks exceed the 500 kB minification threshold. See "Issues & known gaps".
+### `npm test`
+`node tests/run-tests.mjs` — runs every `*-selftest.js` child process.
+**Green — 60 suites / 2550 assertions, 0 failed.**
+
+Rev4 exam-production suites (added this tranche):
+- `user-membership-selftest.js` (61), `authorization-selftest.js` (54),
+  `institution-snapshot-selftest.js` (31), `syllabus-version-selftest.js` (31),
+  `question-bank-selftest.js` (39), `question-import-selftest.js` (61),
+  `question-review-selftest.js` (14), `exam-generation-selftest.js` (45),
+  `question-paper-docx-selftest.js` (26), `bubble-sheet-generation-selftest.js` (33),
+  `generated-exam-transaction-selftest.js` (28), `generated-exam-handoff-selftest.js` (10),
+  `generation-search-selftest.js` (32), `billing-disabled-selftest.js` (24),
+  `generation-end-to-end-selftest.js` (15).
+Plus the pre-existing OMR/foundation suites (sheet geometry/renderer, ADM,
+robustness, backup, reports, register, scoring, ranking, etc.).
 
 ### `npm run check`
-Imports / exports / dependency resolution across all modules: **Green** (80 modules).
+Imports / exports / dependency resolution: **Green (105 modules)** — 0 unresolved,
+0 bare undeclared imports, 0 unused runtime deps.
 
 ### `npm run lint`
-`eslint src`
-- **0 errors.**
-- 3 pre-existing warnings (unused variables) in `src/db/migration-runner.js`. No code change made.
+`eslint src` — **0 errors, 0 warnings.**
 
-### `npm test`
-Self-test suites: **Green** — `35 suites / 1597 assertions, 0 failed`.
-Also per-suite counts (from PROGRESS.md, last verified):
-- fixture-factory (deterministic fixtures): 12 suites, 517 assertions
-- omr-reader (real-sheet corpus): 9 suites, 500 assertions
-- ADM (real-sheet corpus): 6 suites, 400 assertions
-- remaining suites (sheet geometry/renderer, robustness, backup, etc.)
+### `npm run build`
+`vite build && node scripts/build-sw.mjs` — Green. Service worker precaches ~51
+files (~2.2 MB). Pre-existing chunk-size warning (>500 kB) — not new.
 
 ### `npm run check-licenses`
-`license-checker` on the full transitive tree: **661 components within the allowed licence set** (MIT / Apache-2.0 / BSD only).
+`license-checker` on the transitive tree — **659 components** within MIT /
+Apache-2.0 / BSD / ISC. (`mammoth` was trialled for DOCX then removed because it
+pulls `argparse -> PSF-2.0`; DOCX is built on the existing `fflate` dependency.)
 
 ### `npm run check-sheet-print`
-`node scripts/sheet-preset-audit.js`: **120/120 checks passed** (EVB1 payload format, ArUco IDs matching the `js-aruco2` ARUCO dictionary, 8/8 presets renderable).
+`node scripts/sheet-preset-audit.js` — **200/200 checks** (EVB + ADM presets).
 
 ### `npm test:installability`
-`node tests/check-installability.mjs`: **13 passed, 0 failed** (D-031 installability gate). Offline-reload sub-test **skipped** (Playwright network-cut-off limitation); cache-version-bump detection passed.
-
-### `node tests/verify-app.mjs` (smoke render)
-Playwright rendered the first 5 routes successfully (`/`, `/register`, `/register/classes`, `/register/subjects`, `/exams`) then **timed out (30 s)** waiting for an `h1` on the 6th route. Likely an **environment/Playwright issue** (browsers may need `npx playwright install`; one route hangs under headless Chromium). Not confirmed as an app bug — re-run once Playwright browsers are verified.
+`node tests/check-installability.mjs` — 13 passed; offline-reload sub-test skipped
+(Playwright network-cut-off limitation).
 
 ### `npm run test:unit`
-`vitest run` — **No test files found, exit code 1** (expected).
-The project has no `*.test.js` files. Unit-level tests are the self-test
-suites under `tests/` (run by `npm test`), not the Vitest matcher. The
-`vitest.config.js` include patterns (`tests/unit/**/*.test.js`,
-`src/**/*.test.js`) intentionally match nothing today.
+`vitest run` — no `*.test.js` files (expected). Unit-level coverage lives in the
+self-test suites, not the Vitest matcher.
 
-## Install note
-`npm ls --depth=0` resolved all 12 direct dependencies. Two **extraneous**
-packages appear at depth 0 (`path2d-polyfill`, `pdfjs-dist`) — these are
-hoisted transitive dependencies, not declared directly in `package.json`.
-They are harmless but could be cleaned up by removing the transitive
-dependencies that pull them in, or pinning them in `devDependencies` if the
-tests rely on them. No missing/broken dependencies.
+## Notes
+- Rev4 architecture is **local-only restricted** (D-070): no backend, no auth
+  security boundary, no AI, billing disabled. See `docs/limitations.md`.
+- Rev4 implementation decisions: D-070 (adoption/local-only), D-071 (question +
+  generation contracts), D-072 (implementation tranche), D-073 (generation
+  defaults/guards).
+- Physical print→photo validation (P2.10) and the real-device spike (P0.8)
+  remain owner tasks.
 
 ## Run summary
-- `npm install` — dependency tree present and resolvable (no reinstall performed; `node_modules` already present in the audit clone).
-- `npm run dev` — `vite` → http://localhost:5173/ (development only).
-- `npm run build` — produces `dist/` + service worker (see above).
-- `npm run preview` — `vite preview` (serve the production build).
+- `npm install` — dependency tree present and resolvable (lock file committed).
+- `npm run dev` — `vite` → http://localhost:5173/ (development).
+- `npm run build` — produces `dist/` + service worker.
+- `npm run preview` — serve the production build.

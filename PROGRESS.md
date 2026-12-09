@@ -2,6 +2,15 @@
 
 This file is the **single source of truth for project state**. The implementation AI reads it at the start of every session and updates it before ending every session. If this file and any other document disagree, this file wins for status, and `plan/` (the programme) wins for specification.
 
+> **Start here (new session):** §1 Status Snapshot below is current. Latest work =
+> the **Rev4 exam-production module** (plan file `14`, decisions D-070/D-072/D-073),
+> fully implemented for the local-only scope. Last commit `9608805` on `main`
+> (pushed to `origin/main`). Gate: 60 self-test suites / 2550 assertions, lint 0,
+> 105 modules, build green, 659 licences. Only **Q1.3 (AI)** is deferred (needs a
+> backend). Physical corpus (P2.10) / spike (P0.8) remain owner tasks. Read
+> `14-exam-platform-v3-integration-plan.md` for the spec and `docs/limitations.md`
+> for supported/unsupported scope.
+
 ---
 
 ## 1. Status Snapshot
@@ -14,7 +23,7 @@ This file is the **single source of truth for project state**. The implementatio
 | Program status | **Rev4 exam-production module implemented (G0, I0.1-3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done).** All gates green: 60 suites / 2550 assertions, lint 0, check 105 modules, build green. Generation UI wired (/exams/generate). Q1.3 (AI) deferred (out of scope for local-only, D-070). Genuine Phase-1 gaps recorded (P1.5 analysis view, P1.6 export tests/wiring). |
 | Current sprint | Rev4 Phases I0/S1/Q1/G1/B1 (complete; Q1.3 deferred) |
 | Current work item | All in-scope Rev4 items done, incl. generation UI (/exams/generate); Q1.3 (AI) deferred pending a backend. |
-| Next action | Optional: wire a generation view/button to the existing `/exams/detail` UI (services already complete), and Q1.3 when a backend is approved. |
+| Next action | No outstanding in-scope code tasks. Optional/future: Q1.3 (AI generation/tagging) only when a backend is approved (D-070); P2.10 physical corpus + P0.8 spike (owner); wire P1.5 analysis view + P1.6 export UI if desired. |
 | Work items done | Programme: 30/40 board rows done-or-in-progress + P3.5/P1.5/P1.6 in progress. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). |
 | Milestone gates passed | none yet (M0 due end of Sprint 2) |
 | Releases shipped | none (v1.0 due at M3) |
@@ -22,14 +31,22 @@ This file is the **single source of truth for project state**. The implementatio
 | Pending decisions | D-065 (deferred TEST ID/guide); D-070/D-071/D-072/D-073 accepted (Rev4 architecture, contracts, implementation, generation defaults). Q1.3 AI deferred. |
 
 **Where the latest work lives (quick orientation for a new session):**
-- Sheet family geometry: `src/services/adm-sheet.js` (bounds, `buildAdmGeometry`, validation). Renderer: `src/services/adm-renderer.js` (option-letter constants `OPTION_LETTER_PX/ALPHA` at top; SET/TEST ID/roll grids; two-box CLASS/SEMESTER + SECTION; no instructions box).
-- Reader: `src/services/adm-reader.js` (`readAdmSheet` -> `setNumber`, `testId`, `rollNumber`; `normaliseSetRead`). Key selection: `src/services/key-selection.js` (`selectKeyForSheet`, `createBatchKeyContext`). Scoring negative: `src/services/scoring.js` (`DEFAULT_NEGATIVE_MARK=0.25`, `markForIncorrect`).
-- Metadata normalisers: `src/utils/exam-metadata.js` (`normaliseSetNumber`, `normaliseTestId`, `normaliseNegativeValue` is in answer-key-library).
-- Answer-key CSV/model: `src/services/answer-key-csv.js` (cols `set,id,type,answerSheetColumn,answer,negative,testId,negativeValue`), `answer-key-library.js`, `app.js`.
-- Views: `src/views/scan/scan-view.js` (exam scan, key-selection by set+testId), `src/views/quick-scan-view.js` (capture button + per-sheet key selection + batch TEST-ID majority), `src/views/exams/exam-key-view.js` (negative-marking UI).
-- Scripts: `scripts/validate-adm-templates.mjs` (npm run validate-adm; all 4 templates PASS incl. SET roundtrip), `scripts/preview-adm-templates.mjs` (PNG previews to `tmp-adm/`), `scripts/make-real-test.mjs` (real-test package), `scripts/verify-real-test.mjs` (scan+grade+compare), `scripts/scan-sample-s200.mjs` (generic scan report).
-- Generated artifacts: `tmp-adm/` (blank sheets `tpl-ADM-S*-v1.png/pdf`), `tmp-adm/Real test/` (answer-key.csv, expected-scores.json, AI prompt), `tmp-adm/scan-results/` (per-run JSON + `VERIFICATION-LOG.md` running log).
-- Decisions added today: D-065 (deferred auto-TEST-ID/guide), D-066 (INCORRECT scores 0 not full — scoring fix), D-067 (negative marking default -0.25, teacher-overridable).
+
+*Rev4 exam-production module (the most recent work - plan file `14`, D-070/D-072/D-073):*
+- **Generation engine:** `src/services/exam-generation.js` (`generateExam`, `EXAM_GENERATION_ALGORITHM_VERSION='zedu-exam-generation-v1'`, `DEFAULT_GUARDS`, `columnForPosition`, `deriveSetSeed`, `computeSourceVersion`). Pure; deterministic sets 01-99, one TEST ID, per-set seed, section-order invariant, guards.
+- **DOCX paper:** `src/services/question-paper-docx.js` (`renderQuestionPaperDocx`, `buildRenderModel`) - OOXML via `fflate` (no extra dependency).
+- **Bubble sheets + QR:** `src/services/bubble-sheet-generation.js` (`planBubbleSheets`, `buildBubbleSheetQrPayload`, `QR_REUSE_WARNING`); ADM renderer honours `qrEnabled`/`setNumber` (`adm-renderer.js`, `sheet-templates.js`).
+- **Lock/search/reproduce:** `src/services/generation-search.js`. **Billing (disabled):** `src/services/billing.js`. **Hashing:** `src/services/hash-util.js` (`sha256Hex`).
+- **Question bank/import:** `src/utils/question-schema.js` (validators), `src/services/question-import.js` (CSV/XLSX/DOCX unified; PDF rejected), `question-docx-import.js` (fflate OOXML), `question-template.js`.
+- **I0/S1:** `src/services/authorization.js` (pure RBAC), `src/services/historical-snapshot.js`; stores `users`/`institutionMemberships`/`syllabi`/`syllabusVersions` in `src/db/evalbee-records.js` (v5); `questions`/`generations`/`generatedArtifacts` in `src/db/evalbee-clone.js` (v5).
+- **Views/routes:** `/exams/import` (`question-import-view.js`), `/exams/review` (`question-review-view.js`), `/exams/generate` (`exam-generate-view.js`); buttons on `exam-detail-view.js`.
+- **Atomic save:** `EvalBeeClone.saveGeneratedExam()` (one transaction over exams/keySets/generations/generatedArtifacts; conflict rule `GeneratedKeyConflictError`).
+- **Limitations:** `docs/limitations.md` (supported/unsupported + verification boundaries).
+
+*Existing OMR foundation (unchanged by Rev4):*
+- Sheet geometry `src/services/adm-sheet.js`; renderer `adm-renderer.js`; reader `adm-reader.js`; key selection `key-selection.js` (`selectKeyForSheet`, `createBatchKeyContext`); scoring `scoring.js` (`DEFAULT_NEGATIVE_MARK=0.25`, `markForIncorrect`).
+- Metadata normalisers `src/utils/exam-metadata.js` (`normaliseSetNumber`, `normaliseTestId`). Answer-key CSV `answer-key-csv.js` (`set,id,type,answerSheetColumn,answer,negative,testId,negativeValue`).
+- Quick Scan `src/views/quick-scan-view.js`; exam key UI `exam-key-view.js`. Scripts: `npm run validate-adm`, `npm run check-sheet-print` (200/200), `npm run corpus-gate` (P2.10, owner).
 
 ## 2. Update Protocol (binding on the implementation AI)
 
@@ -985,6 +1002,6 @@ Entry template:
 - **Deferred:** Q1.3 (AI generation/tagging) — needs a provider-neutral backend (Rev4 §8.5, D-070). No AI path, no AI metering.
 - **Deviations / decisions:** D-072 (this tranche + Q1.3 deferral), D-073 (generation defaults/guards). `mammoth` installed then removed (PSF-2.0 licence); DOCX built on `fflate` (no new dependency). No red-line module changed.
 - **Files (new src):** authorization, historical-snapshot, question-schema, question-import, question-docx-import, question-template, question-paper-docx, bubble-sheet-generation, exam-generation, generation-search, billing; views question-import-view, question-review-view. Modified: evalbee-clone (v5), evalbee-records (v5), migration-runner (addMissingIndexes), backup (REFERENCES), adm-renderer/sheet-templates (qrEnabled/setNumber), app, routes, i18n, exam-form-view (snapshot), grade-scan (identity snapshot), exam-detail-view (buttons).
-- **Validation counts:** **60 suites / 2547 assertions, 0 failures**; `check` 103 modules; `lint` 0/0; `build` green; `check-licenses` 659 within allowed set. Browser smoke: import->review->accept 7/7.
+- **Validation counts:** **60 suites / 2550 assertions, 0 failures**; `check` 105 modules; `lint` 0/0; `build` green; `check-licenses` 659 within allowed set. Browser smoke: import->review->accept 7/7; full generate flow 5/5.
 - **Also (same session):** wired a functional generation UI — `/exams/generate` route + "Generate Exam" button on exam detail — that drives generate -> DOCX -> bubble-sheet PDF -> atomic commit from the browser. `src/views/exams/exam-generate-view.js`, `src/services/hash-util.js`; fixed `computeSourceVersion` to await async `hashFn`. Browser smoke of the full flow (create -> import -> review -> generate -> commit): 5/5, 0 errors. Build precache now 51 files.
 - **Next action:** Q1.3 (AI generation/tagging) only when a backend is approved (D-070). Otherwise no outstanding in-scope items.

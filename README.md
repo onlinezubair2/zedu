@@ -128,6 +128,14 @@ negative marking, partial credit, ranking, item analytics, exports (PDF/Excel),
 student register, batch + quick scan, and a review queue for ambiguous reads.
 Sheet templates: ADM S50 / S100 / S150 / S200.
 
+**Exam-production module (Rev4, plan file `14`).** On top of the OMR app:
+multi-user + institution schema and syllabus versioning; a question bank with
+CSV/XLSX/DOCX import and teacher review/approval; deterministic scrambled sets
+(01–99, one TEST ID, per-set seed); DOCX question papers; one bubble sheet per
+set with opt-in QR; native answer-key handoff; and atomic, immutable generated
+exams. **Local-only, no backend** (D-070): AI generation/tagging (Q1.3) and
+billing are intentionally not active. See `docs/limitations.md`.
+
 **Tech stack.** Vanilla ES modules + Vite, Vitest (jsdom), two IndexedDB
 databases with a real migration runner, Canvas2D recognition, Workbox-generated
 service worker. Vendored dependency `js-aruco2` lives in `package/`.
@@ -146,23 +154,30 @@ opt-in SMTP hook placeholders.
 **Folder layout.**
 ```text
 src/            app source
-  views/        one file per screen (router: src/routes/index.js)
-  services/     OMR recognition + grading pipeline
-  db/           two IndexedDB stores, migration runner, backup, seed, roll
-  utils/        router, i18n, branding, helpers
+  views/        one file per screen (router: src/routes/index.js); exams/ has
+                import, review and generate views for the Rev4 module
+  services/     OMR pipeline + Rev4 exam-generation (generation, DOCX, bubble
+                sheets, question import, authorization, billing, search)
+  db/           two IndexedDB DBs, migration runner, backup, seed, roll
+                (EvalBeeClone v5, EvalBeeRecords v5)
+  utils/        router, i18n, branding, helpers, question-schema
   routes/       route registry (dynamic import loaders)
 tests/          self-test suites (node tests/run-tests.mjs) + vitest config
 scripts/        dev/build tooling (service-worker build, sheet audit, export)
 stubs/          service-worker stub
 public/         static assets + manifest.json
 package/        vendored js-aruco2 (scan LICENSE.txt)
-docs/           CHECKS.md, screenshots/, omr-maps/, design notes
+docs/           CHECKS.md, limitations.md, screenshots/, omr-maps/, notes
+14-exam-platform-v3-integration-plan.md   Rev4 programme spec (plan file 14)
 ```
 
-**Current status.** v0.0.0. The ADM bubble-sheet family is complete and
-verified — see `docs/CHECKS.md` for the gate results. The ML reach phase is not
-yet built.
+**Current status.** v0.0.0. ADM bubble-sheet family complete and verified;
+Rev4 exam-production module implemented (G0, I0.1–I0.3, S1, Q1.1/Q1.2/Q1.4,
+G1.1–G1.6, B1, G1.7) with a functional `/exams/generate` UI. All gates green:
+**60 self-test suites / 2550 assertions**, lint clean, 105 modules, build green,
+659 licences — see `docs/CHECKS.md`. Q1.3 (AI) deferred (needs a backend).
 
-**Known issues / gaps.** See `AUDIT_BRIEF.md` §5 (chunk-size warning on
-`results-list-view`; `verify-app.mjs` timed out on the 6th route in this
-environment — likely a Playwright/browser issue, not confirmed an app bug).
+**Known issues / gaps.** Physical print→photo corpus (P2.10) and the real-device
+spike (P0.8) are owner tasks. Pre-existing >500 kB chunk warning; the P1.5
+analysis view and P1.6 export UI are not yet wired (services exist). See
+`docs/limitations.md` and `AUDIT_BRIEF.md`.
