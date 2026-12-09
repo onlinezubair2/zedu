@@ -510,7 +510,7 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **42 suites / 1836 assertions, 0 failures** | 2026-12-09 |
+| `npm test` (self-test suites) | 0 suites | **45 suites (incl. answer-key template/import/workflow), 0 failures** | 2026-12-09 |
 | `npm run check` (import graph) | n/a (no modules) | **86 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-09 |
 | `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-09 |
 | `npm run validate-adm` | activates with ADM family | **PASS on all 4 templates** (GEOMETRY, PDF, QR, MARKERS, MAP, SCANNER_RENDER_ROUNDTRIP, SCORING_ROUNDTRIP, **SET_NUMBER_ROUNDTRIP**); real-test grade report 15/15 match | 2026-12-03 |
@@ -915,3 +915,11 @@ Entry template:
 - **Blocked by:** P2.10 real physical print->photo corpus collection (owner-deferred).
 - **Validation counts:** 42 self-test suites / 1836 assertions, 0 failures; 86 modules; lint clean (0 errors, 0 warnings).
 - **Next action:** Physical corpus collection / execution (`npm run corpus-gate`) when printed sheets are ready.
+
+### Session 44 - 2026-12-09 (Quick Scan answer-key workflow)
+- **Worked on:** Quick Scan Answer Key — canonical template, multi-format import (CSV/XLSX), preview+validation, and editable saved-key grid.
+- **Done:** Added `src/services/answer-key-template.js` (blank canonical CSV + XLSX templates with Instructions sheet; two blank-answer starter rows), `src/services/answer-key-import.js` (format detection, CSV/XLSX extraction, canonical normalization, classified issues, AI prompt), `src/services/download.js` (deferred-revoke download helper fixing the export bug), and `src/components/answer-key-editor.js` (editable grid with set switching that preserves unsaved edits). Rewrote the Quick Scan Answer Key card: template download (CSV/XLSX), import workflow with filename + preview + Save gating, Copy AI Prompt (clipboard + fallback), View/Edit. Duplicate keys prompt replace/keep/cancel. DOCX/PDF were implemented then removed on owner request (CSV + XLSX only); `pdfjs-dist` dependency removed. New i18n keys + editor/preview CSS.
+- **Deviations / decisions:** owner scoped import to CSV + XLSX only (no DOCX, no PDF/OCR).
+- **Blocked by:** none.
+- **Validation counts:** 45 self-test suites green; check 90 modules / 6 bare imports / 6 runtime deps; lint clean (0 errors, 0 warnings); build green; check-licenses 661 components.
+- **Next action:** optional browser smoke of the workflow; otherwise no outstanding code tasks.

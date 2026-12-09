@@ -8,18 +8,27 @@
 import { View } from '../utils/router.js';
 import { t } from '../utils/i18n.js';
 import {
-  listKeys, importKeysFromCsv, exportKeyToCsv,
+  listKeys, exportKeyToCsv, saveKey, deleteKey,
 } from '../services/answer-key-library.js';
 import { scoreResult } from '../services/scoring.js';
 import { createBatchKeyContext } from '../services/key-selection.js';
 import { intakeStrategy, validateIntake } from '../services/sheet-intake.js';
 import { decodeSheet } from '../services/scan-decoder.js';
+import { downloadBlob } from '../services/download.js';
+import {
+  buildAnswerKeyTemplateCsv, buildAnswerKeyTemplateXlsx,
+} from '../services/answer-key-template.js';
+import { extractAnswerKey, detectFormat, buildAiPrompt } from '../services/answer-key-import.js';
+import { createAnswerKeyEditor } from '../components/answer-key-editor.js';
 
 export default class QuickScanView extends View {
   render() {
     this.currentKey = null;
     this.results = [];
     this._scannedSheets = []; // accumulates decoded sheets across a session
+    this._pendingFile = null;
+    this._pendingPreview = null;
+    this._editingKey = null;
 
     this.root = this.createElement('article', { class: 'view' }, [
       this.createElement('header', {}, [
@@ -27,15 +36,7 @@ export default class QuickScanView extends View {
         this.backLink('/'),
       ]),
       this.createElement('div', { class: 'view__body' }, [
-        this.createElement('div', { class: 'quick-scan card' }, [
-          this.createElement('h2', {}, [t('quickScan.key')]),
-          this.createElement('div', { class: 'key-library', id: 'key-library' }),
-          this.createElement('div', { class: 'form-actions' }, [
-            this.createElement('button', { type: 'button', class: 'btn', onClick: () => this._importCsv() }, [t('quickScan.importCsv')]),
-            this.createElement('button', { type: 'button', class: 'btn', onClick: () => this._exportCsv() }, [t('quickScan.exportCsv')]),
-            this.createElement('input', { type: 'file', accept: '.csv,text/csv', id: 'quick-key-file', class: 'hidden' }),
-          ]),
-        ]),
+        this._answerKeyCard(),
         this.createElement('div', { class: 'quick-scan card' }, [
           this.createElement('h2', {}, [t('quickScan.scan')]),
           this.createElement('p', { class: 'help-text' }, [t('quickScan.scanIntro')]),
@@ -54,14 +55,79 @@ export default class QuickScanView extends View {
       ]),
     ]);
 
-    const fileInput = this.root.querySelector('#quick-key-file');
-    this._on(fileInput, 'change', () => this._onKeyFile(fileInput));
-
     const scanInput = this.root.querySelector('#quick-scan-file');
     this._on(scanInput, 'change', () => this._onScanFile(scanInput));
 
     void this._loadLibrary();
     return this.root;
+  }
+
+  // Answer Key card: template download, import workflow, AI prompt, saved keys.
+  _answerKeyCard() {
+    const templateSelect = this.createElement('select', { class: 'field__control', id: 'ak-template-format' }, [
+      this.createElement('option', { value: 'csv' }, [t('quickScan.templateCsv')]),
+      this.createElement('option', { value: 'xlsx' }, [t('quickScan.templateXlsx')]),
+    ]);
+    const templateBtn = this.createElement('button', {
+      type: 'button', class: 'btn', onClick: () => this._downloadTemplate(templateSelect.value),
+    }, [t('quickScan.downloadTemplate')]);
+
+    const fileInput = this.createElement('input', {
+      type: 'file', accept: '.csv,.xlsx', id: 'quick-key-file', class: 'hidden',
+    });
+    this._on(fileInput, 'change', () => this._onKeyFileChosen(fileInput));
+
+    const chooseBtn = this.createElement('button', {
+      type: 'button', class: 'btn', onClick: () => fileInput.click(),
+    }, [t('quickScan.chooseFile')]);
+
+    const filenameEl = this.createElement('span', { class: 'ak-filename', id: 'ak-filename' }, [t('quickScan.noFileChosen')]);
+
+    const importBtn = this.createElement('button', {
+      type: 'button', class: 'btn btn--primary', id: 'ak-import-btn', disabled: true,
+      onClick: () => this._runImport(),
+    }, [t('quickScan.importContinue')]);
+
+    const promptBtn = this.createElement('button', {
+      type: 'button', class: 'btn', onClick: () => this._copyAiPrompt(),
+    }, [t('quickScan.copyAiPrompt')]);
+
+    const editBtn = this.createElement('button', {
+      type: 'button', class: 'btn', id: 'ak-edit-btn', onClick: () => this._openEditor(),
+    }, [t('quickScan.viewEdit')]);
+
+    return this.createElement('div', { class: 'quick-scan card ak-workflow' }, [
+      this.createElement('h2', {}, [t('quickScan.key')]),
+
+      // Saved keys list
+      this.createElement('div', { class: 'key-library', id: 'key-library' }),
+
+      // Template download row
+      this.createElement('div', { class: 'ak-toolbar' }, [
+        this.createElement('div', { class: 'field' }, [
+          this.createElement('label', { class: 'field__label' }, [t('quickScan.downloadTemplate')]),
+          templateSelect,
+        ]),
+        templateBtn,
+        this.createElement('span', { class: 'ak-spacer' }),
+        editBtn,
+        promptBtn,
+      ]),
+
+      // Import workflow row
+      this.createElement('div', { class: 'ak-import-row' }, [
+        chooseBtn,
+        filenameEl,
+        importBtn,
+      ]),
+      this.createElement('p', { class: 'help-text' }, [t('quickScan.supportedTypes'), ' ', t('quickScan.importIntro')]),
+
+      // Preview / editor mount points
+      this.createElement('div', { id: 'ak-preview-mount' }),
+      this.createElement('div', { id: 'ak-editor-mount' }),
+
+      fileInput,
+    ]);
   }
 
   async _loadLibrary() {
@@ -78,10 +144,17 @@ export default class QuickScanView extends View {
         return;
       }
       for (const k of keys) {
-        el.appendChild(this.createElement('button', {
-          type: 'button', class: 'btn key-item',
-          onClick: () => this._selectKey(k),
-        }, [`${k.name || k.id} (${k.set || '01'}${k.testId ? ' / ' + k.testId : ''})`]));
+        const item = this.createElement('span', { class: 'key-item-row' }, [
+          this.createElement('button', {
+            type: 'button', class: 'btn key-item',
+            onClick: () => this._selectKey(k),
+          }, [`${k.name || k.id} (${k.set || '01'}${k.testId ? ' / ' + k.testId : ''})`]),
+          this.createElement('button', {
+            type: 'button', class: 'btn btn--ghost key-item-export',
+            onClick: () => this._exportKey(k),
+          }, [t('quickScan.exportCsv')]),
+        ]);
+        el.appendChild(item);
       }
     } catch (err) {
       el.textContent = `Error: ${err.message}`;
@@ -97,35 +170,337 @@ export default class QuickScanView extends View {
     this.app.toast?.(t('quickScan.keyLoaded', { name: k.name || k.id }));
   }
 
-  _importCsv() {
-    this.root.querySelector('#quick-key-file')?.click();
-  }
-
-  async _onKeyFile(input) {
-    const file = input.files && input.files[0];
-    if (!file) return;
+  _exportKey(k) {
     try {
-      const text = await file.text();
-      const store = this._store();
-      const stored = await importKeysFromCsv(store, text, { name: file.name });
-      this.app.toast?.(t('quickScan.imported', { count: stored.length }));
-      await this._loadLibrary();
+      const csv = exportKeyToCsv(k);
+      downloadBlob(csv, `key-${k.id}.csv`, 'text/csv;charset=utf-8;');
     } catch (err) {
       this.app.toast?.(`${t('quickScan.importError')} ${err.message}`);
     }
   }
 
-  _exportCsv() {
-    if (!this.currentKey) {
-      this.app.toast?.(t('quickScan.selectKeyFirst'));
+  // ── Template download ──────────────────────────────────────────────────────
+  async _downloadTemplate(format) {
+    try {
+      if (format === 'xlsx') {
+        const buf = await buildAnswerKeyTemplateXlsx();
+        downloadBlob(new Blob([buf], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        }), 'answer-key-template.xlsx');
+      } else {
+        downloadBlob(buildAnswerKeyTemplateCsv(), 'answer-key-template.csv', 'text/csv;charset=utf-8;');
+      }
+      this.app.toast?.(t('quickScan.importIntro'));
+    } catch (err) {
+      this.app.toast?.(`${t('quickScan.importError')} ${err.message}`);
+    }
+  }
+
+  // ── AI prompt ──────────────────────────────────────────────────────────────
+  async _copyAiPrompt() {
+    const prompt = buildAiPrompt();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(prompt);
+      } else {
+        this._legacyCopy(prompt);
+      }
+      this.app.toast?.(t('quickScan.promptCopied'));
+    } catch {
+      try {
+        this._legacyCopy(prompt);
+        this.app.toast?.(t('quickScan.promptCopied'));
+      } catch {
+        this.app.toast?.(t('quickScan.promptCopyFailed'));
+      }
+    }
+  }
+
+  _legacyCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand && document.execCommand('copy');
+    ta.remove();
+    if (!ok) throw new Error('copy failed');
+  }
+
+  // ── Import: choose file → parse → preview → confirm ────────────────────────
+  _onKeyFileChosen(input) {
+    const file = input.files && input.files[0];
+    const nameEl = this.root.querySelector('#ak-filename');
+    const importBtn = this.root.querySelector('#ak-import-btn');
+    if (!file) {
+      this._pendingFile = null;
+      if (nameEl) nameEl.textContent = t('quickScan.noFileChosen');
+      if (importBtn) importBtn.disabled = true;
       return;
     }
-    const csv = exportKeyToCsv(this.currentKey);
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = this.createElement('a', { href: url, download: `key-${this.currentKey.id}.csv` });
-    a.click();
-    URL.revokeObjectURL(url);
+    this._pendingFile = file;
+    if (nameEl) nameEl.textContent = file.name;
+    if (importBtn) importBtn.disabled = false;
+    // Clear any prior preview.
+    const mount = this.root.querySelector('#ak-preview-mount');
+    if (mount) mount.textContent = '';
+  }
+
+  async _runImport() {
+    if (!this._pendingFile) return;
+    const file = this._pendingFile;
+    const format = detectFormat(file.name);
+    const mount = this.root.querySelector('#ak-preview-mount');
+    if (mount) mount.textContent = t('list.loading');
+
+    try {
+      let input;
+      if (format === 'csv') {
+        input = { name: file.name, format, text: await file.text() };
+      } else {
+        const buf = await file.arrayBuffer();
+        input = { name: file.name, format, bytes: new Uint8Array(buf) };
+      }
+      const preview = await extractAnswerKey(input);
+      this._pendingPreview = preview;
+      this._renderPreview(file, preview);
+    } catch (err) {
+      if (mount) mount.textContent = '';
+      this.app.toast?.(`${t('quickScan.importError')} ${err.message}`);
+    }
+  }
+
+  _renderPreview(file, preview) {
+    const mount = this.root.querySelector('#ak-preview-mount');
+    if (!mount) return;
+    mount.textContent = '';
+
+    const errors = preview.issues.filter((i) => i.severity === 'error');
+    const warnings = preview.issues.filter((i) => i.severity === 'warning');
+    const infos = preview.issues.filter((i) => i.severity === 'info');
+
+    const stats = this.createElement('div', { class: 'ak-preview__summary' }, [
+      this._stat(t('quickScan.previewFile'), file.name),
+      this._stat(t('quickScan.previewFormat'), preview.format || '?'),
+      this._stat(t('quickScan.previewSets'), String(preview.counts.sets)),
+      this._stat(t('quickScan.previewQuestions'), String(preview.counts.questions)),
+      this._stat(t('quickScan.previewErrors'), String(errors.length)),
+      this._stat(t('quickScan.previewWarnings'), String(warnings.length)),
+    ]);
+
+    const issueList = this.createElement('div', { class: 'ak-issues' });
+    const shown = [...errors, ...warnings, ...infos];
+    for (const issue of shown) {
+      issueList.appendChild(this.createElement('div', { class: `ak-issue ak-issue--${issue.severity}` }, [
+        this.createElement('span', { class: 'ak-issue__sev' }, [
+          issue.severity === 'error' ? t('quickScan.issueError')
+            : issue.severity === 'warning' ? t('quickScan.issueWarning') : t('quickScan.issueInfo'),
+        ]),
+        issue.message,
+      ]));
+    }
+
+    const canSave = preview.ok && errors.length === 0;
+    const saveBtn = this.createElement('button', {
+      type: 'button', class: 'btn btn--primary', disabled: !canSave,
+      onClick: () => this._confirmImport(file, preview),
+    }, [t('quickScan.confirmImport')]);
+    const cancelBtn = this.createElement('button', {
+      type: 'button', class: 'btn', onClick: () => {
+        mount.textContent = '';
+        this._pendingPreview = null;
+        const input = this.root.querySelector('#quick-key-file');
+        if (input) input.value = '';
+        this._onKeyFileChosen(input);
+      },
+    }, [t('quickScan.cancelImport')]);
+
+    const actions = this.createElement('div', { class: 'form-actions' }, [saveBtn, cancelBtn]);
+
+    const block = this.createElement('div', { class: 'ak-preview card' }, [
+      this.createElement('h3', {}, [t('quickScan.preview')]),
+      stats,
+      issueList,
+      canSave ? null : this.createElement('p', { class: 'help-text' }, [t('quickScan.importFailedNoSave')]),
+      actions,
+    ]);
+    mount.appendChild(block);
+  }
+
+  _stat(label, value) {
+    return this.createElement('div', { class: 'ak-preview__stat' }, [
+      this.createElement('span', {}, [label]),
+      this.createElement('strong', {}, [value]),
+    ]);
+  }
+
+  async _confirmImport(file, preview) {
+    const store = this._store();
+    if (!store) return;
+    try {
+      // Duplicate detection: an existing key with the same set + testId.
+      const existing = await listKeys(store);
+      const clashes = [];
+      for (const set of preview.sets) {
+        const match = (existing || []).find((k) => (k.set || '01') === set.set
+          && (k.testId ?? null) === (set.testId ?? null));
+        if (match) clashes.push({ set, match });
+      }
+      let replace = false;
+      if (clashes.length > 0) {
+        const choice = await this._askDuplicate(clashes.length);
+        if (choice === 'cancel') return;
+        replace = choice === 'replace';
+        if (replace) {
+          for (const c of clashes) await deleteKey(store, c.match.id);
+        }
+      }
+
+      const stored = [];
+      for (const set of preview.sets) {
+        const saved = await saveKey(store, {
+          name: file.name,
+          set: set.set,
+          testId: set.testId,
+          negative: set.negative,
+          negativeValue: set.negativeValue,
+          questions: set.questions,
+        });
+        stored.push(saved);
+      }
+      this.app.toast?.(t('quickScan.savedToLibrary', { count: stored.length }));
+      this._pendingPreview = null;
+      const mount = this.root.querySelector('#ak-preview-mount');
+      if (mount) mount.textContent = '';
+      const input = this.root.querySelector('#quick-key-file');
+      if (input) { input.value = ''; this._onKeyFileChosen(input); }
+      await this._loadLibrary();
+      this._openEditor();
+    } catch (err) {
+      this.app.toast?.(`${t('quickScan.saveFailed')} ${err.message}`);
+    }
+  }
+
+  // Minimal duplicate prompt using existing modal if available, else confirm().
+  async _askDuplicate(count) {
+    const msg = `${t('quickScan.duplicateFound')} (${count})`;
+    if (this.app.showMessage) {
+      const res = await this.app.showMessage({
+        title: t('quickScan.duplicateFound'),
+        message: msg,
+        actions: [
+          { label: t('quickScan.duplicateReplace'), value: 'replace' },
+          { label: t('quickScan.duplicateKeepBoth'), value: 'keep' },
+          { label: t('quickScan.cancelImport'), value: 'cancel' },
+        ],
+      });
+      return res || 'cancel';
+    }
+    if (typeof window !== 'undefined' && window.confirm) {
+      return window.confirm(msg) ? 'replace' : 'keep';
+    }
+    return 'keep';
+  }
+
+  // ── Editor ─────────────────────────────────────────────────────────────────
+  _openEditor() {
+    const mount = this.root.querySelector('#ak-editor-mount');
+    if (!mount) return;
+    mount.textContent = '';
+    void (async () => {
+      const store = this._store();
+      if (!store) return;
+      const keys = await listKeys(store);
+      if (!keys || keys.length === 0) {
+        this.app.toast?.(t('quickScan.noKeysToEdit'));
+        return;
+      }
+      // Group saved keys into editable sets (deep copies in the editor).
+      const sets = keys.map((k) => ({
+        id: k.id,
+        set: k.set || '01',
+        testId: k.testId ?? null,
+        negative: !!k.negative,
+        negativeValue: k.negativeValue ?? null,
+        questions: (k.questions || []).map((q) => ({ ...q })),
+      }));
+      this._editingKey = keys[0];
+      const editor = createAnswerKeyEditor({
+        sets,
+        t,
+        onDirty: () => {},
+      });
+      const saveBtn = this.createElement('button', {
+        type: 'button', class: 'btn btn--primary', onClick: () => this._saveEditor(editor),
+      }, [t('quickScan.saveChanges')]);
+      const discardBtn = this.createElement('button', {
+        type: 'button', class: 'btn', onClick: () => this._discardEditor(editor),
+      }, [t('quickScan.discardChanges')]);
+      const closeBtn = this.createElement('button', {
+        type: 'button', class: 'btn btn--ghost', onClick: () => {
+          if (!editor.isDirty() || this._confirmDiscard()) mount.textContent = '';
+        },
+      }, [t('quickScan.close')]);
+      const actions = this.createElement('div', { class: 'form-actions' }, [saveBtn, discardBtn, closeBtn]);
+
+      mount.appendChild(this.createElement('div', { class: 'card' }, [
+        this.createElement('h3', {}, [t('quickScan.editTitle')]),
+        editor.el,
+        actions,
+      ]));
+      this._editor = editor;
+    })();
+  }
+
+  _confirmDiscard() {
+    if (typeof window !== 'undefined' && window.confirm) {
+      return window.confirm(t('quickScan.unsavedWarning'));
+    }
+    return true;
+  }
+
+  async _saveEditor(editor) {
+    const check = editor.validate();
+    if (!check.ok) {
+      this.app.toast?.(`${t('quickScan.editInvalid')} ${check.errors[0] || ''}`);
+      return;
+    }
+    const store = this._store();
+    if (!store) return;
+    try {
+      // Persist each edited set. Reuse the original id when present (update),
+      // otherwise save a new key. Keys removed from the grid are left untouched
+      // unless explicitly discarded by re-import.
+      const sets = editor.getSets();
+      const existing = await listKeys(store);
+      for (const set of sets) {
+        const match = (existing || []).find((k) => k.id === set.id)
+          || (existing || []).find((k) => (k.set || '01') === set.set
+            && (k.testId ?? null) === (set.testId ?? null));
+        await saveKey(store, {
+          id: match?.id,
+          name: match?.name || set.id || `Edited ${set.set}`,
+          set: set.set,
+          testId: set.testId,
+          negative: set.negative,
+          negativeValue: set.negativeValue,
+          questions: set.questions,
+        });
+      }
+      editor.clearDirty();
+      this.app.toast?.(t('quickScan.editSaved'));
+      await this._loadLibrary();
+    } catch (err) {
+      this.app.toast?.(`${t('quickScan.saveFailed')} ${err.message}`);
+    }
+  }
+
+  _discardEditor(editor) {
+    if (editor.isDirty() && !this._confirmDiscard()) return;
+    const mount = this.root.querySelector('#ak-editor-mount');
+    if (mount) mount.textContent = '';
+    void this._openEditor();
   }
 
   _pickScanFile() {
