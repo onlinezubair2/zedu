@@ -1015,4 +1015,5 @@ Entry template:
 - **Deviations / decisions:** test files use `*-selftest.js` (not `*.test.js`) because `npm test` only runs selftests and Vitest matches `tests/unit/**`. No new dependency (ExcelJS/fflate already present). Registration marks/section/subject not migrated onto question source (only stripped + notice).
 - **Acceptance:** `git grep "questionId,type,answer,section,subject,marks"` → none in `src/`. All builders wired in both views.
 - **Validation counts:** **63 suites / 2662 assertions, 0 failures**; `check` 106 modules; `lint` 0/0; `build` green; precache 51 files.
-- **Next action:** commit/push; then optional Q1.3 (AI) when a backend is approved.
+- **Browser smoke (headless Chromium, built dist):** `/register/import` and `/exams/key` render the working toolbars; Download Template fires `student-template.xlsx` and `answer-key-template.xlsx`; 10/10 observable checks, 0 console errors. Downloaded templates verified: student = 9 cols/5 rows + Instructions; answer key = 18 cols (8 canonical + 10 metadata)/10 rows + Instructions.
+- **Next action:** optional Q1.3 (AI) when a backend is approved.
