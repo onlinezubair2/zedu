@@ -398,3 +398,23 @@ pm run check-sheet-print (100/100 checks green across 8 presets), ESLint clean (
 - **Stages 3/6/7 (UI):** Rewrote the Quick Scan Answer Key card into a clear workflow: template format select + download (no saved key needed), import block (Choose File → filename → Import / Continue, enabled only after selection), Copy AI Prompt (clipboard + execCommand fallback), and View / Edit. Import shows a preview (file/format/sets/questions/errors/warnings + classified issue list) with Save disabled on any error; duplicate keys prompt replace/keep/cancel; save writes to the existing library. New `src/components/answer-key-editor.js`: editable grid (id/type/answer/column/remove, add-question, per-set selector, Test ID, negative toggle/value), set switching preserves unsaved edits, validate-before-save, discard warning.
 - **Tests:** New `tests/answer-key-template-selftest.js` (36), `tests/answer-key-import-selftest.js` (53), `tests/quick-scan-workflow-selftest.js` (38, jsdom UI wiring: no inert buttons, preview gating, editor edit/add/remove/set-switch/validate).
 - **Gate:** 45 self-test suites all green; `npm run check` 90 modules resolve, 6 bare imports, 6 runtime deps used; `npm run lint` clean (0 errors, 0 warnings); `npm run build` green; `check-licenses` 661 components within allowed set. Dependencies: added `exceljs` already present; removed `pdfjs-dist` (added then removed within the session).
+
+### Session - 2026-12-09 (Rev4 G0 governance adoption; plan file 14; D-068/D-070/D-071)
+
+- **No application code changed.** Adopted the Rev4 Exam Platform master integration plan (plan file `14-exam-platform-v3-integration-plan.md`) per its §4.1 G0 sequence.
+- **Baseline verified:** HEAD `3523dcc`; 45 suites / 2037 assertions green; `check` 90 modules; lint 0/0; build green; sheet-print 200/200; licences 659; EvalBeeClone v3, EvalBeeRecords v3; no backend/auth.
+- **Board reconciliation (evidence-based):** P2.4 (2026-12-08), P2.5-P2.9 (2026-12-02), P3.1-P3.4 (2026-12-02) -> done; P3.5 -> in progress; P1.1 fully ticked; P1.5/P1.6 -> in progress with genuine gaps named (no analysis view; export/chart wiring + tests absent). Historical Vitest `tests/unit/*.test.js` are not in the repo, so unchecked boxes were not ticked on unverifiable memory.
+- **Decisions:** D-068 (retro annotated-sheet), D-070 (Rev4 adoption + local-only restricted architecture, roles/course-identity/correction/QR/billing), D-071 (E1 question schema + generation record + EvalBeeClone v4 store/migration/atomic-save plan).
+- **Quick Scan browser smoke:** 16/16 observable checks passed (template download, import gating, preview, save gating on errors, saved library, editor, duplicate confirm, 0 console errors). Ad-hoc scripts removed after use.
+- **Gate:** unchanged from baseline (45 suites / 2037 assertions; 90 modules; lint 0/0; build green; sheet-print 200/200; licences 659).
+- **Next:** owner authorizes I0.1 (multi-user + institution schema) before any E-item code.
+
+### Session - 2026-12-09 (Rev4 exam-production implementation tranche)
+
+- **Scope:** implemented plan file `14` §18 in-scope items under D-070 (local-only): I0.1, I0.2, I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1, G1.2, G1.3, G1.4, G1.5, G1.6, B1, G1.7. Q1.3 (AI) deferred (needs a backend).
+- **DB versions:** EvalBeeRecords v3->v5 (users, institutionMemberships, syllabi, syllabusVersions; teachingAssignments new indexes/fields). EvalBeeClone v3->v5 (questions, generations, generatedArtifacts). Migration runner: additive `addMissingIndexes()` on upgrade.
+- **New services:** authorization, historical-snapshot, question-schema (utils), question-import, question-docx-import (fflate), question-template, question-paper-docx, bubble-sheet-generation, exam-generation, generation-search, billing. Views: question-import-view, question-review-view. Routes /exams/import, /exams/review; buttons on exam detail.
+- **Key contracts:** deterministic generation (`zedu-exam-generation-v1`); atomic save (`saveGeneratedExam`) with conflict rule; committed generation immutable; QR off by default; billing disabled/shadow-only; no scoring/key-selection/scan-decoder/answer-key-csv changes.
+- **Dependency:** mammoth rejected (argparse PSF-2.0); DOCX via existing fflate. Licences 659.
+- **Gate:** 60 self-test suites / 2547 assertions, 0 failures; lint 0/0; check 103 modules; build green; licences 659; browser smoke import->review->accept 7/7.
+- **Decisions:** D-072, D-073 (this tranche + generation defaults).

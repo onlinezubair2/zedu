@@ -4,7 +4,9 @@
 // backup-freshness fields (D-023).
 
 import { Database } from './migration-runner.js';
+import { withTransaction } from './idb.js';
 import { DEFAULT_EXAM_TYPES, EXAM_TYPE_CODES } from '../utils/exam-metadata.js';
+import { validateQuestion, bumpRevision } from '../utils/question-schema.js';
 
 const MS_PER_DAY = 86400000;
 const DAYS_BETWEEN_BACKUP_REMINDER = 7;
@@ -38,6 +40,32 @@ export const STORES = [
   // Examination type categories (1-9, teacher-configurable labels). Kept in the
   // data DB so an exam snapshots the label it used at creation.
   { name: 'examTypes', keyPath: 'code' },
+  // Question bank (Rev4 Q1.1). Additive: persisted question content, owned by
+  // the exam-production module. Existing stores and records are untouched.
+  {
+    name: 'questions',
+    keyPath: 'itemId',
+    indexes: [
+      { name: 'byExam', keyPath: 'examId' },
+      { name: 'byStatus', keyPath: 'status' },
+    ],
+  },
+  // Generated-exam records (Rev4 G1.4). Additive.
+  {
+    name: 'generations',
+    keyPath: 'generationId',
+    indexes: [{ name: 'byExam', keyPath: 'examId' }],
+  },
+  {
+    name: 'generatedArtifacts',
+    keyPath: 'id',
+    indexes: [
+      { name: 'byGeneration', keyPath: 'generationId' },
+      { name: 'byExam', keyPath: 'examId' },
+      { name: 'bySet', keyPath: 'set' },
+      { name: 'byArtifactType', keyPath: 'artifactType' },
+    ],
+  },
 ];
 
 export const MIGRATIONS = [
@@ -58,6 +86,20 @@ export const MIGRATIONS = [
       // nothing else structural is needed here. Seeding happens after open (it
       // needs async IDB writes), see seedExamTypes().
     },
+  },
+  {
+    // v4 (Rev4 Q1.1 question bank): additive only. Adds the `questions` store
+    // (created by applyStores). Existing stores and records are untouched.
+    to: 4,
+    name: 'exam-question-bank',
+    upgrade() {},
+  },
+  {
+    // v5 (Rev4 G1.4 generated-exam records): additive only. Adds the
+    // `generations` and `generatedArtifacts` stores (created by applyStores).
+    to: 5,
+    name: 'exam-generations',
+    upgrade() {},
   },
 ];
 
@@ -100,7 +142,7 @@ function compactReads(reads) {
 
 export class EvalBeeClone extends Database {
   constructor() {
-    super({ name: 'EvalBeeClone', version: 3, stores: STORES, migrations: MIGRATIONS });
+    super({ name: 'EvalBeeClone', version: 5, stores: STORES, migrations: MIGRATIONS });
   }
 
   // --- Examination types (metadata M01) -----------------------------------
@@ -252,6 +294,159 @@ export class EvalBeeClone extends Database {
     const stored = await this._read('results', (store) => store.get(id));
     if (!stored) return null;
     return { ...stored, reads: expandReads(stored.reads) };
+  }
+
+  // --- Question bank (Rev4 Q1.1) ------------------------------------------
+  // Validates the canonical question shape before persistence and bumps `rev`
+  // when an approved question's content changes (Rev4 §6.4). Callers persist
+  // through the App controller; this is the storage guard.
+  async createQuestion(question) {
+    const existing = question.itemId
+      ? await this._read('questions', (store) => store.get(question.itemId))
+      : null;
+    let record = existing ? bumpRevision(existing, question) : { rev: 1, ...question };
+    record = {
+      ...record,
+      createdAt: record.createdAt ?? Date.now(),
+      updatedAt: Date.now(),
+      schemaVersion: 4,
+    };
+    const result = validateQuestion(record, { requireExamId: false });
+    if (!result.ok) {
+      const e = new Error(`Invalid question: ${result.errors.map((x) => x.code).join(', ')}`);
+      e.name = 'QuestionValidationError';
+      e.errors = result.errors;
+      throw e;
+    }
+    await this._write('questions', (store) => store.put(record));
+    return record;
+  }
+
+  async getQuestion(itemId) {
+    return this._read('questions', (store) => store.get(itemId));
+  }
+
+  async getQuestions() {
+    return this._read('questions', (store) => store.getAll());
+  }
+
+  getQuestionsByExam(examId) {
+    return this._read('questions', (store) => store.index('byExam').getAll(examId));
+  }
+
+  getQuestionsByStatus(status) {
+    return this._read('questions', (store) => store.index('byStatus').getAll(status));
+  }
+
+  async deleteQuestion(itemId) {
+    return this._write('questions', (store) => store.delete(itemId));
+  }
+
+  // --- Generated exam (Rev4 G1.4 atomic save) ------------------------------
+  // Writes the exam, every per-set key, the generation record, and every
+  // artifact in ONE EvalBeeClone read-write transaction. All records must be
+  // validated/prepared by the caller before this is called; the callback only
+  // queues synchronous put()s. A conflict (same exam/testId/set already mapped)
+  // or any write failure aborts the whole transaction (no partial records).
+  //
+  // @param {{exam:object, keySets:object[], generation:object, artifacts:object[]}} payload
+  async saveGeneratedExam({ exam, keySets = [], generation, artifacts = [] } = {}) {
+    if (!exam || !exam.id) throw new Error('saveGeneratedExam: exam.id required');
+    if (!generation || !generation.generationId) throw new Error('saveGeneratedExam: generation.generationId required');
+    if (!Array.isArray(keySets) || keySets.length === 0) throw new Error('saveGeneratedExam: keySets required');
+
+    // Pre-flight validation (outside the transaction).
+    const examId = exam.id;
+    const testId = generation.testId;
+    const setsSeen = new Set();
+    for (const key of keySets) {
+      if (key.examId !== examId) throw new Error('saveGeneratedExam: key examId mismatch');
+      if (String(key.testId) !== String(testId)) throw new Error('saveGeneratedExam: key testId mismatch');
+      if (setsSeen.has(key.set)) throw new Error(`saveGeneratedExam: duplicate set ${key.set}`);
+      setsSeen.add(key.set);
+    }
+    // Each set must have a paper + bubble-sheet artifact.
+    const artifactsBySet = new Map();
+    for (const a of artifacts) {
+      if (!artifactsBySet.has(a.set)) artifactsBySet.set(a.set, new Set());
+      artifactsBySet.get(a.set).add(a.artifactType);
+    }
+    for (const key of keySets) {
+      const types = artifactsBySet.get(key.set) || new Set();
+      if (!types.has('question-paper-docx') || !types.has('bubble-sheet-pdf')) {
+        throw new Error(`saveGeneratedExam: set ${key.set} missing paper/bubble-sheet artifact`);
+      }
+    }
+
+    // Conflict rule (Rev4 §14.6): within one examId, (testId, set) maps to one
+    // committed key. Reject a different key for an existing pair.
+    const existingKeys = await this.getKeySetsByExam(examId);
+    for (const key of keySets) {
+      const clash = existingKeys.find((k) => String(k.testId) === String(testId)
+        && String(k.set) === String(key.set) && k.id !== key.id);
+      if (clash) {
+        const err = new Error(`Generated key conflict for exam ${examId} testId ${testId} set ${key.set}`);
+        err.name = 'GeneratedKeyConflictError';
+        err.examId = examId;
+        err.testId = testId;
+        err.set = key.set;
+        err.existingKeyId = clash.id;
+        err.requestedGenerationId = generation.generationId;
+        throw err;
+      }
+    }
+
+    // Prepare records.
+    const preparedExam = {
+      ...exam,
+      generationLocked: true,
+      expectedTestId: exam.expectedTestId ?? testId ?? null,
+    };
+    const preparedGeneration = { ...generation, status: 'committed', committedAt: generation.committedAt ?? Date.now() };
+    const preparedKeys = keySets.map((k) => ({
+      ...k,
+      id: k.id || `keyset-${generation.generationId}-${k.set}`,
+    }));
+
+    const stores = ['exams', 'keySets', 'generations', 'generatedArtifacts'];
+    await withTransaction(this.db, stores, 'readwrite', (firstStore, tx) => {
+      tx.objectStore('exams').put(preparedExam);
+      for (const k of preparedKeys) tx.objectStore('keySets').put(k);
+      tx.objectStore('generations').put(preparedGeneration);
+      for (const a of artifacts) {
+        tx.objectStore('generatedArtifacts').put({
+          ...a,
+          id: a.id || `artifact-${generation.generationId}-${a.set}-${a.artifactType}`,
+          generationId: generation.generationId,
+          examId,
+          createdAt: a.createdAt ?? Date.now(),
+        });
+      }
+      void firstStore;
+    });
+
+    // Return the committed key records (with their generated ids).
+    return { exam: preparedExam, keySets: preparedKeys, generation: preparedGeneration, artifacts };
+  }
+
+  getGeneration(generationId) {
+    return this._read('generations', (store) => store.get(generationId));
+  }
+
+  getGenerationsByExam(examId) {
+    return this._read('generations', (store) => store.index('byExam').getAll(examId));
+  }
+
+  getArtifactsByGeneration(generationId) {
+    return this._read('generatedArtifacts', (store) => store.index('byGeneration').getAll(generationId));
+  }
+
+  getArtifactsByExam(examId) {
+    return this._read('generatedArtifacts', (store) => store.index('byExam').getAll(examId));
+  }
+
+  getArtifact(id) {
+    return this._read('generatedArtifacts', (store) => store.get(id));
   }
 
   async getAllResults(examId) {

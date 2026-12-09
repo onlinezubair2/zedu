@@ -84,6 +84,8 @@ export function renderTemplate(ctx, key, opts = {}) {
     title: opts.title,
     logo: opts.logo,
     testId: opts.testId,
+    qrEnabled: opts.qrEnabled,
+    setNumber: opts.setNumber,
   });
   return { family: FAMILIES.ADM, qrPayload: meta.qrPayload };
 }

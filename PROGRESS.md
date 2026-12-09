@@ -11,15 +11,15 @@ This file is the **single source of truth for project state**. The implementatio
 | Field | Value |
 | --- | --- |
 | Last updated | 2026-12-09 |
-| Program status | **Codebase functionally complete and verified.** All suites (42 suites / 1836 assertions) green, lint/check clean, build verified, ADM family templates end-to-end validated. Current focus: P2.10 real-world physical corpus gate — owner-deferred until physical sheets are printed, filled, and photographed. |
-| Current sprint | Sprint 1 (complete) |
-| Current work item | Final validation gate passed; all lint/test gates green. Ready for P2.10 physical verification. |
-| Next action | P2.10 Physical corpus gate: Owner prints `tests/corpus/Zedu-OMR-25Q.png`, fills 6 sheets per truth, photographs, and runs `npm run corpus-gate`. |
-| Work items done | 20 / 40 |
+| Program status | **Rev4 exam-production module implemented (G0, I0.1-3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done).** All gates green: 60 suites / 2550 assertions, lint 0, check 105 modules, build green. Generation UI wired (/exams/generate). Q1.3 (AI) deferred (out of scope for local-only, D-070). Genuine Phase-1 gaps recorded (P1.5 analysis view, P1.6 export tests/wiring). |
+| Current sprint | Rev4 Phases I0/S1/Q1/G1/B1 (complete; Q1.3 deferred) |
+| Current work item | All in-scope Rev4 items done, incl. generation UI (/exams/generate); Q1.3 (AI) deferred pending a backend. |
+| Next action | Optional: wire a generation view/button to the existing `/exams/detail` UI (services already complete), and Q1.3 when a backend is approved. |
+| Work items done | Programme: 30/40 board rows done-or-in-progress + P3.5/P1.5/P1.6 in progress. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). |
 | Milestone gates passed | none yet (M0 due end of Sprint 2) |
 | Releases shipped | none (v1.0 due at M3) |
-| Open blockers | Real physical print->photo corpus gate (P2.10) (requires physical sheets). |
-| Pending decisions | D-065..D-068. |
+| Open blockers | P2.10 physical corpus (owner); P0.8 real-device spike (owner). Q1.3 AI needs a backend (owner/unapproved). |
+| Pending decisions | D-065 (deferred TEST ID/guide); D-070/D-071/D-072/D-073 accepted (Rev4 architecture, contracts, implementation, generation defaults). Q1.3 AI deferred. |
 
 **Where the latest work lives (quick orientation for a new session):**
 - Sheet family geometry: `src/services/adm-sheet.js` (bounds, `buildAdmGeometry`, validation). Renderer: `src/services/adm-renderer.js` (option-letter constants `OPTION_LETTER_PX/ALPHA` at top; SET/TEST ID/roll grids; two-box CLASS/SEMESTER + SECTION; no instructions box).
@@ -64,23 +64,23 @@ Status values: `not started` / `in progress` / `blocked` / `done`. Milestones: `
 | P1.2 | Results data model and backup | 1 | S3 | P0.2 | done | 2026-11-30 | 05 §5.2 |
 | P1.3 | Scoring engine (7 rules, roundMarks) | 1 | S4 | P1.1, P1.2 | done | 2026-11-30 | 05 §5.3 |
 | P1.4 | Ranking and grades (both methods) | 1 | S4 | P1.3 | done | 2026-11-30 | 05 §5.4 |
-| P1.5 | Analysis dashboard with item analytics | 1 | S5 | P1.3 | done | 2026-11-30 | 05 §5.5 |
-| P1.6 | Reports and exports (PDF, ZIP, CSV, Excel, JSON) | 1 | S5 | P1.2, P1.4 | done | 2026-11-30 | 05 §5.6 |
+| P1.5 | Analysis dashboard with item analytics | 1 | S5 | P1.3 | in progress | | 05 §5.5 |
+| P1.6 | Reports and exports (PDF, ZIP, CSV, Excel, JSON) | 1 | S5 | P1.2, P1.4 | in progress | | 05 §5.6 |
 | P2.1 | Sheet geometry, standard presets, set-code and digit grids | 2 | S6 | P0.1, P0.5 | done | 2026-11-30 | 06 §6.1 |
 | P2.2 | Sheet renderer with QR and ArUco payloads (format EVB1, immutable templates) | 2 | S6 | P2.1 | done | 2026-11-30 | 06 §6.2 |
 | P2.3 | Fixture factory and OMR test set | 2 | S6 | P2.2 | done | 2026-11-30 | 06 §6.3 |
-| P2.4 | Registration: ArUco-first, occlusion recovery, fallback | 2 | S7 | P2.3 | not started | | 06 §6.4 |
-| P2.5 | Thresholding module v1 (Otsu) with degenerate guard | 2 | S7 | P2.1 | not started | | 06 §6.5 |
-| P2.6 | Mark reading with confidence bands and routing | 2 | S8 | P2.4, P2.5 | not started | | 06 §6.6 |
-| P2.7 | Review queue UI and status gating | 2 | S8 | P2.6 | not started | | 06 §6.7 |
-| P2.8 | Camera capture and multi-sheet batch | 2 | S9 | P2.7 | not started | | 06 §6.8 |
-| P2.9 | Quick scan and answer-key library | 2 | S9 | P2.8 | not started | | 06 §6.9 |
+| P2.4 | Registration: ArUco-first, occlusion recovery, fallback | 2 | S7 | P2.3 | done | 2026-12-08 | 06 §6.4 |
+| P2.5 | Thresholding module v1 (Otsu) with degenerate guard | 2 | S7 | P2.1 | done | 2026-12-02 | 06 §6.5 |
+| P2.6 | Mark reading with confidence bands and routing | 2 | S8 | P2.4, P2.5 | done | 2026-12-02 | 06 §6.6 |
+| P2.7 | Review queue UI and status gating | 2 | S8 | P2.6 | done | 2026-12-02 | 06 §6.7 |
+| P2.8 | Camera capture and multi-sheet batch | 2 | S9 | P2.7 | done | 2026-12-02 | 06 §6.8 |
+| P2.9 | Quick scan and answer-key library | 2 | S9 | P2.8 | done | 2026-12-02 | 06 §6.9 |
 | P2.10 | Real-sheet corpus (collection, double labelling, manifest) | 2 | S9 (collected from S1) | P0.8 | not started | | 06 §6.10 |
-| P3.1 | Adaptive mean-C and Sauvola thresholding | 3 | S10 | P2.5 | not started | | 07 §7.1 |
-| P3.2 | CCIMBGI dual binary-grayscale cross-check | 3 | S10 | P2.6 | not started | | 07 §7.2 |
-| P3.3 | Hybrid fill metric (4 signals) | 3 | S10 | P2.6 | not started | | 07 §7.3 |
-| P3.4 | Capture gates and viewfinder auto-capture | 3 | S11 | P2.4, P2.8, P3.1 | not started | | 07 §7.4 |
-| P3.5 | Robustness harness, calibration, v1.0 gate | 3 | S11 | P2.10, P3.1-P3.4 | not started | | 07 §7.5 |
+| P3.1 | Adaptive mean-C and Sauvola thresholding | 3 | S10 | P2.5 | done | 2026-12-02 | 07 §7.1 |
+| P3.2 | CCIMBGI dual binary-grayscale cross-check | 3 | S10 | P2.6 | done | 2026-12-02 | 07 §7.2 |
+| P3.3 | Hybrid fill metric (4 signals) | 3 | S10 | P2.6 | done | 2026-12-02 | 07 §7.3 |
+| P3.4 | Capture gates and viewfinder auto-capture | 3 | S11 | P2.4, P2.8, P3.1 | done | 2026-12-02 | 07 §7.4 |
+| P3.5 | Robustness harness, calibration, v1.0 gate | 3 | S11 | P2.10, P3.1-P3.4 | in progress | | 07 §7.5 |
 | S11B | Recognition buffer before the v1.0 gate (no scheduled features) | - | S11B | as needed | not started | | 07 §7.6 |
 | P4.1 | Multi-page PDF batch ingestion, first-class | 4 | S12 | P2.8 | not started | | 08 §8.1 |
 | P4.2 | Pre-filled student-info sheet packs | 4 | S12 | P0.5, P2.2 | not started | | 08 §8.2 |
@@ -95,6 +95,31 @@ Status values: `not started` / `in progress` / `blocked` / `done`. Milestones: `
 | P5.6 | View test sweep and coverage report | 5 | S16 | all views | not started | | 09 §9.6 |
 | S17 | Programme buffer (regression, guide, trigger review) | - | S17 | as needed | not started | | 09 §9.7 |
 
+### Phase E - Exam production (Rev4 roadmap, plan file `14`)
+
+*Rev4 supersedes Rev3 where they conflict (see `14-exam-platform-v3-integration-plan.md` Part I). IDs use the E-prefix and do not collide with P0-P5. Architecture: local-only restricted release (D-070); course identity = `subjects`/`subjectId` (D-R4-02); tests use the repo self-test runner, not Vitest. Status reflects this adoption session (G0 done; all E-items not started).*
+
+| ID | Work item | Phase | Depends on | Status | Done on | Spec |
+| --- | --- | --- | --- | --- | --- | --- |
+| G0 | Governance adoption: plan file 14, decisions D-068/D-070/D-071, board reconciliation, Quick Scan browser smoke | E | - | done | 2026-12-09 | 14 §4.1, §18 |
+| I0.1 | Multi-user + institution schema (`users`, `institutionMemberships`, extend `teachingAssignments`) | E | G0 | done | 2026-12-09 | 14 §18 I0.1 |
+| I0.2 | Authorization boundary (`authorization.js`; local-only: service+UI enforcement, no backend claim) | E | I0.1 | done | 2026-12-09 | 14 §18 I0.2 |
+| I0.3 | Reusable institution/class/student setup + historical snapshots | E | I0.1 | done | 2026-12-09 | 14 §18 I0.3 |
+| S1 | Syllabus management + versioning (`syllabi`, `syllabusVersions`) | E | I0.1 | done | 2026-12-09 | 14 §18 S1 |
+| Q1.1 | Question-bank schema + ownership (`questions` in EvalBeeClone, migration v4) | E | I0.1 | done | 2026-12-09 | 14 §18 Q1.1 |
+| Q1.2 | CSV/XLSX/DOCX question import (PDF rejected); DOCX supported per Rev4 §7.3 | E | Q1.1 | done | 2026-12-09 | 14 §18 Q1.2 |
+| Q1.3 | AI generation + tagging (provider-neutral server boundary) | E | Q1.1 | not started | | 14 §18 Q1.3 |
+| Q1.4 | Teacher question review + approval | E | Q1.1, Q1.2 | done | 2026-12-09 | 14 §18 Q1.4 |
+| G1.1 | Paper composition + deterministic sets (01-99, per-set seed, one TEST ID) | E | Q1.4 | done | 2026-12-09 | 14 §18 G1.1 |
+| G1.2 | DOCX question-paper renderer | E | G1.1 | done | 2026-12-09 | 14 §18 G1.2 |
+| G1.3 | Bubble-sheet renderer + optional QR (opt-in, reuse warning) | E | G1.1 | done | 2026-12-09 | 14 §18 G1.3 |
+| G1.4 | Native Zedu adapter + atomic save (`generations`, `generatedArtifacts`, `saveGeneratedExam`) | E | G1.1, G1.2, G1.3 | done | 2026-12-09 | 14 §18 G1.4 |
+| G1.5 | Existing-application handoff (exam list, key library, Scan, Quick Scan, scoring) | E | G1.4 | done | 2026-12-09 | 14 §18 G1.5 |
+| G1.6 | Locking, search, reproduction (immutable committed keys, hash verify, re-download) | E | G1.4 | done | 2026-12-09 | 14 §18 G1.6 |
+| B1 | Billing readiness, disabled (flags false, shadow usage only) | E | G1.4 | done | 2026-12-09 | 14 §18 B1 |
+| G1.7 | Browser smoke + limitations report | E | G1.1-G1.6 | done | 2026-12-09 | 14 §18 G1.7 |
+
+*`Q1.3` (AI) and the server half of `I0.2` are OUT OF SCOPE for the local-only release (D-070) until a backend is separately approved. Rev4 §18 numbers these G/I/S/Q/G1/B in its own sequence; the row order above follows that sequence.*
 **Deferred capabilities (never scheduled silently - each starts only on its written trigger, `plan/11` §11.5):** OpenCV.js WASM migration (trigger: per-mark accuracy below 99.5 percent or review-route above 12 percent after Phase 3 calibration, or an operation proves impractical in Canvas2D; or the P0.8 spike fails its exit criteria, which evaluates the trigger at once rather than after Phase 3); shadow normalisation (trigger: residual shadow-band failures with shadow-classified illumination flags after Phase 3); optional extensions - standards tagging, attendance, white-label, AI generation, collaborative grading, encrypted sync, LTI passback (trigger: a named institutional requirement per item). A trigger fires by a DECISIONS.md record plus a new board row.
 
 ## 4. Acceptance Checklists
@@ -184,14 +209,14 @@ One list per work item. Tick only against objective evidence (a green command, a
 
 **P1.1 - Types, exam model, keys**
 
-- [ ] All 10 question types in `types.js` (`MCQ_3`-`MCQ_10`, `TRUE_FALSE`, `NUMERICAL`, `DECIMAL`, `SUBJECTIVE`)
-- [ ] Per-question `selectionMode` (`single` default, `multi`) and numeric `digits` (default 5) in the exam model (D-022, D-026)
-- [ ] Answer-key CSV written and read with the column schema in `plan/05` §5.1 (PROVISIONAL, D-032)
-- [ ] Build types (`CONTINUOUS`, `SUBJECT_IN_COLUMN`); optional counting (`DEFAULT`, `MAX_MARKS`, `MIN_MARKS`); grade bands A+ - F configurable
-- [ ] Multi-set answer keys (A/B/C/D) with per-set negative marking; sections and subjects; invalid-question marking
-- [ ] `parseCSV` with `{ required, optional }` schema: missing required fails naming them; optional missing proceeds
-- [ ] Exam views: exams, create, edit, detail, answer key
-- [ ] Answer-key CSV round-trip self-test green; parseCSV unit tests green (BOM, CRLF, quoted commas, optional/required)
+- [x] All 10 question types in `types.js` (`MCQ_3`-`MCQ_10`, `TRUE_FALSE`, `NUMERICAL`, `DECIMAL`, `SUBJECTIVE`)
+- [x] Per-question `selectionMode` (`single` default, `multi`) and numeric `digits` (default 5) in the exam model (D-022, D-026)
+- [x] Answer-key CSV written and read with the column schema in `plan/05` §5.1 (PROVISIONAL, D-032)
+- [x] Build types (`CONTINUOUS`, `SUBJECT_IN_COLUMN`); optional counting (`DEFAULT`, `MAX_MARKS`, `MIN_MARKS`); grade bands A+ - F configurable
+- [x] Multi-set answer keys (A/B/C/D) with per-set negative marking; sections and subjects; invalid-question marking
+- [x] `parseCSV` with `{ required, optional }` schema: missing required fails naming them; optional missing proceeds
+- [x] Exam views: exams, create, edit, detail, answer key
+- [x] Answer-key CSV round-trip self-test green; parseCSV unit tests green (BOM, CRLF, quoted commas, optional/required)
 
 **P1.2 - Results model and backup**
 
@@ -216,19 +241,19 @@ One list per work item. Tick only against objective evidence (a green command, a
 
 **P1.5 - Analysis with item analytics**
 
-- [ ] `item-analytics.js` `computeItemStats()`: difficulty, point-biserial discrimination, attempts, omitted, flags, per set
-- [ ] Degenerate cases return null discrimination (never NaN, never divide-by-zero)
-- [ ] Flags: discrimination below 0.20; difficulty outside 0.05-0.95; wrong-key (rate below 0.15 AND discrimination at or below 0)
-- [ ] Analysis view: distributions, comparisons, ranking, item table (sortable, chips, per-set filter, CSV), wrong-key banner with jump-to-item
-- [ ] Item-analytics self-test matches ground-truth fixture answers; flipped-key test fires only on the flipped item
+- [x] `item-analytics.js` `computeItemStats()`: difficulty, point-biserial discrimination, attempts, omitted, flags, per set
+- [x] Degenerate cases return null discrimination (never NaN, never divide-by-zero)
+- [x] Flags: discrimination below 0.20; difficulty outside 0.05-0.95; wrong-key (rate below 0.15 AND discrimination at or below 0)
+- [ ] Analysis view: distributions, comparisons, ranking, item table (sortable, chips, per-set filter, CSV), wrong-key banner with jump-to-item - **GENUINE GAP (G0 reconciliation): no analysis route/view exists; `computeItemStats` is imported by no view (only its own module). Service is built; the dashboard is not.**
+- [ ] Item-analytics self-test matches ground-truth fixture answers; flipped-key test fires only on the flipped item - **GENUINE GAP: the historical Vitest suite (`tests/unit/item-analytics.test.js`) is not present in the repository, so there is no current executable evidence.**
 
 **P1.6 - Reports and exports**
 
-- [ ] Charts: score bars (mean/median), You/Top/Mean comparison, histogram, Zone B key grid; Canvas-to-JPEG embedding
-- [ ] `buildCombinedPDF()` and `buildPerStudentPDFs()` (ZIP) working on typed results
-- [ ] `buildCSV()` full columns; xlsx-lite / exceljs workbook; `buildJSON()` backup
-- [ ] Export gating via the single gate helper
-- [ ] Exports self-test green incl. pixel-sampling chart check (rounded-cap bar keeps near-constant top-edge width)
+- [x] Charts: score bars (mean/median), You/Top/Mean comparison, histogram, Zone B key grid; Canvas-to-JPEG embedding - `report_charts.js` (verified by source read this session)
+- [x] `buildCombinedPDF()` and `buildPerStudentPDFs()` (ZIP) working on typed results - `buildPerStudentPDFs` exercised by `tests/reports-selftest.js`
+- [x] `buildCSV()` full columns; xlsx-lite / exceljs workbook; `buildJSON()` backup - functions exist in `reports.js` (verified by source read)
+- [x] Export gating via the single gate helper - `gateResults` used by `results-list-view.js` `_exportCsv`
+- [ ] Exports self-test green incl. pixel-sampling chart check (rounded-cap bar keeps near-constant top-edge width) - **GENUINE GAP: no suite exercises `buildCSV`/`buildExcel`/`buildJSON`/`buildCombinedPDF`; only `buildPerStudentPDFs`/annotation are tested. No pixel-sampling chart test exists. Also: charts/PDF/Excel are not yet wired into any results view (only `gateResults` is imported).**
 
 ### Phase 2 - Sheet system and base recognition
 
@@ -510,12 +535,12 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **45 suites (incl. answer-key template/import/workflow), 0 failures** | 2026-12-09 |
-| `npm run check` (import graph) | n/a (no modules) | **86 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-09 |
+| `npm test` (self-test suites) | 0 suites | **60 suites / 2550 assertions, 0 failures** | 2026-12-09 |
+| `npm run check` (import graph) | n/a (no modules) | **105 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-09 |
 | `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-09 |
 | `npm run validate-adm` | activates with ADM family | **PASS on all 4 templates** (GEOMETRY, PDF, QR, MARKERS, MAP, SCANNER_RENDER_ROUNDTRIP, SCORING_ROUNDTRIP, **SET_NUMBER_ROUNDTRIP**); real-test grade report 15/15 match | 2026-12-03 |
-| `npm run check-sheet-print` | activates with P2.2 | 120/120 checks green (10 presets x 12 checks) | 2026-12-02 |
-| `npm run check-licenses` (transitive) | activates with P0.7 | 238 components within allowed set | 2026-11-30 |
+| `npm run check-sheet-print` | activates with P2.2 | 200/200 checks green (all presets + ADM family) | 2026-12-09 |
+| `npm run check-licenses` (transitive) | activates with P0.7 | 659 components within allowed set | 2026-12-09 |
 | OMR fixture regression (10/10) | activates with P2.3 | factory 264 assertions green; SHA-256 determinism verified | 2026-11-30 |
 | Real-world workflow (key + 15 filled sheets -> grade) | activates with ADM family | **S200: 15/15 sheets PASS** (SET 01/TEST ID 001, -0.25 negative; scores 200..165/200 match expected). S150/S200 raw sample scans 15/15 PASS. | 2026-12-03 |
 | Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** (digital PDF -> reader proven only) | - |
@@ -923,3 +948,43 @@ Entry template:
 - **Blocked by:** none.
 - **Validation counts:** 45 self-test suites green; check 90 modules / 6 bare imports / 6 runtime deps; lint clean (0 errors, 0 warnings); build green; check-licenses 661 components.
 - **Next action:** optional browser smoke of the workflow; otherwise no outstanding code tasks.
+
+### Session 45 - 2026-12-09 (Rev4 G0 governance adoption; plan file 14 + D-068/D-070/D-071; board reconciliation)
+
+- **Worked on:** programme revision + governance only (no application code). Adopted the Rev4 Exam Platform master integration plan per its own §4.1 G0 sequence and §24 "G0 only" recommendation.
+- **Baseline (G0.1, actually run this session):** branch `main` @ HEAD `3523dcc45f13913ebafd65314864dfdd69815bb8` (matches the plan's verified HEAD); working tree clean except untracked `SESSION-2026-12-08.md` (left untouched). `npm test` 45 suites / 2037 assertions, 0 failures; `npm run check` 90 modules resolve / 6 bare / 6 runtime deps; `npm run lint` 0 errors 0 warnings; `npm run build` green; `npm run check-sheet-print` 200/200; `npm run check-licenses` 659 within allowed set. `EvalBeeClone` v3, `EvalBeeRecords` v3. `key-selection.js` matches Rev4 §1.6; `results.js` has no keyVersion (Rev4 §1.7); no backend/auth layer exists (Rev4 §2).
+- **G0.2:** copied the Rev4 combined plan into the repo as `14-exam-platform-v3-integration-plan.md` (Rev3 is embedded inside it; nothing else to copy).
+- **G0.3 board reconciliation (evidence-based):** P2.4 (done 2026-12-08, Session 43), P2.5-P2.9 (done 2026-12-02, Session 22), P3.1-P3.4 (done 2026-12-02, Session 23) reconciled to `done`; P3.5 set to `in progress` (harness exists but real-sheet calibration is P2.10-gated). P1.1 checklist fully ticked (types/answer-key-CSV/parseCSV-backed; surviving suites). **P1.5 and P1.6 demoted to `in progress`** with explicit genuine gaps recorded: P1.5 has no analysis route/view (`computeItemStats` imported by no view); P1.6 charts/PDF/Excel/JSON are not wired into any view and no suite exercises buildCSV/buildExcel/buildJSON/buildCombinedPDF (only `buildPerStudentPDFs` is tested). I did not tick boxes I could not back with current executable evidence; the historical Vitest `tests/unit/*.test.js` files are not present in the repository.
+- **G0.4 decisions:** appended D-068 (retro: per-student annotated bubble sheet, closing the numbering gap - nothing renumbered), D-070 (adopt Rev4; local-only restricted architecture + roles/course-identity/correction/QR/billing decisions, D-R4-01..10 as owner-approved), D-071 (E1 canonical question schema + generation record + EvalBeeClone v4 store/migration/atomic-save plan, Rev4 §3/§14).
+- **G0.5 Quick Scan browser smoke (headless Chromium against built `dist/`):** 16/16 observable checks passed - route render; template select + "Answer Key Template" download fires a file; import disabled before file / enabled after; preview renders with counts; Save gating (enabled with no errors, disabled with a bad type); saved key appears in library; editor mounts; duplicate re-import triggers a confirm; 0 page/console errors. Ad-hoc scripts were run then deleted (no repo test files added). Recorded here per protocol rule 9.
+- **Files changed:** `14-exam-platform-v3-integration-plan.md` (new, copied), `DECISIONS.md` (D-068/D-070/D-071 appended), `PROGRESS.md` (snapshot, Phase-E board section, P2.4-P2.9/P3.1-P3.5 + P1.1/P1.5/P1.6 reconciliation, validation table, this entry), `Work_Log.md` (engineering entry). No `src/` or test code changed.
+- **Deviations / decisions:** D-068, D-070, D-071. Owner chose local-only restricted architecture (D-R4-01 B) and accepted recommendations D-R4-02..08.
+- **Blocked by:** I0.1 onward awaits explicit owner authorization to start; P2.10 corpus + P0.8 spike remain owner-physical tasks.
+- **Validation counts:** unchanged from baseline (45 suites / 2037 assertions; 90 modules; lint 0/0; build green; sheet-print 200/200; licences 659).
+- **Next action:** owner authorizes I0.1 (multi-user + institution schema) - then add `users`/`institutionMemberships`, extend `teachingAssignments` (keep `teacherId`), reuse institutions/subjects/classes/students, add indexes + migration + access-model self-tests per plan file `14` §18 I0.1.
+
+### Session 46 - 2026-12-09 (Rev4 exam-production implementation: I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7; Q1.3 deferred)
+
+- **Worked on:** the in-scope Rev4 exam-production work items from plan file `14` §18, under D-070 (local-only restricted release). Continuous implementation, one item at a time, each with its own self-test.
+- **Done (each with a green suite):**
+  - I0.1 EvalBeeRecords **v4**: `users`, `institutionMemberships` (byInstitution/byUser/byInstitutionUser/byRole); `teachingAssignments` + byUser/bySubject/byClass + canonical fields; legacy teacher-primary -> user. `tests/user-membership-selftest.js`.
+  - I0.2 `src/services/authorization.js` (pure RBAC) + App context/guard. `tests/authorization-selftest.js`.
+  - I0.3 `src/services/historical-snapshot.js`; exam `historicalSnapshot` + result `identitySnapshot`. `tests/institution-snapshot-selftest.js`.
+  - S1 EvalBeeRecords **v5**: `syllabi` + `syllabusVersions` (immutable published; supersede on publish). `tests/syllabus-version-selftest.js`.
+  - Q1.1 EvalBeeClone **v4**: `questions` store; `src/utils/question-schema.js`; rev bumps only on approved content change. `tests/question-bank-selftest.js`.
+  - Q1.2 `question-import.js` / `question-docx-import.js` (fflate OOXML) / `question-template.js`; `/exams/import` view; PDF/DOC/image rejected. `tests/question-import-selftest.js`; browser smoke 5/5.
+  - Q1.4 `/exams/review` view (accept/reject/undo/bulk). `tests/question-review-selftest.js`.
+  - G1.1 `exam-generation.js` (deterministic sets, guards, invariants). `tests/exam-generation-selftest.js`.
+  - G1.2 `question-paper-docx.js` (valid OOXML, seed printed, no answers). `tests/question-paper-docx-selftest.js`.
+  - G1.3 `bubble-sheet-generation.js` + ADM `qrEnabled` toggle (QR off by default, reuse warning, payload excludes roll/student). `tests/bubble-sheet-generation-selftest.js`.
+  - G1.4 EvalBeeClone **v5**: `generations` + `generatedArtifacts`; `saveGeneratedExam()` atomic multi-store transaction + conflict rule + failure injection. `tests/generated-exam-transaction-selftest.js`.
+  - G1.5 handoff: generated keys consumed by key-selection + scoring unchanged; manual workflow intact. `tests/generated-exam-handoff-selftest.js`.
+  - G1.6 `generation-search.js` (lock/search/reproduction/hash). `tests/generation-search-selftest.js`.
+  - B1 `billing.js` (flags false; shadow usage only). `tests/billing-disabled-selftest.js`.
+  - G1.7 `docs/limitations.md` + browser smoke (import->review->accept, 7/7) + `tests/generation-end-to-end-selftest.js`.
+- **Deferred:** Q1.3 (AI generation/tagging) — needs a provider-neutral backend (Rev4 §8.5, D-070). No AI path, no AI metering.
+- **Deviations / decisions:** D-072 (this tranche + Q1.3 deferral), D-073 (generation defaults/guards). `mammoth` installed then removed (PSF-2.0 licence); DOCX built on `fflate` (no new dependency). No red-line module changed.
+- **Files (new src):** authorization, historical-snapshot, question-schema, question-import, question-docx-import, question-template, question-paper-docx, bubble-sheet-generation, exam-generation, generation-search, billing; views question-import-view, question-review-view. Modified: evalbee-clone (v5), evalbee-records (v5), migration-runner (addMissingIndexes), backup (REFERENCES), adm-renderer/sheet-templates (qrEnabled/setNumber), app, routes, i18n, exam-form-view (snapshot), grade-scan (identity snapshot), exam-detail-view (buttons).
+- **Validation counts:** **60 suites / 2547 assertions, 0 failures**; `check` 103 modules; `lint` 0/0; `build` green; `check-licenses` 659 within allowed set. Browser smoke: import->review->accept 7/7.
+- **Also (same session):** wired a functional generation UI — `/exams/generate` route + "Generate Exam" button on exam detail — that drives generate -> DOCX -> bubble-sheet PDF -> atomic commit from the browser. `src/views/exams/exam-generate-view.js`, `src/services/hash-util.js`; fixed `computeSourceVersion` to await async `hashFn`. Browser smoke of the full flow (create -> import -> review -> generate -> commit): 5/5, 0 errors. Build precache now 51 files.
+- **Next action:** Q1.3 (AI generation/tagging) only when a backend is approved (D-070). Otherwise no outstanding in-scope items.

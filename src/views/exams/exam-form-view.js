@@ -7,6 +7,7 @@ import { View } from '../../utils/router.js';
 import { t } from '../../utils/i18n.js';
 import { createAcademicAutocomplete } from '../../components/academic-autocomplete.js';
 import { deriveTestIdFromProfile, DEFAULT_EXAM_TYPES } from '../../utils/exam-metadata.js';
+import { buildExamSnapshot } from '../../services/historical-snapshot.js';
 
 export default class ExamFormView extends View {
   render() {
@@ -317,6 +318,29 @@ export default class ExamFormView extends View {
     };
     const examId = this.examId;
 
+    // Rev4 I0.3: capture an immutable historical snapshot at creation so later
+    // edits to institution/class/course/teacher master records never rewrite
+    // this exam. Built once; edits preserve the existing snapshot.
+    const historicalSnapshot = buildExamSnapshot({
+      institution: instituteName
+        ? { name: instituteName, logo: this._instituteLogoData || null }
+        : (this._selectedAssignment?.institutionId ? { id: this._selectedAssignment.institutionId } : null),
+      klass: classId ? { id: classId } : null,
+      course: (() => {
+        const c = this._contextSnapshot?.context || {};
+        return (c.subjectCode || c.subjectLabel)
+          ? { code: c.subjectCode ?? null, name: c.subjectLabel ?? null }
+          : null;
+      })(),
+      examType: (() => {
+        const opt = this._examTypeInput.options?.[this._examTypeInput.selectedIndex];
+        return { code: Number.isFinite(examType) ? examType : null, label: opt?.textContent ?? null };
+      })(),
+      creator: await this._creatorSnapshot(),
+      examNumber: Number.isFinite(examNumber) ? examNumber : null,
+      testId: expectedTestId || null,
+    });
+
     try {
       if (examId) {
         const exams = await this.app.getAllExams();
@@ -330,13 +354,19 @@ export default class ExamFormView extends View {
         const contextUpdate = this._contextSnapshot
           ? { assignmentId: this._selectedAssignment?.id ?? existing.assignmentId ?? null, contextSnapshot: this._contextSnapshot }
           : { assignmentId: existing.assignmentId ?? null, contextSnapshot: existing.contextSnapshot ?? null };
-        await this.app.updateExam({ ...existing, ...examData, ...contextUpdate });
+        // Preserve the original historical snapshot on edit (§4.7): only set it
+        // when the exam does not yet have one (legacy exams).
+        const histUpdate = existing.historicalSnapshot
+          ? { historicalSnapshot: existing.historicalSnapshot }
+          : { historicalSnapshot };
+        await this.app.updateExam({ ...existing, ...examData, ...contextUpdate, ...histUpdate });
         this.app.toast(t('exam.updated'));
       } else {
         await this.app.createExam({
           ...examData,
           assignmentId: this._selectedAssignment?.id ?? null,
           contextSnapshot: this._contextSnapshot,
+          historicalSnapshot,
           createdAt: Date.now(),
         });
         this.app.toast(t('exam.created'));
@@ -344,6 +374,20 @@ export default class ExamFormView extends View {
       return this.app.routeTo('/exams');
     } catch (err) {
       this.app.toast?.(`Error: ${err.message}`);
+    }
+  }
+
+  // Creator display identity for the historical snapshot (best-effort).
+  async _creatorSnapshot() {
+    try {
+      const userId = this.app.getCurrentUserId?.() ?? null;
+      const teacher = await this.app.getTeacher?.();
+      return {
+        userId,
+        displayName: teacher?.displayName ?? teacher?.name ?? null,
+      };
+    } catch {
+      return { userId: null, displayName: null };
     }
   }
 }

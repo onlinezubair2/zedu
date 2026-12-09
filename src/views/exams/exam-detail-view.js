@@ -82,6 +82,18 @@ export default class ExamDetailView extends View {
           class: 'btn',
           onClick: () => this.app.routeTo(`/sheets?examId=${exam.id}`),
         }, [t('sheet.generate')]),
+        this.createElement('button', {
+          class: 'btn',
+          onClick: () => this.app.routeTo(`/exams/import?id=${exam.id}`),
+        }, [t('exam.questionImport')]),
+        this.createElement('button', {
+          class: 'btn',
+          onClick: () => this.app.routeTo(`/exams/review?id=${exam.id}`),
+        }, [t('exam.questionReview')]),
+      this.createElement('button', {
+        class: 'btn btn--primary',
+        onClick: () => this.app.routeTo(`/exams/generate?id=${exam.id}`),
+      }, [t('exam.generateExam')]),
       ]));
       container.appendChild(this.createElement('p', { class: 'empty-state' }, [t('exam.detail.noKeys')]));
       const addBtn = this.createElement('button', {
@@ -102,6 +114,18 @@ export default class ExamDetailView extends View {
         class: 'btn',
         onClick: () => this.app.routeTo(`/sheets?examId=${exam.id}`),
       }, [t('sheet.generate')]),
+      this.createElement('button', {
+        class: 'btn',
+        onClick: () => this.app.routeTo(`/exams/import?id=${exam.id}`),
+      }, [t('exam.questionImport')]),
+      this.createElement('button', {
+        class: 'btn',
+        onClick: () => this.app.routeTo(`/exams/review?id=${exam.id}`),
+      }, [t('exam.questionReview')]),
+      this.createElement('button', {
+        class: 'btn btn--primary',
+        onClick: () => this.app.routeTo(`/exams/generate?id=${exam.id}`),
+      }, [t('exam.generateExam')]),
     ]));
     container.appendChild(this.createElement('button', {
       class: 'btn',

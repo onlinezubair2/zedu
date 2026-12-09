@@ -40,6 +40,24 @@ export const ROUTES = {
     title: t('exam.key.title'),
     component: () => import('../views/exams/exam-key-view.js'),
   },
+  // Question-source import (Rev4 Q1.2). Identified via the exam id query param.
+  '/exams/import': {
+    name: 'exams/import',
+    title: t('questions.import.title'),
+    component: () => import('../views/exams/question-import-view.js'),
+  },
+  // Teacher question review (Rev4 Q1.3/Q1.4). Identified via the exam id query.
+  '/exams/review': {
+    name: 'exams/review',
+    title: t('questions.review.title'),
+    component: () => import('../views/exams/question-review-view.js'),
+  },
+  // Exam generation (Rev4 G1.1-G1.4). Identified via the exam id query.
+  '/exams/generate': {
+    name: 'exams/generate',
+    title: t('generate.title'),
+    component: () => import('../views/exams/exam-generate-view.js'),
+  },
 
   // Sheets (Phase 2)
   '/sheets': {

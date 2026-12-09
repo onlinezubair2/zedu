@@ -23,6 +23,7 @@ import { seedDefaultCatalogue } from './db/seed.js';
 import { canonicalRoll } from './db/roll.js';
 import { DEFAULT_GRADE_BANDS } from './utils/types.js';
 import { normaliseSetNumber, normaliseTestId } from './utils/exam-metadata.js';
+import { buildUserContext, canGenerateForCourse } from './services/authorization.js';
 import catalogue from './data/pharmd_courses_by_semester.json';
 
 export const DEFAULT_SETTINGS = {
@@ -181,6 +182,118 @@ export class App {
     return this.requireRecords().removeTeachingAssignment(id);
   }
 
+  // --- Multi-user + institution memberships (Rev4 I0.1) --------------------
+  // Account registry and role memberships. Local-only mode (D-070): these are
+  // data partitions enforced in the service/UI, not a security boundary.
+  saveUser(user) {
+    return this.requireRecords().putUser(user);
+  }
+
+  getUser(id) {
+    return this.requireRecords().getUser(id);
+  }
+
+  getUsers() {
+    return this.requireRecords().getUsers();
+  }
+
+  removeUser(id) {
+    return this.requireRecords().removeUser(id);
+  }
+
+  saveInstitutionMembership(membership) {
+    return this.requireRecords().putInstitutionMembership(membership);
+  }
+
+  getInstitutionMemberships() {
+    return this.requireRecords().getInstitutionMemberships();
+  }
+
+  getMembershipsByInstitution(institutionId) {
+    return this.requireRecords().getMembershipsByInstitution(institutionId);
+  }
+
+  getMembershipsByUser(userId) {
+    return this.requireRecords().getMembershipsByUser(userId);
+  }
+
+  getMembershipForUserInInstitution(institutionId, userId) {
+    return this.requireRecords().getMembershipForUserInInstitution(institutionId, userId);
+  }
+
+  removeInstitutionMembership(id) {
+    return this.requireRecords().removeInstitutionMembership(id);
+  }
+
+  // --- Syllabus management (Rev4 S1) ---------------------------------------
+  saveSyllabus(syllabus) {
+    return this.requireRecords().putSyllabus(syllabus);
+  }
+
+  getSyllabus(id) {
+    return this.requireRecords().getSyllabus(id);
+  }
+
+  getSyllabi() {
+    return this.requireRecords().getSyllabi();
+  }
+
+  getSyllabiBySubject(subjectId) {
+    return this.requireRecords().getSyllabiBySubject(subjectId);
+  }
+
+  saveSyllabusVersion(version) {
+    return this.requireRecords().putSyllabusVersion(version);
+  }
+
+  getSyllabusVersion(id) {
+    return this.requireRecords().getSyllabusVersion(id);
+  }
+
+  getSyllabusVersionsBySyllabus(syllabusId) {
+    return this.requireRecords().getSyllabusVersionsBySyllabus(syllabusId);
+  }
+
+  publishSyllabusVersion(id) {
+    return this.requireRecords().publishSyllabusVersion(id);
+  }
+
+  // --- Authorization context (Rev4 I0.2) ------------------------------------
+  // Local-only mode (D-070): enforcement here partitions data for usability; it
+  // is NOT a security boundary. A server must enforce the same rules (Rev4
+  // §3.4). The active user defaults to the legacy primary teacher until a real
+  // account/session layer exists.
+  getCurrentUserId() {
+    return this._currentUserId ?? 'teacher-primary';
+  }
+
+  async setCurrentUser(userId) {
+    this._currentUserId = userId ?? null;
+    return this.getCurrentUserId();
+  }
+
+  async buildCurrentUserContext() {
+    const records = this.requireRecords();
+    const userId = this.getCurrentUserId();
+    const [memberships, assignments] = await Promise.all([
+      records.getMembershipsByUser(userId),
+      records.getAssignmentsByUser(userId),
+    ]);
+    return buildUserContext(userId, memberships, assignments);
+  }
+
+  // Guard a course-scoped action. Returns true or throws a typed error so the
+  // caller (service) rejects the operation before persistence.
+  async assertCanGenerateForCourse({ institutionId, subjectId, classId }) {
+    const ctx = await this.buildCurrentUserContext();
+    if (!canGenerateForCourse(ctx, institutionId, subjectId, classId)) {
+      const err = new Error('Not authorized to generate for this course');
+      err.name = 'AuthorizationError';
+      throw err;
+    }
+    return true;
+  }
+
   // Exam mutations (P1.1). Views call these instead of writing to the DB.
   createExam(exam) {
     return this.store.createExam(exam);
@@ -266,6 +379,61 @@ export class App {
     const saved = await this.store.createResult(result);
     this.bus.emit('result:created', { result });
     return saved;
+  }
+
+  // --- Question bank (Rev4 Q1.1) -------------------------------------------
+  createQuestion(question) {
+    return this.store.createQuestion(question);
+  }
+
+  getQuestion(itemId) {
+    return this.store.getQuestion(itemId);
+  }
+
+  getQuestionsByExam(examId) {
+    return this.store.getQuestionsByExam(examId);
+  }
+
+  getQuestionsByStatus(status) {
+    return this.store.getQuestionsByStatus(status);
+  }
+
+  deleteQuestion(itemId) {
+    return this.store.deleteQuestion(itemId);
+  }
+
+  // Persist a batch of imported/draft questions as PENDING records (Rev4 Q1.2
+  // §7.6: imported questions enter as pending unless the teacher explicitly
+  // approves). Validation happens in the service before this is called.
+  async importQuestions(examId, questions) {
+    const saved = [];
+    for (const q of questions ?? []) {
+      const record = await this.store.createQuestion({
+        ...q,
+        examId: q.examId ?? examId ?? null,
+        status: q.status ?? 'pending',
+      });
+      saved.push(record);
+    }
+    this.bus.emit('questions:imported', { examId, count: saved.length });
+    return saved;
+  }
+
+  // --- Generated exam (Rev4 G1.4) ------------------------------------------
+  saveGeneratedExam(payload) {
+    return this.store.saveGeneratedExam(payload);
+  }
+
+  getGeneration(generationId) {
+    return this.store.getGeneration(generationId);
+  }
+
+  getGenerationsByExam(examId) {
+    return this.store.getGenerationsByExam(examId);
+  }
+
+  getArtifactsByGeneration(generationId) {
+    return this.store.getArtifactsByGeneration(generationId);
   }
 }
 

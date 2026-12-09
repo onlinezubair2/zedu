@@ -28,6 +28,42 @@ export const STORES = [
     indexes: [
       { name: 'byInstitution', keyPath: 'institutionId' },
       { name: 'byTeacher', keyPath: 'teacherId' },
+      // v4 (Rev4 I0.1): generic account identity + course/class scoping.
+      { name: 'byUser', keyPath: 'userId' },
+      { name: 'bySubject', keyPath: 'subjectId' },
+      { name: 'byClass', keyPath: 'classId' },
+    ],
+  },
+  // Multi-user institution model (Rev4 I0.1). Additive: the legacy `teacher`
+  // store remains the single primary-teacher profile and is never removed.
+  { name: 'users', keyPath: 'id' },
+  {
+    name: 'institutionMemberships',
+    keyPath: 'id',
+    indexes: [
+      { name: 'byInstitution', keyPath: 'institutionId' },
+      { name: 'byUser', keyPath: 'userId' },
+      { name: 'byInstitutionUser', keyPath: ['institutionId', 'userId'] },
+      { name: 'byRole', keyPath: 'role' },
+    ],
+  },
+  // Syllabus management (Rev4 S1). A syllabus identifies the class/course
+  // scope; versions store the immutable structure. Additive only.
+  {
+    name: 'syllabi',
+    keyPath: 'id',
+    indexes: [
+      { name: 'byInstitution', keyPath: 'institutionId' },
+      { name: 'bySubject', keyPath: 'subjectId' },
+      { name: 'byClass', keyPath: 'classId' },
+    ],
+  },
+  {
+    name: 'syllabusVersions',
+    keyPath: 'id',
+    indexes: [
+      { name: 'bySyllabus', keyPath: 'syllabusId' },
+      { name: 'byStatus', keyPath: 'status' },
     ],
   },
 ];
@@ -54,7 +90,44 @@ export const MIGRATIONS = [
   name: 'add-teacher-academic-stores',
   upgrade() {},
   },
+  {
+    // v4 (Rev4 I0.1 multi-user + institution schema): additive only. Adds the
+    // `users` and `institutionMemberships` stores and the new course/class/user
+    // indexes on `teachingAssignments` (stores and indexes are created by
+    // applyStores before migrations run). The legacy `teacher` store and every
+    // existing record are untouched; `teacherId` remains readable on old
+    // assignments.
+    to: 4,
+    name: 'multi-user-institution-schema',
+    upgrade() {},
+  },
+  {
+    // v5 (Rev4 S1 syllabus management): additive only. Adds the `syllabi` and
+    // `syllabusVersions` stores (created by applyStores). Existing stores and
+    // records are untouched.
+    to: 5,
+    name: 'syllabus-management',
+    upgrade() {},
+  },
 ];
+
+// Syllabus version lifecycle (Rev4 §5.2/§5.3). Published versions are
+// immutable: an edit creates a new version rather than mutating a live one.
+export const SYLLABUS_STATUSES = ['draft', 'published', 'superseded'];
+
+// Role identifiers (Rev4 §3.1). Permission identifiers, not display labels.
+export const ROLES = ['teacher', 'hod', 'principal'];
+
+// User account status (Rev4 §4.2).
+export const USER_STATUSES = ['active', 'invited', 'suspended'];
+
+// Membership status (Rev4 §4.3).
+export const MEMBERSHIP_STATUSES = ['active', 'invited', 'suspended'];
+
+// The legacy single primary teacher maps to this stable user identity during
+// the I0.1 migration (Rev4 §4.4 "teacher-primary maps to a migrated user
+// record or an explicitly documented legacy user identity").
+export const LEGACY_PRIMARY_USER_ID = 'teacher-primary';
 
 // Deterministic link id so upserts are idempotent (D-023).
 export function linkId({ cloneId, kind }) {
@@ -103,7 +176,7 @@ export async function seedFrozenTemplates(store) {
 
 export class EvalBeeRecords extends Database {
   constructor() {
-    super({ name: 'EvalBeeRecords', version: 3, stores: STORES, migrations: MIGRATIONS });
+    super({ name: 'EvalBeeRecords', version: 5, stores: STORES, migrations: MIGRATIONS });
   }
 
   async putTeacher(teacher) {
@@ -114,7 +187,7 @@ export class EvalBeeRecords extends Database {
       // Preserve creation time across profile edits.
       createdAt: teacher.createdAt ?? existing?.createdAt ?? Date.now(),
       updatedAt: Date.now(),
-      schemaVersion: 3,
+      schemaVersion: 4,
     };
     return this._write('teacher', (store) => store.put(record));
   }
@@ -142,7 +215,7 @@ export class EvalBeeRecords extends Database {
       externalIdentifiers: institution.externalIdentifiers ?? existing?.externalIdentifiers ?? {},
       createdAt: institution.createdAt ?? existing?.createdAt ?? Date.now(),
       updatedAt: Date.now(),
-      schemaVersion: 3,
+      schemaVersion: 4,
     };
     await this._write('institutions', (store) => store.put(record));
     return record;
@@ -160,6 +233,106 @@ export class EvalBeeRecords extends Database {
     await this._write('institutions', (store) => store.delete(id));
   }
 
+  // --- Users (Rev4 I0.1 multi-user registry) ------------------------------
+  // A general account registry, distinct from the legacy single `teacher`
+  // profile. Never store passwords here: authentication credentials belong to
+  // a trusted provider (Rev4 §4.2).
+  async putUser(user) {
+    const id = user.id || `user-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const existing = await this.get('users', id);
+    const record = {
+      ...user,
+      id,
+      email: String(user.email ?? existing?.email ?? '').trim(),
+      displayName: String(user.displayName ?? existing?.displayName ?? '').trim(),
+      status: USER_STATUSES.includes(user.status) ? user.status : (existing?.status ?? 'active'),
+      authProvider: user.authProvider ?? existing?.authProvider ?? 'local',
+      authSubject: user.authSubject ?? existing?.authSubject ?? null,
+      createdAt: user.createdAt ?? existing?.createdAt ?? Date.now(),
+      updatedAt: Date.now(),
+      schemaVersion: 4,
+    };
+    await this._write('users', (store) => store.put(record));
+    return record;
+  }
+
+  getUser(id) {
+    return this._read('users', (store) => store.get(id));
+  }
+
+  getUsers() {
+    return this._read('users', (store) => store.getAll());
+  }
+
+  async removeUser(id) {
+    await this._write('users', (store) => store.delete(id));
+  }
+
+  // --- Institution memberships (Rev4 I0.1 roles) --------------------------
+  // One record per (institution, user) pairing. A user may belong to more than
+  // one institution; the active institution is a session/workspace choice, not
+  // a property of the user (Rev4 §4.3).
+  async putInstitutionMembership(membership) {
+    const id = membership.id
+      || `member-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    if (!membership.institutionId) {
+      throw new Error('institution membership requires institutionId');
+    }
+    if (!membership.userId) {
+      throw new Error('institution membership requires userId');
+    }
+    const existing = await this.get('institutionMemberships', id);
+    const record = {
+      ...membership,
+      id,
+      role: ROLES.includes(membership.role) ? membership.role : (existing?.role ?? 'teacher'),
+      status: MEMBERSHIP_STATUSES.includes(membership.status)
+        ? membership.status
+        : (existing?.status ?? 'active'),
+      permissions: membership.permissions ?? existing?.permissions ?? [],
+      joinedAt: membership.joinedAt ?? existing?.joinedAt ?? Date.now(),
+      createdAt: membership.createdAt ?? existing?.createdAt ?? Date.now(),
+      updatedAt: Date.now(),
+      schemaVersion: 4,
+    };
+    await this._write('institutionMemberships', (store) => store.put(record));
+    return record;
+  }
+
+  getInstitutionMembership(id) {
+    return this._read('institutionMemberships', (store) => store.get(id));
+  }
+
+  getInstitutionMemberships() {
+    return this._read('institutionMemberships', (store) => store.getAll());
+  }
+
+  getMembershipsByInstitution(institutionId) {
+    return this._read('institutionMemberships', (store) =>
+      store.index('byInstitution').getAll(institutionId));
+  }
+
+  getMembershipsByUser(userId) {
+    return this._read('institutionMemberships', (store) =>
+      store.index('byUser').getAll(userId));
+  }
+
+  getMembershipsByRole(role) {
+    return this._read('institutionMemberships', (store) =>
+      store.index('byRole').getAll(role));
+  }
+
+  // The single (institution, user) membership, if any (Rev4 §4.3
+  // byInstitutionUser index).
+  getMembershipForUserInInstitution(institutionId, userId) {
+    return this._read('institutionMemberships', (store) =>
+      store.index('byInstitutionUser').get([institutionId, userId]));
+  }
+
+  async removeInstitutionMembership(id) {
+    await this._write('institutionMemberships', (store) => store.delete(id));
+  }
+
   // --- Teaching assignments (v3) ------------------------------------------
   async putTeachingAssignment(assignment) {
     const id = assignment.id || `assign-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -170,7 +343,16 @@ export class EvalBeeRecords extends Database {
     const record = {
       ...assignment,
       id,
-      teacherId: assignment.teacherId ?? 'teacher-primary',
+      teacherId: assignment.teacherId ?? existing?.teacherId ?? 'teacher-primary',
+      // Rev4 I0.1: generic account identity. Falls back to the legacy
+      // teacherId so pre-v4 assignments keep resolving without a rewrite.
+      userId: assignment.userId ?? existing?.userId
+        ?? assignment.teacherId ?? existing?.teacherId ?? LEGACY_PRIMARY_USER_ID,
+      subjectId: assignment.subjectId ?? existing?.subjectId ?? null,
+      classId: assignment.classId ?? existing?.classId ?? null,
+      assignedByUserId: assignment.assignedByUserId ?? existing?.assignedByUserId ?? null,
+      effectiveFrom: assignment.effectiveFrom ?? existing?.effectiveFrom ?? null,
+      effectiveTo: assignment.effectiveTo ?? existing?.effectiveTo ?? null,
       label: String(assignment.label ?? existing?.label ?? '').trim(),
       role: assignment.role ?? existing?.role ?? 'teacher',
       active: assignment.active ?? existing?.active ?? true,
@@ -178,7 +360,7 @@ export class EvalBeeRecords extends Database {
       provenance: assignment.provenance ?? existing?.provenance ?? 'teacher_supplied',
       createdAt: assignment.createdAt ?? existing?.createdAt ?? Date.now(),
       updatedAt: Date.now(),
-      schemaVersion: 3,
+      schemaVersion: 4,
     };
     await this._write('teachingAssignments', (store) => store.put(record));
     return record;
@@ -202,8 +384,162 @@ export class EvalBeeRecords extends Database {
       store.index('byTeacher').getAll(teacherId));
   }
 
+  // Rev4 I0.1 index accessors (generic account + course/class scoping).
+  getAssignmentsByUser(userId) {
+    return this._read('teachingAssignments', (store) =>
+      store.index('byUser').getAll(userId));
+  }
+
+  getAssignmentsBySubject(subjectId) {
+    return this._read('teachingAssignments', (store) =>
+      store.index('bySubject').getAll(subjectId));
+  }
+
+  getAssignmentsByClass(classId) {
+    return this._read('teachingAssignments', (store) =>
+      store.index('byClass').getAll(classId));
+  }
+
   async removeTeachingAssignment(id) {
     await this._write('teachingAssignments', (store) => store.delete(id));
+  }
+
+  // --- Syllabus management (Rev4 S1) --------------------------------------
+  // One `syllabus` record per (institution, class, subject) scope; each
+  // `syllabusVersion` stores an immutable structure. Publishing sets a version
+  // to 'published' and supersedes the previous published version without
+  // mutating it.
+  async putSyllabus(syllabus) {
+    const id = syllabus.id
+      || `syl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    if (!syllabus.institutionId) {
+      throw new Error('syllabus requires institutionId');
+    }
+    if (!syllabus.subjectId) {
+      throw new Error('syllabus requires subjectId');
+    }
+    const existing = await this.get('syllabi', id);
+    const record = {
+      ...syllabus,
+      id,
+      classId: syllabus.classId ?? existing?.classId ?? null,
+      title: String(syllabus.title ?? existing?.title ?? '').trim(),
+      createdAt: syllabus.createdAt ?? existing?.createdAt ?? Date.now(),
+      updatedAt: Date.now(),
+      schemaVersion: 5,
+    };
+    await this._write('syllabi', (store) => store.put(record));
+    return record;
+  }
+
+  getSyllabus(id) {
+    return this._read('syllabi', (store) => store.get(id));
+  }
+
+  getSyllabi() {
+    return this._read('syllabi', (store) => store.getAll());
+  }
+
+  getSyllabiByInstitution(institutionId) {
+    return this._read('syllabi', (store) =>
+      store.index('byInstitution').getAll(institutionId));
+  }
+
+  getSyllabiBySubject(subjectId) {
+    return this._read('syllabi', (store) =>
+      store.index('bySubject').getAll(subjectId));
+  }
+
+  getSyllabiByClass(classId) {
+    return this._read('syllabi', (store) =>
+      store.index('byClass').getAll(classId));
+  }
+
+  async removeSyllabus(id) {
+    // Remove the scope record only; versions are retained as history.
+    await this._write('syllabi', (store) => store.delete(id));
+  }
+
+  // Create a new (draft) syllabus version. Never overwrites a published
+  // version; versionNumber auto-increments per syllabus.
+  async putSyllabusVersion(version) {
+    if (!version.syllabusId) {
+      throw new Error('syllabusVersion requires syllabusId');
+    }
+    const existingVersions = await this.getSyllabusVersionsBySyllabus(version.syllabusId);
+    const maxNumber = existingVersions.reduce((m, v) => Math.max(m, Number(v.versionNumber) || 0), 0);
+    const id = version.id || `sylv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const existing = existingVersions.find((v) => v.id === id);
+    // Immutability: a published version cannot be edited in place. Callers must
+    // create a new version instead (Rev4 §5.3).
+    if (existing && existing.status === 'published') {
+      const err = new Error('cannot edit a published syllabus version');
+      err.name = 'SyllabusImmutableError';
+      throw err;
+    }
+    const record = {
+      ...version,
+      id,
+      versionNumber: version.versionNumber ?? (existing?.versionNumber ?? maxNumber + 1),
+      status: SYLLABUS_STATUSES.includes(version.status) ? version.status : 'draft',
+      units: Array.isArray(version.units) ? version.units : (existing?.units ?? []),
+      createdByUserId: version.createdByUserId ?? existing?.createdByUserId ?? null,
+      createdAt: version.createdAt ?? existing?.createdAt ?? Date.now(),
+      updatedAt: Date.now(),
+      schemaVersion: 5,
+    };
+    await this._write('syllabusVersions', (store) => store.put(record));
+    return record;
+  }
+
+  getSyllabusVersion(id) {
+    return this._read('syllabusVersions', (store) => store.get(id));
+  }
+
+  getSyllabusVersions() {
+    return this._read('syllabusVersions', (store) => store.getAll());
+  }
+
+  getSyllabusVersionsBySyllabus(syllabusId) {
+    return this._read('syllabusVersions', (store) =>
+      store.index('bySyllabus').getAll(syllabusId));
+  }
+
+  getSyllabusVersionsByStatus(status) {
+    return this._read('syllabusVersions', (store) =>
+      store.index('byStatus').getAll(status));
+  }
+
+  // Publish a version: mark it published and supersede the syllabus's previous
+  // published version(s) without mutating their structure.
+  async publishSyllabusVersion(versionId) {
+    const version = await this.getSyllabusVersion(versionId);
+    if (!version) throw new Error(`syllabusVersion not found: ${versionId}`);
+    const siblings = await this.getSyllabusVersionsBySyllabus(version.syllabusId);
+    await this._write('syllabusVersions', (store) => {
+      for (const s of siblings) {
+        if (s.id !== versionId && s.status === 'published') {
+          store.put({ ...s, status: 'superseded', supersededAt: Date.now() });
+        }
+      }
+      store.put({
+        ...version,
+        status: 'published',
+        publishedAt: version.publishedAt ?? Date.now(),
+        updatedAt: Date.now(),
+      });
+    });
+    return this.getSyllabusVersion(versionId);
+  }
+
+  async removeSyllabusVersion(id) {
+    const version = await this.getSyllabusVersion(id);
+    if (version && version.status === 'published') {
+      const err = new Error('cannot remove a published syllabus version');
+      err.name = 'SyllabusImmutableError';
+      throw err;
+    }
+    await this._write('syllabusVersions', (store) => store.delete(id));
   }
 
   async putStudent(student) {
@@ -374,5 +710,31 @@ export async function openEvalBeeRecords() {
   const db = await new EvalBeeRecords().open();
   // Seed immutable template rows after open (idempotent; skips existing rows).
   await seedFrozenTemplates(db);
+  // Rev4 I0.1: map the legacy teacher-primary profile to a stable user record
+  // once, non-destructively (the teacher store is retained for compatibility).
+  await migrateLegacyPrimaryUser(db);
   return db;
+}
+
+// Idempotently create the `users` record that represents the legacy single
+// primary teacher. Never overwrites an existing user row and never removes the
+// legacy `teacher` record (Rev4 §4.4).
+export async function migrateLegacyPrimaryUser(store) {
+  const legacy = await store.get('teacher', LEGACY_PRIMARY_USER_ID);
+  if (!legacy) return null;
+  const existing = await store.get('users', LEGACY_PRIMARY_USER_ID);
+  if (existing) return existing;
+  const now = Date.now();
+  return store.put('users', {
+    id: LEGACY_PRIMARY_USER_ID,
+    email: String(legacy.email ?? '').trim(),
+    displayName: String(legacy.displayName ?? legacy.name ?? '').trim(),
+    status: 'active',
+    authProvider: 'local',
+    authSubject: null,
+    legacyTeacher: true,
+    createdAt: legacy.createdAt ?? now,
+    updatedAt: now,
+    schemaVersion: 4,
+  });
 }

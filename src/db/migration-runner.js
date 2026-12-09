@@ -165,7 +165,7 @@ export async function openVersionedDB(def) {
     request.onerror = () => reject(request.error);
     request.onupgradeneeded = (event) => {
       const connection = request.result;
-      applyStores(connection, def.stores);
+      applyStores(connection, def.stores, request.transaction);
       if (def.recreateStore) {
         _recreateStoreDuringUpgrade(connection, def.recreateStore, def.stores);
       }
@@ -176,11 +176,29 @@ export async function openVersionedDB(def) {
   return db;
 }
 
-function applyStores(db, storeDefs) {
+function applyStores(db, storeDefs, upgradeTx) {
   for (const def of storeDefs) {
     if (!db.objectStoreNames.contains(def.name)) {
 //       console.log('[HEAL] creating new store', def.name);
       createStore(db, def);
+    } else if (upgradeTx) {
+      // Additive index reconciliation: an existing store may gain indexes in a
+      // later version (e.g. teachingAssignments in v4). createIndex during an
+      // upgrade transaction is additive and never drops existing indexes/data.
+      addMissingIndexes(db, def, upgradeTx);
+    }
+  }
+}
+
+// Add any indexes declared in the spec that the existing store does not yet
+// have. Purely additive: existing indexes (and rows) are untouched, so this is
+// safe on every upgrade path and idempotent once the index exists.
+function addMissingIndexes(db, def, upgradeTx) {
+  if (!def.indexes || def.indexes.length === 0) return;
+  const store = upgradeTx.objectStore(def.name);
+  for (const index of def.indexes) {
+    if (!store.indexNames.contains(index.name)) {
+      store.createIndex(index.name, index.keyPath, { unique: index.unique ?? false });
     }
   }
 }

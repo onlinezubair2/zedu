@@ -1,0 +1,102 @@
+# Limitations & Supported Scope (Rev4 exam-production module)
+
+This document states exactly what the integrated exam-production module
+supports in this release, and what it does not. It accompanies plan file
+`14-exam-platform-v3-integration-plan.md` (Rev4). It does not overstate
+verification.
+
+## Architecture / deployment
+
+- **Local-only restricted release (D-070).** One local teacher workspace. There
+  is no server, account, or cloud dependency.
+- Institution, user, membership, course-assignment, and syllabus records live in
+  IndexedDB. Role rules are **enforced in the application service and UI only**.
+  They are **not** a security boundary: a user with access to the browser
+  profile can inspect or modify local data. Secure multi-user / cross-institution
+  isolation and server-enforced authorization are **not claimed** and require a
+  separately approved backend (Rev4 §2).
+
+## Question sources
+
+| Input | Status |
+| --- | --- |
+| `.csv` | Supported (header mapping + preview + confirm) |
+| `.xlsx` | Supported (`exceljs`) |
+| `.docx` | Supported (narrow OOXML extractor on `fflate`; paragraphs + tables) |
+| `.pdf` | **Unsupported** — named `unsupported-format` error |
+| `.doc` | **Unsupported** — convert to `.docx` outside the app |
+| Images / photos | **Unsupported** in this release |
+
+- Imported questions enter the bank as **pending**; the teacher must approve
+  them before generation.
+- DOCX embedded images are **flagged** (warning `docx-image`) and require
+  teacher review; the source is text-only.
+- Diagram/figure references are warnings, not rendered content.
+
+## AI question generation / tagging (Q1.3)
+
+- **Not implemented in this release.** It requires a provider-neutral server
+  boundary because AI provider credentials must never be embedded in browser
+  code (Rev4 §8.5, D-070). Deferred until a backend is approved.
+- Consequently there is **no** AI-generated question path, no AI tagging, and no
+  AI usage/billing metering in this release.
+
+## Examination generation
+
+- Sets: **01–99**, all sharing one TEST ID; Section-B printed before Section-C;
+  questions shuffle **within** a section only; Fisher–Yates with stable input;
+  pinned/`none` options and TRUE_FALSE keep fixed order; passage groups move
+  together.
+- One stored seed per set; the exact seed is printed on the paper.
+- Reproducibility requires the same seed, algorithm version, and approved
+  content snapshot (`sourceVersion`).
+- Algorithm version `zedu-exam-generation-v1`. Unknown versions are refused on
+  re-download; a historical generation is never silently re-run through a newer
+  algorithm.
+
+## Outputs
+
+- **Question paper:** `.docx` (OOXML via `fflate`). Contains institution
+  snapshot, exam metadata, TEST ID, SET, exact seed, Sections B then C, options
+  in stored order. **No answers are printed.**
+- **Bubble sheet:** one per set via the existing OMR template pipeline. TEST ID
+  and SET printed; **roll-number entry stays blank** for the student; QR is
+  **off by default** and, when enabled, shows a reuse warning and carries an
+  allowlisted payload that **excludes** roll/student/personal data.
+- **Answer keys:** native Zedu `keySets`, consumable by the existing
+  key-selection, Scan, Quick Scan, and scoring paths unchanged.
+
+## Persistence & immutability
+
+- The generated exam, keys, generation record, and artifacts save **atomically**
+  in one `EvalBeeClone` transaction (all or nothing). A `(examId, testId, set)`
+  pair maps to exactly one committed key; a conflicting key is rejected.
+- After commit the generation is **locked**: content, seed, order, TEST ID, and
+  key mapping cannot change. Corrections require a **new exam identity/TEST ID**
+  (Rev4 §15.5).
+- Re-download uses the frozen snapshot and stored seeds; it never reshuffles.
+
+## Billing
+
+- **Disabled by default.** No payment screen, checkout, provider call, invoice,
+  or charge path exists. Usage may be recorded in **shadow** mode only
+  (`billingState: 'shadow-metered'`). A browser-provided flag cannot enable paid
+  operations.
+
+## Verification boundaries (honest)
+
+- All behavior above is verified by the repository self-test suites
+  (`npm test`) and the browser smoke path in the session log.
+- **DOCX/paper rendering and OMR correctness are verified synthetically.**
+  Synthetic OMR bridge tests are **not** physical print→photo proof.
+- Physical print→photo validation is governed separately by the existing P2.10
+  `npm run corpus-gate` (owner task; requires printed, filled, photographed
+  sheets).
+
+## Not in this tranche
+
+- Server-side authentication/authorization and secure multi-teacher sharing.
+- AI question generation and AI syllabus tagging (Q1.3).
+- Payment/billing activation.
+- PDF/DOC/image question extraction.
+- Variable-set designs (every set contains the same question multiset by default).

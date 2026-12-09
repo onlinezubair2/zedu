@@ -44,6 +44,10 @@ export async function importDatabase(db, backup) {
 const REFERENCES = [
   { store: 'teachingAssignments', field: 'institutionId', target: 'institutions' },
   { store: 'teachingAssignments', field: 'teacherId', target: 'teacher' },
+  { store: 'institutionMemberships', field: 'institutionId', target: 'institutions' },
+  { store: 'institutionMemberships', field: 'userId', target: 'users' },
+  { store: 'syllabi', field: 'institutionId', target: 'institutions' },
+  { store: 'syllabusVersions', field: 'syllabusId', target: 'syllabi' },
   { store: 'enrolments', field: 'studentId', target: 'students' },
   { store: 'students', field: 'classId', target: 'classes' },
 ];

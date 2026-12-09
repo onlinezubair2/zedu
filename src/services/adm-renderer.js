@@ -249,14 +249,19 @@ export function renderAdmSheet(ctx, geo, opts = {}) {
     label(ctx, title, id.x + 4, textY + 36, { size: 18, bold: true });
   }
 
-  // QR (P4.2: pre-filled packs carry the student roll in the payload).
-  const qrPayload = packRoll ? buildPresetPackPayload(geo.qr_payload, packRoll) : geo.qr_payload;
-  drawQr(ctx, qrPayload, geo.qr_box);
+  // QR (P4.2: pre-filled packs carry the student roll in the payload). Rev4
+  // G1.3: QR is opt-in for generated examinations — draw only when enabled.
+  const qrEnabled = opts.qrEnabled !== false;
+  let qrPayload = null;
+  if (qrEnabled) {
+    qrPayload = packRoll ? buildPresetPackPayload(geo.qr_payload, packRoll) : geo.qr_payload;
+    drawQr(ctx, qrPayload, geo.qr_box);
+  }
 
   // Identity grids
   drawDigitGrid(ctx, geo.roll_number, 'ROLL NUMBER', packRoll);
   if (geo.test_id) drawDigitGrid(ctx, geo.test_id, 'TEST ID', assignedTestId);
-  if (geo.set_number) drawDigitGrid(ctx, geo.set_number, 'SET');
+  if (geo.set_number) drawDigitGrid(ctx, geo.set_number, 'SET', opts.setNumber !== null && opts.setNumber !== undefined ? String(opts.setNumber) : null);
 
   // Candidate fields
   const cf = geo.candidate_fields;

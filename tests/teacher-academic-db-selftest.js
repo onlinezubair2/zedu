@@ -51,7 +51,7 @@ test('teacher/academic data layer (sequential)', async () => {
   let subject = await records.getSubject('PH101');
   check('legacy teacher preserved', teacher && teacher.name === 'Legacy Teacher');
   check('legacy subject preserved', subject && subject.name === 'Pharmaceutics');
-  check('version 3', records.db.version === 3);
+  check('version 5', records.db.version === 5);
   check('institutions store exists', records.db.objectStoreNames.contains('institutions'));
   check('teachingAssignments store exists', records.db.objectStoreNames.contains('teachingAssignments'));
   await records.close();
@@ -68,7 +68,7 @@ test('teacher/academic data layer (sequential)', async () => {
   check('email saved', second.email === 'ada@example.edu');
   check('createdAt preserved', second.createdAt === first.createdAt);
   check('updatedAt set', typeof second.updatedAt === 'number');
-  check('schemaVersion 3', second.schemaVersion === 3);
+  check('schemaVersion 4', second.schemaVersion === 4);
   await records.close();
 
   // --- institution CRUD + normalized name ---

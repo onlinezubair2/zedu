@@ -14,6 +14,7 @@ import { getGrade, totalPercent } from './ranking.js';
 import { roundMarks } from '../utils/helpers.js';
 import { DEFAULT_GRADE_BANDS } from '../utils/types.js';
 import { normaliseSetNumber } from '../utils/exam-metadata.js';
+import { buildResultIdentitySnapshot } from './historical-snapshot.js';
 
 function totalsToRows(totals, nameKey, extra = {}) {
   return Object.entries(totals || {}).map(([key, bucket]) => ({
@@ -34,11 +35,12 @@ function totalsToRows(totals, nameKey, extra = {}) {
  * @param {object} input.exam - { id, name, maxMarks }
  * @param {string} [input.sheetId] - physical/logical sheet id
  * @param {string} [input.studentName]
+ * @param {string} [input.className] - snapshot label for the student's class
  * @param {Array}  [input.gradeBands] - grade bands (default DEFAULT_GRADE_BANDS)
  * @param {object} [input.marking] - { correct, wrong, unanswered } (unused by scoreResult; kept for parity)
  * @returns {object} result record
  */
-export function buildResultFromScan({ scan, keySet, exam, sheetId, studentName, gradeBands, marking } = {}) {
+export function buildResultFromScan({ scan, keySet, exam, sheetId, studentName, className, gradeBands, marking } = {}) {
   if (!scan || !Array.isArray(scan.reads)) throw new Error('buildResultFromScan: scan.reads required');
   if (!keySet) throw new Error('buildResultFromScan: keySet required');
   if (!exam || !exam.id) throw new Error('buildResultFromScan: exam.id required');
@@ -99,6 +101,15 @@ export function buildResultFromScan({ scan, keySet, exam, sheetId, studentName, 
     status: resultStatus({ reviewItems }),
     attachment: 'pending',
     metadata: { marking: marking || null },
+    // Rev4 I0.3: freeze the student display identity used at this sitting so a
+    // later edit to the student master record never rewrites this result.
+    identitySnapshot: buildResultIdentitySnapshot({
+      rollNumber: scan.rollNumber || '',
+      studentId: scan.rollNumber || '',
+      studentName: studentName || scan.studentName || '',
+      classId: exam.classId ?? null,
+      className: className ?? null,
+    }),
   };
   return record;
 }
