@@ -169,7 +169,7 @@ export async function openVersionedDB(def) {
       if (def.recreateStore) {
         _recreateStoreDuringUpgrade(connection, def.recreateStore, def.stores);
       }
-      runMigrations(connection, event.oldVersion, def.migrations);
+      runMigrations(connection, event.oldVersion, def.migrations, request.transaction);
     };
     request.onsuccess = () => resolve(request.result);
   });
@@ -241,7 +241,7 @@ function _recreateStoreDuringUpgrade(db, name, storeDefs) {
   createStore(db, spec);
 }
 
-export function runMigrations(db, fromVersion, migrations) {
+export function runMigrations(db, fromVersion, migrations, upgradeTx) {
   const pending = [...(migrations ?? [])]
     .filter((m) => m.to > fromVersion)
     .sort((a, b) => a.to - b.to);
@@ -249,6 +249,10 @@ export function runMigrations(db, fromVersion, migrations) {
     createStore: (def) => {
       if (!db.objectStoreNames.contains(def.name)) createStore(db, def);
     },
+    // The active upgrade transaction (when available), so a data migration can
+    // open a cursor on an existing store and mutate rows in place. Callers must
+    // use it synchronously inside upgrade() (no awaits).
+    tx: upgradeTx ?? null,
   };
   for (const migration of pending) {
     migration.upgrade(env, { from: fromVersion, to: migration.to });

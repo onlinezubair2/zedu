@@ -71,7 +71,7 @@ test('Rev4 I0.1 multi-user + institution schema (sequential)', async () => {
   await createLegacyV3();
   // openEvalBeeRecords() runs the open-path migration (legacy primary user).
   let records = await openEvalBeeRecords();
-  check('db upgraded to v5', records.db.version === 5);
+  check('db upgraded to v6', records.db.version === 6);
   check('users store exists', records.db.objectStoreNames.contains('users'));
   check('institutionMemberships store exists', records.db.objectStoreNames.contains('institutionMemberships'));
 

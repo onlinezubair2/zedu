@@ -20,10 +20,10 @@ This file is the **single source of truth for project state**. The implementatio
 | Field | Value |
 | --- | --- |
 | Last updated | 2026-12-09 |
-| Program status | **Rev4 exam-production module implemented (G0, I0.1-3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done).** All gates green: 60 suites / 2550 assertions, lint 0, check 105 modules, build green. Generation UI wired (/exams/generate). Q1.3 (AI) deferred (out of scope for local-only, D-070). Genuine Phase-1 gaps recorded (P1.5 analysis view, P1.6 export tests/wiring). |
+| Program status | **Rev4 exam-production module implemented (G0, I0.1-3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7) + XLSX bulk-import templates (student import + exam answer key).** All gates green: 63 suites / 2662 assertions, lint 0, check 106 modules, build green. Q1.3 (AI) deferred (D-070). Genuine Phase-1 gaps remain (P1.5 analysis view, P1.6 export tests/wiring). |
 | Current sprint | Rev4 Phases I0/S1/Q1/G1/B1 (complete; Q1.3 deferred) |
 | Current work item | All in-scope Rev4 items done, incl. generation UI (/exams/generate); Q1.3 (AI) deferred pending a backend. |
-| Next action | No outstanding in-scope code tasks. Optional/future: Q1.3 (AI generation/tagging) only when a backend is approved (D-070); P2.10 physical corpus + P0.8 spike (owner); wire P1.5 analysis view + P1.6 export UI if desired. |
+| Next action | No outstanding in-scope code tasks. Optional/future: Q1.3 (AI) when a backend is approved (D-070); P2.10 physical corpus + P0.8 spike (owner); wire P1.5 analysis view + P1.6 export UI if desired. |
 | Work items done | Programme: 30/40 board rows done-or-in-progress + P3.5/P1.5/P1.6 in progress. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). |
 | Milestone gates passed | none yet (M0 due end of Sprint 2) |
 | Releases shipped | none (v1.0 due at M3) |
@@ -1005,3 +1005,14 @@ Entry template:
 - **Validation counts:** **60 suites / 2550 assertions, 0 failures**; `check` 105 modules; `lint` 0/0; `build` green; `check-licenses` 659 within allowed set. Browser smoke: import->review->accept 7/7; full generate flow 5/5.
 - **Also (same session):** wired a functional generation UI — `/exams/generate` route + "Generate Exam" button on exam detail — that drives generate -> DOCX -> bubble-sheet PDF -> atomic commit from the browser. `src/views/exams/exam-generate-view.js`, `src/services/hash-util.js`; fixed `computeSourceVersion` to await async `hashFn`. Browser smoke of the full flow (create -> import -> review -> generate -> commit): 5/5, 0 errors. Build precache now 51 files.
 - **Next action:** Q1.3 (AI generation/tagging) only when a backend is approved (D-070). Otherwise no outstanding in-scope items.
+
+### Session 47 - 2026-12-09 (XLSX bulk-import templates: student import + exam answer key)
+
+- **Worked on:** downloadable XLSX templates + importers for the two bulk-import surfaces (`/register/import`, `/exams/key`), mirroring the established `question-template.js` / `answer-key-template.js` pattern.
+- **Task 1 (student import):** new `src/services/student-template.js` (CSV+XLSX, 9 columns, Instructions sheet, frozen/styled header, autofilter, text-format ID/WhatsApp, 5 sample rows). `import-students.js` gains `detectStudentFormat`, `extractStudentsXlsx`, `classifyStudentsXlsx`, header aliases, name derivation (Name > First+Last > single), optional fields, `unknownClass`. `import-view.js` gets format dropdown + Download Template + `.csv,.xlsx` + XLSX path + optional preview columns. EvalBeeRecords **v6** migration cursor-backfills null defaults for `section/firstName/lastName/gender/fatherName/fatherWhatsapp/guardianEmail` (non-destructive); `putStudents` passes them through. Profile + class-detail display them. `historical-snapshot.js` identity snapshot schema v2.
+- **Task 2 (answer key):** `answer-key-template.js` extended to 18 columns (8 canonical + 10 metadata: Topic/Subtopic/Chapter/Difficulty/Bloom/Knowledge/Tag7-10), 10 sample rows (user's example + required Type/Column), text-format on Set/Q/Type/Column/Answer/Test ID, frozen header, autofilter A1:R1. `answer-key-csv.js` + `answer-key-import.js` capture metadata into `question.meta{}` (empty→null). `exam-key-view.js` overhauled: inline broken schema/prompt/grid deleted; uses `buildAnswerKeyTemplateCsv/Xlsx`, `buildAiPrompt`, `extractAnswerKey`, `createAnswerKeyEditor`; read-only metadata panel; one-time legacy-field migration notice. `exam.key.csvHelp` updated.
+- **Tests (repo convention: `*-selftest.js`, the `npm test` runner):** new `student-template-selftest`, `student-migration-selftest`, `exam-key-view-selftest`; extended `import-students-selftest`, `answer-key-template-selftest`, `answer-key-import-selftest`; bumped EvalBeeRecords version assertions (5→6) in `syllabus-version`, `teacher-academic-db`, `user-membership` selftests.
+- **Deviations / decisions:** test files use `*-selftest.js` (not `*.test.js`) because `npm test` only runs selftests and Vitest matches `tests/unit/**`. No new dependency (ExcelJS/fflate already present). Registration marks/section/subject not migrated onto question source (only stripped + notice).
+- **Acceptance:** `git grep "questionId,type,answer,section,subject,marks"` → none in `src/`. All builders wired in both views.
+- **Validation counts:** **63 suites / 2662 assertions, 0 failures**; `check` 106 modules; `lint` 0/0; `build` green; precache 51 files.
+- **Next action:** commit/push; then optional Q1.3 (AI) when a backend is approved.

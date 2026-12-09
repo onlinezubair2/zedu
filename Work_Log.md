@@ -418,3 +418,10 @@ pm run check-sheet-print (100/100 checks green across 8 presets), ESLint clean (
 - **Dependency:** mammoth rejected (argparse PSF-2.0); DOCX via existing fflate. Licences 659.
 - **Gate:** 60 self-test suites / 2550 assertions, 0 failures; lint 0/0; check 105 modules; build green; licences 659; browser smokes import->review->accept 7/7 and full create->import->review->generate->commit 5/5. Generation UI (`/exams/generate`) added; `computeSourceVersion` awaits async `hashFn`. Commit `9608805` pushed to origin/main.
 - **Decisions:** D-072, D-073 (this tranche + generation defaults).
+
+### Session - 2026-12-09 (XLSX bulk-import templates: student import + answer key)
+
+- **Student import:** `src/services/student-template.js` (CSV+XLSX); `import-students.js` XLSX + aliases + optional fields + unknownClass; `import-view.js` template download + `.csv,.xlsx`; EvalBeeRecords v6 cursor backfill; profile/class-detail display; snapshot schema v2.
+- **Answer key:** `answer-key-template.js` 18 columns (8 canonical + 10 metadata); `answer-key-csv.js`/`answer-key-import.js` capture `question.meta`; `exam-key-view.js` overhauled onto shared services + `createAnswerKeyEditor`, read-only metadata, legacy migration notice.
+- **Tests:** new student-template / student-migration / exam-key-view selftests; extended import-students / answer-key-template / answer-key-import; version assertions 5->6. No new deps.
+- **Gate:** 63 self-test suites / 2662 assertions, 0 failures; lint 0/0; check 106 modules; build green.

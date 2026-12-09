@@ -22,7 +22,7 @@ async function freshDb() {
 test('syllabus management (sequential)', async () => {
   await freshDb();
   let db = await openEvalBeeRecords();
-  check('db is v5', db.db.version === 5);
+  check('db is v6', db.db.version === 6);
   check('syllabi store exists', db.db.objectStoreNames.contains('syllabi'));
   check('syllabusVersions store exists', db.db.objectStoreNames.contains('syllabusVersions'));
 
@@ -107,7 +107,7 @@ test('syllabus management (sequential)', async () => {
   });
   legacy.close();
   db = await new EvalBeeRecords().open();
-  check('upgraded to v5', db.db.version === 5);
+  check('upgraded to v6', db.db.version === 6);
   check('legacy institution survives v4->v5', (await db.getInstitution('i-old'))?.name === 'Old U');
   check('syllabi store added', db.db.objectStoreNames.contains('syllabi'));
   await db.close();

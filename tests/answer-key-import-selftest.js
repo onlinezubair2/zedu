@@ -60,8 +60,8 @@ test('extractXlsx reads the generated template into canonical sets', async () =>
   const buf = await buildAnswerKeyTemplateXlsx();
   const r = await extractXlsx(buf);
   check('one set', r.sets.length === 1);
-  check('starter questions parsed', r.sets[0].questions.length === 2);
-  check('answers blank', r.sets[0].questions.every((q) => q.answer === ''));
+  check('starter questions parsed', r.sets[0].questions.length === 10);
+  check('answers present (sample data)', r.sets[0].questions.every((q) => typeof q.answer === 'string' && q.answer.length > 0));
 });
 
 test('extractXlsx honours leading zeroes in set/testId text cells', async () => {
@@ -155,6 +155,74 @@ test('buildAiPrompt includes the canonical header and question types', () => {
   check('forbids fabrication', /never guess|fabricate/i.test(p));
   check('mentions UNRESOLVED', p.includes('UNRESOLVED'));
   check('placeholders present', /Exam name:/i.test(p) && /<paste source material>/.test(p));
+});
+
+
+// ─── Metadata columns + mutation guards ──────────────────────────────────────
+
+function buildWorkbook(rows) {
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('Answer Key');
+  for (const r of rows) ws.addRow(r);
+  return wb.xlsx.writeBuffer();
+}
+
+test('metadata columns round-trip into question.meta', async () => {
+  const buf = await buildWorkbook([
+    ['set', 'id', 'type', 'answerSheetColumn', 'answer', 'Topic', 'Subtopic', 'Chapter', 'Difficulty Level', 'Bloom Taxonomy Class', 'Knowledge Dimension', 'Tag 7', 'Tag 8', 'Tag 9', 'Tag 10'],
+    ['01', '1', 'MCQ_4', '1', 'B', 'Microbial Cell Structure', 'Gram-positive cell wall', 'Ch. 2', 'Easy', 'Remember', 'Factual', '', '', '', ''],
+  ]);
+  const r = await extractXlsx(buf);
+  const q = r.sets[0].questions[0];
+  check('meta captured', q.meta && q.meta.topic === 'Microbial Cell Structure');
+  check('subtopic', q.meta.subtopic === 'Gram-positive cell wall');
+  check('difficulty', q.meta.difficulty === 'Easy');
+  check('bloomClass', q.meta.bloomClass === 'Remember');
+  check('knowledgeDimension', q.meta.knowledgeDimension === 'Factual');
+  check('blank tags omitted', q.meta.tag7 === undefined);
+});
+
+test('no metadata columns -> meta is null (never {})', async () => {
+  const buf = await buildWorkbook([
+    ['set', 'id', 'type', 'answerSheetColumn', 'answer'],
+    ['01', '1', 'MCQ_4', '1', 'B'],
+  ]);
+  const r = await extractXlsx(buf);
+  check('meta null', r.sets[0].questions[0].meta === null);
+});
+
+test('metadata columns without Type/Column are rejected (missing-required)', async () => {
+  const buf = await buildWorkbook([
+    ['set', 'id', 'answer', 'Topic'],
+    ['01', '1', 'B', 'X'],
+  ]);
+  const r = await extractXlsx(buf);
+  check('no sets or empty', r.sets.length === 0);
+  check('no-answer-key-sheet error', r.issues.some((i) => i.code === 'no-answer-key-sheet'));
+});
+
+test('mutation: swapped Type / Correct Answer headers rejected', async () => {
+  const buf = await buildWorkbook([
+    ['set', 'id', 'answer', 'type', 'answerSheetColumn'],
+    ['01', '1', 'MCQ_4', 'B', '1'],
+  ]);
+  const r = await extractXlsx(buf);
+  // 'type' now holds 'B' and 'answer' holds 'MCQ_4' -> invalid type -> issues.
+  check('reports a type error', r.issues.some((i) => i.code === 'invalid-type' || i.severity === 'error'));
+});
+
+test('CSV parity: same rows as CSV and XLSX produce the same canonical sets', async () => {
+  const rows = [
+    ['set', 'id', 'type', 'answerSheetColumn', 'answer'],
+    ['01', '1', 'MCQ_4', '1', 'B'],
+    ['01', '2', 'TRUE_FALSE', '2', 'True'],
+  ];
+  const buf = await buildWorkbook(rows);
+  const xlsx = await extractXlsx(buf);
+  const csvText = rows.map((r) => r.join(',')).join('\n');
+  const csv = extractCsv(csvText);
+  const canon = (sets) => JSON.stringify(sets.map((s) => ({ set: s.set, questions: s.questions.map((q) => ({ id: q.id, type: q.type, answerSheetColumn: q.answerSheetColumn, answer: q.answer })) })));
+  check('csv and xlsx agree', canon(csv.sets) === canon(xlsx.sets));
 });
 
 await summaryAsync();

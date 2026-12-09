@@ -51,7 +51,7 @@ test('teacher/academic data layer (sequential)', async () => {
   let subject = await records.getSubject('PH101');
   check('legacy teacher preserved', teacher && teacher.name === 'Legacy Teacher');
   check('legacy subject preserved', subject && subject.name === 'Pharmaceutics');
-  check('version 5', records.db.version === 5);
+  check('version 6', records.db.version === 6);
   check('institutions store exists', records.db.objectStoreNames.contains('institutions'));
   check('teachingAssignments store exists', records.db.objectStoreNames.contains('teachingAssignments'));
   await records.close();

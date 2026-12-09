@@ -14,14 +14,61 @@ import { normaliseSetNumber, normaliseTestId } from '../utils/exam-metadata.js';
 
 export const ANSWER_KEY_COLUMNS = ['set', 'id', 'type', 'answerSheetColumn', 'answer', 'negative', 'testId', 'negativeValue'];
 
+// Optional metadata columns recognised on import (mapped into question.meta).
+// Keys are the canonical meta field; values are accepted header spellings
+// (case/space-insensitive).
+export const ANSWER_KEY_META_COLUMNS = {
+  topic: ['topic'],
+  subtopic: ['subtopic'],
+  chapter: ['chapter'],
+  difficulty: ['difficultylevel', 'difficulty'],
+  bloomClass: ['bloomtaxonomyclass', 'bloomclass', 'bloom'],
+  knowledgeDimension: ['knowledgedimension', 'knowledge'],
+  tag7: ['tag7'],
+  tag8: ['tag8'],
+  tag9: ['tag9'],
+  tag10: ['tag10'],
+};
+
+function normalizeHeaderName(name) {
+  return String(name ?? '').toLowerCase().replace(/[\s_-]+/g, '').trim();
+}
+
+// Extract a question's meta{} from a raw schema row. Returns null when every
+// metadata value is blank (so empty objects are never persisted).
+function metaFromRow(row, headerToMeta) {
+  const meta = {};
+  let any = false;
+  for (const [header, field] of headerToMeta) {
+    const v = row[header];
+    if (v !== undefined && v !== null && String(v).trim() !== '') {
+      meta[field] = String(v).trim();
+      any = true;
+    }
+  }
+  return any ? meta : null;
+}
+
 // Parse an answer-key CSV into an ordered array of answer sets. A set is keyed
 // by (set number, Test ID): two rows with the same set but different Test IDs
-// form two separate keys.
+// form two separate keys. Recognised metadata columns are captured into each
+// question's meta{} object.
 export function parseAnswerKeyCsv(text) {
-  const { rows } = parseCsvWithSchema(text, {
+  const { rows, headers } = parseCsvWithSchema(text, {
     required: ['id', 'type', 'answerSheetColumn'],
     optional: { set: '01', answer: '', testId: null },
   });
+  // Map any recognised metadata headers (present in the CSV) to meta fields.
+  const headerToMeta = new Map();
+  for (const header of headers ?? []) {
+    const norm = normalizeHeaderName(header);
+    for (const [field, aliases] of Object.entries(ANSWER_KEY_META_COLUMNS)) {
+      if (aliases.includes(norm) && ![...headerToMeta.values()].includes(field)) {
+        headerToMeta.set(header, field);
+        break;
+      }
+    }
+  }
   const sets = new Map();
   for (const row of rows) {
     const setLabel = normaliseSetNumber(row.set) ?? '01';
@@ -51,6 +98,7 @@ export function parseAnswerKeyCsv(text) {
       type,
       answerSheetColumn: Number(row.answerSheetColumn),
       answer,
+      meta: metaFromRow(row, headerToMeta),
     });
   }
   return [...sets.values()];

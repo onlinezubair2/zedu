@@ -26,7 +26,7 @@ test('CSV template contains valid starter rows', () => {
   check('set is 01', sets[0].set === '01');
   check('has starter questions', sets[0].questions.length === TEMPLATE_STARTER_ROWS.length);
   check('ids are numeric & unique', new Set(sets[0].questions.map((q) => q.id)).size === sets[0].questions.length);
-  check('answers blank (not invented)', sets[0].questions.every((q) => q.answer === ''));
+  check('answers present (sample data)', sets[0].questions.every((q) => typeof q.answer === 'string' && q.answer.length > 0));
   check('types valid', sets[0].questions.every((q) => typeof q.type === 'string' && q.type.length > 0));
 });
 
@@ -36,11 +36,13 @@ test('CSV template imports to a non-empty key (no silent zero keys)', () => {
   check('template imports at least one question', total >= 1);
 });
 
-test('CSV template round-trips through the serializer byte-for-byte', () => {
+test('CSV template round-trips through the canonical serializer', () => {
+  // The CSV carries only the canonical 8 columns (metadata is XLSX-only), so
+  // re-serializing the parsed sets reproduces the same canonical CSV.
   const csv = buildAnswerKeyTemplateCsv();
   const sets = parseAnswerKeyCsv(csv);
   const again = serializeAnswerKeyCsv({ sets });
-  check('re-serialized identical', again === csv);
+  check('re-serialized canonical columns identical', again === csv);
 });
 
 test('XLSX template has Answer Key and Instructions worksheets', async () => {
@@ -51,14 +53,15 @@ test('XLSX template has Answer Key and Instructions worksheets', async () => {
   check('has Instructions sheet', !!wb.getWorksheet('Instructions'));
 });
 
-test('XLSX Answer Key worksheet carries the canonical headers', async () => {
+test('XLSX Answer Key worksheet carries the canonical headers first', async () => {
   const buf = await buildAnswerKeyTemplateXlsx();
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(buf);
   const sheet = wb.getWorksheet('Answer Key');
   const headers = [];
   sheet.getRow(1).eachCell((cell) => headers.push(String(cell.value)));
-  check('headers match canonical order', headers.join(',') === ANSWER_KEY_COLUMNS.join(','));
+  check('first 8 headers are canonical order', headers.slice(0, 8).join(',') === ANSWER_KEY_COLUMNS.join(','));
+  check('18 columns total', headers.length === 18);
   check('has starter rows', sheet.rowCount >= 1 + TEMPLATE_STARTER_ROWS.length);
 });
 

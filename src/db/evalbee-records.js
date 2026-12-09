@@ -109,6 +109,37 @@ export const MIGRATIONS = [
     name: 'syllabus-management',
     upgrade() {},
   },
+  {
+    // v6 (student import: optional fields). Additive, non-destructive. New
+    // optional Student fields (section/firstName/lastName/gender/fatherName/
+    // fatherWhatsapp/guardianEmail) are value-side only. We cursor-walk the
+    // `students` store and give existing rows null defaults for the new fields
+    // (no data is lost; the key is unchanged). A cursor keeps memory flat for
+    // large stores. Runs synchronously inside the upgrade transaction.
+    to: 6,
+    name: 'student-optional-fields',
+    upgrade(env) {
+      const tx = env && env.tx;
+      if (!tx || !tx.objectStoreNames || !tx.objectStoreNames.contains('students')) return;
+      const store = tx.objectStore('students');
+      const OPTIONAL_FIELDS = [
+        'section', 'firstName', 'lastName', 'gender',
+        'fatherName', 'fatherWhatsapp', 'guardianEmail',
+      ];
+      const request = store.openCursor();
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        const record = cursor.value;
+        let changed = false;
+        for (const field of OPTIONAL_FIELDS) {
+          if (record[field] === undefined) { record[field] = null; changed = true; }
+        }
+        if (changed) cursor.update(record);
+        cursor.continue();
+      };
+    },
+  },
 ];
 
 // Syllabus version lifecycle (Rev4 §5.2/§5.3). Published versions are
@@ -176,7 +207,7 @@ export async function seedFrozenTemplates(store) {
 
 export class EvalBeeRecords extends Database {
   constructor() {
-    super({ name: 'EvalBeeRecords', version: 5, stores: STORES, migrations: MIGRATIONS });
+    super({ name: 'EvalBeeRecords', version: 6, stores: STORES, migrations: MIGRATIONS });
   }
 
   async putTeacher(teacher) {

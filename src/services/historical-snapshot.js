@@ -9,7 +9,7 @@
 //
 // Pure and DOM/IDB-free so it is unit-testable.
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 /**
  * Build the exam-time snapshot bundle from the relevant master records.
@@ -92,6 +92,12 @@ export function buildResultIdentitySnapshot(input = {}, now = Date.now()) {
     studentName: input.studentName ?? null,
     classId: input.classId ?? null,
     className: input.className ?? null,
+    // Optional student identity fields (additive; null when absent).
+    section: input.section ?? null,
+    gender: input.gender ?? null,
+    fatherName: input.fatherName ?? null,
+    fatherWhatsapp: input.fatherWhatsapp ?? null,
+    guardianEmail: input.guardianEmail ?? null,
   };
 }
 

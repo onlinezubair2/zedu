@@ -59,18 +59,22 @@ export default class ClassDetailView extends View {
       return;
     }
 
-    const rows = students.map((student) =>
-      this.createElement('tr', {}, [
+    const rows = students.map((student) => {
+      // Prefer First + Last Name when both are present; else fall back to Name.
+      const displayName = (student.firstName || student.lastName)
+        ? `${student.firstName ?? ''} ${student.lastName ?? ''}`.trim()
+        : String(student.name ?? '');
+      return this.createElement('tr', {}, [
         this.createElement('td', {}, [String(student.roll ?? student.id)]),
-        this.createElement('td', {}, [String(student.name ?? '')]),
+        this.createElement('td', {}, [displayName]),
         this.createElement('td', {}, [
           this.createElement('a', {
             class: 'register__card',
             href: `/register/profile?roll=${encodeURIComponent(student.id)}`,
           }, [t('register.profile')]),
         ]),
-      ]),
-    );
+      ]);
+    });
 
     const table = this.createElement('table', { class: 'register__table register__roster' }, [
       this.createElement('thead', {}, [

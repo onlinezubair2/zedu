@@ -1,14 +1,31 @@
 // src/views/register/import-view.js
-// Class-scoped bulk student import (Task 10): pick a CSV, preview the parsed
-// rows with per-row status (ready/skipped/duplicate/failed), and persist the
-// valid ones in a single transaction through the App controller. The preview
-// is generated client-side by classifyStudentsCsv, so the view never writes
-// to IndexedDB directly (D-034: existing rolls are never overwritten).
+// Class-scoped bulk student import (Task 10, extended for XLSX templates).
+// Supports CSV and XLSX. Shows a Download Template control (CSV / XLSX), lets
+// the teacher pick a file, previews parsed rows with per-row status
+// (ready/skipped/duplicate/failed), and persists valid rows in one transaction
+// through the App controller. The preview is generated client-side by
+// classifyStudentsCsv / classifyStudentsXlsx, so the view never writes to
+// IndexedDB directly (D-034: existing rolls are never overwritten).
 
 import { View } from '../../utils/router.js';
 import { t } from '../../utils/i18n.js';
 import { registerPage, section, emptyState, button } from './register-ui.js';
-import { classifyStudentsCsv } from '../../services/import-students.js';
+import {
+  classifyStudentsCsv, classifyStudentsXlsx, detectStudentFormat,
+} from '../../services/import-students.js';
+import {
+  buildStudentTemplateCsv, buildStudentTemplateXlsx,
+} from '../../services/student-template.js';
+import { downloadBlob } from '../../services/download.js';
+
+// Optional columns shown in the preview only when at least one row has a value.
+const OPTIONAL_COLUMNS = [
+  { field: 'section', key: 'register.import.colSection' },
+  { field: 'gender', key: 'register.import.colGender' },
+  { field: 'fatherName', key: 'register.import.colFather' },
+  { field: 'fatherWhatsapp', key: 'register.import.colWhatsapp' },
+  { field: 'guardianEmail', key: 'register.import.colEmail' },
+];
 
 export default class ImportView extends View {
   constructor(app, ctx) {
@@ -17,6 +34,7 @@ export default class ImportView extends View {
     this._fileInput = null;
     this._result = null;
     this._importing = false;
+    this._knownClassIds = null;
   }
 
   render() {
@@ -48,9 +66,19 @@ export default class ImportView extends View {
     this._preview = this.createElement('div', { class: 'register__import-preview' });
     this._body.appendChild(this._preview);
 
+    // Format dropdown + Download Template (mirrors question-import-view).
+    const formatSelect = this.createElement('select', { class: 'field__control' }, [
+      this.createElement('option', { value: 'csv' }, [t('register.import.templateCsv')]),
+      this.createElement('option', { value: 'xlsx' }, [t('register.import.templateXlsx')]),
+    ]);
+    const downloadBtn = button(t('register.import.downloadTemplate'), 'btn', () => {
+      void this._downloadTemplate(formatSelect.value);
+    });
+    downloadBtn.dataset.role = 'download-template';
+
     const input = this.createElement('input', {
       type: 'file',
-      accept: '.csv,text/csv',
+      accept: '.csv,.xlsx',
       class: 'field__control register__import-file',
     });
     input.style.display = 'none';
@@ -58,15 +86,24 @@ export default class ImportView extends View {
     this._fileInput = input;
     input.addEventListener('change', () => this._handleFile(input));
 
-    const choose = button(t('register.import.chooseFile'), 'btn btn--primary', () => {
+    const choose = button(t('register.import.chooseFileAny'), 'btn btn--primary', () => {
       input.click();
     });
     choose.dataset.role = 'choose-file';
 
     this._preview.appendChild(
-      section(t('register.import.upload'), [
+      section('register.import.upload', [
         this.createElement('p', { class: 'register__import-help' }, [
+          t('register.import.supportedTypes'),
+          ' ',
           t('register.import.instructions'),
+        ]),
+        this.createElement('div', { class: 'register__import-toolbar' }, [
+          this.createElement('div', { class: 'field' }, [
+            this.createElement('label', { class: 'field__label' }, [t('register.import.downloadTemplate')]),
+            formatSelect,
+          ]),
+          downloadBtn,
         ]),
         input,
         choose,
@@ -74,23 +111,66 @@ export default class ImportView extends View {
     );
   }
 
-  _handleFile(input) {
+  async _downloadTemplate(format) {
+    try {
+      if (format === 'xlsx') {
+        const buf = await buildStudentTemplateXlsx();
+        downloadBlob(new Blob([buf], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        }), 'student-template.xlsx');
+      } else {
+        downloadBlob(buildStudentTemplateCsv(), 'student-template.csv', 'text/csv;charset=utf-8;');
+      }
+    } catch (err) {
+      this.app.toast?.(`${t('register.import.error')} ${err.message}`);
+    }
+  }
+
+  // Cache the set of known class ids so a row's Class (name or id) can be
+  // validated against the register. Matches both the class id and its name.
+  async _knownClassIds() {
+    const records = this.app.records;
+    if (!records) return { ids: null, byName: new Map() };
+    if (this._knownClassIds) return this._knownClassIds;
+    let classes = [];
+    try {
+      classes = await records.getClasses();
+    } catch {
+      classes = [];
+    }
+    const ids = new Set();
+    const byName = new Map();
+    for (const c of classes || []) {
+      ids.add(String(c.id));
+      if (c.name) byName.set(String(c.name).trim().toLowerCase(), String(c.id));
+    }
+    this._knownClassIds = { ids, byName };
+    return this._knownClassIds;
+  }
+
+  async _handleFile(input) {
     const file = input.files?.[0];
     if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        this._renderPreview(String(reader.result), file.name);
-      } catch (err) {
-        this.app.toast?.(`${t('error.csv')} ${err.message}`);
+    const format = detectStudentFormat(file.name);
+    try {
+      if (format === 'xlsx') {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        await this._renderPreviewFromXlsx(bytes, file.name);
+      } else {
+        const text = await file.text();
+        await this._renderPreview(text, file.name);
       }
-    };
-    reader.onerror = () => {
-      this.app.toast?.(`${t('error.csv')} ${t('register.import.readFailed')}`);
-    };
-    reader.readAsText(file);
-    input.value = '';
+    } catch (err) {
+      this.app.toast?.(`${t('error.csv')} ${err.message}`);
+    } finally {
+      input.value = '';
+    }
+  }
+
+  // Resolve a row's Class value to a known class id (id or case-insensitive
+  // name). Returns { ids: Set, byName: Map } for the classifier.
+  async _classContext() {
+    return this._knownClassIds();
   }
 
   async _renderPreview(csvText, fileName) {
@@ -107,7 +187,33 @@ export default class ImportView extends View {
 
     let result;
     try {
-      result = classifyStudentsCsv(csvText, existing, { classId: this._classId });
+      const { ids, byName } = await this._classContext();
+      result = classifyStudentsCsv(csvText, existing, { classId: this._classId, knownClassIds: ids, classNameToId: byName });
+    } catch (err) {
+      this.app.toast?.(`${t('error.csv')} ${err.message}`);
+      return;
+    }
+
+    this._result = result;
+    this._renderBody(result, fileName);
+  }
+
+  async _renderPreviewFromXlsx(bytes, fileName) {
+    const records = this.app.records;
+    if (!records) return;
+
+    let existing;
+    try {
+      existing = (await records.getStudentsByClass(this._classId)).map((s) => s.id);
+    } catch (err) {
+      this.app.toast?.(`Error: ${err.message}`);
+      return;
+    }
+
+    let result;
+    try {
+      const { ids, byName } = await this._classContext();
+      result = await classifyStudentsXlsx(bytes, existing, { classId: this._classId, knownClassIds: ids, classNameToId: byName });
     } catch (err) {
       this.app.toast?.(`${t('error.csv')} ${err.message}`);
       return;
@@ -123,10 +229,10 @@ export default class ImportView extends View {
     const nameRow = this.createElement('p', { class: 'register__import-file-name' }, [
       t('register.import.filename', { name: fileName, count: result.summary.total }),
     ]);
-    const choose = button(t('register.import.chooseFile'), 'btn', () => input.click());
+    const choose = button(t('register.import.chooseFileAny'), 'btn', () => input.click());
     this._preview.innerHTML = '';
     this._preview.appendChild(
-      section(t('register.import.upload'), [nameRow, input, choose]),
+      section('register.import.upload', [nameRow, input, choose]),
     );
 
     if (result.summary.imported === 0) {
@@ -149,32 +255,53 @@ export default class ImportView extends View {
   }
 
   _renderTable(result) {
-    const rows = [];
-    const push = (kind, item, statusKey) => {
-      rows.push(
-        this.createElement('tr', [
-          this.createElement('td', {}, [String(item.roll ?? '')]),
-          this.createElement('td', {}, [String(item.name ?? '')]),
-          this.createElement('td', { class: `register__import-status register__import-status--${kind}` }, [
-            t(statusKey),
-          ]),
-        ]),
-      );
-    };
+    const allRows = [
+      ...result.rows.map((r) => ({ kind: 'ready', item: r, student: r.student || {} })),
+      ...result.failed.map((r) => ({ kind: 'failed', item: r })),
+      ...result.skipped.map((r) => ({ kind: 'skipped', item: r })),
+      ...result.duplicate.map((r) => ({ kind: 'duplicate', item: r })),
+    ];
 
-    for (const r of result.rows) push('ready', r, 'register.import.ready');
-    for (const r of result.failed) push('failed', r, 'register.import.failed');
-    for (const r of result.skipped) push('skipped', r, 'register.import.skipped');
-    for (const r of result.duplicate) push('duplicate', r, 'register.import.duplicate');
+    // Show a First/Last Name pair when any valid row carries them; otherwise a
+    // single Name column. Optional metadata columns appear only when present.
+    const hasFirstLast = result.rows.some((r) => r.student && (r.student.firstName || r.student.lastName));
+    const optionalShown = OPTIONAL_COLUMNS.filter((col) =>
+      result.rows.some((r) => r.student && r.student[col.field] !== undefined && r.student[col.field] !== null && r.student[col.field] !== ''));
 
-    const thead = this.createElement('thead', [
-      this.createElement('tr', [
-        this.createElement('th', {}, [t('register.import.colRoll')]),
-        this.createElement('th', {}, [t('register.import.colName')]),
-        this.createElement('th', {}, [t('register.import.colStatus')]),
-      ]),
-    ]);
-    const tbody = this.createElement('tbody', [rows]);
+    const headerCells = [this.createElement('th', {}, [t('register.import.colRoll')])];
+    if (hasFirstLast) {
+      headerCells.push(this.createElement('th', {}, [t('register.import.colFirstName')]));
+      headerCells.push(this.createElement('th', {}, [t('register.import.colLastName')]));
+    } else {
+      headerCells.push(this.createElement('th', {}, [t('register.import.colName')]));
+    }
+    for (const col of optionalShown) headerCells.push(this.createElement('th', {}, [t(col.key)]));
+    headerCells.push(this.createElement('th', {}, [t('register.import.colStatus')]));
+
+    const rows = allRows.map(({ kind, item, student }) => {
+      const cells = [this.createElement('td', {}, [String(item.roll ?? '')])];
+      if (hasFirstLast) {
+        const s = student || {};
+        cells.push(this.createElement('td', {}, [String(s.firstName ?? '')]));
+        cells.push(this.createElement('td', {}, [String(s.lastName ?? '')]));
+      } else {
+        cells.push(this.createElement('td', {}, [String(item.name ?? '')]));
+      }
+      for (const col of optionalShown) {
+        const s = student || {};
+        cells.push(this.createElement('td', {}, [String(s[col.field] ?? '')]));
+      }
+      const statusLabel = kind === 'failed' && item.error === 'unknownClass'
+        ? t('register.import.unknownClass')
+        : t(`register.import.${kind === 'ready' ? 'ready' : kind}`);
+      cells.push(this.createElement('td', { class: `register__import-status register__import-status--${kind}` }, [
+        statusLabel,
+      ]));
+      return this.createElement('tr', {}, cells);
+    });
+
+    const thead = this.createElement('thead', [this.createElement('tr', {}, headerCells)]);
+    const tbody = this.createElement('tbody', rows);
     const table = this.createElement('table', { class: 'register__import-table' }, [thead, tbody]);
 
     const summary = this.createElement('p', { class: 'register__import-summary' }, [
@@ -195,7 +322,8 @@ export default class ImportView extends View {
     try {
       // Batch-insert the valid rows in one transaction (App.importStudents
       // -> records.putStudents). Roll is the record key, so re-importing the
-      // same rows overwrites in place rather than duplicating.
+      // same rows overwrites in place rather than duplicating. The student
+      // object now carries the optional fields; putStudents persists them.
       await records.putStudents(this._classId, result.rows.map((r) => r.student));
       this.app.toast?.(t('register.import.done', { count: result.summary.imported }));
       this._reset();

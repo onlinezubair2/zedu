@@ -64,6 +64,28 @@ export default class ProfileView extends View {
 
     const my = enrolments.filter((enrolment) => enrolment.studentId === student.id);
 
+    // Read-only student details (optional import fields shown when present).
+    const detailRows = [
+      { key: 'register.import.colName', value: student.name },
+      { key: 'register.import.colFirstName', value: student.firstName },
+      { key: 'register.import.colLastName', value: student.lastName },
+      { key: 'register.import.colSection', value: student.section },
+      { key: 'register.import.colGender', value: student.gender },
+      { key: 'register.import.colFather', value: student.fatherName },
+      { key: 'register.import.colWhatsapp', value: student.fatherWhatsapp },
+      { key: 'register.import.colEmail', value: student.guardianEmail },
+    ].filter((r) => r.value !== undefined && r.value !== null && String(r.value).trim() !== '');
+
+    if (detailRows.length > 0) {
+      const dl = this.createElement('table', { class: 'register__table register__student-detail' }, [
+        this.createElement('tbody', {}, detailRows.map((r) => this.createElement('tr', {}, [
+          this.createElement('th', {}, [t(r.key)]),
+          this.createElement('td', {}, [String(r.value)]),
+        ]))),
+      ]);
+      body.append(section(t('register.profile'), [dl]));
+    }
+
     if (my.length === 0) {
       body.append(section(t('register.profile.enrolments'), [emptyState(t('register.profile.noEnrolments'))]));
       return;

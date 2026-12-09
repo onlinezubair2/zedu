@@ -68,19 +68,50 @@ function canonicalHeader(raw) {
   return null;
 }
 
+// Optional metadata columns captured into each question's meta{} object. These
+// never affect the canonical lookup; a header can match at most one meta field.
+const META_HEADER_ALIASES = {
+  topic: ['topic'],
+  subtopic: ['subtopic'],
+  chapter: ['chapter'],
+  difficulty: ['difficultylevel', 'difficulty'],
+  bloomClass: ['bloomtaxonomyclass', 'bloomclass', 'bloom'],
+  knowledgeDimension: ['knowledgedimension', 'knowledge'],
+  tag7: ['tag7'],
+  tag8: ['tag8'],
+  tag9: ['tag9'],
+  tag10: ['tag10'],
+};
+
+function canonicalMetaHeader(raw) {
+  const norm = String(raw ?? '').toLowerCase().replace(/[\s_]+/g, '').trim();
+  if (norm === '') return null;
+  for (const [canon, aliases] of Object.entries(META_HEADER_ALIASES)) {
+    if (aliases.includes(norm)) return canon;
+  }
+  return null;
+}
+
 // Map a row of header cells to canonical column -> index. Returns an object of
-// { field: columnIndex } for fields found, plus the number of recognised fields.
+// { field: columnIndex } for fields found, the count of recognised canonical
+// fields, and a metaMap of metaField -> columnIndex for recognised metadata.
 function mapHeaders(headerCells) {
   const map = {};
+  const metaMap = {};
   let recognised = 0;
   headerCells.forEach((cell, idx) => {
     const canon = canonicalHeader(cell);
     if (canon && map[canon] === undefined) {
       map[canon] = idx;
       recognised += 1;
+      return;
+    }
+    const meta = canonicalMetaHeader(cell);
+    if (meta && metaMap[meta] === undefined) {
+      metaMap[meta] = idx;
     }
   });
-  return { map, recognised };
+  return { map, metaMap, recognised };
 }
 
 // A table is a recognisable answer-key table when it has the three required
@@ -93,17 +124,24 @@ function hasRequiredFields(map) {
 // are entirely blank are skipped. Values are trimmed strings.
 function rowsFromMatrix(matrix) {
   const nonEmpty = matrix.filter((r) => r.some((c) => String(c ?? '').trim() !== ''));
-  if (nonEmpty.length === 0) return { rows: [], map: {}, recognised: 0, headerRow: null };
+  if (nonEmpty.length === 0) return { rows: [], map: {}, metaMap: {}, recognised: 0, headerRow: null };
   const headerCells = nonEmpty[0].map((c) => String(c ?? '').trim());
-  const { map, recognised } = mapHeaders(headerCells);
+  const { map, metaMap, recognised } = mapHeaders(headerCells);
   if (!hasRequiredFields(map)) {
-    return { rows: [], map, recognised, headerRow: headerCells, unrecognised: true };
+    return { rows: [], map, metaMap, recognised, headerRow: headerCells, unrecognised: true };
   }
   const rows = [];
   for (let i = 1; i < nonEmpty.length; i++) {
     const cells = nonEmpty[i];
     if (cells.every((c) => String(c ?? '').trim() === '')) continue;
     const pick = (field) => (map[field] !== undefined ? String(cells[map[field]] ?? '').trim() : '');
+    // Collect recognised metadata (trimmed; blank values omitted).
+    const meta = {};
+    let anyMeta = false;
+    for (const [field, idx] of Object.entries(metaMap)) {
+      const v = String(cells[idx] ?? '').trim();
+      if (v !== '') { meta[field] = v; anyMeta = true; }
+    }
     rows.push({
       set: pick('set'),
       id: pick('id'),
@@ -113,11 +151,12 @@ function rowsFromMatrix(matrix) {
       negative: pick('negative'),
       testId: pick('testId'),
       negativeValue: pick('negativeValue'),
+      meta: anyMeta ? meta : null,
       _rowIndex: i + 1,
       _raw: cells.map((c) => String(c ?? '').trim()),
     });
   }
-  return { rows, map, recognised, headerRow: headerCells };
+  return { rows, map, metaMap, recognised, headerRow: headerCells };
 }
 
 // Assemble canonical `sets` from normalized raw rows (already field-keyed), with
@@ -217,7 +256,7 @@ export function assembleSets(rawRows) {
       continue;
     }
 
-    group.questions.push({ id: idNum, type, answerSheetColumn: colNum, answer });
+    group.questions.push({ id: idNum, type, answerSheetColumn: colNum, answer, meta: normalizeMeta(row.meta) });
   }
 
   const sets = [...groups.values()].map((g) => {
@@ -226,6 +265,17 @@ export function assembleSets(rawRows) {
     return rest;
   });
   return { sets, issues };
+}
+
+// A meta object is kept only when it has at least one non-empty key; otherwise
+// it is null (never persist empty {}) (Rev4 §2.4 / spec).
+function normalizeMeta(meta) {
+  if (!meta || typeof meta !== 'object') return null;
+  const keys = Object.keys(meta).filter((k) => String(meta[k] ?? '').trim() !== '');
+  if (keys.length === 0) return null;
+  const out = {};
+  for (const k of keys) out[k] = String(meta[k]).trim();
+  return out;
 }
 
 // ─── CSV ─────────────────────────────────────────────────────────────────────
@@ -326,6 +376,10 @@ export function validateSets(sets) {
     for (const q of set.questions) {
       if (q.answer === '' || q.answer === undefined || q.answer === null) {
         issues.push({ severity: 'warning', code: 'blank-answer', message: `Set ${set.set} question ${q.id} has a blank answer (incomplete).`, rowIndex: null });
+      }
+      // Normalise an empty meta object to null (never persist {}).
+      if (q.meta && typeof q.meta === 'object' && Object.keys(q.meta).length === 0) {
+        q.meta = null;
       }
     }
   }

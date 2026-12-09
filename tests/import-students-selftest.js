@@ -7,9 +7,12 @@ import en from '../src/i18n/en.js';
 import {
   parseStudentsCsv,
   classifyStudentsCsv,
+  classifyStudentsXlsx,
+  detectStudentFormat,
   STUDENT_REQUIRED_COLUMNS,
   STUDENT_IMPORT_ID,
 } from '../src/services/import-students.js';
+import { buildStudentTemplateXlsx } from '../src/services/student-template.js';
 import { canonicalRoll } from '../src/db/roll.js';
 
 const CSV = 'roll,name,classId\n000001,Alice,cls1\n000002,Bob,cls1\n';
@@ -115,6 +118,70 @@ test('Task 10 marker constants and i18n keys are present', () => {
   ]) {
     check(`${key} is a non-empty string`, typeof en[key] === 'string' && en[key].length > 0);
   }
+});
+
+test('legacy 3-column CSV still imports identically (regression)', () => {
+  const { rows } = classifyStudentsCsv('roll,name,classId\n260801,Alice,8\n', [], { classId: '8' });
+  check('one imported', rows.length === 1);
+  check('legacy name preserved', rows[0].student.name === 'Alice');
+  check('no optional keys leak', rows[0].student.firstName === undefined && rows[0].student.gender === undefined);
+});
+
+test('new 9-column CSV maps optional fields and derives name', () => {
+  const csv = [
+    'Student ID,Class,Section,First Name,Last Name,Gender,Father Name,Father Whatsapp,Guardian Email',
+    '260801,8,A,Ahmed,Khan,Male,Imran Khan,0300-1234501,imran.khan@example.com',
+  ].join('\n');
+  const { rows } = classifyStudentsCsv(csv, [], { classId: '8' });
+  const s = rows[0].student;
+  check('name derived First Last', s.name === 'Ahmed Khan');
+  check('firstName', s.firstName === 'Ahmed');
+  check('lastName', s.lastName === 'Khan');
+  check('section', s.section === 'A');
+  check('gender', s.gender === 'Male');
+  check('fatherName', s.fatherName === 'Imran Khan');
+  check('whatsapp preserved', s.fatherWhatsapp === '0300-1234501');
+  check('email', s.guardianEmail === 'imran.khan@example.com');
+});
+
+test('legacy Name column wins over First+Last', () => {
+  const csv = ['roll,name,firstname,lastname', '260801,Full Name,First,Last'].join('\n');
+  const { rows } = classifyStudentsCsv(csv, [], { classId: '8' });
+  check('name column wins', rows[0].student.name === 'Full Name');
+});
+
+test('detectStudentFormat recognises csv and xlsx', () => {
+  check('csv', detectStudentFormat('a.csv') === 'csv');
+  check('xlsx', detectStudentFormat('a.xlsx') === 'xlsx');
+  check('xls', detectStudentFormat('a.xls') === 'xlsx');
+  check('other null', detectStudentFormat('a.txt') === null);
+});
+
+test('XLSX template round-trips through classifyStudentsXlsx', async () => {
+  const buf = await buildStudentTemplateXlsx();
+  const { rows, summary: sum } = await classifyStudentsXlsx(buf, [], { classId: '8' });
+  check('five valid', sum.imported === 5);
+  check('first id canonical', rows[0].student.id === canonicalRoll('260801'));
+  check('first name derived', rows[0].student.name === 'Ahmed Khan');
+  check('optional carried', rows[0].student.fatherWhatsapp === '0300-1234501');
+});
+
+test('unknownClass failure when class not in knownClassIds', async () => {
+  const buf = await buildStudentTemplateXlsx();
+  const { failed } = await classifyStudentsXlsx(buf, [], { knownClassIds: new Set(['999']) });
+  check('rows failed', failed.length === 5);
+  check('error unknownClass', failed.every((f) => f.error === 'unknownClass'));
+});
+
+test('mutation: swapped Student ID / Class headers must not silently mis-map', () => {
+  const csv = ['Class,Student ID', '260801,8'].join('\n');
+  let threw = false;
+  let result = null;
+  try { result = classifyStudentsCsv(csv, [], { classId: '8' }); } catch { threw = true; }
+  // No name source after the swap -> the importer refuses loudly, never imports
+  // a mis-mapped row silently.
+  const noSilentImport = threw || (result && result.rows.length === 0);
+  check('did not import a bogus row silently', noSilentImport);
 });
 
 summary();
