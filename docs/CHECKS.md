@@ -11,8 +11,8 @@ using PowerShell (`pwsh`) on Windows (Node, Vite 5).
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Self-test suites | `npm test` | **Green — 60 suites / 2550 assertions, 0 failed** |
-| Static checks (imports/exports) | `npm run check` | **Green — 105 modules resolve, 6 bare imports declared, 6 runtime deps used** |
+| Self-test suites | `npm test` | **Green — 64 suites / 2726 assertions, 0 failed** |
+| Static checks (imports/exports) | `npm run check` | **Green — 107 modules resolve, 6 bare imports declared, 6 runtime deps used** |
 | ESLint | `npm run lint` | **Green — 0 errors, 0 warnings** |
 | Production build | `npm run build` | **Green** (pre-existing >500 kB chunk warning; SW caches 51 files) |
 | License audit | `npm run check-licenses` | **Green — 659 components within the allowed set** |

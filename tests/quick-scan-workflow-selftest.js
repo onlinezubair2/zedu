@@ -84,18 +84,17 @@ test('editor set switching preserves unsaved edits', () => {
   check('still dirty', ed.isDirty() === true);
 });
 
-test('editor validate rejects duplicate ids and bad columns', () => {
+test('editor validate rejects duplicate question numbers', () => {
   const ed = createAnswerKeyEditor({
-    sets: [{ id: 'x', set: '01', testId: null, negative: false, negativeValue: null, questions: [
+    sets: [{ id: 'x', set: '01', testId: null, questions: [
       { id: 1, type: 'MCQ_4', answerSheetColumn: 1, answer: 'A' },
-      { id: 1, type: 'MCQ_4', answerSheetColumn: 0, answer: 'B' },
+      { id: 1, type: 'MCQ_4', answerSheetColumn: 1, answer: 'B' },
     ] }],
     t,
   });
   const v = ed.validate();
   check('invalid', v.ok === false);
   check('duplicate flagged', v.errors.some((e) => /duplicate/i.test(e)));
-  check('bad column flagged', v.errors.some((e) => /column/i.test(e)));
 });
 
 test('editor validate accepts a clean key and answer-range checks fire', () => {
@@ -131,6 +130,10 @@ test('quick-scan view renders the answer-key workflow controls', () => {
   document.getElementById('host').appendChild(root);
 
   check('template select present', !!root.querySelector('#ak-template-format'));
+  check('Excel template is the default format', (() => {
+    const sel = root.querySelector('#ak-template-format');
+    return sel && sel.value === 'xlsx';
+  })());
   check('library mount present', !!root.querySelector('#key-library'));
   check('file input accepts CSV and XLSX only', (() => {
     const inp = root.querySelector('#quick-key-file');

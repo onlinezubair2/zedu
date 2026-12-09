@@ -20,23 +20,21 @@ export default class ExamGenerateView extends View {
     this.questions = [];
     this.draft = null;
     this._bubblePdfBySet = {};
-    if (!this.examId) {
-      this.app.toast?.(t('questions.import.noExam'));
-      void this.app.routeTo('/exams');
-      return this.createElement('div');
-    }
 
+    // D-075: question-paper generation (MCQ + True/False) is deferred. The
+    // pre-designed blank sheets (S50/S100/S150/S200) remain on the Sheets page.
     this.root = this.createElement('article', { class: 'view exam-generate__view' }, [
       this.createElement('header', {}, [
         this.createElement('h1', {}, [t('generate.title')]),
-        this.backLink(`/exams/detail?id=${this.examId}`),
+        this.examId ? this.backLink(`/exams/detail?id=${this.examId}`) : null,
       ]),
       this.createElement('div', { class: 'view__body' }, [
-        this.createElement('div', { id: 'gen-config', class: 'card exam-generate__config' }),
-        this.createElement('div', { id: 'gen-preview', class: 'exam-generate__preview' }),
+        this.createElement('div', { class: 'card coming' }, [
+          this.createElement('h2', { class: 'coming__title' }, [t('generate.soonTitle')]),
+          this.createElement('p', { class: 'help-text' }, [t('generate.soonBody')]),
+        ]),
       ]),
     ]);
-    void this._load();
     return this.root;
   }
 

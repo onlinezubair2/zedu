@@ -87,6 +87,25 @@ export default class ExamFormView extends View {
       'aria-label': t('exam.number'),
     });
 
+    // Negative marking is an exam-level setting (D-075): a toggle plus the marks
+    // deducted from each wrong answer. The answer key no longer carries this.
+    this._negativeMarkingInput = this.createElement('input', {
+      type: 'checkbox',
+      id: 'exam-negative-marking',
+    });
+    this._negativeMarksInput = this.createElement('input', {
+      class: 'field__control',
+      type: 'number',
+      step: '0.01',
+      min: '0',
+      placeholder: '0.25',
+      'aria-label': t('exam.negativeMarks'),
+    });
+    this._negativeMarksInput.disabled = true;
+    this._on(this._negativeMarkingInput, 'change', () => {
+      this._negativeMarksInput.disabled = !this._negativeMarkingInput.checked;
+    });
+
     const form = this.createElement('form', {
       class: 'exam-form',
       onSubmit: (e) => {
@@ -100,6 +119,8 @@ export default class ExamFormView extends View {
       this._formField('exam.type', this._examTypeInput),
       this._formField('exam.number', this._examNumberInput),
       this.createElement('p', { class: 'help-text exam-profile-hint' }, [t('exam.profileHint')]),
+      this._formField('exam.negativeMarking', this._negativeMarkingInput),
+      this._formField('exam.negativeMarks', this._negativeMarksInput),
       this._formField('exam.instituteName', this._instituteNameInput),
       this._formField('exam.instituteLogo', this._instituteLogoInput),
       this._assignmentSlot,
@@ -194,6 +215,9 @@ export default class ExamFormView extends View {
       this._nameInput.value = exam.name ?? '';
       this._maxMarksInput.value = exam.maxMarks ?? '';
       this._classIdInput.value = exam.classId ?? '';
+      this._negativeMarkingInput.checked = Boolean(exam.negativeMarking);
+      this._negativeMarksInput.disabled = !this._negativeMarkingInput.checked;
+      this._negativeMarksInput.value = exam.negativeMarks ?? '';
       this._instituteNameInput.value = exam.instituteName ?? '';
       this._instituteLogoData = exam.instituteLogo ?? null;
       this._existingContext = exam.contextSnapshot || null;
@@ -306,6 +330,10 @@ export default class ExamFormView extends View {
     const expectedTestId = deriveTestIdFromProfile({ examType, examNumber });
 
     const instituteName = this._instituteNameInput.value.trim();
+    const negativeMarking = Boolean(this._negativeMarkingInput.checked);
+    const negativeMarksRaw = this._negativeMarksInput.value.trim();
+    const negativeMarks = negativeMarking && negativeMarksRaw !== '' && Number(negativeMarksRaw) >= 0
+      ? Number(negativeMarksRaw) : null;
     const examData = {
       name,
       maxMarks,
@@ -315,6 +343,8 @@ export default class ExamFormView extends View {
       examType: Number.isFinite(examType) ? examType : null,
       examNumber: Number.isFinite(examNumber) ? examNumber : null,
       expectedTestId: expectedTestId || null,
+      negativeMarking,
+      negativeMarks,
     };
     const examId = this.examId;
 

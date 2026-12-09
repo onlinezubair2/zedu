@@ -91,9 +91,10 @@ export default class ExamDetailView extends View {
           onClick: () => this.app.routeTo(`/exams/review?id=${exam.id}`),
         }, [t('exam.questionReview')]),
       this.createElement('button', {
-        class: 'btn btn--primary',
-        onClick: () => this.app.routeTo(`/exams/generate?id=${exam.id}`),
-      }, [t('exam.generateExam')]),
+        class: 'btn',
+        disabled: true,
+        title: t('exam.generateExamSoon'),
+      }, [t('exam.generateExamSoon')]),
       ]));
       container.appendChild(this.createElement('p', { class: 'empty-state' }, [t('exam.detail.noKeys')]));
       const addBtn = this.createElement('button', {
@@ -123,9 +124,10 @@ export default class ExamDetailView extends View {
         onClick: () => this.app.routeTo(`/exams/review?id=${exam.id}`),
       }, [t('exam.questionReview')]),
       this.createElement('button', {
-        class: 'btn btn--primary',
-        onClick: () => this.app.routeTo(`/exams/generate?id=${exam.id}`),
-      }, [t('exam.generateExam')]),
+        class: 'btn',
+        disabled: true,
+        title: t('exam.generateExamSoon'),
+      }, [t('exam.generateExamSoon')]),
     ]));
     container.appendChild(this.createElement('button', {
       class: 'btn',

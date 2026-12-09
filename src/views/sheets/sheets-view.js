@@ -1,6 +1,10 @@
 // src/views/sheets/sheets-view.js
-// Sheet generation & print UI (P2.3): template selection, 1-up/2-up, preview,
-// and print/export via the sheet-renderer Canvas2D pipeline.
+// Sheets page. Two modes:
+//   - Catalogue (default): lists every blank sheet template with its
+//     specifications and a Download-PDF action, so a user can grab a
+//     print-ready blank sheet without creating an exam first.
+//   - Exam-bound generator (when ?examId= is present): template selection,
+//     1-up/2-up, preview, and print/export via the Canvas2D pipeline (P2.3).
 
 import { View } from '../../utils/router.js';
 import { t } from '../../utils/i18n.js';
@@ -8,18 +12,18 @@ import sheetRenderer from '../../services/sheet-renderer.js';
 import { getAllPresets } from '../../services/standard-sheets.js';
 import { listTemplates, renderTemplate } from '../../services/sheet-templates.js';
 import { downloadSheetPdf } from '../../services/sheet-pdf.js';
+import { buildSheetCatalogue } from '../../services/sheet-catalogue.js';
 
 export default class SheetsView extends View {
   render() {
-    this._build();
     this.examId = this.ctx.query?.examId;
-    this._currentPreset = null;
     if (this.examId) {
+      this._build();
+      this._currentPreset = null;
       void this._loadExamIdentity();
       void this._loadPresets();
     } else {
-      this.app.toast?.('Missing examId');
-      this.app.routeTo('/exams');
+      this._buildCatalogue();
     }
     return this.root;
   }
@@ -111,6 +115,93 @@ export default class SheetsView extends View {
     printBtn?.addEventListener('click', () => this._printSheet());
     exportBtn?.addEventListener('click', () => this._exportPng());
     exportPdfBtn?.addEventListener('click', () => this._exportPdf());
+  }
+
+  // -------------------------------------------------------------------------
+  // Catalogue mode (no exam): blank sheets with specs + PDF download.
+  // -------------------------------------------------------------------------
+  _buildCatalogue() {
+    const entries = buildSheetCatalogue();
+    const cards = entries.map((entry) => this._catalogueCard(entry));
+
+    this.root = this.createElement('article', { class: 'view' }, [
+      this.createElement('header', {}, [
+        this.createElement('h1', {}, [t('sheet.title')]),
+        this.createElement('p', { class: 'home__tagline' }, [t('sheet.subtitle')]),
+      ]),
+      this.createElement('div', { class: 'view__body' }, [
+        cards.length === 0
+          ? this.createElement('p', { class: 'empty-state' }, [t('sheet.empty')])
+          : this.createElement('div', { class: 'sheet-catalogue' }, cards),
+      ]),
+    ]);
+  }
+
+  _catalogueCard(entry) {
+    const specRow = (labelKey, value) =>
+      value === null || value === undefined
+        ? null
+        : this.createElement('div', { class: 'sheet-card__spec' }, [
+          this.createElement('span', { class: 'sheet-card__spec-label' }, [t(labelKey)]),
+          this.createElement('span', { class: 'sheet-card__spec-value' }, [String(value)]),
+        ]);
+
+    const specs = [
+      specRow('sheet.spec.family', entry.family === 'ADM' ? t('sheet.family.adm') : t('sheet.family.evb')),
+      specRow('sheet.spec.paper', entry.specs.paper),
+      specRow('sheet.spec.options', entry.specs.optionCount),
+      specRow('sheet.spec.rollDigits', entry.specs.rollDigits),
+      specRow('sheet.spec.rollGrid', entry.specs.rollRows && entry.specs.rollColumns
+        ? `${entry.specs.rollRows} × ${entry.specs.rollColumns}` : null),
+      specRow('sheet.spec.testId', entry.specs.testIdDigits),
+      specRow('sheet.spec.answerColumns', entry.specs.answerColumns),
+      specRow('sheet.spec.setNumber', entry.specs.setNumberRange),
+      specRow('sheet.spec.qr', entry.specs.qr ? t('common.yes') : t('common.no')),
+      specRow('sheet.spec.twoUp', entry.specs.twoUp ? t('common.yes') : t('common.no')),
+    ].filter(Boolean);
+
+    const downloadBtn = this.createElement('button', {
+      class: 'btn btn--primary',
+      type: 'button',
+    }, [t('sheet.downloadPdf')]);
+    this._on(downloadBtn, 'click', () => {
+      void this._downloadBlankSheet(entry, downloadBtn);
+    });
+
+    return this.createElement('div', { class: 'sheet-card card' }, [
+      this.createElement('div', { class: 'sheet-card__head' }, [
+        this.createElement('h2', { class: 'sheet-card__title' }, [entry.displayName]),
+        this.createElement('span', { class: 'sheet-card__count' }, [
+          t('sheet.questionCount', { count: entry.questionCount }),
+        ]),
+      ]),
+      this.createElement('div', { class: 'sheet-card__specs' }, specs),
+      this.createElement('div', { class: 'sheet-card__actions' }, [downloadBtn]),
+    ]);
+  }
+
+  async _downloadBlankSheet(entry, btn) {
+    const original = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = t('sheet.generating');
+    try {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      renderTemplate(ctx, entry.key, {
+        examId: entry.templateId,
+        rollNumber: '',
+        instituteName: 'Zedu',
+        title: 'OMR ANSWER SHEET',
+        logo: null,
+        testId: null,
+      });
+      downloadSheetPdf(canvas, entry.fileName, { title: entry.displayName });
+    } catch (err) {
+      this.app.toast?.(`PDF export error: ${err.message}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = original;
+    }
   }
 
   async _loadExamIdentity() {

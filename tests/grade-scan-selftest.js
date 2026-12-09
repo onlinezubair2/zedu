@@ -107,4 +107,30 @@ test('missing inputs throw', () => {
   check('three throws', threw === 3);
 });
 
+// D-075: negative marking is an exam-level setting; the key no longer carries it.
+test('exam.negativeMarking + negativeMarks deduct per wrong answer (key has no negative)', () => {
+  const plainKey = {
+    set: '01',
+    questions: [{ id: 1, type: 'MCQ_4', answer: 'A', section: 'S1', subject: 'P', marks: 4 }],
+  };
+  const negExam = { id: 'exam-2', maxMarks: 4, negativeMarking: true, negativeMarks: 0.5 };
+  const scan = { reads: reads(['B']), reviewItems: [], rollNumber: '1' };
+  const r = buildResultFromScan({ scan, keySet: plainKey, exam: negExam });
+  const wrong = r.questionScores.find((q) => q.outcome === 'incorrect');
+  check('wrong deducts 0.5 from exam setting', wrong && wrong.marks === -0.5);
+  check('totalScore is -0.5', r.totalScore === -0.5);
+});
+
+test('exam.negativeMarking off ignores legacy key negative flag', () => {
+  const legacyKey = {
+    set: '01', negative: true, negativeValue: 1,
+    questions: [{ id: 1, type: 'MCQ_4', answer: 'A', section: 'S1', subject: 'P', marks: 4 }],
+  };
+  const offExam = { id: 'exam-3', maxMarks: 4, negativeMarking: false };
+  const scan = { reads: reads(['B']), reviewItems: [], rollNumber: '1' };
+  const r = buildResultFromScan({ scan, keySet: legacyKey, exam: offExam });
+  const wrong = r.questionScores.find((q) => q.outcome === 'incorrect');
+  check('wrong earns 0 when exam marking is off', wrong && wrong.marks === 0);
+});
+
 summary();

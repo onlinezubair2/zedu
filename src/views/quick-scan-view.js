@@ -65,8 +65,8 @@ export default class QuickScanView extends View {
   // Answer Key card: template download, import workflow, AI prompt, saved keys.
   _answerKeyCard() {
     const templateSelect = this.createElement('select', { class: 'field__control', id: 'ak-template-format' }, [
+      this.createElement('option', { value: 'xlsx', selected: true }, [t('quickScan.templateXlsx')]),
       this.createElement('option', { value: 'csv' }, [t('quickScan.templateCsv')]),
-      this.createElement('option', { value: 'xlsx' }, [t('quickScan.templateXlsx')]),
     ]);
     const templateBtn = this.createElement('button', {
       type: 'button', class: 'btn', onClick: () => this._downloadTemplate(templateSelect.value),
@@ -363,8 +363,6 @@ export default class QuickScanView extends View {
           name: file.name,
           set: set.set,
           testId: set.testId,
-          negative: set.negative,
-          negativeValue: set.negativeValue,
           questions: set.questions,
         });
         stored.push(saved);
@@ -421,8 +419,6 @@ export default class QuickScanView extends View {
         id: k.id,
         set: k.set || '01',
         testId: k.testId ?? null,
-        negative: !!k.negative,
-        negativeValue: k.negativeValue ?? null,
         questions: (k.questions || []).map((q) => ({ ...q })),
       }));
       this._editingKey = keys[0];
@@ -483,8 +479,6 @@ export default class QuickScanView extends View {
           name: match?.name || set.id || `Edited ${set.set}`,
           set: set.set,
           testId: set.testId,
-          negative: set.negative,
-          negativeValue: set.negativeValue,
           questions: set.questions,
         });
       }

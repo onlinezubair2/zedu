@@ -59,11 +59,11 @@ test('saveKey rejects an empty key', async () => {
 
 test('importKeysFromCsv creates one key per set', async () => {
   const store = fakeStore();
-  const csv = `set,id,type,answerSheetColumn,answer,negative
-01,1,MCQ_4,1,A,
-01,2,MCQ_4,2,B,
-02,1,MCQ_4,1,C,
-02,2,MCQ_4,2,D,`;
+  const csv = `set,QNo,answer,testId
+01,1,A,001
+01,2,B,001
+02,1,C,002
+02,2,D,002`;
   const stored = await importKeysFromCsv(store, csv, { name: 'Imported' });
   check('two sets stored', stored.length === 2);
   check('set 01 present', stored.some((s) => s.set === '01'));
@@ -75,7 +75,7 @@ test('exportKeyToCsv round-trips', async () => {
   const saved = await saveKey(store, key(2));
   const csv = exportKeyToCsv(saved);
   const body = csv.replace(/^\uFEFF/, ''); // strip UTF-8 BOM
-  check('csv has header', body.startsWith('set,id,type'));
+  check('csv has header', body.startsWith('set,QNo'));
   check('csv has 2 data rows', body.trim().split(/\r?\n/).length === 3);
 });
 
@@ -93,36 +93,26 @@ test('Test ID persists, imports from CSV, and round-trips', async () => {
 
 test('same set with different Test IDs form separate keys on import', async () => {
   const store = fakeStore();
-  const csv = `set,id,type,answerSheetColumn,answer,negative,testId
-05,1,MCQ_4,1,A,,123
-05,2,MCQ_4,2,B,,123
-05,1,MCQ_4,1,C,,456
-05,2,MCQ_4,2,D,,456`;
+  const csv = `set,QNo,answer,testId
+05,1,A,123
+05,2,B,123
+05,1,C,456
+05,2,D,456`;
   const stored = await importKeysFromCsv(store, csv, { name: 'multi' });
   check('two keys (same set, different testId)', stored.length === 2);
   check('has testId 123', stored.some((s) => s.testId === '123'));
   check('has testId 456', stored.some((s) => s.testId === '456'));
 });
 
-test('negative marking flag + value round-trips through CSV', async () => {
-  const store = fakeStore();
-  const saved = await saveKey(store, { ...key(2), set: '03', negative: true, negativeValue: 0.25 });
-  check('negativeValue stored', saved.negativeValue === 0.25);
-  const csv = exportKeyToCsv(saved);
-  check('csv header has negativeValue column', csv.replace(/^\uFEFF/, '').split(/\r?\n/)[0].split(',').includes('negativeValue'));
-  const imported = await importKeysFromCsv(store, csv, { name: 'neg' });
-  check('one key', imported.length === 1);
-  check('negative flag preserved', imported[0].negative === true);
-  check('negativeValue preserved', imported[0].negativeValue === 0.25);
-});
-
-test('a positive negativeValue turns negative marking on when the flag was blank', async () => {
+test('legacy negative columns are ignored (D-075)', async () => {
   const store = fakeStore();
   const csv = `set,id,type,answerSheetColumn,answer,negative,testId,negativeValue
-07,1,MCQ_4,1,A,,,0.5`;
-  const stored = await importKeysFromCsv(store, csv, { name: 'nv' });
-  check('negative turned on', stored[0].negative === true);
-  check('negativeValue 0.5', stored[0].negativeValue === 0.5);
+03,1,MCQ_4,1,A,true,,0.25`;
+  const stored = await importKeysFromCsv(store, csv, { name: 'neg' });
+  check('one key', stored.length === 1);
+  check('no negative flag persisted', stored[0].negative === undefined);
+  check('no negativeValue persisted', stored[0].negativeValue === undefined);
+  check('answer key question defaults to MCQ_4', stored[0].questions[0].type === 'MCQ_4');
 });
 
 test('validateKey requires question ids', () => {

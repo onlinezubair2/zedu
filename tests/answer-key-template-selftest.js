@@ -60,8 +60,8 @@ test('XLSX Answer Key worksheet carries the canonical headers first', async () =
   const sheet = wb.getWorksheet('Answer Key');
   const headers = [];
   sheet.getRow(1).eachCell((cell) => headers.push(String(cell.value)));
-  check('first 8 headers are canonical order', headers.slice(0, 8).join(',') === ANSWER_KEY_COLUMNS.join(','));
-  check('18 columns total', headers.length === 18);
+  check('first 4 headers are canonical order', headers.slice(0, 4).join(',') === ANSWER_KEY_COLUMNS.join(','));
+  check('14 columns total', headers.length === 14);
   check('has starter rows', sheet.rowCount >= 1 + TEMPLATE_STARTER_ROWS.length);
 });
 
@@ -103,17 +103,16 @@ test('CSV and XLSX templates represent the same starter data', async () => {
   const xlsxRows = [];
   for (let r = 2; r <= sheet.rowCount; r++) {
     const row = sheet.getRow(r);
-    const id = row.getCell(col('id')).value;
+    const id = row.getCell(col('QNo')).value;
     if (id === null || id === undefined || id === '') continue;
     xlsxRows.push({
       set: String(row.getCell(col('set')).value ?? ''),
       id: Number(id),
-      type: String(row.getCell(col('type')).value ?? ''),
-      column: Number(row.getCell(col('answerSheetColumn')).value),
+      answer: String(row.getCell(col('answer')).value ?? ''),
     });
   }
   const csvRows = csvSets[0].questions.map((q) => ({
-    set: '01', id: q.id, type: q.type, column: q.answerSheetColumn,
+    set: '01', id: q.id, answer: String(q.answer),
   }));
   check('same row count', xlsxRows.length === csvRows.length);
   for (let i = 0; i < csvRows.length; i++) {

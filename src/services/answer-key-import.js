@@ -1,11 +1,13 @@
 // src/services/answer-key-import.js
 // Multi-format answer-key import pipeline (Quick Scan answer-key workflow).
 //
-// Supported formats: CSV and XLSX. Every format is normalised into the SAME
-// canonical answer-key structure the rest of the app uses — the `sets` array
-// from answer-key-csv.js:
-//   [{ set, testId, negative, negativeValue, questions:[{id,type,answerSheetColumn,answer}] }]
-// so there is never a second, incompatible answer-key model.
+// D-075: every question is MCQ_4 and the answer-sheet column equals QNo, so the
+// canonical file is just { set, QNo, answer, testId } (+ optional metadata). It
+// is normalised into the canonical answer-key structure the rest of the app uses:
+//   [{ set, testId, questions:[{id,type,answerSheetColumn,answer,meta}] }]
+// Legacy sheets that still carry type / answerSheetColumn / negative /
+// negativeValue are tolerated — those columns are recognised and ignored, so
+// older files keep importing.
 //
 // Pure/service functions only (no DOM, no IDB). File/text reading happens in the
 // view; this module takes text/bytes and returns a canonical preview + issues.
@@ -14,13 +16,13 @@
 
 import ExcelJS from 'exceljs';
 import {
-  ANSWER_KEY_COLUMNS, parseAnswerKeyCsv,
+  ANSWER_KEY_COLUMNS, parseAnswerKeyCsv, defaultAnswerSheetColumn,
 } from './answer-key-csv.js';
 import {
   normaliseSetNumber, normaliseTestId,
 } from '../utils/exam-metadata.js';
 import {
-  BUILTIN_QUESTION_TYPES, validateQuestionType, isChoiceQuestion,
+  QUESTION_TYPES, isChoiceQuestion,
 } from '../utils/types.js';
 
 // ─── Format detection ────────────────────────────────────────────────────────
@@ -46,17 +48,14 @@ export function detectFormat(filename) {
 // ─── Canonical shape helpers ─────────────────────────────────────────────────
 
 // Normalise a raw header row to the canonical field names or null. Accepts the
-// exact canonical names (case/space-insensitive) plus a few common synonyms so
-// AI- or human-authored sheets import reliably.
+// exact canonical names (case/space-insensitive) plus common synonyms so AI- or
+// human-authored sheets import reliably. Legacy columns (type, answerSheetColumn,
+// negative, negativeValue) are simply not recognised and are ignored (D-075).
 const HEADER_ALIASES = {
   set: ['set', 'setnumber', 'set#', 'setno', 'paper', 'version'],
-  id: ['id', 'qid', 'qno', 'question', 'questionnumber', 'questionno', 'q'],
-  type: ['type', 'questiontype', 'qtype'],
-  answerSheetColumn: ['answersheetcolumn', 'column', 'answercolumn', 'omrcolumn', 'sheetcolumn', 'bubble'],
+  id: ['qno', 'q', 'id', 'qid', 'qno.', 'question', 'questionnumber', 'questionno'],
   answer: ['answer', 'key', 'correct', 'correctanswer', 'ans', 'value'],
-  negative: ['negative', 'negativemarking', 'negative marks', 'penalty'],
   testId: ['testid', 'test', 'testno', 'paperid', 'form'],
-  negativeValue: ['negativevalue', 'negativevalue', 'penaltyvalue', 'negativemarks', 'deduction'],
 };
 
 function canonicalHeader(raw) {
@@ -114,10 +113,10 @@ function mapHeaders(headerCells) {
   return { map, metaMap, recognised };
 }
 
-// A table is a recognisable answer-key table when it has the three required
-// canonical fields (id, type, answerSheetColumn).
+// A table is a recognisable answer-key table when it has the required canonical
+// fields: QNo (id) and answer.
 function hasRequiredFields(map) {
-  return map.id !== undefined && map.type !== undefined && map.answerSheetColumn !== undefined;
+  return map.id !== undefined && map.answer !== undefined;
 }
 
 // Convert a 2D array of cells (first row = header) into canonical rows. Rows that
@@ -145,12 +144,8 @@ function rowsFromMatrix(matrix) {
     rows.push({
       set: pick('set'),
       id: pick('id'),
-      type: pick('type'),
-      answerSheetColumn: pick('answerSheetColumn'),
       answer: pick('answer'),
-      negative: pick('negative'),
       testId: pick('testId'),
-      negativeValue: pick('negativeValue'),
       meta: anyMeta ? meta : null,
       _rowIndex: i + 1,
       _raw: cells.map((c) => String(c ?? '').trim()),
@@ -184,24 +179,14 @@ export function assembleSets(rawRows) {
       continue;
     }
 
-    const type = String(row.type || '').trim();
-    try {
-      validateQuestionType(type);
-    } catch (err) {
-      addIssue('error', 'invalid-type', `Row ${rowIndex}: ${err.message}`, rowIndex);
-      continue;
-    }
+    const type = QUESTION_TYPES.MCQ_4;
 
     const idNum = Number(row.id);
     if (!Number.isInteger(idNum) || idNum < 1) {
-      addIssue('error', 'invalid-id', `Row ${rowIndex}: invalid question id "${row.id}".`, rowIndex);
+      addIssue('error', 'invalid-id', `Row ${rowIndex}: invalid question number "${row.id}".`, rowIndex);
       continue;
     }
-    const colNum = Number(row.answerSheetColumn);
-    if (!Number.isInteger(colNum) || colNum < 1) {
-      addIssue('error', 'invalid-column', `Row ${rowIndex}: invalid answer-sheet column "${row.answerSheetColumn}".`, rowIndex);
-      continue;
-    }
+    const colNum = defaultAnswerSheetColumn(idNum);
 
     const answer = row.answer === undefined || row.answer === null ? '' : String(row.answer).trim();
     if (answer !== '' && isChoiceQuestion(type)) {
@@ -222,32 +207,8 @@ export function assembleSets(rawRows) {
     const groupKey = `${setLabel}|${testIdLabel ?? ''}`;
     let group = groups.get(groupKey);
     if (!group) {
-      group = { set: setLabel, testId: testIdLabel, negative: false, negativeValue: null, questions: [], _meta: {} };
+      group = { set: setLabel, testId: testIdLabel, questions: [] };
       groups.set(groupKey, group);
-    }
-
-    // Negative marking metadata (first non-empty wins per set; conflicting values
-    // across rows of a set are flagged).
-    if (row.negative !== '' && row.negative !== undefined) {
-      const flag = row.negative === true || row.negative === 'true' || row.negative === '1';
-      if (group._meta.negative !== undefined && group._meta.negative !== flag) {
-        addIssue('warning', 'conflicting-negative', `Set ${setLabel}: conflicting negative-marking flags.`, rowIndex);
-      }
-      group._meta.negative = flag;
-      if (flag) group.negative = true;
-    }
-    if (row.negativeValue !== '' && row.negativeValue !== undefined) {
-      const v = Number(row.negativeValue);
-      if (!Number.isFinite(v) || v < 0) {
-        addIssue('error', 'invalid-negative-value', `Row ${rowIndex}: invalid negative value "${row.negativeValue}".`, rowIndex);
-      } else {
-        if (group._meta.negativeValue !== undefined && group._meta.negativeValue !== v) {
-          addIssue('warning', 'conflicting-negative-value', `Set ${setLabel}: conflicting negative values.`, rowIndex);
-        }
-        group._meta.negativeValue = v;
-        group.negativeValue = v;
-        if (v > 0) group.negative = true;
-      }
     }
 
     // Duplicate question id within a set.
@@ -259,12 +220,7 @@ export function assembleSets(rawRows) {
     group.questions.push({ id: idNum, type, answerSheetColumn: colNum, answer, meta: normalizeMeta(row.meta) });
   }
 
-  const sets = [...groups.values()].map((g) => {
-    const { _meta, ...rest } = g;
-    void _meta;
-    return rest;
-  });
-  return { sets, issues };
+  return { sets: [...groups.values()], issues };
 }
 
 // A meta object is kept only when it has at least one non-empty key; otherwise
@@ -327,7 +283,7 @@ export async function extractXlsx(bytes) {
   if (!matrix) {
     return {
       sets: [],
-      issues: [{ severity: 'error', code: 'no-answer-key-sheet', message: 'No worksheet with a recognisable answer-key header (id, type, answerSheetColumn) was found.', rowIndex: null }],
+      issues: [{ severity: 'error', code: 'no-answer-key-sheet', message: 'No worksheet with a recognisable answer-key header (QNo, answer) was found.', rowIndex: null }],
       format: 'xlsx',
     };
   }
@@ -454,7 +410,7 @@ export function buildAiPrompt() {
     '',
     'TASK',
     'Read the supplied question paper / marking scheme / source answer key and extract only the correct answers that are clearly stated in that source.',
-    'Never guess or fabricate an answer. If a correct answer is missing, ambiguous or contradictory, leave the answer cell blank and list that question id under "UNRESOLVED" at the very end, outside the CSV.',
+    'Never guess or fabricate an answer. If a correct answer is missing, ambiguous or contradictory, leave the answer cell blank and list that question number under "UNRESOLVED" at the very end, outside the CSV.',
     '',
     'OUTPUT FORMAT (STRICT)',
     `Produce a single CSV with EXACTLY these columns, in this exact order:\n${cols}`,
@@ -463,28 +419,22 @@ export function buildAiPrompt() {
     '',
     'COLUMN MEANINGS',
     '- set: answer set / paper version, numeric 01-99. Use the SAME value on every row of a set.',
-    '- id: question number, a positive integer, unique within its set. Preserve the original paper numbering.',
-    '- type: the Zedu question type. Use only one of these exact identifiers:',
-    `    ${BUILTIN_QUESTION_TYPES.join(', ')}`,
-    '- answerSheetColumn: numeric OMR column that the scanner reads for this question (1-based). Keep it ascending across the paper unless the source states otherwise.',
-    '- answer: the correct answer. For MCQ_* use a single option letter (A, B, C, ...). For TRUE_FALSE use T or F. For NUMERICAL/DECIMAL use the number. Leave blank only when genuinely unknown.',
-    '- negative: negative-marking flag for the set (true or false). Write it on the first row of a set; leave blank elsewhere.',
+    '- QNo: question number, a positive integer, unique within its set. Preserve the original paper numbering.',
+    '- answer: the correct option letter (A, B, C, D). Every question is MCQ_4. Leave blank only when genuinely unknown.',
     '- testId: Test / paper id (000-999), same for all rows of a set. Leave blank if not applicable.',
-    '- negativeValue: deduction per wrong answer when negative marking is on (e.g. 0.25). Leave blank otherwise.',
     '',
     'RULES',
-    '1. Preserve multiple sets and their Test IDs if the source has more than one version.',
-    '2. Never invent an answer; blank + UNRESOLVED is always preferred to a guess.',
-    '3. Validate that question ids are unique within each set and that no question number is skipped silently.',
-    '4. Output ONLY the CSV first, then an "UNRESOLVED" section listing any blank-question ids and why.',
+    '1. Every question is a 4-option MCQ; give exactly one option letter (A, B, C, or D).',
+    '2. Preserve multiple sets and their Test IDs if the source has more than one version.',
+    '3. Never invent an answer; blank + UNRESOLVED is always preferred to a guess.',
+    '4. Validate that question numbers are unique within each set and that no question number is skipped silently.',
+    '5. Output ONLY the CSV first, then an "UNRESOLVED" section listing any blank-question numbers and why.',
     '',
     'INPUTS (fill these in before sending to your assistant)',
     '- Exam name: <fill in>',
     '- Number of questions: <fill in or "unknown">',
-    '- Question types: <e.g. MCQ_4, or list per section>',
     '- Number of answer sets: <fill in>',
     '- Test ID (if known): <fill in>',
-    '- Negative marking: <true/false and per-wrong value>',
     '- Source (paste the question paper / answer key here):',
     '  <paste source material>',
     '- Any special teacher instructions: <fill in>',

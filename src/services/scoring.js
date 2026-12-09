@@ -103,7 +103,7 @@ function normalizeDigits(str) {
 }
 
 // Score one question. selection is the array of filled option letters.
-function scoreQuestion({ question, selection, key, examMaxMarks }) {
+function scoreQuestion({ question, selection, key, examMaxMarks, exam }) {
   const marks = questionMarks(question, examMaxMarks);
   const keyAnswer = String(question.answer ?? '');
   const keyOptions = keyOptionSet(keyAnswer);
@@ -137,7 +137,7 @@ function scoreQuestion({ question, selection, key, examMaxMarks }) {
       outcome.marks = marks;
     } else {
       outcome.outcome = OUTCOMES.INCORRECT;
-      outcome.marks = markForIncorrect(question, key);
+      outcome.marks = markForIncorrect(question, key, exam);
     }
     return outcome;
   }
@@ -175,29 +175,42 @@ function scoreQuestion({ question, selection, key, examMaxMarks }) {
 
   // (3) INCORRECT: any other non-empty selection.
   outcome.outcome = OUTCOMES.INCORRECT;
-  outcome.marks = markForIncorrect(question, key);
+  outcome.marks = markForIncorrect(question, key, exam);
   return outcome;
 }
 
-// INCORRECT scoring (spec 05 §64): when the set's negative-marking flag is on,
-// a wrong answer loses `negative` marks; otherwise it earns 0. The deduction is,
-// in priority order: the question's own `negative` amount, then the set's
+// INCORRECT scoring (spec 05 §64). Negative marking is an exam-level setting
+// (D-075): `exam.negativeMarking` turns it on and `exam.negativeMarks` sets the
+// deduction. Legacy answer-key sets that still carry `negative`/`negativeValue`
+// keep working. The deduction is, in priority order: the question's own
+// `negative` amount, the exam's `negativeMarks`, the set's legacy
 // `negativeValue`, then the default DEFAULT_NEGATIVE_MARK (0.25). A clearly
 // wrong answer therefore never earns the question's marks.
 export const DEFAULT_NEGATIVE_MARK = 0.25;
 
-function markForIncorrect(question, key) {
-  if (!key || !key.negative) return 0;
+function negativeMarkingEnabled(key, exam) {
+  if (exam && typeof exam.negativeMarking === 'boolean') return exam.negativeMarking;
+  return Boolean(key && key.negative);
+}
+
+function negativeMarkForIncorrect(question, key, exam) {
   let deduction;
   if (question.negative !== undefined && question.negative !== null && question.negative !== '') {
     deduction = Number(question.negative);
-  } else if (key.negativeValue !== undefined && key.negativeValue !== null && key.negativeValue !== '') {
+  } else if (exam && exam.negativeMarks !== undefined && exam.negativeMarks !== null && exam.negativeMarks !== '') {
+    deduction = Number(exam.negativeMarks);
+  } else if (key && key.negativeValue !== undefined && key.negativeValue !== null && key.negativeValue !== '') {
     deduction = Number(key.negativeValue);
   } else {
     deduction = DEFAULT_NEGATIVE_MARK;
   }
   if (!Number.isFinite(deduction) || deduction < 0) deduction = 0;
   return roundMarks(-deduction);
+}
+
+function markForIncorrect(question, key, exam) {
+  if (!negativeMarkingEnabled(key, exam)) return 0;
+  return negativeMarkForIncorrect(question, key, exam);
 }
 
 function sameSet(a, b) {
@@ -243,7 +256,7 @@ export function scoreResult({ reads, keySet, exam = {}, counting = {} }) {
       const section = question.section ?? '';
       const subject = question.subject ?? '';
       const selection = readSelection(reads, question.id);
-      const scored = scoreQuestion({ question, selection, key: set, examMaxMarks });
+      const scored = scoreQuestion({ question, selection, key: set, examMaxMarks, exam });
       rows.push({
         questionId: question.id,
         set: set.set,

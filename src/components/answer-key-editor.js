@@ -1,17 +1,18 @@
 // src/components/answer-key-editor.js
 // Editable answer-key grid (Quick Scan answer-key workflow).
 //
-// Renders one or more canonical answer-key sets into an editable table:
-//   Question ID | Type | Correct Answer | Sheet Column | Remove
-// plus per-set controls (set selector, Test ID, negative marking). Edits are held
+// D-075: every question is MCQ_4 and the answer-sheet column equals QNo, so the
+// grid shows only QNo | Correct Answer | Remove. Per-set controls are the set
+// selector and the Test ID (negative marking is an exam setting). Edits are held
 // in a working copy; the caller decides when to persist (Save) or throw away
-// (Discard). Switching sets preserves unsaved edits in memory, so nothing is
-// silently lost.
+// (Discard). Switching sets preserves unsaved edits in memory.
 //
 // Convention: DOM built with createElement + textContent only. Pure UI — all
 // persistence goes back through the caller (the view), which uses the library.
 
-import { BUILTIN_QUESTION_TYPES } from '../utils/types.js';
+import { QUESTION_TYPES } from '../utils/types.js';
+
+const DEFAULT_TYPE = QUESTION_TYPES.MCQ_4;
 
 let uid = 0;
 
@@ -57,6 +58,12 @@ export function createAnswerKeyEditor(opts) {
     }
     if (activeSetIndex >= working.length) activeSetIndex = 0;
     const set = working[activeSetIndex];
+    // D-075: every question is MCQ_4 and its answer-sheet column equals QNo, so
+    // normalise any legacy question loaded from storage.
+    for (const q of set.questions || []) {
+      q.type = DEFAULT_TYPE;
+      q.answerSheetColumn = Number(q.id) >= 1 ? Number(q.id) : q.answerSheetColumn;
+    }
 
     // Set selector + metadata controls
     const setSelect = document.createElement('select');
@@ -79,35 +86,17 @@ export function createAnswerKeyEditor(opts) {
       markDirty();
     });
 
-    const negToggle = document.createElement('input');
-    negToggle.type = 'checkbox';
-    negToggle.checked = !!set.negative;
-    negToggle.addEventListener('change', () => {
-      set.negative = negToggle.checked;
-      markDirty();
-    });
-
-    const negValue = input('number', set.negativeValue ?? '', { step: '0.01', min: '0' });
-    negValue.addEventListener('input', () => {
-      const v = negValue.value.trim();
-      set.negativeValue = v === '' ? null : Number(v);
-      markDirty();
-    });
-
     const controls = document.createElement('div');
     controls.className = 'ak-editor__controls set-controls';
     controls.appendChild(field(t('quickScan.editSet'), setSelect));
     controls.appendChild(field('Test ID', testIdInput));
-    controls.appendChild(field(t('exam.key.negativeLabel'), negToggle));
-    controls.appendChild(field(t('exam.key.negativeValue'), negValue));
     root.appendChild(controls);
 
     // Header
     const header = document.createElement('div');
-    header.className = 'key-table-header grid grid--6';
+    header.className = 'key-table-header grid grid--3';
     for (const label of [
-      t('quickScan.editQuestion'), t('quickScan.editType'),
-      t('quickScan.editAnswer'), t('quickScan.editColumn'), '', '',
+      t('quickScan.editQuestion'), t('quickScan.editAnswer'), '',
     ]) {
       const cell = document.createElement('div');
       cell.textContent = label;
@@ -130,8 +119,7 @@ export function createAnswerKeyEditor(opts) {
     addBtn.textContent = t('quickScan.addQuestion');
     addBtn.addEventListener('click', () => {
       const nextId = (set.questions.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) || 0) + 1;
-      const nextCol = (set.questions.reduce((m, x) => Math.max(m, Number(x.answerSheetColumn) || 0), 0) || 0) + 1;
-      set.questions.push({ id: nextId, type: 'MCQ_4', answerSheetColumn: nextCol, answer: '' });
+      set.questions.push({ id: nextId, type: DEFAULT_TYPE, answerSheetColumn: nextId, answer: '' });
       markDirty();
       render();
     });
@@ -143,37 +131,19 @@ export function createAnswerKeyEditor(opts) {
 
   function renderRow(set, q, qi) {
     const row = document.createElement('div');
-    row.className = 'key-table-row grid grid--6';
+    row.className = 'key-table-row grid grid--3';
 
     const idInput = input('number', q.id, { min: '1', step: '1' });
     idInput.addEventListener('input', () => {
       q.id = idInput.value === '' ? '' : Number(idInput.value);
-      markDirty();
-    });
-
-    const typeSelect = document.createElement('select');
-    typeSelect.className = 'field__control';
-    for (const typeName of BUILTIN_QUESTION_TYPES) {
-      const opt = document.createElement('option');
-      opt.value = typeName;
-      opt.textContent = typeName;
-      if (typeName === q.type) opt.selected = true;
-      typeSelect.appendChild(opt);
-    }
-    typeSelect.addEventListener('change', () => {
-      q.type = typeSelect.value;
+      // The answer-sheet column always follows the question number.
+      q.answerSheetColumn = q.id;
       markDirty();
     });
 
     const answerInput = input('text', q.answer ?? '');
     answerInput.addEventListener('input', () => {
       q.answer = answerInput.value;
-      markDirty();
-    });
-
-    const colInput = input('number', q.answerSheetColumn, { min: '1', step: '1' });
-    colInput.addEventListener('input', () => {
-      q.answerSheetColumn = colInput.value === '' ? '' : Number(colInput.value);
       markDirty();
     });
 
@@ -188,10 +158,7 @@ export function createAnswerKeyEditor(opts) {
     });
 
     row.appendChild(idInput);
-    row.appendChild(typeSelect);
     row.appendChild(answerInput);
-    row.appendChild(colInput);
-    row.appendChild(document.createElement('div'));
     row.appendChild(removeBtn);
     return row;
   }
@@ -233,18 +200,13 @@ export function createAnswerKeyEditor(opts) {
       }
       for (const q of set.questions) {
         const idNum = Number(q.id);
-        if (!Number.isInteger(idNum) || idNum < 1) errors.push(`Invalid question id "${q.id}".`);
-        const colNum = Number(q.answerSheetColumn);
-        if (!Number.isInteger(colNum) || colNum < 1) errors.push(`Q${q.id}: invalid sheet column.`);
-        if (!BUILTIN_QUESTION_TYPES.includes(q.type)) errors.push(`Q${q.id}: unknown type "${q.type}".`);
-        if (idsInSet.has(idNum)) errors.push(`Set ${set.set}: duplicate id ${idNum}.`);
+        if (!Number.isInteger(idNum) || idNum < 1) errors.push(`Invalid question number "${q.id}".`);
+        if (idsInSet.has(idNum)) errors.push(`Set ${set.set}: duplicate QNo ${idNum}.`);
         idsInSet.add(idNum);
-        if (q.answer !== undefined && q.answer !== null && String(q.answer).trim() !== ''
-          && /^MCQ_(\d+)$/.test(q.type)) {
-          const maxLetter = Number(/^MCQ_(\d+)$/.exec(q.type)[1]);
+        if (q.answer !== undefined && q.answer !== null && String(q.answer).trim() !== '') {
           const ans = String(q.answer).trim().toUpperCase();
-          if (/^[A-Z]/.test(ans) && ans.charCodeAt(0) - 64 > maxLetter) {
-            errors.push(`Q${q.id}: answer ${q.answer} exceeds ${q.type} options.`);
+          if (/^[A-Z]/.test(ans) && ans.charCodeAt(0) - 64 > 4) {
+            errors.push(`Q${q.id}: answer ${q.answer} exceeds 4 MCQ options.`);
           }
         }
       }

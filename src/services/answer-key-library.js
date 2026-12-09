@@ -15,8 +15,8 @@ import { normaliseSetNumber, normaliseTestId } from '../utils/exam-metadata.js';
 export const QUICK_SCAN_LIBRARY_ID = '__quick_scan_library__';
 
 // Normalise a set-level negative-marking deduction to a non-negative number, or
-// null when unset (scoring then falls back to its 0.25 default). The deduction
-// only applies when the set's `negative` flag is on.
+// null when unset. Retained for backward compatibility with legacy key records;
+// negative marking now lives on the exam metadata (D-075).
 export function normaliseNegativeValue(value) {
   if (value === undefined || value === null || value === '') return null;
   const n = Number(value);
@@ -27,7 +27,7 @@ export function normaliseNegativeValue(value) {
 /**
  * Save (create or update) a key into the library.
  * @param {object} store - EvalBeeClone instance
- * @param {{id?:string, name?:string, examId?:string, set?:string, negative?:boolean, questions?:Array}} key
+ * @param {{id?:string, name?:string, examId?:string, set?:string, questions?:Array}} key
  * @returns {Promise<object>} the stored key
  */
 export async function saveKey(store, key) {
@@ -37,8 +37,6 @@ export async function saveKey(store, key) {
     examId: key.examId || QUICK_SCAN_LIBRARY_ID,
     set: normaliseSetNumber(key.set) ?? '01',
     testId: normaliseTestId(key.testId),
-    negative: !!key.negative,
-    negativeValue: normaliseNegativeValue(key.negativeValue),
     questions: Array.isArray(key.questions) ? key.questions : [],
     createdAt: key.createdAt || Date.now(),
   };
@@ -91,8 +89,6 @@ export async function importKeysFromCsv(store, csvText, meta = {}) {
       examId: meta.examId,
       set: set.set,
       testId: set.testId,
-      negative: set.negative,
-      negativeValue: set.negativeValue,
       questions: set.questions,
     });
     stored.push(saved);
@@ -106,15 +102,12 @@ export async function importKeysFromCsv(store, csvText, meta = {}) {
  * @returns {string}
  */
 export function exportKeyToCsv(keySet) {
-  // The library stores a single flat keySet ({set, negative, questions}); the
-  // CSV codec expects { sets: [...] }, so wrap it.
+  // The library stores a single flat keySet; the CSV codec expects { sets: [...] }.
   if (keySet && Array.isArray(keySet.sets)) return serializeAnswerKeyCsv(keySet);
   return serializeAnswerKeyCsv({
     sets: [{
       set: normaliseSetNumber(keySet.set) ?? '01',
       testId: normaliseTestId(keySet.testId),
-      negative: !!keySet.negative,
-      negativeValue: normaliseNegativeValue(keySet.negativeValue),
       questions: keySet.questions || [],
     }],
   });

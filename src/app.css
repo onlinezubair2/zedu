@@ -899,6 +899,69 @@ body {
 }
 
 /* Sheets view */
+.sheet-catalogue {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--spacing);
+}
+
+.sheet-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-weight: 400;
+}
+
+.sheet-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.sheet-card__title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.sheet-card__count {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.sheet-card__specs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+
+.sheet-card__spec {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px dashed var(--color-border);
+  padding-bottom: 2px;
+}
+
+.sheet-card__spec-label {
+  color: var(--color-muted);
+}
+
+.sheet-card__spec-value {
+  font-weight: 600;
+  text-align: right;
+}
+
+.sheet-card__actions {
+  margin-top: auto;
+}
+
+.sheet-card__actions .btn {
+  width: 100%;
+}
+
 .sheets-layout {
   display: grid;
   grid-template-columns: 1fr 2fr;

@@ -590,3 +590,22 @@ extExamNumber(type) returns the smallest unused 0-99 **including cancelled exams
 - **Decision:** `EXAM_GENERATION_ALGORITHM_VERSION = 'zedu-exam-generation-v1'`; `DEFAULT_GUARDS = { maxSameLetterRun: 4, maxLetterSkew: 0.5, minInterSetDifference: 0.1, maxAttempts: 40 }`. The inter-set difference guard is skipped when the bank has fewer than 3 questions (a 1-question-per-section exam cannot permute). Fisher-Yates only; separate question/option PRNG streams via `mulberry32` seeded by `deriveSetSeed(masterSeed, setIndex, attempt)`.
 - **Consequences:** Reproducible from (seed, algorithmVersion, sourceVersion). Any algorithm change that alters order/output requires a new `algorithmVersion` and updated golden fixtures (Rev4 §3.2).
 - **Source:** Rev4 §11; this session.
+
+### D-074 - Retire the EVB sheet family (Set number A-D)
+
+- **Status:** Accepted.
+- **Decision:** The legacy EVB (`Zedu Standard`) sheet family is retired. Its `Set number: A-D` paper-set block is no longer used. EVB templates are no longer offered in the blank-sheet catalogue or the exam-generation template selector; only the ADM family (`tpl-ADM-S50/S100/S150/S200-v1`) is selectable.
+- **Implementation:** `src/services/sheet-templates.js` gains `ENABLED_FAMILIES = { EVB: false, ADM: true }`; `listTemplates()` filters retired families while `getTemplate()`/`renderTemplate()` still resolve EVB keys so previously-generated sheets stay printable and decodable. `src/services/sheet-catalogue.js` lists ADM only.
+- **Consequences:** No EVB sheet is produced by any UI path. The EVB renderer/geometry, metadata (M01) blocks, QR (EVB1/ZEDU) decoding, and self-tests are retained for backward compatibility with stored/generated artifacts. If the family is ever reinstated, flip `ENABLED_FAMILIES.EVB` back to `true`.
+- **Source:** Owner request; this session.
+
+### D-075 - Minimal answer-key schema; negative marking moves to exam metadata; defer question-paper generation
+
+- **Status:** Accepted.
+- **Decision:**
+  - The answer-key file/editor is reduced to four columns: `set, QNo, answer, testId` (plus optional metadata). Removed columns: `type` (always `MCQ_4`), `answerSheetColumn` (always equals QNo), `negative` and `negativeValue`. Legacy files carrying the removed columns still import — those columns are recognised and ignored.
+  - Negative marking is now an **exam-level setting**: `exam.negativeMarking` (boolean) + `exam.negativeMarks` (deduction per wrong answer). The scoring engine honours the exam setting; legacy per-key `negative`/`negativeValue` remain supported for stored keys, but new keys never carry them.
+  - Question-paper generation (MCQs + True/False, multi-set) is **deferred** and shown as "Soon available". The pre-designed blank sheets (ADM S50/S100/S150/S200) remain available on the Sheets page.
+- **Implementation:** `answer-key-csv.js` (canonical columns, tolerant parser, `defaultAnswerSheetColumn`), `answer-key-template.js` (14-column CSV/XLSX), `answer-key-import.js` (QNo/answer required; legacy columns ignored), `answer-key-editor.js` (QNo/Answer grid; type/column normalised), `answer-key-library.js`/`app.js` (no negative persistence), `scoring.js` (exam-level negative), `exam-form-view.js` (negative-marking fields), `exam-detail-view.js` (Generate Exam gated), `exam-generate-view.js` (Soon-available message).
+- **Consequences:** The answer key is MCQ_4-only in this release. Question types beyond MCQ_4 in stored keys are normalised to MCQ_4 on edit. `ANSWER_KEY_COLUMNS` is now `['set','QNo','answer','testId']`.
+- **Source:** Owner request; this session.

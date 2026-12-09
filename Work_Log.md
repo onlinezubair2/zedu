@@ -425,3 +425,25 @@ pm run check-sheet-print (100/100 checks green across 8 presets), ESLint clean (
 - **Answer key:** `answer-key-template.js` 18 columns (8 canonical + 10 metadata); `answer-key-csv.js`/`answer-key-import.js` capture `question.meta`; `exam-key-view.js` overhauled onto shared services + `createAnswerKeyEditor`, read-only metadata, legacy migration notice.
 - **Tests:** new student-template / student-migration / exam-key-view selftests; extended import-students / answer-key-template / answer-key-import; version assertions 5->6. No new deps.
 - **Gate:** 63 self-test suites / 2662 assertions, 0 failures; lint 0/0; check 106 modules; build green.
+
+### Session - 2026-12-09 (Sheets tab: blank-sheet catalogue)
+
+- **Bug:** the /sheets route always rendered the exam-bound generator and, with no `examId`, redirected to `/exams` — so the Sheets tab landed on Exams.
+- **Fix:** src/views/sheets/sheets-view.js now branches: no `examId` -> blank-sheet catalogue (default); `?examId=` -> the existing generator unchanged.
+- **New:** src/services/sheet-catalogue.js (uildSheetCatalogue) lists all 8 EVB presets + 4 ADM templates with specs (family, paper, options, roll digits/grid, TEST ID digits, answer columns, set range, QR, 2-up). Each card has a Download-PDF action rendering the blank sheet via sheet-templates.js + sheet-pdf.js. i18n keys + .sheet-catalogue/.sheet-card CSS added.
+- **Tests:** new 	ests/sheet-catalogue-selftest.js (130). Gate: 64 suites / 2792 assertions, 0 fail; lint 0/0; check 107 modules; build green.
+
+### Session - 2026-12-09 (Retire EVB / Set number A-D sheets, D-074)
+
+- **Change:** the legacy EVB (`Zedu Standard`) sheet family is retired and no longer selectable. Only the ADM family is offered for blank-sheet download and exam generation.
+- **Code:** `sheet-templates.js` adds `ENABLED_FAMILIES = { EVB:false, ADM:true }`; `listTemplates()` filters out disabled families, while `getTemplate()`/`renderTemplate()` keep resolving EVB keys so existing generated sheets remain printable/decodable. `sheet-catalogue.js` now lists ADM only (drops `standard-sheets`/`branding` imports).
+- **Tests:** `tests/sheet-catalogue-selftest.js` rewritten for ADM-only + legacy-resolution checks (61 assertions). Gate: 64 suites / 2723 assertions, 0 fail; lint 0/0; check 107 modules; build green.
+- **Decision:** D-074.
+
+### Session - 2026-12-09 (Answer-key schema simplification + exam-level negative marking + generation deferred, D-075)
+
+- **Answer key:** canonical columns are now `set, QNo, answer, testId` (+ optional metadata). Removed `type` (always MCQ_4), `answerSheetColumn` (always = QNo), `negative`, `negativeValue`. The CSV/XLSX template is 14 columns; the Quick Scan editor grid is QNo / Answer / Remove; import tolerates and ignores legacy columns.
+- **Negative marking:** moved to exam metadata (`exam.negativeMarking`, `exam.negativeMarks`) with fields on the exam form; `scoring.js` honours the exam setting (legacy key-level flags still work for stored keys). `app.js`/library/quick-scan no longer persist negative on keys.
+- **Question-paper generation:** the Generate Exam button on exam detail is disabled ("Soon available") and `/exams/generate` renders a coming-soon message. The pre-designed blank ADM sheets remain on the Sheets page.
+- **Tests:** updated answer-key-template / answer-key-import / answer-key-library / quick-scan-workflow / grade-scan self-tests (added exam-level negative cases). Gate: 64 suites / 2726 assertions, 0 fail; lint 0/0; check 107 modules; build green.
+- **Decision:** D-075.

@@ -30,24 +30,36 @@ test('detectFormat recognises the supported formats, case-insensitively', () => 
 // ─── CSV ─────────────────────────────────────────────────────────────────────
 
 test('extractCsv parses a valid multi-row/multi-set key', () => {
-  const csv = `set,id,type,answerSheetColumn,answer,negative,testId,negativeValue
-01,1,MCQ_4,1,A,true,001,0.25
-01,2,MCQ_4,2,B,,001,
-02,1,MCQ_4,1,C,,002,
-02,2,MCQ_4,2,D,,002,`;
+  const csv = `set,QNo,answer,testId
+01,1,A,001
+01,2,B,001
+02,1,C,002
+02,2,D,002`;
   const r = extractCsv(csv);
   check('two sets', r.sets.length === 2);
   const s1 = r.sets.find((s) => s.set === '01');
   check('set 01 has 2 questions', s1.questions.length === 2);
   check('set 01 testId preserved', s1.testId === '001');
-  check('set 01 negative on', s1.negative === true);
-  check('set 01 negativeValue preserved', s1.negativeValue === 0.25);
+  check('defaults to MCQ_4', s1.questions.every((q) => q.type === 'MCQ_4'));
+  check('column equals QNo', s1.questions[0].answerSheetColumn === 1);
+});
+
+test('extractCsv tolerates legacy columns (type/answerSheetColumn/negative)', () => {
+  const csv = `set,id,type,answerSheetColumn,answer,negative,testId,negativeValue
+01,1,MCQ_4,1,A,true,001,0.25
+01,2,TRUE_FALSE,2,B,,001,`;
+  const r = extractCsv(csv);
+  const s1 = r.sets.find((s) => s.set === '01');
+  check('one set', r.sets.length === 1);
+  check('legacy type ignored -> MCQ_4', s1.questions.every((q) => q.type === 'MCQ_4'));
+  check('legacy negative ignored', s1.negative === undefined);
+  check('answer preserved', s1.questions[0].answer === 'A');
 });
 
 test('extractCsv reports blank answers as warnings (not silent)', () => {
-  const csv = `set,id,type,answerSheetColumn,answer
-01,1,MCQ_4,1,
-01,2,MCQ_4,2,B`;
+  const csv = `set,QNo,answer
+01,1,
+01,2,B`;
   const r = extractCsv(csv);
   const blanks = r.issues.filter((i) => i.code === 'blank-answer');
   check('one blank-answer warning (only the truly blank row)', blanks.length === 1);
@@ -67,10 +79,10 @@ test('extractXlsx reads the generated template into canonical sets', async () =>
 test('extractXlsx honours leading zeroes in set/testId text cells', async () => {
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet('Answer Key');
-  ws.addRow(['set', 'id', 'type', 'answerSheetColumn', 'answer', 'testId']);
-  const row = ws.addRow(['07', 1, 'MCQ_4', 1, 'B', '005']);
+  ws.addRow(['set', 'QNo', 'answer', 'testId']);
+  const row = ws.addRow(['07', 1, 'B', '005']);
   row.getCell(1).numFmt = '@';
-  row.getCell(6).numFmt = '@';
+  row.getCell(4).numFmt = '@';
   const buf = await wb.xlsx.writeBuffer();
   const r = await extractXlsx(buf);
   check('set leading zero preserved', r.sets[0].set === '07');
@@ -91,8 +103,8 @@ test('extractXlsx rejects a workbook with no answer-key table', async () => {
 test('extractXlsx finds a sheet even when not named "Answer Key"', async () => {
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet('Sheet1');
-  ws.addRow(['id', 'type', 'answerSheetColumn', 'answer']);
-  ws.addRow([1, 'MCQ_4', 1, 'A']);
+  ws.addRow(['QNo', 'answer']);
+  ws.addRow([1, 'A']);
   const buf = await wb.xlsx.writeBuffer();
   const r = await extractXlsx(buf);
   check('detected by headers', r.sets.length === 1 && r.sets[0].questions.length === 1);
@@ -102,27 +114,25 @@ test('extractXlsx finds a sheet even when not named "Answer Key"', async () => {
 
 test('assembleSets flags duplicate ids within a set as errors', () => {
   const { sets, issues } = assembleSets([
-    { set: '01', id: '1', type: 'MCQ_4', answerSheetColumn: '1', answer: 'A', negative: '', testId: '', negativeValue: '', _rowIndex: 2 },
-    { set: '01', id: '1', type: 'MCQ_4', answerSheetColumn: '2', answer: 'B', negative: '', testId: '', negativeValue: '', _rowIndex: 3 },
+    { set: '01', id: '1', answer: 'A', testId: '', _rowIndex: 2 },
+    { set: '01', id: '1', answer: 'B', testId: '', _rowIndex: 3 },
   ]);
   check('one set', sets.length === 1);
   check('duplicate error', issues.some((i) => i.code === 'duplicate-id' && i.severity === 'error'));
   check('one question kept', sets[0].questions.length === 1);
 });
 
-test('assembleSets rejects invalid question types and ids', () => {
+test('assembleSets rejects invalid question numbers', () => {
   const { sets, issues } = assembleSets([
-    { set: '01', id: '1', type: 'BOGUS', answerSheetColumn: '1', answer: 'A', negative: '', testId: '', negativeValue: '', _rowIndex: 2 },
-    { set: '01', id: '0', type: 'MCQ_4', answerSheetColumn: '1', answer: 'A', negative: '', testId: '', negativeValue: '', _rowIndex: 3 },
+    { set: '01', id: '0', answer: 'A', testId: '', _rowIndex: 2 },
   ]);
-  check('invalid-type error', issues.some((i) => i.code === 'invalid-type'));
   check('invalid-id error', issues.some((i) => i.code === 'invalid-id'));
   check('no valid questions', sets.length === 0);
 });
 
 test('assembleSets flags an out-of-range choice answer as a warning', () => {
   const { issues } = assembleSets([
-    { set: '01', id: '1', type: 'MCQ_4', answerSheetColumn: '1', answer: 'E', negative: '', testId: '', negativeValue: '', _rowIndex: 2 },
+    { set: '01', id: '1', answer: 'E', testId: '', _rowIndex: 2 },
   ]);
   check('answer-out-of-range warning', issues.some((i) => i.code === 'answer-out-of-range' && i.severity === 'warning'));
 });
@@ -132,7 +142,7 @@ test('assembleSets flags an out-of-range choice answer as a warning', () => {
 test('extractAnswerKey dispatches by extension and reports ok/fail', async () => {
   const csvOk = await extractAnswerKey({
     name: 'k.csv',
-    text: 'set,id,type,answerSheetColumn,answer\n01,1,MCQ_4,1,A',
+    text: 'set,QNo,answer\n01,1,A',
   });
   check('csv ok', csvOk.ok === true && csvOk.format === 'csv');
   const bad = await extractAnswerKey({ name: 'k.txt', text: 'nope' });
@@ -150,7 +160,7 @@ test('extractAnswerKey fails an empty CSV with a clear error', async () => {
 
 test('buildAiPrompt includes the canonical header and question types', () => {
   const p = buildAiPrompt();
-  check('has canonical header', p.includes('set,id,type,answerSheetColumn,answer,negative,testId,negativeValue'));
+  check('has canonical header', p.includes('set,QNo,answer,testId'));
   check('mentions MCQ_4', p.includes('MCQ_4'));
   check('forbids fabrication', /never guess|fabricate/i.test(p));
   check('mentions UNRESOLVED', p.includes('UNRESOLVED'));
@@ -169,8 +179,8 @@ function buildWorkbook(rows) {
 
 test('metadata columns round-trip into question.meta', async () => {
   const buf = await buildWorkbook([
-    ['set', 'id', 'type', 'answerSheetColumn', 'answer', 'Topic', 'Subtopic', 'Chapter', 'Difficulty Level', 'Bloom Taxonomy Class', 'Knowledge Dimension', 'Tag 7', 'Tag 8', 'Tag 9', 'Tag 10'],
-    ['01', '1', 'MCQ_4', '1', 'B', 'Microbial Cell Structure', 'Gram-positive cell wall', 'Ch. 2', 'Easy', 'Remember', 'Factual', '', '', '', ''],
+    ['set', 'QNo', 'answer', 'Topic', 'Subtopic', 'Chapter', 'Difficulty Level', 'Bloom Taxonomy Class', 'Knowledge Dimension', 'Tag 7', 'Tag 8', 'Tag 9', 'Tag 10'],
+    ['01', '1', 'B', 'Microbial Cell Structure', 'Gram-positive cell wall', 'Ch. 2', 'Easy', 'Remember', 'Factual', '', '', '', ''],
   ]);
   const r = await extractXlsx(buf);
   const q = r.sets[0].questions[0];
@@ -184,38 +194,39 @@ test('metadata columns round-trip into question.meta', async () => {
 
 test('no metadata columns -> meta is null (never {})', async () => {
   const buf = await buildWorkbook([
-    ['set', 'id', 'type', 'answerSheetColumn', 'answer'],
-    ['01', '1', 'MCQ_4', '1', 'B'],
+    ['set', 'QNo', 'answer'],
+    ['01', '1', 'B'],
   ]);
   const r = await extractXlsx(buf);
   check('meta null', r.sets[0].questions[0].meta === null);
 });
 
-test('metadata columns without Type/Column are rejected (missing-required)', async () => {
+test('metadata columns without QNo are rejected (missing-required)', async () => {
   const buf = await buildWorkbook([
-    ['set', 'id', 'answer', 'Topic'],
-    ['01', '1', 'B', 'X'],
+    ['set', 'answer', 'Topic'],
+    ['01', 'B', 'X'],
   ]);
   const r = await extractXlsx(buf);
   check('no sets or empty', r.sets.length === 0);
   check('no-answer-key-sheet error', r.issues.some((i) => i.code === 'no-answer-key-sheet'));
 });
 
-test('mutation: swapped Type / Correct Answer headers rejected', async () => {
+test('legacy type/answerSheetColumn headers are accepted and ignored', async () => {
   const buf = await buildWorkbook([
-    ['set', 'id', 'answer', 'type', 'answerSheetColumn'],
-    ['01', '1', 'MCQ_4', 'B', '1'],
+    ['set', 'id', 'type', 'answerSheetColumn', 'answer'],
+    ['01', '1', 'TRUE_FALSE', '9', 'B'],
   ]);
   const r = await extractXlsx(buf);
-  // 'type' now holds 'B' and 'answer' holds 'MCQ_4' -> invalid type -> issues.
-  check('reports a type error', r.issues.some((i) => i.code === 'invalid-type' || i.severity === 'error'));
+  check('one question', r.sets[0].questions.length === 1);
+  check('type forced to MCQ_4', r.sets[0].questions[0].type === 'MCQ_4');
+  check('column follows QNo', r.sets[0].questions[0].answerSheetColumn === 1);
 });
 
 test('CSV parity: same rows as CSV and XLSX produce the same canonical sets', async () => {
   const rows = [
-    ['set', 'id', 'type', 'answerSheetColumn', 'answer'],
-    ['01', '1', 'MCQ_4', '1', 'B'],
-    ['01', '2', 'TRUE_FALSE', '2', 'True'],
+    ['set', 'QNo', 'answer'],
+    ['01', '1', 'B'],
+    ['01', '2', 'A'],
   ];
   const buf = await buildWorkbook(rows);
   const xlsx = await extractXlsx(buf);

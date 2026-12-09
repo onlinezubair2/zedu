@@ -335,8 +335,6 @@ export class App {
         examId,
         set: normaliseSetNumber(set.set) ?? '01',
         testId: normaliseTestId(set.testId),
-        negative: set.negative || false,
-        negativeValue: set.negativeValue ?? null,
         questions: set.questions || [],
         createdAt: set.createdAt || Date.now(),
       };

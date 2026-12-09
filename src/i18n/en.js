@@ -189,6 +189,8 @@ const en = {
   'exam.noAssignments': 'No saved assignments. Create one in the teacher profile.',
   'exam.type': 'Exam type',
   'exam.number': 'Exam number',
+  'exam.negativeMarking': 'Negative marking for wrong answers',
+  'exam.negativeMarks': 'Marks deducted per wrong answer',
   'exam.testId': 'Assigned Test ID',
   'exam.profileHint': 'The exam type + number decide the shared Test ID (000–999) printed on every sheet. Leave the number blank for manual entry.',
   'exam.context': 'Academic context',
@@ -229,7 +231,7 @@ const en = {
   'exam.key.setLabel.placeholder': 'e.g., 01, 02 (01-99)',
   'exam.key.negativeLabel': 'Negative marking',
   'exam.key.negativeValue': 'Marks off per wrong',
-  'exam.key.csvHelp': 'Expected columns: Set, Q, Type, Answer Sheet Column, Correct Answer, Negative, Test ID, Negative Value. Optional metadata: Topic, Subtopic, Chapter, Difficulty Level, Bloom Taxonomy Class, Knowledge Dimension, Tag 7-10.',
+  'exam.key.csvHelp': 'Expected columns: Set, QNo, Answer, Test ID. Every question is MCQ_4 and the answer-sheet column equals QNo. Optional metadata: Topic, Subtopic, Chapter, Difficulty Level, Bloom Taxonomy Class, Knowledge Dimension, Tag 7-10.',
   'exam.key.uploadBtn': 'Choose File',
   'exam.key.aiPrompt.title': 'Generate with AI',
   'exam.key.aiPrompt.desc': 'Copy this prompt, fill in your exam details, and use it with any AI tool to generate your answer key CSV.',
@@ -346,6 +348,22 @@ const en = {
   'sheet.layout1up': '1-up',
   'sheet.layout2up': '2-up',
   'sheet.noPreviewExport': 'No preview to export',
+  // Blank-sheet catalogue (Sheets tab, no exam)
+  'sheet.downloadPdf': 'Download PDF',
+  'sheet.generating': 'Generating…',
+  'sheet.questionCount': '{count} questions',
+  'sheet.family.evb': 'Zedu Standard',
+  'sheet.family.adm': 'Addmen-style',
+  'sheet.spec.family': 'Family',
+  'sheet.spec.paper': 'Paper',
+  'sheet.spec.options': 'Options per question',
+  'sheet.spec.rollDigits': 'Roll number digits',
+  'sheet.spec.rollGrid': 'Roll grid (rows × columns)',
+  'sheet.spec.testId': 'Test ID digits',
+  'sheet.spec.answerColumns': 'Answer columns',
+  'sheet.spec.setNumber': 'Set number',
+  'sheet.spec.qr': 'QR code',
+  'sheet.spec.twoUp': '2-up printing',
 
   // Errors
   'error.generic': 'Error',
@@ -604,6 +622,9 @@ const en = {
   'generate.committed': 'Committed {count} set(s).',
   'generate.failed': 'Generation failed:',
   'generate.needSections': 'Both Section-B and Section-C need at least one approved question.',
+  'exam.generateExamSoon': 'Soon available',
+  'generate.soonTitle': 'Question-paper generation — coming soon',
+  'generate.soonBody': 'Automated question-paper and per-set bubble-sheet generation (MCQ + True/False) is not available yet. Use the pre-designed blank sheets (S50 / S100 / S150 / S200) from the Sheets page, then import an answer key under Quick Scan.',
 };
 
 export default en;

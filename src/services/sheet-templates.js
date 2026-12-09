@@ -16,9 +16,14 @@ import admRenderer from './adm-renderer.js';
 
 export const FAMILIES = { EVB: 'EVB', ADM: 'ADM' };
 
-// Build the unified catalogue: one entry per selectable template.
-// key = unique selector key (we use the template id).
-export function listTemplates() {
+// D-074: the legacy EVB family (its "Set number A-D" paper-set block) is
+// retired. It is no longer offered anywhere in the UI (catalogue or exam
+// generation) but stays renderable/resolvable so any already-generated sheets
+// remain printable and decodable.
+export const ENABLED_FAMILIES = { EVB: false, ADM: true };
+
+// Full template list (all families), used for key resolution.
+function listAllTemplates() {
   const entries = [];
 
   for (const [presetId, preset] of Object.entries(getAllPresets())) {
@@ -52,8 +57,14 @@ export function listTemplates() {
   );
 }
 
+// Build the unified catalogue: one entry per SELECTABLE template (enabled
+// families only). key = unique selector key (we use the template id).
+export function listTemplates() {
+  return listAllTemplates().filter((entry) => ENABLED_FAMILIES[entry.family] !== false);
+}
+
 export function getTemplate(key) {
-  return listTemplates().find((t) => t.key === key) || null;
+  return listAllTemplates().find((t) => t.key === key) || null;
 }
 
 /**

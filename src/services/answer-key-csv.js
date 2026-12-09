@@ -8,11 +8,28 @@
 //
 // Convention (plan/03 §3.4): pure functions only; the DB layer persists records.
 
-import { parseCsvWithSchema, buildCsv } from '../utils/helpers.js';
-import { QUESTION_TYPES, validateQuestionType, ValidationError } from '../utils/types.js';
+import { parseCsv, buildCsv } from '../utils/helpers.js';
+import { QUESTION_TYPES, ValidationError } from '../utils/types.js';
 import { normaliseSetNumber, normaliseTestId } from '../utils/exam-metadata.js';
 
-export const ANSWER_KEY_COLUMNS = ['set', 'id', 'type', 'answerSheetColumn', 'answer', 'negative', 'testId', 'negativeValue'];
+// D-075: the answer key carries only what a teacher actually fills in. Type is
+// always MCQ_4 and the answer-sheet column always equals the question number
+// (one question per sheet row), so only these four columns remain.
+export const ANSWER_KEY_COLUMNS = ['set', 'QNo', 'answer', 'testId'];
+
+// Header spellings accepted on import. Legacy sheets that still carry
+// type / answerSheetColumn / negative / negativeValue are tolerated: those
+// columns are recognised and ignored, never required.
+const HEADER_ALIASES = {
+  set: ['set', 'setnumber', 'paper', 'version'],
+  qno: ['qno', 'q', 'question', 'questionno', 'questionnumber', 'qid', 'id'],
+  answer: ['answer', 'key', 'correct', 'correctanswer', 'ans'],
+  testId: ['testid', 'test', 'form'],
+};
+
+function normaliseHeader(name) {
+  return String(name ?? '').toLowerCase().replace(/[\s_.-]+/g, '').trim();
+}
 
 // Optional metadata columns recognised on import (mapped into question.meta).
 // Keys are the canonical meta field; values are accepted header spellings
@@ -30,8 +47,11 @@ export const ANSWER_KEY_META_COLUMNS = {
   tag10: ['tag10'],
 };
 
-function normalizeHeaderName(name) {
-  return String(name ?? '').toLowerCase().replace(/[\s_-]+/g, '').trim();
+// Answer-sheet column for a question: MCQs are one-per-row, so the column
+// always equals the question number (QNo).
+export function defaultAnswerSheetColumn(id) {
+  const n = Number(id);
+  return Number.isInteger(n) && n >= 1 ? n : '';
 }
 
 // Extract a question's meta{} from a raw schema row. Returns null when every
@@ -49,89 +69,99 @@ function metaFromRow(row, headerToMeta) {
   return any ? meta : null;
 }
 
-// Parse an answer-key CSV into an ordered array of answer sets. A set is keyed
-// by (set number, Test ID): two rows with the same set but different Test IDs
-// form two separate keys. Recognised metadata columns are captured into each
-// question's meta{} object.
-export function parseAnswerKeyCsv(text) {
-  const { rows, headers } = parseCsvWithSchema(text, {
-    required: ['id', 'type', 'answerSheetColumn'],
-    optional: { set: '01', answer: '', testId: null },
+// Map the CSV header row to canonical field -> column index. Accepts QNo / id
+// (and common synonyms); legacy columns (type, answerSheetColumn, negative,
+// negativeValue) are intentionally ignored.
+function mapHeaderRow(headerCells) {
+  const index = {};
+  headerCells.forEach((cell, i) => {
+    const norm = normaliseHeader(cell);
+    if (norm === '') return;
+    for (const [field, aliases] of Object.entries(HEADER_ALIASES)) {
+      if (index[field] === undefined && aliases.includes(norm)) {
+        index[field] = i;
+        return;
+      }
+    }
   });
-  // Map any recognised metadata headers (present in the CSV) to meta fields.
+  return index;
+}
+
+// Parse an answer-key CSV into an ordered array of answer sets. A set is keyed
+// by (set number, Test ID). Type is always MCQ_4 and the sheet column derives
+// from the question number. Recognised metadata columns feed question.meta{}.
+export function parseAnswerKeyCsv(text) {
+  const rawRows = parseCsv(text).filter((r) => r.some((c) => String(c ?? '').trim() !== ''));
+  if (rawRows.length === 0) {
+    throw new ValidationError('CSV is empty');
+  }
+  const headerCells = rawRows[0].map((h) => String(h ?? '').trim());
+  const index = mapHeaderRow(headerCells);
+  if (index.qno === undefined) {
+    throw new ValidationError('Missing required column: QNo');
+  }
+
+  // Map recognised metadata headers to meta fields for this file.
   const headerToMeta = new Map();
-  for (const header of headers ?? []) {
-    const norm = normalizeHeaderName(header);
+  headerCells.forEach((header) => {
+    const norm = normaliseHeader(header);
     for (const [field, aliases] of Object.entries(ANSWER_KEY_META_COLUMNS)) {
       if (aliases.includes(norm) && ![...headerToMeta.values()].includes(field)) {
         headerToMeta.set(header, field);
         break;
       }
     }
-  }
+  });
+
+  const pick = (row, field) => (index[field] !== undefined ? row[index[field]] : undefined);
   const sets = new Map();
-  for (const row of rows) {
-    const setLabel = normaliseSetNumber(row.set) ?? '01';
-    const testIdLabel = normaliseTestId(row.testId);
+  for (const raw of rawRows.slice(1)) {
+    const row = {};
+    for (const [field, i] of Object.entries(index)) row[field] = raw[i];
+    const qno = Number(pick(raw, 'qno'));
+    if (!Number.isInteger(qno) || qno < 1) {
+      throw new ValidationError(`Invalid question number "${pick(raw, 'qno') ?? ''}" (expected 1, 2, 3 …)`);
+    }
+    const setLabel = normaliseSetNumber(pick(raw, 'set')) ?? '01';
+    const testIdLabel = normaliseTestId(pick(raw, 'testId'));
     const groupKey = `${setLabel}|${testIdLabel ?? ''}`;
     let set = sets.get(groupKey);
     if (!set) {
-      set = { set: setLabel, testId: testIdLabel, negative: false, negativeValue: null, questions: [] };
+      set = { set: setLabel, testId: testIdLabel, questions: [] };
       sets.set(groupKey, set);
     }
-    if (row.negative !== undefined && String(row.negative).trim() !== '') {
-      const flag = row.negative === true || row.negative === 'true' || row.negative === '1';
-      if (flag) set.negative = true;
-    }
-    if (row.negativeValue !== undefined && row.negativeValue !== null && String(row.negativeValue).trim() !== '') {
-      const v = Number(row.negativeValue);
-      if (Number.isFinite(v) && v >= 0) {
-        set.negativeValue = v;
-        if (v > 0) set.negative = true; // a positive deduction implies marking on
-      }
-    }
-    const type = String(row.type).trim();
-    validateQuestionType(type);
-    const answer = row.answer === undefined || row.answer === null ? '' : String(row.answer).trim();
+    const answer = pick(raw, 'answer') === undefined || pick(raw, 'answer') === null
+      ? '' : String(pick(raw, 'answer')).trim();
+    const metaRow = {};
+    for (const [header] of headerToMeta) metaRow[header] = raw[headerCells.indexOf(header)];
     set.questions.push({
-      id: Number(row.id),
-      type,
-      answerSheetColumn: Number(row.answerSheetColumn),
+      id: qno,
+      type: QUESTION_TYPES.MCQ_4,
+      answerSheetColumn: defaultAnswerSheetColumn(qno),
       answer,
-      meta: metaFromRow(row, headerToMeta),
+      meta: metaFromRow(metaRow, headerToMeta),
     });
   }
   return [...sets.values()];
 }
 
-// Serialize an array of answer sets (or a full keySet with a .sets field) to a
-// single-key CSV document. Negative marking, Test ID and the negative value are
-// written on the first row of each set so subsequent rows stay compact.
+// Serialize answer sets (or a full keySet with a .sets field) to the canonical
+// four-column CSV document.
 export function serializeAnswerKeyCsv(keySet) {
   const sets = Array.isArray(keySet) ? keySet : (keySet?.sets ?? []);
   const lines = [[...ANSWER_KEY_COLUMNS]];
-  const seen = new Set();
   for (const set of sets) {
     if (!set || !Array.isArray(set.questions)) continue;
     const setLabel = String(normaliseSetNumber(set.set) ?? '01');
     const testIdLabel = normaliseTestId(set.testId);
-    const negValue = (set.negativeValue === 0 || Number.isFinite(Number(set.negativeValue)))
-      ? String(Number(set.negativeValue)) : '';
-    const groupKey = `${setLabel}|${testIdLabel ?? ''}`;
-    set.questions.forEach((question, _index) => {
-      const isFirst = !seen.has(groupKey);
-      if (isFirst) seen.add(groupKey);
+    for (const question of set.questions) {
       lines.push([
         setLabel,
         String(question.id),
-        String(question.type),
-        String(question.answerSheetColumn ?? ''),
         question.answer === undefined || question.answer === null ? '' : String(question.answer),
-        isFirst && set.negative ? String(!!set.negative) : '',
         testIdLabel || '',
-        isFirst && set.negative ? negValue : '',
       ]);
-    });
+    }
   }
   return buildCsv(lines);
 }

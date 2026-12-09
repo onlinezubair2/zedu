@@ -6,9 +6,10 @@
 //  - buildAiPrompt (answer-key-import.js)
 //  - extractAnswerKey (answer-key-import.js) — CSV and XLSX
 //  - createAnswerKeyEditor (components/answer-key-editor.js) — the canonical
-//    editable grid (Q# / Type / Correct Answer / Sheet Col / Remove + per-set
-//    controls). Marks/section/subject are NOT on the answer key; they belong on
-//    the question source (/exams/import).
+//    editable grid (QNo / Correct Answer / Remove + set + Test ID). Every
+//    question is MCQ_4; the answer-sheet column equals QNo. Negative marking
+//    lives on the exam metadata, not the key (D-075). Marks/section/subject are
+//    NOT on the answer key; they belong on the question source (/exams/import).
 //
 // Imported metadata (meta{}) is read-only here (edit it in the XLSX and
 // re-import). Legacy keys that still carry marks/section/subject are stripped on

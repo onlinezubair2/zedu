@@ -19,11 +19,11 @@ This file is the **single source of truth for project state**. The implementatio
 
 | Field | Value |
 | --- | --- |
-| Last updated | 2026-12-09 |
-| Program status | **Rev4 exam-production module implemented (G0, I0.1-3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7) + XLSX bulk-import templates (student import + exam answer key).** All gates green: 63 suites / 2662 assertions, lint 0, check 106 modules, build green. Q1.3 (AI) deferred (D-070). Genuine Phase-1 gaps remain (P1.5 analysis view, P1.6 export tests/wiring). |
-| Current sprint | Rev4 Phases I0/S1/Q1/G1/B1 (complete; Q1.3 deferred) |
-| Current work item | All in-scope Rev4 items done, incl. generation UI (/exams/generate); Q1.3 (AI) deferred pending a backend. |
-| Next action | No outstanding in-scope code tasks. Optional/future: Q1.3 (AI) when a backend is approved (D-070); P2.10 physical corpus + P0.8 spike (owner); wire P1.5 analysis view + P1.6 export UI if desired. |
+| Last updated | 2026-12-10 |
+| Program status | **Answer key simplified (D-075: `set,QNo,answer,testId`, MCQ_4 only) + negative marking moved to exam metadata + question-paper generation deferred as "Soon available".** All gates green: 64 suites / 2726 assertions, lint 0, check 107 modules, build green. Q1.3 (AI) deferred (D-070). Genuine Phase-1 gaps remain (P1.5 analysis view, P1.6 export tests/wiring). |
+| Current sprint | Rev4 Phases I0/S1/Q1/G1/B1 (complete; Q1.3 deferred; generation UI now gated) |
+| Current work item | Answer-key/template overhaul (D-075); generation deferred pending its redesign. |
+| Next action | Optional/future: Q1.3 (AI) when a backend is approved (D-070); redesign question-paper generation (MCQ + True/False); P2.10 physical corpus + P0.8 spike (owner); wire P1.5 analysis view + P1.6 export UI if desired. |
 | Work items done | Programme: 30/40 board rows done-or-in-progress + P3.5/P1.5/P1.6 in progress. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). |
 | Milestone gates passed | none yet (M0 due end of Sprint 2) |
 | Releases shipped | none (v1.0 due at M3) |
