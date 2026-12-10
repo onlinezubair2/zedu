@@ -3,14 +3,16 @@
 This file is the **single source of truth for project state**. The implementation AI reads it at the start of every session and updates it before ending every session. If this file and any other document disagree, this file wins for status, and `plan/` (the programme) wins for specification.
 
 > **Start here (new session):** §1 Status Snapshot below is current. Latest work =
-> **final Quick Scan acceptance verification on the original S50 PDFs** (D-078
-> decoder fix confirmed end-to-end), on top of the UI/UX redesign (D-076),
-> answer-key simplification (D-075) and sheet catalogue work (D-074). Gate: 66
-> self-test suites / 2883 assertions, lint 0, 111 modules, build green, 662
-> licences. Only **Q1.3 (AI)** is deferred (needs a backend); question-paper
-> generation is "Soon available"; physical print/photo corpus (P2.10) / spike
-> (P0.8) remain owner tasks. Read `14-exam-platform-v3-integration-plan.md` for
-> the Rev4 spec and `docs/limitations.md` for supported/unsupported scope.
+> **Quick Scan UI simplification + Session Summary fix**: two separated answer-key
+> sections (prepare / upload), automatic import on file selection, removed redundant
+> export/view-edit/filename controls, and explicit summary loading/empty/ready/error
+> states on Quick Scan and Scan Sheets. The original-S50 acceptance (D-078) remains
+> verified end-to-end. Gate: 66 self-test suites / 2916 assertions, lint 0, 111
+> modules, build green, 662 licences. Only **Q1.3 (AI)** is deferred (needs a
+> backend); question-paper generation is "Soon available"; physical print/photo
+> corpus (P2.10) / spike (P0.8) remain owner tasks. Read
+> `14-exam-platform-v3-integration-plan.md` for the Rev4 spec and
+> `docs/limitations.md` for supported/unsupported scope.
 
 ---
 
@@ -21,9 +23,9 @@ This file is the **single source of truth for project state**. The implementatio
 | Field | Value |
 | --- | --- |
 | Last updated | 2026-12-10 |
-| Program status | **Answer key simplified (D-075: `set,QNo,answer,testId`, MCQ_4 only) + negative marking moved to exam metadata + question-paper generation deferred as "Soon available".** All gates green: 66 suites / 2883 assertions, lint 0, check 111 modules, build green, 662 licences. UI/UX redesign (D-076), Quick Scan multi-file/multi-page intake + compact editor (D-077), ADM decoder DPI fix (D-078) and **final original-S50 acceptance verification**: 15/15 PDFs decoded, 750/750 answers vs ground truth, actual Quick Scan UI 2/2 sheets (92361 48/50, 68579 47/50, 0 failures). Q1.3 (AI) deferred (D-070). Genuine Phase-1 gaps remain (P1.5 analysis view, P1.6 export tests/wiring). |
+| Program status | **Answer key simplified (D-075: `set,QNo,answer,testId`, MCQ_4 only) + negative marking moved to exam metadata + question-paper generation deferred as "Soon available".** All gates green: 66 suites / 2916 assertions, lint 0, check 111 modules, build green, 662 licences. UI/UX redesign (D-076), Quick Scan multi-file/multi-page intake + compact editor (D-077), ADM decoder DPI fix (D-078), and the **Quick Scan UI simplification + Session Summary state fix** (two answer-key sections, auto-import, empty/error summary states). Original-S50 acceptance remains verified (15/15 PDFs, 750/750 answers, actual UI 2/2). Q1.3 (AI) deferred (D-070). Genuine Phase-1 gaps remain (P1.5 analysis view, P1.6 export tests/wiring). |
 | Current sprint | Rev4 Phases I0/S1/Q1/G1/B1 (complete; Q1.3 deferred; generation UI now gated) |
-| Current work item | Answer-key/template overhaul (D-075); generation deferred pending its redesign. |
+| Current work item | Quick Scan UI simplification + Session Summary state fix (UI/workflow only). Generation remains deferred pending its redesign. |
 | Next action | Optional/future: Q1.3 (AI) when a backend is approved (D-070); redesign question-paper generation (MCQ + True/False); P2.10 physical corpus + P0.8 spike (owner); wire P1.5 analysis view + P1.6 export UI if desired. |
 | Work items done | Programme: 30/40 board rows done-or-in-progress + P3.5/P1.5/P1.6 in progress. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). |
 | Milestone gates passed | none yet (M0 due end of Sprint 2) |
@@ -565,7 +567,7 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **66 suites / 2883 assertions, 0 failures** | 2026-12-10 |
+| `npm test` (self-test suites) | 0 suites | **66 suites / 2916 assertions, 0 failures** | 2026-12-10 |
 | `npm run check` (import graph) | n/a (no modules) | **111 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
 | `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-10 |
 | `npm run validate-adm` | activates with ADM family | **PASS on all 4 templates** (GEOMETRY, PDF, QR, MARKERS, MAP, SCANNER_RENDER_ROUNDTRIP, SCORING_ROUNDTRIP, **SET_NUMBER_ROUNDTRIP**); real-test grade report 15/15 match | 2026-12-03 |
@@ -573,6 +575,7 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 | `npm run check-licenses` (transitive) | activates with P0.7 | 662 components within allowed set | 2026-12-10 |
 | OMR fixture regression (10/10) | activates with P2.3 | factory 264 assertions green; SHA-256 determinism verified | 2026-11-30 |
 | Real-world workflow (key + 15 filled sheets -> grade) | activates with ADM family | **S200: 15/15 sheets PASS** (SET 01/TEST ID 001, -0.25 negative; scores 200..165/200 match expected). S150/S200 raw sample scans 15/15 PASS. **S50 original PDFs (D-078 re-check): 15/15 decoded, 750/750 answers vs `expected_marks_ground_truth.csv`; actual Quick Scan UI 2/2 (roll 92361 -> 48/50, roll 68579 -> 47/50; SET 01 / TEST ID 001; 0 failures, 0 review).** | 2026-12-10 |
+| Quick Scan + Scan summary UI (Playwright) | n/a | **PASS** — Prepare/Upload split, three template/AI actions, one upload action, auto-import + validation, save/edit/duplicate handling, two original PDFs graded, empty/ready/error summary states, 360/768 no overflow, dark theme | 2026-12-10 |
 | Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** (digital PDF -> reader proven only) | - |
 | Installability checks (D-031) | n/a | 13/13 passing (prior session) | 2026-11-30 |
 | Real-device spike (P0.8) | activates in S1 | done (prior sessions) | - |
@@ -1082,3 +1085,13 @@ Entry template:
 - **Gates re-run:** `npm test` 66 suites / 2883 assertions, 0 failures; `npm run check` 111 modules; `npm run lint` 0/0; `npm run build` green; `npm run check-licenses` 662; targeted suites: sheet-pdf 11, quick-scan-workflow 86, adm-reader-scale 71 (all pass).
 - **Review/failure paths in the UI:** `blank_300dpi.png` -> `Scan complete: 1 succeeded, 0 failed. 1 sheet(s) need review.` with a summary row (0/50) and no failure entry (reviewable, not discarded). A non-sheet image -> `Scan complete: 0 succeeded, 1 failed.` with failure text `Failed scans ... Could not decode sheet: template-unidentified` (meaningful reason, not a silent drop).
 - **No OMR geometry, thresholds, scoring, answer-key schema or persistence changes.** Only the verification harness comment/config above changed; no user data or fixtures touched.
+
+### Session 56 - 2026-12-10 (Quick Scan UI simplification + Session Summary state fix)
+
+- **Quick Scan layout:** split the mixed answer-key card into two labelled cards: **Prepare Answer Key** (Excel Template, CSV Template, AI Prompt) and **Upload Answer Key** (one primary Upload Answer Key action). Both keep their existing services/formats; no new template or AI system.
+- **Removed presentation-only controls:** `Export Key CSV`, the uploaded filename display (`answer_key.xlsx (01 / 001)`), the redundant `View / Edit Answer Keys` button, and `Import / Continue`. Underlying export/template/import/editor services are unchanged; export remains available from the library service, and editing is now reached by clicking the saved key (after save it still opens automatically).
+- **Upload flow:** selecting a CSV/XLSX starts parsing/validation immediately, shows an importing/validated/needs-corrections status, previews sets/questions/issues, and keeps `Save to Library` plus the existing duplicate decision before saving. Invalid files block saving and explain the fix; Cancel restores the library status. The saved-key area shows `Answer key ready` and an `Edit SET 01 · TEST ID 001` action so multiple keys remain unambiguous without filenames.
+- **Session Summary root cause (reproduced):** Quick Scan rendered `loadingState('Loading…')` as the initial `#quick-summary` and only replaced it inside `gradeSheets()`, which runs after a successful scan. With no session (or before any scan) the spinner therefore never cleared. Scan Sheets had a second path: `_loadExamInfo()` had no rejection handler, so a failed exam/key lookup left the same loading state permanently.
+- **Summary states:** Quick Scan now starts at `No active session`, shows the result table after grading, shows a meaningful error with Retry if grading fails, and returns to the empty state when a scan yields no graded sheets. Scan Sheets clears loading on success (`exam + key` summary) or shows `Could not load the session summary` + Retry on failure; no polling was added.
+- **Verification:** `npm test` **66 suites / 2916 assertions, 0 failures**; `check` 111 modules; `lint` 0/0; `build` green (54 SW files); `check-licenses` 662. Targeted: quick-scan-workflow 109, scan-chooser 21 (incl. summary success/error/retry), views 168. Browser (Playwright/Chromium): template downloads (`answer-key-template.xlsx/.csv`), AI prompt toast, auto-import, invalid-key block, save, library edit, duplicate replace, two original S50 PDFs graded (92361 48/50; 68579 47/50), empty/loaded summary, 360/768 px no overflow, dark theme, no page errors.
+- **Scope:** no OMR geometry, thresholds, QR/ArUco, PDF rendering, recognition, answer-key schema, scoring/negative marking, ranking, IndexedDB schema/records, template formats, library architecture or report/export behaviour changed.

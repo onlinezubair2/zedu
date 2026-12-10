@@ -95,6 +95,13 @@ verification.
   failures). A blank sheet was retained for review (not failed); a non-sheet image
   reported `template-unidentified`. These are **digital PDFs**, not physical
   print→photo captures.
+- **Quick Scan workflow (UI):** preparation (Excel/CSV template, AI prompt) and
+  upload are separate cards. Selecting a CSV/XLSX starts validation immediately;
+  `Save to Library` and the duplicate decision remain, and saved keys are edited
+  by clicking the key (no separate View/Edit or Export Key control). The Session
+  Summary shows `No active session`, the graded results, or an error with Retry —
+  never a permanent `Loading…`. Scan Sheets likewise clears loading on success or
+  shows an error with Retry.
 
 ## Outputs
 

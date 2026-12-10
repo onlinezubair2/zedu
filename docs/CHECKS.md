@@ -7,16 +7,17 @@ using PowerShell (`pwsh`) on Windows (Node, Vite 5).
 > (run through `node tests/run-tests.mjs`), NOT the Vitest `*.test.js` matcher.
 > `test:unit` intentionally matches no files (see below).
 
-## Summary (last verified 2026-12-10, post Quick Scan S50 acceptance)
+## Summary (last verified 2026-12-10, post Quick Scan UI + S50 acceptance)
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Self-test suites | `npm test` | **Green — 66 suites / 2883 assertions, 0 failed** |
+| Self-test suites | `npm test` | **Green — 66 suites / 2916 assertions, 0 failed** |
 | Static checks (imports/exports) | `npm run check` | **Green — 111 modules resolve, 7 bare imports declared, 7 runtime deps used** |
 | ESLint | `npm run lint` | **Green — 0 errors, 0 warnings** |
 | Production build | `npm run build` | **Green** (pre-existing >500 kB chunk warning; SW caches 54 files) |
 | License audit | `npm run check-licenses` | **Green — 662 components within the allowed set** |
 | Quick Scan real-sheet acceptance | `pwsh -File .\Verify-QuickScan-Decoder.ps1 -InputFolder <pdf folder>` | **Green — 15/15 original S50 PDFs decoded, 750/750 answers, UI 2/2 (48/50, 47/50)** |
+| Quick Scan UI redesign (Playwright) | `/quick-scan`, `/scan?examId=` | **Green — Prepare/Upload split, auto-import + validation, save/edit/duplicate, empty/ready/error summary, 360/768 no overflow, dark theme** |
 | Sheet-preset audit | `npm run check-sheet-print` | **Green — 200/200 checks** |
 | ADM template validation | `npm run validate-adm` | PASS on all 4 templates (geometry, PDF, QR, markers, map, render→scan→score round-trips) |
 | PWA installability | `npm run test:installability` | Green (13 passed; offline-reload sub-test skipped — Playwright limitation) |
@@ -27,7 +28,7 @@ using PowerShell (`pwsh`) on Windows (Node, Vite 5).
 
 ### `npm test`
 `node tests/run-tests.mjs` — runs every `*-selftest.js` child process.
-**Green — 66 suites / 2883 assertions, 0 failed.**
+**Green — 66 suites / 2916 assertions, 0 failed.**
 
 Rev4 exam-production suites (added this tranche):
 - `user-membership-selftest.js` (61), `authorization-selftest.js` (54),

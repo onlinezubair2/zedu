@@ -184,9 +184,12 @@ per-page failure reporting. The S50 `decode-error` report is closed: the D-078 f
 was re-verified on the original 15 S50 PDFs (15/15 decoded, 750/750 answers against
 ground truth) and through the actual Quick Scan UI (2/2 sheets: roll 92361 -> 48/50,
 roll 68579 -> 47/50, 0 failures). These are digital PDFs; physical print→photo
-validation (P2.10) remains an owner task. Question-paper generation is deferred
-("Soon available"). All gates green:
-**66 self-test suites / 2883 assertions**, lint clean, 111 modules, build green,
+validation (P2.10) remains an owner task. Quick Scan now has two clear answer-key
+cards (Prepare / Upload), automatic import on file selection, no redundant key
+export/filename/view-edit controls, and explicit session-summary loading/empty/ready/
+error states; Scan Sheets no longer stays on `Loading…`. Question-paper generation
+is deferred ("Soon available"). All gates green:
+**66 self-test suites / 2916 assertions**, lint clean, 111 modules, build green,
 662 licences — see `docs/CHECKS.md`. Q1.3 (AI) deferred (needs a backend).
 
 **Known issues / gaps.** Physical print→photo corpus (P2.10) and the real-device
