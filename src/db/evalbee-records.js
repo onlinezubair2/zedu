@@ -720,14 +720,15 @@ export class EvalBeeRecords extends Database {
   }
 
   async removeLink({ cloneId, kind }) {
-    return this._write('links', async (store) => {
-      const existing = await store.get(linkId({ cloneId, kind }));
-      if (existing) store.delete(existing.key);
-    });
+    return this._write('links', (store) => store.delete(linkId({ cloneId, kind })));
   }
 
   async getLink({ cloneId, kind }) {
     return this._read('links', (store) => store.get(linkId({ cloneId, kind })));
+  }
+
+  getLinks() {
+    return this._read('links', (store) => store.getAll());
   }
 
   async reconcile({ cloneId, kind, targetId }) {

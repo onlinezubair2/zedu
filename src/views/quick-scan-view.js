@@ -65,6 +65,7 @@ export default class QuickScanView extends View {
           this.createElement('div', { id: 'quick-summary' }, [
             this.createElement('p', { class: 'empty-state' }, [t('quickScan.noSession')]),
           ]),
+          this._promotionPanel(),
         ]),
       ]),
     ]);
@@ -73,7 +74,163 @@ export default class QuickScanView extends View {
     this._on(scanInput, 'change', () => this._onScanFiles(scanInput));
 
     void this._loadLibrary();
+    void this._loadPromotionClasses();
     return this.root;
+  }
+
+  // Promote the current graded session into a native exam. Identity matching is
+  // performed by the App/service; this view only collects the exam name and an
+  // optional class scope.
+  _promotionPanel() {
+    const defaultName = `Quick Scan ${new Date().toISOString().slice(0, 10)}`;
+    this._promoteName = this.createElement('input', {
+      type: 'text',
+      class: 'field__control',
+      id: 'quick-promote-name',
+      value: defaultName,
+      'aria-label': t('quickScan.examName'),
+    });
+    this._promoteClass = this.createElement('select', {
+      class: 'field__control',
+      id: 'quick-promote-class',
+      'aria-label': t('quickScan.classLabel'),
+    }, [this.createElement('option', { value: '' }, [t('quickScan.allClasses')])]);
+    this._promoteButton = this.createElement('button', {
+      type: 'button',
+      class: 'btn btn--primary',
+      id: 'quick-promote-btn',
+      onClick: () => this._promoteSession(),
+    }, [t('quickScan.promote')]);
+    this._promoteStatus = this.createElement('p', {
+      class: 'help-text',
+      id: 'quick-promote-status',
+    });
+    this._promoteReview = this.createElement('div', {
+      id: 'quick-promote-review',
+    });
+
+    return this.createElement('div', { class: 'quick-scan__promote' }, [
+      this.createElement('h3', {}, [t('quickScan.promoteTitle')]),
+      this.createElement('p', { class: 'help-text' }, [t('quickScan.promoteIntro')]),
+      this.createElement('div', { class: 'form-actions' }, [
+        this.createElement('label', { class: 'field' }, [
+          this.createElement('span', { class: 'field__label' }, [t('quickScan.examName')]),
+          this._promoteName,
+        ]),
+        this.createElement('label', { class: 'field' }, [
+          this.createElement('span', { class: 'field__label' }, [t('quickScan.classLabel')]),
+          this._promoteClass,
+        ]),
+        this._promoteButton,
+      ]),
+      this._promoteStatus,
+      this._promoteReview,
+    ]);
+  }
+
+  async _loadPromotionClasses() {
+    if (typeof this.app.getClasses !== 'function') return;
+    try {
+      const classes = (await this.app.getClasses()) || [];
+      for (const klass of classes) {
+        this._promoteClass?.appendChild(this.createElement('option', {
+          value: String(klass.id),
+        }, [String(klass.name ?? klass.id)]));
+      }
+    } catch {
+      // Promotion still works with no class scope; duplicates then stay ambiguous.
+    }
+  }
+
+  async _promoteSession() {
+    if (!this.results || this.results.length === 0) {
+      this.app.toast?.(t('quickScan.promoteNoSession'));
+      return;
+    }
+    if (typeof this.app.promoteQuickScanSession !== 'function') {
+      this.app.toast?.(t('quickScan.promoteUnavailable'));
+      return;
+    }
+
+    const name = String(this._promoteName?.value ?? '').trim();
+    const classId = String(this._promoteClass?.value ?? '').trim() || null;
+    this._promoteButton.disabled = true;
+    this._promoteStatus.textContent = t('quickScan.promoting');
+    this._promoteStatus.classList.remove('scan__warn');
+    this._promoteReview.textContent = '';
+
+    try {
+      const outcome = await this.app.promoteQuickScanSession({
+        name,
+        classId,
+        sheets: this._scannedSheets,
+        rows: this.results,
+        keys: this._allKeys,
+      });
+      this._renderPromotionOutcome(outcome);
+    } catch (err) {
+      this._promoteStatus.textContent = `${t('quickScan.promoteFailed')} ${err.message}`;
+      this._promoteStatus.classList.add('scan__warn');
+      this.app.toast?.(`${t('quickScan.promoteFailed')} ${err.message}`);
+    } finally {
+      this._promoteButton.disabled = false;
+    }
+  }
+
+  _renderPromotionOutcome(outcome) {
+    this._promoteStatus.textContent = '';
+    this._promoteReview.textContent = '';
+
+    if (!outcome || outcome.created === 0) {
+      this._promoteStatus.textContent = t('quickScan.promoteNone');
+      this._promoteStatus.classList.add('scan__warn');
+      this._renderIdentityReview(outcome?.outcomes ?? []);
+      return;
+    }
+
+    const counts = outcome.counts ?? {};
+    this._promoteStatus.textContent = t('quickScan.promoteDone', {
+      created: outcome.created,
+      unmatched: (counts.unmatched ?? 0) + (counts.malformed ?? 0) + (counts.ambiguous ?? 0),
+    });
+    const link = this.createElement('a', {
+      class: 'btn',
+      href: `/results?examId=${encodeURIComponent(outcome.exam.id)}`,
+    }, [t('quickScan.viewExam')]);
+    this._promoteStatus.appendChild(document.createTextNode(' '));
+    this._promoteStatus.appendChild(link);
+    this._renderIdentityReview(outcome.outcomes ?? []);
+    if (outcome.attachmentErrors?.length) {
+      this._promoteReview.appendChild(this.createElement('p', { class: 'help-text scan__warn' }, [
+        t('quickScan.promoteAttachmentWarning', { count: outcome.attachmentErrors.length }),
+      ]));
+    }
+  }
+
+  _renderIdentityReview(outcomes) {
+    if (!this._promoteReview) return;
+    this._promoteReview.textContent = '';
+    const review = outcomes.filter((item) => item.outcome !== 'matched');
+    if (review.length === 0) return;
+
+    this._promoteReview.appendChild(this.createElement('h4', {}, [t('quickScan.identityReview')]));
+    const table = this.createElement('table', { class: 'register__table' }, [
+      this.createElement('thead', {}, [
+        this.createElement('tr', {}, [
+          this.createElement('th', {}, [t('quickScan.source')]),
+          this.createElement('th', {}, [t('quickScan.identity')]),
+          this.createElement('th', {}, [t('quickScan.identityOutcome')]),
+          this.createElement('th', {}, [t('quickScan.identityReason')]),
+        ]),
+      ]),
+      this.createElement('tbody', {}, review.map((item) => this.createElement('tr', {}, [
+        this.createElement('td', {}, [String(item.source || item.sheetId || '—')]),
+        this.createElement('td', {}, [String(item.identity || '—')]),
+        this.createElement('td', {}, [t(`quickScan.identity.${item.outcome}`)]),
+        this.createElement('td', {}, [String(item.reason || '—')]),
+      ]))),
+    ]);
+    this._promoteReview.appendChild(table);
   }
 
   // Box 1: prepare a key (download a template or copy the AI prompt).
@@ -784,6 +941,10 @@ export default class QuickScanView extends View {
       reads: result.reads,
       setNumber: result.setNumber,
       testId: result.testId,
+      rollNumber: result.rollNumber || null,
+      templateId: result.templateId || null,
+      studentName: result.studentName || null,
+      reviewItems: Array.isArray(result.reviewItems) ? result.reviewItems : [],
       identity: result.rollNumber || result.testId || null,
       source,
       reviewCount,
@@ -824,6 +985,7 @@ export default class QuickScanView extends View {
         sheetId: sheet.sheetId ?? null,
         source: sheet.source ?? null,
         identity: sheet.identity ?? sheet.testId ?? null,
+        rollNumber: sheet.rollNumber ?? null,
         readTestId: sheet.testId ?? null,
         keySetId: selection.key?.id ?? null,
         matchedSet: selection.matchedSet,

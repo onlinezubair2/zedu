@@ -24,6 +24,8 @@ import { canonicalRoll } from './db/roll.js';
 import { DEFAULT_GRADE_BANDS } from './utils/types.js';
 import { normaliseSetNumber, normaliseTestId } from './utils/exam-metadata.js';
 import { buildUserContext, canGenerateForCourse } from './services/authorization.js';
+import { executeQuickScanPromotion } from './services/quick-scan-promotion.js';
+import { reconcileResultAttachments } from './services/result-attachments.js';
 import catalogue from './data/pharmd_courses_by_semester.json';
 
 export const DEFAULT_SETTINGS = {
@@ -156,7 +158,9 @@ export class App {
 
   // Read-only register accessors used by export/reporting views.
   getStudents() { return this.requireRecords().getStudents(); }
+  getStudent(id) { return this.requireRecords().getStudent(id); }
   getStudentsByClass(classId) { return this.requireRecords().getStudentsByClass(classId); }
+  getEnrolments() { return this.requireRecords().getEnrolments(); }
   getClasses() { return this.requireRecords().getClasses(); }
   getClass(id) { return this.requireRecords().getClass(id); }
 
@@ -413,6 +417,36 @@ export class App {
     return saved;
   }
 
+  // Quick Scan promotion (P4.5). The ordered writes (exam, keys, result pending,
+  // idempotent link, done) stay inside this controller; the view only calls it.
+  async promoteQuickScanSession(input = {}) {
+    const records = this.requireRecords();
+    const students = await records.getStudents();
+    return executeQuickScanPromotion({
+      ...input,
+      students,
+      createExam: (exam) => this.createExam(exam),
+      createAnswerKey: (keySet) => this.createAnswerKey(keySet),
+      saveScanResult: (result) => this.saveScanResult(result),
+      updateResult: (result) => this.updateResult(result),
+      upsertLink: (link) => records.upsertLink(link),
+    });
+  }
+
+  // D-023 reconcile-on-open. Completes pending links and removes orphan links.
+  async reconcileResultAttachments() {
+    const records = this.requireRecords();
+    return reconcileResultAttachments({
+      getAllResults: () => this.store.getAllResults(),
+      getLink: (key) => records.getLink(key),
+      getStudent: (studentId) => records.getStudent(studentId),
+      upsertLink: (link) => records.upsertLink(link),
+      updateResult: (result) => this.updateResult(result),
+      getLinks: () => records.getLinks(),
+      removeLink: (key) => records.removeLink(key),
+    });
+  }
+
   // --- Question bank (Rev4 Q1.1) -------------------------------------------
   createQuestion(question) {
     return this.store.createQuestion(question);
@@ -495,6 +529,15 @@ export async function createApp({ root, bus, store }) {
       await seedDefaultCatalogue(app.records, catalogue);
     } catch (err) {
       app.toast?.(`Catalogue seed failed: ${err.message}`);
+    }
+  }
+
+  // D-023: finish any attachment left pending by a previous crash.
+  if (app.records) {
+    try {
+      await app.reconcileResultAttachments();
+    } catch (err) {
+      app.toast?.(`Attachment reconcile failed: ${err.message}`);
     }
   }
 

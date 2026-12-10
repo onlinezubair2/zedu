@@ -543,6 +543,9 @@ export class EvalBeeClone extends Database {
   }
 
   async getAllResults(examId) {
+    if (examId === undefined || examId === null) {
+      return this._read('results', (store) => store.getAll());
+    }
     return this._read('results', (store) => store.index('byExam').getAll(examId));
   }
 

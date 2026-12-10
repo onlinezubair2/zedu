@@ -411,4 +411,36 @@ test('grading keeps TEST ID majority detection and SET-based key selection', () 
   check('source retained per row', out.rows[0].source === 'Class_A.pdf (Page 1)');
 });
 
+test('promotion sends the current graded session through the app mutation', async () => {
+  const app = makeApp();
+  let payload = null;
+  app.promoteQuickScanSession = async (input) => {
+    payload = input;
+    return {
+      created: 1,
+      counts: { matched: 1, unmatched: 0, malformed: 0, ambiguous: 0 },
+      outcomes: [{ outcome: 'matched', source: 'one.jpg', identity: '000001' }],
+      exam: { id: 'exam-1' },
+    };
+  };
+  const view = new QuickScanView(app, { query: {} });
+  const root = view.render();
+  document.getElementById('host').appendChild(root);
+  view.results = [{ sheetId: 's1' }];
+  view._scannedSheets = [{ sheetId: 's1', rollNumber: '000001' }];
+  view._allKeys = [{ id: 'k1', set: '01', questions: [] }];
+  view._promoteName.value = 'Promotion Test';
+
+  root.querySelector('#quick-promote-btn').click();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+
+  check('app called with sheets', payload.sheets === view._scannedSheets);
+  check('app called with rows', payload.rows === view.results);
+  check('app called with keys', payload.keys === view._allKeys);
+  check('exam name passed', payload.name === 'Promotion Test');
+  check('success message shown', root.querySelector('#quick-promote-status').textContent.includes(t('quickScan.viewExam')));
+  check('results link points at exam', root.querySelector('#quick-promote-status a')?.getAttribute('href') === '/results?examId=exam-1');
+  root.remove();
+});
+
 await summaryAsync();
