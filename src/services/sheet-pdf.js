@@ -45,6 +45,48 @@ export function canvasToSheetPdfBlob(canvas, opts = {}) {
 }
 
 /**
+ * Build a multi-page A4 portrait PDF by repeating ONE rendered sheet image.
+ * The image is added once and re-used by alias for every page so a 500-sheet
+ * stock run does not store 500 separate full-resolution images.
+ * @param {HTMLCanvasElement} canvas
+ * @param {number} quantity - integer 1..500
+ * @param {{title?:string}} [opts]
+ * @returns {import('jspdf').jsPDF}
+ */
+export function canvasToMultiPageSheetPdf(canvas, quantity, opts = {}) {
+  if (!canvas || typeof canvas.toDataURL !== 'function') {
+    throw new Error('canvasToMultiPageSheetPdf requires a canvas with toDataURL()');
+  }
+  if (!Number.isInteger(quantity) || quantity < 1) {
+    throw new Error('quantity must be a positive integer');
+  }
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const imageData = canvas.toDataURL('image/png');
+  for (let i = 0; i < quantity; i += 1) {
+    if (i > 0) doc.addPage('a4', 'portrait');
+    doc.addImage(imageData, 'PNG', 0, 0, pageW, pageH, 'annual-stock-sheet', 'FAST');
+  }
+  if (opts.title) doc.setProperties({ title: String(opts.title) });
+  return doc;
+}
+
+export function canvasToMultiPageSheetPdfBlob(canvas, quantity, opts = {}) {
+  return canvasToMultiPageSheetPdf(canvas, quantity, opts).output('blob');
+}
+
+export function downloadMultiPageSheetPdf(canvas, filename, quantity, opts = {}) {
+  const blob = canvasToMultiPageSheetPdfBlob(canvas, quantity, opts);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename || 'annual-stock.pdf';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+/**
  * Trigger a browser download of the sheet PDF.
  * @param {HTMLCanvasElement} canvas
  * @param {string} filename
@@ -61,4 +103,8 @@ export function downloadSheetPdf(canvas, filename, opts = {}) {
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-export default { SHEET_DPI, SHEET_MM, SHEET_PX, canvasToSheetPdf, canvasToSheetPdfBlob, downloadSheetPdf };
+export default {
+  SHEET_DPI, SHEET_MM, SHEET_PX,
+  canvasToSheetPdf, canvasToSheetPdfBlob, downloadSheetPdf,
+  canvasToMultiPageSheetPdf, canvasToMultiPageSheetPdfBlob, downloadMultiPageSheetPdf,
+};

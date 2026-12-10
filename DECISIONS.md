@@ -695,3 +695,12 @@ extExamNumber(type) returns the smallest unused 0-99 **including cancelled exams
 - **Consequences:** Bulk pages are grouped by QR identity with page order preserved by upload/page number. The explicit QR page-index payload and >200-question layouts remain P5.2 work. No second recognition/scoring path was introduced.
 - **Verification:** 30 bulk-intake assertions, scan-chooser 23 assertions, real 2-page PDF and two original source PDFs decoded with identities 92361/68579 and 0 failures; 75 suites / 3528 assertions, 122 modules, lint 0, build/verify green.
 - **Source:** Owner request to continue Phase 4; this session.
+
+### D-083 - P4.2 revised: reusable annual OMR sheet stock (supersedes pre-filled packs)
+
+- **Status:** Accepted.
+- **Decision:** The owner-approved P4.2 is a reusable annual stock, not class-specific pre-filled packs. A school selects an enabled ADM template and a quantity (1-500, default 100), previews one generic sheet and downloads one bulk PDF. No examination, class, roster, subject, student, answer key, TEST ID or SET is selected or embedded. The existing six-field template-only ZEDU/M00 QR is used; `r=` is never appended. The optional legacy seven-field parser remains supported.
+- **Implementation:** `src/services/annual-stock.js` (strict allowlisted validation; forbidden identity fields rejected), `src/services/sheet-pdf.js` multi-page exporter (one rendered sheet, jsPDF image alias repeated per A4 page), `src/views/sheets/sheets-view.js` annual-stock catalogue panel, i18n/CSS. No database writes; no recognition/scoring changes.
+- **Consequences:** The physical sheet is a reusable form; roll, name, TEST ID and SET are completed at each sitting. Exam/key selection remains the existing scan workflow. The old pre-filled-pack design is superseded but retained in history. 500 pages was measured at ~1.5 s / ~370 KB for the S50 template.
+- **Verification:** 69 annual-stock assertions + 28 UI assertions; real preview QR decoded for all four ADM templates with six fields/no `r=`; 2-page PDFs for each template; 500-page S50 PDF. `validate-adm` PASS; 77 suites / 3625 assertions; 123 modules; lint 0; build/verify green; 662 licences.
+- **Source:** Owner prompt/spec revision; this session.

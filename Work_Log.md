@@ -566,3 +566,11 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - Added `src/services/bulk-intake.js` (100 MB envelope, PDF/image validation, page units, identity grouping, summary) and `tests/bulk-intake-selftest.js` (30 assertions).
 - Reused pdf-intake at 200 dpi, scan-batch sequential runner, batch identity grouping/order, decoder/key-selection/grade-scan. Linked mode persists results and original page images.
 - Updated scan-chooser test for three options; added `/scan/bulk` to verify-app. Gate: 75 suites / 3528 assertions, 122 modules, lint 0, build green.
+
+### Session 64 - 2026-12-10 (P4.2 reusable annual OMR sheet stock; D-083)
+
+- Owner revision: generic reusable stock, not class-specific pre-filled packs. No exam/class/student/key/TEST ID/SET input; blank identity fields are completed per sitting.
+- Added `src/services/annual-stock.js` (strict validation, 1-500, forbidden identity fields, truthful result/filename), multi-page exporter in `src/services/sheet-pdf.js`, annual-stock panel in `src/views/sheets/sheets-view.js`, i18n/CSS.
+- QR remains the six-field template-only ZEDU/M00 payload; no `r=`; legacy seven-field parsing retained. No DB writes, no recognition/scoring changes.
+- Tests: annual-stock (69), annual-stock UI (28); real UI preview QR for all four ADM templates, 500-sheet PDF 500 pages ~1.5 s. `validate-adm` PASS, 77 suites / 3625 assertions, 123 modules, lint 0, build/verify green.
+- Physical print/photo validation not claimed; P2.10 remains owner work.

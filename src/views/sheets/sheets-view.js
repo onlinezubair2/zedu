@@ -12,6 +12,10 @@ import sheetRenderer from '../../services/sheet-renderer.js';
 import { getAllPresets } from '../../services/standard-sheets.js';
 import { listTemplates, renderTemplate } from '../../services/sheet-templates.js';
 import { downloadSheetPdf } from '../../services/sheet-pdf.js';
+import { downloadBlob } from '../../services/download.js';
+import {
+  ANNUAL_STOCK_LIMITS, ANNUAL_STOCK_TITLE, generateAnnualStock, validateStockGenerationRequest,
+} from '../../services/annual-stock.js';
 import { buildSheetCatalogue } from '../../services/sheet-catalogue.js';
 import { createWorkflowBar } from '../../ui/workflow-bar.js';
 
@@ -145,12 +149,126 @@ export default class SheetsView extends View {
         this.createElement('p', { class: 'home__tagline' }, [t('sheet.subtitle')]),
       ]),
       this.createElement('div', { class: 'view__body' }, [
+        this._annualStockPanel(),
         shared.length > 0 ? this._sharedSpecsPanel(shared, entries) : null,
         cards.length === 0
           ? this.createElement('p', { class: 'empty-state' }, [t('sheet.empty')])
           : this.createElement('div', { class: 'sheet-catalogue' }, cards),
       ]),
     ]);
+  }
+
+  _annualStockPanel() {
+    const templates = listTemplates();
+    const select = this.createElement('select', {
+      class: 'field__control', id: 'annual-stock-template',
+      'aria-label': t('sheet.stock.template'),
+    }, templates.map((tp) => this.createElement('option', { value: tp.key }, [
+      `${tp.displayName} · ${t('common.questions')}: ${tp.questionCount}`,
+    ])));
+    const quantity = this.createElement('input', {
+      class: 'field__control', type: 'number', id: 'annual-stock-quantity',
+      min: String(ANNUAL_STOCK_LIMITS.min), max: String(ANNUAL_STOCK_LIMITS.max),
+      value: String(ANNUAL_STOCK_LIMITS.default), 'aria-label': t('sheet.stock.quantity'),
+    });
+    const status = this.createElement('p', { class: 'help-text', id: 'annual-stock-status', 'aria-live': 'polite' }, [
+      t('sheet.stock.ready'),
+    ]);
+    const previewBtn = this.createElement('button', {
+      type: 'button', class: 'btn', id: 'annual-stock-preview',
+      onClick: () => this._renderAnnualPreview(),
+    }, [t('sheet.stock.preview')]);
+    const generateBtn = this.createElement('button', {
+      type: 'button', class: 'btn btn--primary', id: 'annual-stock-generate',
+      onClick: () => void this._generateAnnualStock(),
+    }, [t('sheet.stock.generate')]);
+    const preview = this.createElement('canvas', { id: 'annual-stock-preview-canvas', class: 'annual-stock__canvas' });
+    this._annualPreviewCanvas = preview;
+    this._annualSelect = select;
+    this._annualQuantity = quantity;
+    this._annualStatus = status;
+    this._annualGenerateBtn = generateBtn;
+    select.addEventListener('change', () => this._renderAnnualPreview());
+    quantity.addEventListener('input', () => {
+      status.textContent = t('sheet.stock.previewQuantity', { count: quantity.value || '—' });
+    });
+    const instructions = this.createElement('ol', { class: 'annual-stock__steps' }, [1, 2, 3, 4, 5].map((n) =>
+      this.createElement('li', {}, [t(`sheet.stock.step${n}`)]),
+    ));
+    void Promise.resolve().then(() => this._renderAnnualPreview());
+    return this.createElement('section', { class: 'annual-stock card' }, [
+      this.createElement('h2', {}, [t('sheet.stock.title')]),
+      this.createElement('p', { class: 'help-text' }, [t('sheet.stock.intro')]),
+      this.createElement('div', { class: 'annual-stock__controls form-row' }, [
+        this.createElement('div', { class: 'field' }, [
+          this.createElement('label', { class: 'field__label' }, [t('sheet.stock.template')]),
+          select,
+        ]),
+        this.createElement('div', { class: 'field' }, [
+          this.createElement('label', { class: 'field__label' }, [t('sheet.stock.quantity')]),
+          quantity,
+          this.createElement('span', { class: 'help-text' }, [t('sheet.stock.quantityHelp', { max: ANNUAL_STOCK_LIMITS.max })]),
+        ]),
+        this.createElement('div', { class: 'form-actions' }, [previewBtn, generateBtn]),
+      ]),
+      status,
+      this.createElement('div', { class: 'canvas-wrapper annual-stock__preview' }, [preview]),
+      this.createElement('div', { class: 'annual-stock__instructions' }, [
+        this.createElement('h3', {}, [t('sheet.stock.instructionsTitle')]),
+        instructions,
+      ]),
+    ]);
+  }
+
+  _renderAnnualPreview() {
+    const canvas = this._annualPreviewCanvas;
+    const select = this._annualSelect;
+    if (!canvas || !select) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    try {
+      const key = select.value;
+      renderTemplate(ctx, key, {
+        instituteName: 'Zedu',
+        title: ANNUAL_STOCK_TITLE,
+        logo: null,
+        qrEnabled: true,
+      });
+      const entry = listTemplates().find((tp) => tp.key === key);
+      if (this._annualStatus) {
+        this._annualStatus.textContent = t('sheet.stock.previewStatus', {
+          template: entry?.displayName || key,
+          count: this._annualQuantity?.value || ANNUAL_STOCK_LIMITS.default,
+        });
+      }
+    } catch (err) {
+      if (this._annualStatus) this._annualStatus.textContent = `${t('sheet.stock.error')} ${err.message}`;
+    }
+  }
+
+  async _generateAnnualStock() {
+    const templateKey = this._annualSelect?.value;
+    const rawQuantity = Number(this._annualQuantity?.value);
+    const btn = this._annualGenerateBtn;
+    if (btn) btn.disabled = true;
+    try {
+      validateStockGenerationRequest({ templateKey, quantity: rawQuantity });
+      if (this._annualStatus) this._annualStatus.textContent = t('sheet.stock.generating');
+      const result = await generateAnnualStock({ templateKey, quantity: rawQuantity });
+      if (!result.pdfBlob || !result.pdfBlob.size) throw new Error(t('sheet.stock.emptyPdf'));
+      downloadBlob(result.pdfBlob, result.fileName);
+      if (this._annualStatus) {
+        this._annualStatus.textContent = t('sheet.stock.success', {
+          sheets: result.generatedSheetCount,
+          pages: result.pageCount,
+        });
+      }
+    } catch (err) {
+      if (this._annualStatus) this._annualStatus.textContent = `${t('sheet.stock.error')} ${err.message}`;
+      this.app.toast?.(`${t('sheet.stock.error')} ${err.message}`);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   // Every catalogue specification as { key, labelKey, value(entry) }. Values are

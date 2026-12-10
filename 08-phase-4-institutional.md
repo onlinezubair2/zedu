@@ -19,18 +19,26 @@ Objective: the institutional intake path - one PDF upload, many sheets, per-page
 | Worker | pdfjs worker served at the matching version (verified, not assumed) |
 | Verification | Bulk self-test with generated multi-page PDFs (via the fixture factory's PDF path): grouping, ordering, summary counts, envelope rejections |
 
-## 8.2 P4.2 - Pre-Filled Student-Info Sheet Packs
+## 8.2 P4.2 - Reusable Annual OMR Sheet Stock (owner-approved revision)
 
-Objective: reduce in-class bubbling errors by printing identity instead of hand-bubbling it.
+> **Revision note:** the original P4.2 design (class-specific packs with printed
+> student names and pre-bubbled rolls) is **superseded** by this owner-approved
+> workflow. The historical design remains recorded in `DECISIONS.md` and the
+> Work Log; it is not deleted.
 
-**Table 30: P4.2 specification**
+Objective: let a school print one generic stock of identical blank OMR sheets and
+reuse the physical forms for different examinations throughout the year.
+
+**Table 30: P4.2 specification (revised)**
 
 | Concern | Specification |
 | --- | --- |
-| Pack generation | Class-selected pack: one sheet per enrolled student; student name printed on the name line; roll number pre-bubbled in the ID grid; 1-up and 2-up layouts preserved |
-| QR extension | Optional `r=` key in the EVB1 payload (`plan/06` §6.2, D-026) embedding the roll number, so scans auto-match to the register; older decoders ignore unknown keys |
-| Audit | Sheet-preset audit extended to the pre-filled variants (fit A4, no overlap, scannable) |
-| Verification | Decode round-trip self-test: the QR-embedded roll matches the pre-bubbled grid on rendered packs |
+| Stock generation | Existing Sheets catalogue gains an Annual OMR Sheet Stock panel: template selection, quantity 1-500 (default 100), generic preview, one bulk PDF download. No examination, class, roster, subject, student, answer key, TEST ID or SET input. |
+| Sheet identity | The printed sheet is a reusable physical form. Student name, roll number, TEST ID and SET remain **blank** for completion at each sitting. No student- or exam-specific QR data. |
+| QR | The existing six-field template-only ZEDU/M00 QR identifies the physical template only. The optional legacy seven-field `r=` parser remains supported for compatibility but annual stock never appends `r=`. |
+| Rendering/PDF | Reuses `listTemplates`/`renderTemplate`, the ADM geometry and `sheet-pdf.js`. One sheet is rendered once and repeated as one A4 page per copy in a single PDF; no database writes. |
+| Verification | Quantity/template validation, six-field QR/no-roll checks, blank identity fields, multi-page PDF page counts, 500-sheet performance, legacy QR compatibility, and the existing ADM recognition/render regressions. |
+| Physical validation | Digital PDF/layout checks only. Actual print-and-photograph validation remains P2.10 and must not be claimed from digital rendering. |
 
 ## 8.3 P4.3 - Student Result Delivery
 

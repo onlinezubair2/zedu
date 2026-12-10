@@ -28,6 +28,7 @@
     "demo:inventory": "node scripts/inventory-worked-exam.mjs",
     "demo:verify-completion": "node scripts/verify-demo-completion.mjs",
     "omr:verify-reports": "node scripts/verify-omr-reports-ui.mjs",
+    "stock:verify-ui": "node scripts/verify-annual-stock-ui.mjs",
     "verify": "npm run build && node tests/verify-app.mjs"
   },
   "devDependencies": {

@@ -211,6 +211,18 @@ See `docs/DEMO_SCHOOL_DATA.md` and `docs/demo-zedu-manifest.json`.
   silently dropped.
 - No new recognition or scoring path is used.
 
+## Annual OMR sheet stock (P4.2, revised)
+
+- `/sheets` catalogue mode offers bulk reusable stock: enabled ADM template,
+  quantity 1-500 (default 100), one generic preview and one multi-page PDF.
+  No exam, class, roster, student, key, TEST ID or SET input is present.
+- The sheet is generic: roll number, name, TEST ID and SET remain blank. The QR
+  is the existing six-field template-only ZEDU/M00 payload; annual stock never
+  appends `r=`. The legacy seven-field parser remains supported.
+- Generation is browser-only, writes no database records and reuses the
+  existing ADM renderer and jsPDF stack. Digital PDF checks only; physical
+  print/photograph validation remains P2.10.
+
 ## Verification boundaries (honest)
 
 - All behavior above is verified by the repository self-test suites
