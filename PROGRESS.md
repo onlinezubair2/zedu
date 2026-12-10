@@ -22,7 +22,7 @@ This file is the **single source of truth for project state**. The implementatio
 | Field | Value |
 | --- | --- |
 | Last updated | 2026-12-10 |
-| Program status | **Demonstration dataset completion + verification (R-4, D-081) complete.** Settings now loads, verifies and safely removes the fictional Zedu School and College dataset. The seed manifest records stages + per-record fingerprints; edited demo records require explicit confirmation before removal. The original worked exam is reconciled 15/15 students and 750/750 positions (702 answered, 48 blank) with 0 differences. ZSC monogram is used in the class/student PDFs, and review resolution refreshes an already-open Scan preview through `result:updated`. All gates green: 75 suites / 3528 assertions, lint 0, check 122 modules, build green, 662 licences, 47 Playwright checks. P4.1 bulk multi-page intake is also complete. Q1.3 (AI) deferred; owner physical corpus remains. |
+| Program status | **P4.1 multi-page PDF/image bulk intake complete (D-082).** `/scan/bulk` accepts up to 100 MB per upload, renders PDF pages through pdf-intake at 200 dpi, processes units sequentially, groups pages by QR identity and reports pages/groups/identified/review/failure/graded counts. Linked mode reuses the existing key-selection, scoring and result/image persistence. The demo dataset, original 15/750/0 reconciliation, live annotation and PDF reports remain in place. All gates green: 75 suites / 3528 assertions, lint 0, check 122 modules, build green, 662 licences, 47 Playwright checks. Q1.3 (AI) deferred; owner physical corpus remains. |
 | Current sprint | Phase 1, demo/U-4, Phase R and P4.1 complete. Phase 4 (P4.2/P4.4/P4.5) and Phase 5 (P5.1-P5.6) remain not started. P3.5 blocked by P2.10. |
 | Current work item | P4.1 multi-page PDF/image bulk intake — done. |
 | Next action | AI-buildable: P4.2 pre-filled packs, P4.4 SIS CSV, P4.5 Quick Scan promote, P5.1-P5.6. Owner/human: P2.10 physical corpus, P0.8 device spike, Q1.3 backend approval. P3.5 final calibration is blocked by P2.10. |
@@ -30,7 +30,7 @@ This file is the **single source of truth for project state**. The implementatio
 | Milestone gates passed | none yet (M0 due end of Sprint 2) |
 | Releases shipped | none (v1.0 due at M3) |
 | Open blockers | P2.10 physical corpus (owner) blocks P3.5; P0.8 real-device spike (owner); Q1.3 AI needs an approved backend. P4.2/P4.4/P4.5/P5.1-P5.6/S17 are unstarted AI-buildable work. |
-| Pending decisions | D-065 (deferred TEST ID/guide); D-070/D-071/D-072/D-073 accepted (Rev4 architecture, contracts, implementation, generation defaults); D-079 accepted (demo dataset + original fixture); D-080 accepted (live annotation + report model/topic/report architecture); D-081 accepted (staged demo manifest, verification, safe removal, review refresh). Q1.3 AI deferred. |
+| Pending decisions | D-065 (deferred TEST ID/guide); D-070/D-071/D-072/D-073 accepted (Rev4 architecture, contracts, implementation, generation defaults); D-079 accepted (demo dataset + original fixture); D-080 accepted (live annotation + report model/topic/report architecture); D-081 accepted (staged demo manifest, verification, safe removal, review refresh); D-082 accepted (bulk intake architecture). Q1.3 AI deferred. |
 
 **Where the latest work lives (quick orientation for a new session):**
 
@@ -567,8 +567,8 @@ One list per work item. Tick only against objective evidence (a green command, a
 | S10 (two weeks) | P3.1, P3.2, P3.3 | not started | | |
 | S11 (two weeks) | P3.4, P3.5 | not started | | synthetic gates |
 | S11B | Buffer (no scheduled features) | not started | | v1.0 (M3) gate: real-sheet gate, release checklist |
-| S12 | P4.1, P4.2 | not started | | |
-| S13 | P4.3, P4.4, P4.5 | not started | | v1.1 (M4) |
+| S12 | P4.1, P4.2 | in progress | P4.1 done; P4.2 not started | |
+| S13 | P4.3, P4.4, P4.5 | in progress | P4.3 done; P4.4/P4.5 not started | v1.1 (M4) |
 | S14 | P5.1, P5.2 | not started | | |
 | S15 | P5.3, P5.4 | not started | | |
 | S16 | P5.5, P5.6 | not started | | v1.2 (M5) |

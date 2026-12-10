@@ -198,6 +198,19 @@ See `docs/DEMO_SCHOOL_DATA.md` and `docs/demo-zedu-manifest.json`.
   are excluded. Questions without topic metadata are grouped as `Unclassified`
   and counted; topics are never guessed from question numbers or wording.
 
+## Bulk multi-page intake (P4.1)
+
+- `/scan/bulk` accepts multiple PDFs/images (up to 100 MB per upload). PDF
+  pages render through pdfjs-dist at 200 dpi and are processed sequentially;
+  images use the normal intake gate.
+- Pages are grouped by QR identity with upload/page order preserved. The
+  explicit QR page-index payload and layouts above 200 questions remain P5.2
+  work, so ordering is based on page order for now.
+- Linked mode applies TEST ID consensus before grading and persists results and
+  original page images. Unsupported or oversized files are reported, never
+  silently dropped.
+- No new recognition or scoring path is used.
+
 ## Verification boundaries (honest)
 
 - All behavior above is verified by the repository self-test suites

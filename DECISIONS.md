@@ -399,8 +399,10 @@ These records respond to the external review of revision 0 (see `plan/13-review-
 ### D-053 - Metadata M01 data model, additive migration v3, occurrence allocation (2026-12-02)
 
 - **Status:** Accepted. Stage 3a of the universal-sheet metadata directive.
-- **Context:** The sheet must be reusable across exams; exam-specific values (type, number, subject, class/semester, section, date, paper set) are captured on the physical sheet and decoded, not stored in the QR. The existing DB (schema v2) had xams (name/maxMarks/classId only) and esults; no exam-type categories, no metadata snapshot, no occurrence allocation.
-- **Decision:** Additive migration to schema v3. New xamTypes store {code:1-9, label, createdAt} seeded (idempotently, after open) with 1=CATS, 2=Class Test, 3=Midterm, 4=Final, 5=MOC, 6-9 teacher-defined. xams gains schemaless metadata fields (xamType, examNumber, subjectCode, classSemester, section, examDate, paperSet, examCode, recordId, cancelled, createdAt) with no store change needed (IDB stores objects). esults gains metadata snapshot and metadataCorrections[] audit array. Occurrence allocator 
+- **Context:** The sheet must be reusable across exams; exam-specific values (type, number, subject, class/semester, section, date, paper set) are captured on the physical sheet and decoded, not stored in the QR. The existing DB (schema v2) had xams (name/maxMarks/classId only) and 
+esults; no exam-type categories, no metadata snapshot, no occurrence allocation.
+- **Decision:** Additive migration to schema v3. New xamTypes store {code:1-9, label, createdAt} seeded (idempotently, after open) with 1=CATS, 2=Class Test, 3=Midterm, 4=Final, 5=MOC, 6-9 teacher-defined. xams gains schemaless metadata fields (xamType, examNumber, subjectCode, classSemester, section, examDate, paperSet, examCode, recordId, cancelled, createdAt) with no store change needed (IDB stores objects). 
+esults gains metadata snapshot and metadataCorrections[] audit array. Occurrence allocator 
 extExamNumber(type) returns the smallest unused 0-99 **including cancelled exams** (numbers never recycled). cancelExam sets cancelled:true without deleting. New src/utils/exam-metadata.js holds M01 constants + pure validators (dates incl. leap years, codes, ranges, exam-code builder). Old v2 rows remain readable untouched.
 - **Consequences:** v2->v3 migration tested with fake-indexeddb: legacy exam + result preserved (reads expanded), examTypes created+seeded idempotently, labels editable without duplication, occurrence numbers never recycled after cancel, metadata snapshot + correction audit stored, date/code validation correct. Real browser verified: DB v3, 9 types, 0 page errors. Full suite 18/18 green, lint clean, 67 modules.
 - **Source:** Session 27 (Stage 3a).
@@ -685,3 +687,11 @@ extExamNumber(type) returns the smallest unused 0-99 **including cancelled exams
 - **Consequences:** Demonstration data can be loaded, verified and removed through the UI without touching code or the database. Edited demonstration records are protected from silent destruction. Source images stay outside the repository; the committed fixture and inventory retain provenance.
 - **Verification:** 74 suites / 3490 assertions, lint 0, 120 modules, build green, 662 licences; demo UI 27/27; OMR/report UI 16/16; class PDF 16 pages, result card 2 pages.
 - **Source:** Owner completion brief; this session.
+
+### D-082 - Bulk multi-page PDF/image intake (P4.1)
+
+- **Status:** Accepted.
+- **Decision:** Add `/scan/bulk` as a first-class intake path that reuses `pdf-intake` (pdfjs-dist at 200 dpi), `scan-batch` (sequential units), `decodeSheet`, `batch-scan` identity grouping/order, key selection, `grade-scan` and the existing result/image stores. The envelope is 100 MB per upload; PDFs and images are accepted, unsupported/oversized files are reported not silently dropped. Linked mode applies TEST ID consensus before grading and persists results plus original page images.
+- **Consequences:** Bulk pages are grouped by QR identity with page order preserved by upload/page number. The explicit QR page-index payload and >200-question layouts remain P5.2 work. No second recognition/scoring path was introduced.
+- **Verification:** 30 bulk-intake assertions, scan-chooser 23 assertions, real 2-page PDF and two original source PDFs decoded with identities 92361/68579 and 0 failures; 75 suites / 3528 assertions, 122 modules, lint 0, build/verify green.
+- **Source:** Owner request to continue Phase 4; this session.
