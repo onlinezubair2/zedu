@@ -23,13 +23,13 @@ This file is the **single source of truth for project state**. The implementatio
 | --- | --- |
 | Last updated | 2026-12-10 |
 | Program status | **Demonstration dataset completion + verification (R-4, D-081) complete.** Settings now loads, verifies and safely removes the fictional Zedu School and College dataset. The seed manifest records stages + per-record fingerprints; edited demo records require explicit confirmation before removal. The original worked exam is reconciled 15/15 students and 750/750 positions (702 answered, 48 blank) with 0 differences. ZSC monogram is used in the class/student PDFs, and review resolution refreshes an already-open Scan preview through `result:updated`. All gates green: 74 suites / 3496 assertions, lint 0, check 120 modules, build green, 662 licences, 47 Playwright checks. Q1.3 (AI) deferred; owner physical corpus remains. |
-| Current sprint | Phase 1 complete (P1.5/P1.6 done). Rev4 I0/S1/Q1/G1/B1 complete (Q1.3 deferred; generation UI gated). Operational demo dataset U-4 and Phase R complete. |
+| Current sprint | Phase 1 complete (P1.5/P1.6 done); demo/U-4 and Phase R complete. Phase 4 (P4.1/P4.2/P4.4/P4.5) and Phase 5 (P5.1-P5.6) remain not started. P3.5 blocked by P2.10. |
 | Current work item | Phase R demo completion + verification (R-4) — done. |
-| Next action | Owner tasks only: physical print/photo corpus (P2.10) and real-device spike (P0.8). Q1.3 (AI) remains deferred pending an approved backend. |
-| Work items done | Programme: P1.5, P1.6 done; P3.5 in progress. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1..U-4 done. Phase R: R-1..R-4 done. |
+| Next action | AI-buildable: P4.1 multi-page PDF batch, P4.2 pre-filled packs, P4.4 SIS CSV, P4.5 Quick Scan promote, P5.1-P5.6. Owner/human: P2.10 physical corpus, P0.8 device spike, Q1.3 backend approval. P3.5 final calibration is blocked by P2.10. |
+| Work items done | Programme: P0.1-P0.7, P1.1-P1.6, P2.1-P2.9, P3.1-P3.4, P4.3 done; P3.5 in progress; P0.8, P2.10, P4.1, P4.2, P4.4, P4.5, P5.1-P5.6, S17 not started. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1..U-4 and R-1..R-4 done. |
 | Milestone gates passed | none yet (M0 due end of Sprint 2) |
 | Releases shipped | none (v1.0 due at M3) |
-| Open blockers | P2.10 physical corpus (owner); P0.8 real-device spike (owner). Q1.3 AI needs a backend (owner/unapproved). |
+| Open blockers | P2.10 physical corpus (owner) blocks P3.5; P0.8 real-device spike (owner); Q1.3 AI needs an approved backend. P4.1/P4.2/P4.4/P4.5/P5.1-P5.6/S17 are unstarted AI-buildable work. |
 | Pending decisions | D-065 (deferred TEST ID/guide); D-070/D-071/D-072/D-073 accepted (Rev4 architecture, contracts, implementation, generation defaults); D-079 accepted (demo dataset + original fixture); D-080 accepted (live annotation + report model/topic/report architecture); D-081 accepted (staged demo manifest, verification, safe removal, review refresh). Q1.3 AI deferred. |
 
 **Where the latest work lives (quick orientation for a new session):**
@@ -612,7 +612,7 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 | Demo completion checklist (`demo:verify-completion`) | n/a | **42/42 PASS** — files/assets, 15/750/0 reconciliation, 30 students, 12 stages, idempotence, edit-aware removal, safe removal | 2026-12-10 |
 | Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** — the supplied `50 MCQs test pack` PNG/PDF sheets are digital renders (`renderType: digital-render`, no camera EXIF), not print→photograph captures | - |
 | Installability checks (D-031) | n/a | 13/13 passing (prior session) | 2026-11-30 |
-| Real-device spike (P0.8) | activates in S1 | done (prior sessions) | - |
+| Real-device spike (P0.8) | activates in S1 | **board says not started**; an older validation note said "done (prior sessions)" — owner confirmation/evidence needed before marking done | - |
 
 ## 7. Session Log
 
