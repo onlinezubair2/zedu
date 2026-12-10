@@ -633,3 +633,16 @@ extExamNumber(type) returns the smallest unused 0-99 **including cancelled exams
 - **Dependency:** `pdfjs-dist@^4.10.38` (Apache-2.0, allowed by the licence policy). Licence audit: 662 components within the allowed set (verified by `npm run check-licenses`).
 - **Consequences:** Quick Scan accepts `.pdf` plus images; unsupported files and unreadable PDFs are reported per file without aborting. Memory stays bounded by sequential processing and prompt canvas/page cleanup.
 - **Source:** Owner request (Quick Scan improvements); this session.
+
+### D-078 - Quick Scan decoder: resolution-independent bubble sampling + honest failure reporting
+
+- **Status:** Accepted.
+- **Actual root cause (confirmed by reproduction):** ADM geometry and bubble radii are defined in 300-DPI template pixels, but PDF pages were rendered at 200 DPI. `adm-reader.js` mapped each bubble *centre* through the template→scan homography yet sampled with the **unscaled 300-DPI radius**. At 200 DPI the physical inner bubble is ~11 px while the reader sampled a ~16 px radius, so the sample circle crossed the printed bubble outline. Every option then read ~0.23 fill (> MARKED_MIN 0.14) and every question became `ambiguous-margin`; identity grids read `digit-ambiguous`. Reproduction: a blank S50 rendered at 200 DPI produced 50/50 ambiguous answers, while the same sheet at 300 DPI decoded cleanly.
+- **Secondary defect (generic failure reporting):** `scan-decoder.js` returned `ok = (result.status === 'complete')`, so any correctly-decoded sheet that merely needed review (blank identity digits, faint/ambiguous marks) was reported as a failure. Quick Scan then showed the first review reason instead of the real outcome.
+- **Fixes:**
+  - `adm-reader.js`: added `homographyScale(H)` and scale the answer/id sampling radii by the measured template→scan linear scale (≈0.667 for 200 DPI). The reader is now resolution-independent (works for photos/PDF at any DPI). Scale is recorded in `diagnostics.registration.scale`.
+  - `scan-decoder.js`: `ok` is now true once the template is registered (homography present) and the question grid is sampled; `status`, `reviewItems` and a meaningful `outcome` are propagated. Unknown QR / unsupported schema / registration failure remain `ok:false` with distinct outcomes; added `REGISTRATION_FAILED`.
+  - `quick-scan-view.js`: accepts reviewable sheets (accumulates and grades them), reports a review count, and uses the decode outcome/QR reason for failures instead of a generic `decode-error`.
+- **Verification:** filled S50 rendered at 200 DPI now decodes roll 92361 / TEST ID 001 / SET 01, all 50 answers match, 0 review items; a real filled S200 PDF page decodes roll 00001 / complete / 200 attempted / 0 ambiguous. New `tests/adm-reader-scale-selftest.js` (71 assertions) covers scaling, all four ADM templates, identity, all answers, blanks, multi-mark review, and failure propagation. New `scripts/verify-quickscan-decoder.mjs` + `Verify-QuickScan-Decoder.ps1` run real-file verification.
+- **No changes:** no threshold values, ADM geometry, answer-key schema, scoring, ranking or persistence were modified. Existing EVB/M01 handling is unchanged (M01 is still reported honestly as unsupported by the ADM/M00 path).
+- **Source:** Owner bug report (S50 sheets all `decode-error`); this session.

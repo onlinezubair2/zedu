@@ -26,7 +26,7 @@ using PowerShell (`pwsh`) on Windows (Node, Vite 5).
 
 ### `npm test`
 `node tests/run-tests.mjs` — runs every `*-selftest.js` child process.
-**Green — 65 suites / 2812 assertions, 0 failed.**
+**Green — 66 suites / 2883 assertions, 0 failed.**
 
 Rev4 exam-production suites (added this tranche):
 - `user-membership-selftest.js` (61), `authorization-selftest.js` (54),
@@ -40,7 +40,7 @@ Rev4 exam-production suites (added this tranche):
 Plus the pre-existing OMR/foundation suites (sheet geometry/renderer, ADM,
 robustness, backup, reports, register, scoring, ranking, etc.).
 
-Recent additions: `sheet-catalogue-selftest.js` (61) and
+Recent additions: `sheet-catalogue-selftest.js` (61), `adm-reader-scale-selftest.js` (71: 200-DPI radius scaling, all ADM templates, identity, answers, blanks, multi-mark review, failure propagation) and
 `ui-redesign-selftest.js` (38: route-family active nav, workflow-bar states,
 Results-row keyboard access).
 
@@ -81,7 +81,8 @@ self-test suites, not the Vitest matcher.
   (answer key `set,QNo,answer,testId`; exam-level negative marking; generation
   deferred), D-076 (presentation-only UI/UX redesign; Results-row keyboard
   accessibility exception), D-077 (Quick Scan compact editor + multi-file /
-  multi-page PDF intake via pdfjs-dist, Apache-2.0).
+  multi-page PDF intake via pdfjs-dist, Apache-2.0), D-078 (resolution-independent
+  ADM bubble sampling for 200-DPI PDFs + honest decode/review reporting).
 - Physical print→photo validation (P2.10), the real-device spike (P0.8), and the
   baseline/final UI screenshots (360/1440 px, both themes) remain owner tasks.
 

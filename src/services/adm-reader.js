@@ -30,6 +30,23 @@ import {
 
 const DEFAULT_THRESHOLD = 128;
 
+// Local linear scale of a template->scan homography (scan pixels per template
+// pixel), measured at the template origin. Bubble radii are defined in 300-DPI
+// template pixels, so a scan rendered at another DPI must scale them by this
+// factor before sampling — otherwise the sample circle grows past the printed
+// outline and every option reads as "marked".
+export function homographyScale(H) {
+  const origin = applyHomography(H, { x: 0, y: 0 });
+  const ex = applyHomography(H, { x: 1, y: 0 });
+  const ey = applyHomography(H, { x: 0, y: 1 });
+  const sx = Math.hypot(ex.x - origin.x, ex.y - origin.y);
+  const sy = Math.hypot(ey.x - origin.x, ey.y - origin.y);
+  const safe = (v) => (Number.isFinite(v) && v > 0 ? v : 1);
+  const x = safe(sx);
+  const y = safe(sy);
+  return { x, y, average: (x + y) / 2 };
+}
+
 export const ADM_REVIEW_REASONS = {
   ...REVIEW_REASONS,
   TEMPLATE_UNIDENTIFIED: 'template-unidentified',
@@ -159,11 +176,18 @@ export async function readAdmSheet(imageData, optionsOrGeometry, opts = {}) {
     result.diagnostics.registration = { markers: detection.markers.length, homography: null };
     return result;
   }
-  result.diagnostics.registration = { markers: detection.markers.length, homography: H };
+  const radiusScale = homographyScale(H);
+  result.diagnostics.registration = {
+    markers: detection.markers.length,
+    homography: H,
+    scale: radiusScale,
+  };
 
   const gray = toGrayscale({ data: imageData.data, width: imageData.width, height: imageData.height });
-  const answerRadius = ADM_ANSWER_BUBBLE.radiusPx;
-  const idRadius = ADM_ID_BUBBLE.radiusPx;
+  // Radii are defined in 300-DPI template pixels; scale them into the actual
+  // scan resolution so the inner sample stays inside each printed bubble.
+  const answerRadius = ADM_ANSWER_BUBBLE.radiusPx * radiusScale.average;
+  const idRadius = ADM_ID_BUBBLE.radiusPx * radiusScale.average;
 
   // 3. Answer questions from the map centres.
   for (const q of geometry.questions) {
@@ -274,6 +298,7 @@ export default {
   ADM_REVIEW_REASONS,
   resolveAdmTemplate,
   fitAdmHomography,
+  homographyScale,
   readAdmSheet,
   normaliseSetRead,
 };

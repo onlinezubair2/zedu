@@ -473,3 +473,11 @@ pm run check-sheet-print (100/100 checks green across 8 presets), ESLint clean (
 - **Dependency:** `pdfjs-dist@^4.10.38` (Apache-2.0); check-licenses 662.
 - **Tests:** extended quick-scan-workflow selftest; Playwright PDF-render check (single + 3 pages) passed. Gate: 65 suites / 2812 assertions, lint 0/0, check 111 modules, build green (54 SW files).
 - **No OMR/grading/scoring/answer-key-schema changes.** Decision: D-077.
+
+### Session 54 - 2026-12-10 (Quick Scan decoder DPI fix; D-078)
+
+- Fixed `adm-reader.js`: bubble/id sampling radii are now scaled by `homographyScale(H)` (template 300 DPI → actual scan), so 200-DPI PDF pages no longer read every option as marked/ambiguous. Blank S50 @200 DPI previously 50/50 ambiguous; now correct.
+- Fixed `scan-decoder.js` failure semantics: `ok` is true when registered + sampled, even if review items exist; `status`, `reviewItems` and a meaningful `outcome` propagate. Added `REGISTRATION_FAILED`.
+- Quick Scan accumulates reviewable sheets and reports review counts; failure text uses the decode outcome/QR reason (no generic `decode-error`).
+- Added `tests/adm-reader-scale-selftest.js` (71 assertions), `scripts/verify-quickscan-decoder.mjs`, `Verify-QuickScan-Decoder.ps1`.
+- Verified filled S50 @200 DPI (roll 92361/001/01, 50/50 answers, 0 reviews) and a real filled S200 PDF page (roll 00001, complete, 0 ambiguous). Gate: 66 suites / 2883 assertions, lint 0/0, 111 modules, build green (54 SW files).

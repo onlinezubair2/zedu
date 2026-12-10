@@ -21,7 +21,7 @@ This file is the **single source of truth for project state**. The implementatio
 | Field | Value |
 | --- | --- |
 | Last updated | 2026-12-10 |
-| Program status | **Answer key simplified (D-075: `set,QNo,answer,testId`, MCQ_4 only) + negative marking moved to exam metadata + question-paper generation deferred as "Soon available".** All gates green: 65 suites / 2812 assertions, lint 0, check 111 modules, build green. UI/UX redesign (D-076) + Quick Scan multi-file/multi-page intake and compact editor (D-077). Q1.3 (AI) deferred (D-070). Genuine Phase-1 gaps remain (P1.5 analysis view, P1.6 export tests/wiring). |
+| Program status | **Answer key simplified (D-075: `set,QNo,answer,testId`, MCQ_4 only) + negative marking moved to exam metadata + question-paper generation deferred as "Soon available".** All gates green: 66 suites / 2883 assertions, lint 0, check 111 modules, build green. UI/UX redesign (D-076), Quick Scan multi-file/multi-page intake + compact editor (D-077), and the ADM decoder DPI fix (D-078). Q1.3 (AI) deferred (D-070). Genuine Phase-1 gaps remain (P1.5 analysis view, P1.6 export tests/wiring). |
 | Current sprint | Rev4 Phases I0/S1/Q1/G1/B1 (complete; Q1.3 deferred; generation UI now gated) |
 | Current work item | Answer-key/template overhaul (D-075); generation deferred pending its redesign. |
 | Next action | Optional/future: Q1.3 (AI) when a backend is approved (D-070); redesign question-paper generation (MCQ + True/False); P2.10 physical corpus + P0.8 spike (owner); wire P1.5 analysis view + P1.6 export UI if desired. |
@@ -148,6 +148,7 @@ Status values: `not started` / `in progress` / `blocked` / `done`. Milestones: `
 | --- | --- | --- | --- | --- | --- | --- |
 | U-1 | UI/UX redesign: design tokens, shell, route-family active nav, exam workflow bar, screen restyle, light/dark, responsive, focus/a11y (Results-row keyboard exception) | U | - | done | 2026-12-10 | UI/UX plan; D-076 |
 | U-2 | Quick Scan improvements: compact/collapsible answer-key grid; multi-file + multi-page PDF intake with progress and per-page failure handling | U | - | done | 2026-12-10 | Quick Scan prompt; D-077 |
+| U-3 | Quick Scan decoder fix: resolution-independent bubble sampling (200-DPI PDFs) + honest decode/review reporting; regression + real-file verification scripts | U | - | done | 2026-12-10 | Decoder bug report; D-078 |
 
 **Also landed (pre-redesign):** D-074 (Sheets blank-sheet catalogue; EVB "Set A-D" family retired), D-075 (answer-key schema `set,QNo,answer,testId` + MCQ_4 only; negative marking moved to exam metadata; question-paper generation deferred as "Soon available"), and the Quick Scan Excel-default template.
 
@@ -564,7 +565,7 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **65 suites / 2812 assertions, 0 failures** | 2026-12-10 |
+| `npm test` (self-test suites) | 0 suites | **66 suites / 2883 assertions, 0 failures** | 2026-12-10 |
 | `npm run check` (import graph) | n/a (no modules) | **111 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
 | `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-09 |
 | `npm run validate-adm` | activates with ADM family | **PASS on all 4 templates** (GEOMETRY, PDF, QR, MARKERS, MAP, SCANNER_RENDER_ROUNDTRIP, SCORING_ROUNDTRIP, **SET_NUMBER_ROUNDTRIP**); real-test grade report 15/15 match | 2026-12-03 |
@@ -1059,3 +1060,14 @@ Entry template:
 - **Tests:** extended `tests/quick-scan-workflow-selftest.js` (compact grid, edit/add/remove, set switching, collapse/expand preserving edits, scan-unit labels, sequential runner order/failure/counters, multi-file expansion to 8 units, corrupt-PDF handling, TEST ID/SET grading). Browser-level check (Playwright + real jsPDF-generated PDFs) confirmed single-page (1654×2339 @200 DPI) and 3-page rendering with no page errors.
 - **Validation:** **65 suites / 2812 assertions, 0 failures**; `check` 111 modules; `lint` 0/0; `build` green (54 SW files); `check-licenses` 662.
 - **Decision:** D-077.
+
+### Session 53 - 2026-12-10 (Quick Scan decoder failure: root cause + fix; D-078)
+
+- **Reported:** 15/15 S50 PDF pages failed with `decode-error`.
+- **Actual root cause (reproduced):** PDF pages render at 200 DPI but ADM bubble radii are 300-DPI constants. `adm-reader.js` transformed bubble centres through the homography but sampled with the unscaled radius, so the inner sample crossed the printed outline; every option read ~0.23 fill (marked) → all 50 questions `ambiguous-margin`, identity `digit-ambiguous`. Blank S50 @200 DPI: 50/50 ambiguous; same sheet @300 DPI: clean.
+- **Secondary defect:** `scan-decoder.js` returned `ok = status === 'complete'`, so correctly-decoded sheets that merely needed review were reported as failures. Quick Scan also surfaced the first review reason instead of the decode outcome.
+- **Fix:** `homographyScale(H)` scales answer/id radii by the template→scan linear scale (≈0.667 at 200 DPI); recorded in `diagnostics.registration.scale`. `decodeSheet` now returns `ok` once registered + sampled, propagating `status`/`reviewItems`/`outcome`; added `REGISTRATION_FAILED`. Quick Scan accumulates reviewable sheets, reports review counts, and uses meaningful failure reasons.
+- **Verified:** filled S50 @200 DPI → roll 92361, TEST ID 001, SET 01, 50/50 answers correct, 0 reviews. Real filled S200 PDF page → roll 00001, complete, 200 attempted, 0 ambiguous. Real-file verification script processed 2/2 pages.
+- **Tests/tools:** new `tests/adm-reader-scale-selftest.js` (71 assertions: scaling, all four ADM templates, identity, every answer, blanks, multi-mark review, error propagation); `scripts/verify-quickscan-decoder.mjs` (headless browser real-file decode) and `Verify-QuickScan-Decoder.ps1` (full gate + report).
+- **Validation:** **66 suites / 2883 assertions, 0 failures**; lint 0/0; check 111 modules; build green (54 SW files); licences 662. PowerShell script end-to-end: PASS, report `QuickScan_Decoder_Verification_Report.txt`.
+- **No threshold/geometry/scoring/schema changes.** Decision: D-078.

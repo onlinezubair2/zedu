@@ -182,7 +182,7 @@ Quick Scan (D-077) has a compact, collapsible answer-key grid and accepts multip
 images and multi-page PDFs (pdfjs-dist, Apache-2.0) in one session with progress and
 per-page failure reporting. Question-paper generation is deferred ("Soon available").
 All gates green:
-**65 self-test suites / 2812 assertions**, lint clean, 111 modules, build green,
+**66 self-test suites / 2883 assertions**, lint clean, 111 modules, build green,
 662 licences — see `docs/CHECKS.md`. Q1.3 (AI) deferred (needs a backend).
 
 **Known issues / gaps.** Physical print→photo corpus (P2.10) and the real-device

@@ -81,6 +81,13 @@ verification.
 - PDF rendering is local-only; there is no server or network conversion. Very
   large PDFs are processed page-by-page to bound memory; a page that cannot be
   rendered is reported and skipped.
+- Bubble sampling is resolution-independent: radii are scaled through the
+  template→scan homography, so pages rendered at 200 DPI (the default) decode the
+  same as 300-DPI sheets (D-078). A correctly-decoded sheet that still needs
+  review (blank identity digits, ambiguous marks) is graded and reported as
+  needing review rather than treated as a failure.
+- `Verify-QuickScan-Decoder.ps1` runs the full gate plus optional real-sheet PDF
+  decoding and writes `QuickScan_Decoder_Verification_Report.txt`.
 
 ## Outputs
 

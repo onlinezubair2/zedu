@@ -28,6 +28,7 @@ export default class QuickScanView extends View {
     this.currentKey = null;
     this.results = [];
     this._scannedSheets = []; // accumulates decoded sheets across a session
+    this._reviewCount = 0;    // sheets decoded but needing human review
     this._pendingFile = null;
     this._pendingPreview = null;
     this._editingKey = null;
@@ -731,7 +732,11 @@ export default class QuickScanView extends View {
       }
 
       if (statusEl) {
-        statusEl.textContent = t('quickScan.scanComplete', { ok: outcome.succeeded, failed: lastFailures.length });
+        let message = t('quickScan.scanComplete', { ok: outcome.succeeded, failed: lastFailures.length });
+        if (this._reviewCount > 0) {
+          message += ` ${t('quickScan.reviewNeeded', { count: this._reviewCount })}`;
+        }
+        statusEl.textContent = message;
       }
       this._setProgress({
         processed: outcome.processed + setupFailures.length,
@@ -775,14 +780,19 @@ export default class QuickScanView extends View {
 
     const decoded = await decodeSheet({ data: frame.data, width: frame.width, height: frame.height });
     if (!decoded.ok || !decoded.result) {
-      const reason = decoded.reviewItems?.[0]?.reason || decoded.outcome || 'decode-error';
+      const reason = decoded.outcome || decoded.qr?.reason || decoded.reviewItems?.[0]?.reason || 'decode-error';
       return { ok: false, reason: `${t('scan.decodeFailed')} ${reason}` };
     }
     if (!this._allKeys || this._allKeys.length === 0) {
       return { ok: false, reason: t('scan.noKey') };
     }
 
+    // A decoded sheet may still carry review items (ambiguous marks / unread
+    // identity digits). It is accumulated and graded, and the review count is
+    // surfaced in the completion message instead of being discarded.
     const result = decoded.result;
+    const reviewCount = Array.isArray(result.reviewItems) ? result.reviewItems.length : 0;
+    if (reviewCount > 0) this._reviewCount = (this._reviewCount || 0) + 1;
     if (!Array.isArray(this._scannedSheets)) this._scannedSheets = [];
     const source = scanUnitLabel(unit);
     const sheet = {
@@ -791,6 +801,7 @@ export default class QuickScanView extends View {
       testId: result.testId,
       identity: result.rollNumber || result.testId || null,
       source,
+      reviewCount,
       sheetId: `sheet-${Date.now()}-${this._scannedSheets.length + 1}`,
     };
     this._scannedSheets.push(sheet);

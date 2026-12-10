@@ -14,6 +14,8 @@ import { REVIEW_REASONS } from './mark-confidence.js';
 export const SCAN_OUTCOMES = {
   TEMPLATE_UNIDENTIFIED: 'template-unidentified',
   UNSUPPORTED_SCHEMA: 'unsupported-schema',
+  REGISTRATION_FAILED: 'registration-failed',
+  UNSUPPORTED_TEMPLATE: 'unsupported-template',
 };
 
 /**
@@ -44,7 +46,24 @@ export async function decodeSheet(imageData, opts = {}) {
       decodeQr,
       threshold: opts.threshold,
     });
-    return { ok: result.status === 'complete', schema, templateId, result, qr };
+    // A sheet is "decoded" once it is registered and its question grid was
+    // sampled. Review items (ambiguous marks / blank identity digits) do NOT
+    // make the decode a failure — they are surfaced separately so the UI can
+    // route the sheet to human review instead of discarding it.
+    const registered = Boolean(result.diagnostics && result.diagnostics.registration
+      && result.diagnostics.registration.homography);
+    const sampled = Array.isArray(result.questions) && result.questions.length > 0;
+    const ok = registered && sampled;
+    return {
+      ok,
+      schema,
+      templateId,
+      result,
+      qr,
+      status: result.status,
+      reviewItems: result.reviewItems,
+      outcome: ok ? undefined : (result.reviewItems?.[0]?.reason || SCAN_OUTCOMES.REGISTRATION_FAILED),
+    };
   }
 
   return {

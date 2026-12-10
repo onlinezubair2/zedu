@@ -61,3 +61,7 @@ verify-real-test.mjs
 scan-sample-s200.mjs
 EVALBEE_V2_TEACHER_ACADEMIC_INTEGRATION_SPEC.json
 vit.out
+
+# Quick Scan decoder verification (owner inputs + generated report)
+quick-scan-input/
+QuickScan_Decoder_Verification_Report.txt

@@ -514,6 +514,7 @@ const en = {
   'quickScan.progressFile': 'File {index} of {total}: {name}',
   'quickScan.progressPage': 'Page {page} of {pages}',
   'quickScan.scanComplete': 'Scan complete: {ok} succeeded, {failed} failed.',
+  'quickScan.reviewNeeded': '{count} sheet(s) need review.',
   'quickScan.failures': 'Failed scans',
   'quickScan.unknownSource': 'Unknown source',
   'quickScan.pdfError': 'Could not read PDF',
