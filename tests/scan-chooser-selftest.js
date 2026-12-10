@@ -1,6 +1,6 @@
 // Self-test for the Scan landing chooser (Slice 3): /scan without an examId
-// offers two clearly labelled cards (Linked exam scan -> /exams, standalone
-// quick scan -> /quick-scan) instead of the old dead-end "no exam selected".
+// offers three clearly labelled cards (Linked exam scan -> /exams, bulk PDF ->
+// /scan/bulk, standalone quick scan -> /quick-scan) instead of the old dead-end "no exam selected".
 // Also verifies the Linked examId path still renders the scanner card.
 import { JSDOM } from 'jsdom';
 import { test, check, summaryAsync } from './_testkit.mjs';
@@ -47,20 +47,24 @@ function makeRouter(routes, extra = {}) {
   return { router, app, host };
 }
 
-test('/scan without an examId shows the two-path chooser', async () => {
+test('/scan without an examId shows the three-path chooser', async () => {
   const { router, app, host } = makeRouter({ '/scan': { name: 'scan', component: () => Promise.resolve(ScanView) } });
   navigatedTo = null;
   await router.navigate('/scan');
 
-  check('two option cards rendered', host.querySelectorAll('.scan-landing__option').length === 2);
+  check('three option cards rendered', host.querySelectorAll('.scan-landing__option').length === 3);
   check('Linked path labelled', host.textContent.includes('Scan an exam'));
+  check('Bulk path labelled', host.textContent.includes('Bulk PDF / images'));
   check('Quick path labelled', host.textContent.includes('Quick scan'));
   check('no dead-end no-exam message', !host.textContent.includes('No exam selected'));
 
-  const [linkedBtn, quickBtn] = [...host.querySelectorAll('.scan-landing__option button')];
+  const [linkedBtn, bulkBtn, quickBtn] = [...host.querySelectorAll('.scan-landing__option button')];
   navigatedTo = null;
   linkedBtn.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
   check('Linked card links to /exams', navigatedTo === '/exams');
+  navigatedTo = null;
+  bulkBtn.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
+  check('Bulk card links to /scan/bulk', navigatedTo === '/scan/bulk');
   navigatedTo = null;
   quickBtn.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
   check('Quick card links to /quick-scan', navigatedTo === '/quick-scan');

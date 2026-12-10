@@ -72,6 +72,11 @@ export const ROUTES = {
     title: t('scan.title'),
     component: () => import('../views/scan/scan-view.js'),
   },
+  '/scan/bulk': {
+    name: 'scan/bulk',
+    title: t('scan.bulk.title'),
+    component: () => import('../views/scan/scan-bulk-view.js'),
+  },
   '/scan/review': {
     name: 'scan/review',
     title: t('review.title'),

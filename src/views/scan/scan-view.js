@@ -90,6 +90,7 @@ export default class ScanView extends View {
       this.createElement('p', { class: 'help-text' }, [t('scan.intro')]),
       this.createElement('div', { class: 'scan-landing__grid' }, [
         option('scan.landing.linked', 'scan.landing.linkedHint', '/exams', 'scan.landing.linked', true),
+        option('scan.landing.bulk', 'scan.landing.bulkHint', '/scan/bulk', 'scan.landing.bulk', false),
         option('scan.landing.quick', 'scan.landing.quickHint', '/quick-scan', 'scan.landing.quick', false),
       ]),
     ]);

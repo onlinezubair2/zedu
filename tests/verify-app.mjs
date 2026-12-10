@@ -31,6 +31,7 @@ const routes = [
   ["register/classes", "Classes"], ["register/subjects", "Subjects"],
   ["exams", "Exams"], ["exams/create", "New Exam"],
   ["scan", "Scan Sheets"],
+  ["scan/bulk", "Bulk PDF / Image Intake"],
   ["scan/review", "Review Queue"], ["quick-scan", "Quick Scan"],
   ["results", "Exams"], ["settings", "Settings"],
   ["teacher/profile", "Teacher Profile"],

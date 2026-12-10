@@ -559,3 +559,10 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - Added `scripts/verify-demo-completion.mjs` / `npm run demo:verify-completion`: checks all demo files/assets, reconciliation evidence, a fresh fake-IndexedDB seed, idempotence, 12-stage manifest, verification counts, edit-aware removal and safe removal. Result: **42/42 PASS**.
 - Added a checked completion checklist to `docs/DEMO_SCHOOL_DATA.md`.
 - No application behaviour changed.
+
+### Session 63 - 2026-12-10 (P4.1 multi-page PDF/image bulk intake)
+
+- Added `/scan/bulk` view and third Scan landing option. Multiple PDFs/images become sequential scan units with per-page progress and a summary (pages, groups, identified sheets, review, failures, graded).
+- Added `src/services/bulk-intake.js` (100 MB envelope, PDF/image validation, page units, identity grouping, summary) and `tests/bulk-intake-selftest.js` (30 assertions).
+- Reused pdf-intake at 200 dpi, scan-batch sequential runner, batch identity grouping/order, decoder/key-selection/grade-scan. Linked mode persists results and original page images.
+- Updated scan-chooser test for three options; added `/scan/bulk` to verify-app. Gate: 75 suites / 3528 assertions, 122 modules, lint 0, build green.
