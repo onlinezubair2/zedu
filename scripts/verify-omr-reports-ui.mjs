@@ -110,6 +110,34 @@ async function main() {
     check('class results PDF has multiple pages', pageCount(classBytes) >= 15);
     await page.locator('.form-actions').first().screenshot({ path: path.join(outDir, 'class-export-controls.png') });
 
+    const [excelDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Export Excel' }).click(),
+    ]);
+    const excelPath = path.join(outDir, 'results.xlsx');
+    await excelDownload.saveAs(excelPath);
+    const excelBytes = fs.readFileSync(excelPath);
+    check('Excel results export downloaded', excelBytes.length > 1000 && excelBytes[0] === 0x50 && excelBytes[1] === 0x4b);
+
+    const [jsonDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Export JSON' }).click(),
+    ]);
+    const jsonPath = path.join(outDir, 'results.json');
+    await jsonDownload.saveAs(jsonPath);
+    const json = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+    check('JSON results export contains 15 results', Array.isArray(json.results) && json.results.length === 15);
+    check('JSON results use real totals', json.results[0].total > 0 && json.results[0].totalPercent > 0);
+
+    const [zipDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Per-Student PDFs' }).click(),
+    ]);
+    const zipPath = path.join(outDir, 'result-cards.zip');
+    await zipDownload.saveAs(zipPath);
+    const zipBytes = fs.readFileSync(zipPath);
+    check('Per-student ZIP downloaded', zipBytes.length > 1000 && zipBytes[0] === 0x50 && zipBytes[1] === 0x4b);
+
     // --- Individual result card PDF ----------------------------------------
     await page.locator('.result-row').first().click();
     await page.waitForURL(/\/results\/detail/);

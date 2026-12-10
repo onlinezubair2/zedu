@@ -3,7 +3,7 @@
 
 import { View } from '../../utils/router.js';
 import { t } from '../../utils/i18n.js';
-import { gateResults, buildClassResultsPDF } from '../../services/reports.js';
+import { gateResults, buildClassResultsPDF, buildExcel, buildJSON, buildPerStudentPDFs } from '../../services/reports.js';
 import { buildReportModels } from '../../services/report-model.js';
 import { buildAnalysisModel } from './analysis-view.js';
 import { downloadBlob } from '../../services/download.js';
@@ -41,6 +41,18 @@ this.createElement('header', {}, [
             type: 'button', class: 'btn btn--primary', id: 'export-class-pdf',
             onClick: () => void this._exportClassPdf(),
           }, [t('result.export.classPdf')]),
+          this.createElement('button', {
+            type: 'button', class: 'btn', id: 'export-results-excel',
+            onClick: () => void this._exportExcel(),
+          }, [t('result.export.excel')]),
+          this.createElement('button', {
+            type: 'button', class: 'btn', id: 'export-results-json',
+            onClick: () => void this._exportJson(),
+          }, [t('result.export.json')]),
+          this.createElement('button', {
+            type: 'button', class: 'btn', id: 'export-results-zip',
+            onClick: () => void this._exportStudentZip(),
+          }, [t('result.export.perStudent')]),
         ]),
         this.createElement('div', { class: 'results-list card' }, [this.loadingState(t('list.loading'))]),
       ]),
@@ -69,6 +81,61 @@ this.createElement('header', {}, [
       listEl.appendChild(table);
     } catch (err) {
       listEl.textContent = `Error: ${err.message}`;
+    }
+  }
+
+  async _exportContext() {
+    const exams = await this.app.getAllExams();
+    const exam = (exams || []).find((e) => e.id === this.examId);
+    if (!exam) throw new Error(t('common.notFound'));
+    const results = this._results || await this.app.getAllResults(this.examId);
+    const keySets = this._keySets || await this.app.listAnswerKeys(this.examId);
+    return { exam, results: results || [], keySets: keySets || [] };
+  }
+
+  async _exportExcel() {
+    const button = this.root.querySelector('#export-results-excel');
+    if (button) button.disabled = true;
+    try {
+      const { exam, results } = await this._exportContext();
+      const buffer = await buildExcel(results, exam);
+      downloadBlob(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `results-${this.examId}.xlsx`);
+      this.app.toast?.(t('result.export.done'));
+    } catch (err) {
+      this.app.toast?.(`${t('result.export.failed')} ${err.message}`);
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  async _exportJson() {
+    const button = this.root.querySelector('#export-results-json');
+    if (button) button.disabled = true;
+    try {
+      const { exam, results } = await this._exportContext();
+      const text = buildJSON(results, exam);
+      downloadBlob(new Blob([text], { type: 'application/json;charset=utf-8;' }), `results-${this.examId}.json`);
+      this.app.toast?.(t('result.export.done'));
+    } catch (err) {
+      this.app.toast?.(`${t('result.export.failed')} ${err.message}`);
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  async _exportStudentZip() {
+    const button = this.root.querySelector('#export-results-zip');
+    if (button) button.disabled = true;
+    try {
+      const { exam, results, keySets } = await this._exportContext();
+      const key = keySets[0]?.questions?.map((question) => question.answer) ?? [];
+      const zip = await buildPerStudentPDFs(results, exam, { key });
+      downloadBlob(new Blob([zip], { type: 'application/zip' }), `result-cards-${this.examId}.zip`);
+      this.app.toast?.(t('result.export.done'));
+    } catch (err) {
+      this.app.toast?.(`${t('result.export.failed')} ${err.message}`);
+    } finally {
+      if (button) button.disabled = false;
     }
   }
 

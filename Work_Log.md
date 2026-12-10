@@ -545,3 +545,11 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - **Branding:** ZSC monogram is embedded in class/individual PDF headers via a PDF-safe raster helper.
 - **Scan defect:** review resolution now emits `result:updated`; an open Scan view updates the matching sheet result/status and re-renders the annotation. Added the missing `GRADED` sheet state.
 - **Verification:** 74 suites / 3490 assertions; 120 modules; lint 0; build green; 662 licences; demo UI 27/27; OMR/report UI 16/16; class PDF 16 pages, card 2 pages, ZSC logo present, page images rendered.
+
+### Session 61 - 2026-12-10 (P1.6 exports: Excel, JSON, per-student ZIP)
+
+- Results screen now exposes Excel, JSON and per-student ZIP export alongside CSV and class PDF; all reuse existing report builders.
+- Report exports adapt persisted result fields (`totalScore`/`percentage`/`questionScores`) and derive stats when absent.
+- Fixed browser jsPDF failure in per-student ZIP by using canvas data URLs instead of Blob image payloads.
+- Verification: 74 suites / 3496 assertions; 120 modules; lint 0; build green; 662 licences; OMR/report UI 20/20 with Excel/JSON/ZIP downloads and rendered PDF pages.
+- P1.6 complete. Remaining owner tasks: physical print/photo corpus (P2.10) and real-device spike (P0.8).

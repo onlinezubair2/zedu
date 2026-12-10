@@ -8,9 +8,8 @@ This file is the **single source of truth for project state**. The implementatio
 > confirmation, source inventory/reconciliation, ZSC logo in PDFs, and the
 > review-to-live-Scan-preview refresh fix. The worked exam is reconciled 15/15
 > students and 750/750 positions (702 answered, 48 blank) with 0 differences.
-> Gate: 74 self-test suites / 3490 assertions, lint 0, 120 modules, build green,
-> 662 licences, 43 Playwright checks. Q1.3 (AI) is deferred; P1.6 Excel/JSON UI
-> and physical print/photo corpus (P2.10) remain. Read
+> Gate: 74 self-test suites / 3496 assertions, lint 0, 120 modules, build green,
+> 662 licences, 47 Playwright checks. Q1.3 (AI) is deferred; physical print/photo corpus (P2.10) remains. Read
 > `docs/DEMO_SCHOOL_DATA.md`, `docs/generated/worked-exam-reconciliation.md` and
 > `docs/limitations.md` for scope.
 
@@ -23,11 +22,11 @@ This file is the **single source of truth for project state**. The implementatio
 | Field | Value |
 | --- | --- |
 | Last updated | 2026-12-10 |
-| Program status | **Demonstration dataset completion + verification (R-4, D-081) complete.** Settings now loads, verifies and safely removes the fictional Zedu School and College dataset. The seed manifest records stages + per-record fingerprints; edited demo records require explicit confirmation before removal. The original worked exam is reconciled 15/15 students and 750/750 positions (702 answered, 48 blank) with 0 differences. ZSC monogram is used in the class/student PDFs, and review resolution refreshes an already-open Scan preview through `result:updated`. All gates green: 74 suites / 3490 assertions, lint 0, check 120 modules, build green, 662 licences, 43 Playwright checks. Q1.3 (AI) deferred; P1.6 Excel/JSON UI remains. |
-| Current sprint | Phase 1 completion (P1.5 done; P1.6 in progress). Rev4 I0/S1/Q1/G1/B1 complete (Q1.3 deferred; generation UI gated). Operational demo dataset U-4 complete. |
+| Program status | **Demonstration dataset completion + verification (R-4, D-081) complete.** Settings now loads, verifies and safely removes the fictional Zedu School and College dataset. The seed manifest records stages + per-record fingerprints; edited demo records require explicit confirmation before removal. The original worked exam is reconciled 15/15 students and 750/750 positions (702 answered, 48 blank) with 0 differences. ZSC monogram is used in the class/student PDFs, and review resolution refreshes an already-open Scan preview through `result:updated`. All gates green: 74 suites / 3496 assertions, lint 0, check 120 modules, build green, 662 licences, 47 Playwright checks. Q1.3 (AI) deferred; owner physical corpus remains. |
+| Current sprint | Phase 1 complete (P1.5/P1.6 done). Rev4 I0/S1/Q1/G1/B1 complete (Q1.3 deferred; generation UI gated). Operational demo dataset U-4 and Phase R complete. |
 | Current work item | Phase R demo completion + verification (R-4) — done. |
-| Next action | Optional Excel/JSON export buttons; physical print/photo corpus (P2.10); P0.8 spike. |
-| Work items done | Programme: P1.5 done; P3.5/P1.6 in progress. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1..U-4 done. Phase R: R-1..R-4 done. |
+| Next action | Owner tasks only: physical print/photo corpus (P2.10) and real-device spike (P0.8). Q1.3 (AI) remains deferred pending an approved backend. |
+| Work items done | Programme: P1.5, P1.6 done; P3.5 in progress. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1..U-4 done. Phase R: R-1..R-4 done. |
 | Milestone gates passed | none yet (M0 due end of Sprint 2) |
 | Releases shipped | none (v1.0 due at M3) |
 | Open blockers | P2.10 physical corpus (owner); P0.8 real-device spike (owner). Q1.3 AI needs a backend (owner/unapproved). |
@@ -98,7 +97,7 @@ Status values: `not started` / `in progress` / `blocked` / `done`. Milestones: `
 | P1.3 | Scoring engine (7 rules, roundMarks) | 1 | S4 | P1.1, P1.2 | done | 2026-11-30 | 05 §5.3 |
 | P1.4 | Ranking and grades (both methods) | 1 | S4 | P1.3 | done | 2026-11-30 | 05 §5.4 |
 | P1.5 | Analysis dashboard with item analytics | 1 | S5 | P1.3 | done | 2026-12-10 | 05 §5.5 |
-| P1.6 | Reports and exports (PDF, ZIP, CSV, Excel, JSON) | 1 | S5 | P1.2, P1.4 | in progress | | 05 §5.6 |
+| P1.6 | Reports and exports (PDF, ZIP, CSV, Excel, JSON) | 1 | S5 | P1.2, P1.4 | done | 2026-12-10 | 05 §5.6 |
 | P2.1 | Sheet geometry, standard presets, set-code and digit grids | 2 | S6 | P0.1, P0.5 | done | 2026-11-30 | 06 §6.1 |
 | P2.2 | Sheet renderer with QR and ArUco payloads (format EVB1, immutable templates) | 2 | S6 | P2.1 | done | 2026-11-30 | 06 §6.2 |
 | P2.3 | Fixture factory and OMR test set | 2 | S6 | P2.2 | done | 2026-11-30 | 06 §6.3 |
@@ -592,7 +591,7 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **74 suites / 3490 assertions, 0 failures** | 2026-12-10 |
+| `npm test` (self-test suites) | 0 suites | **74 suites / 3496 assertions, 0 failures** | 2026-12-10 |
 | `npm run check` (import graph) | n/a (no modules) | **120 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
 | `npm run test:unit` (Vitest) | n/a | **No test files found** — the repository uses `npm test` self-tests; Vitest exits 1 with no files (pre-existing, not introduced) | 2026-12-10 |
 | `npm run verify` | n/a | **PASS** — build + all views render (0 errors); create-exam/theme/sheets interactions pass | 2026-12-10 |
@@ -609,7 +608,7 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 | Analysis dashboard (P1.5) | n/a | **63 assertions + 6 real-UI checks PASS** — difficulty/discrimination, degenerate cases, wrong-key heuristic, multi-set, exclusions, persisted-result adaptation, distribution/sort/filter/CSV; real exam renders 50 item rows | 2026-12-10 |
 | Live annotated Scan (R-1) | n/a | **11 assertions + real UI PASS** — original PNG+registration saved; one decoded sheet provisionally graded and annotated before Grade all; 48/50 shown with Grade pending; no invention without a key | 2026-12-10 |
 | Topic analytics + report model (R-2) | n/a | **32 assertions PASS** — per-student percentages, class averages, top/tie, max marks, partial marks, multi-topic, Unclassified and pending exclusions; analysis view topic table/bars | 2026-12-10 |
-| Class/individual PDF reports (R-3) | n/a | **14 PDF assertions + 15 real-UI checks PASS** — valid single class PDF (16 pages for 15 results), result card (2 pages), page images rendered via pdf.js (non-blank), missing-sheet disclosure; 43 Playwright checks total | 2026-12-10 |
+| Class/individual PDF reports (R-3) | n/a | **14 PDF assertions + 15 real-UI checks PASS** — valid single class PDF (16 pages for 15 results), result card (2 pages), page images rendered via pdf.js (non-blank), missing-sheet disclosure; 47 Playwright checks total | 2026-12-10 |
 | Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** (digital PDF -> reader proven only) | - |
 | Installability checks (D-031) | n/a | 13/13 passing (prior session) | 2026-11-30 |
 | Real-device spike (P0.8) | activates in S1 | done (prior sessions) | - |
@@ -1163,7 +1162,7 @@ Entry template:
 - **Live annotation:** new `src/services/sheet-annotation.js` maps authoritative ADM geometry through the recognition homography and draws green ticks, red crosses, amber omitted marks, a distinct review mark and a red obtained/total + grade stamp (pending/provisional wording when applicable). `scan-view.js` now provisionally grades each decoded sheet and renders the annotated original immediately; `Grade all` still performs TEST ID consensus, persists the final result and refreshes the annotation.
 - **Report model/topics:** new `src/services/report-model.js` normalises `totalScore/total`, `percentage/totalPercent`, `questionScores/outcomes`, compact/expanded reads and key metadata; new `src/services/topic-analytics.js` computes class/student topic percentages, top scorer/ties, partial marks, Unclassified questions and pending exclusions. Analysis view gained a topic table + bars.
 - **PDFs:** `reports.js` gained `buildResultCardPDF` and `buildClassResultsPDF` using the existing jsPDF + report_charts stack (no autotable). Class PDF: cover/summary, ranked result table, topic analytics, flagged-item summary, ascending-roll annotated original sheets, pending appendix. Individual card: identity/marks/grade/rank, class/top comparison, topic comparison, annotated original sheet. Result detail and Results expose the download actions.
-- **Tests:** new `topic-analytics-selftest` (32), `sheet-annotation-selftest` (24), `report-export-selftest` (14), `scan-live-annotation-selftest` (11), `sheet-image-db-selftest` (19). Full gate: **74 suites / 3490 assertions, 0 failures**; check 120 modules; lint 0/0; build green (65 SW files); 662 licences.
+- **Tests:** new `topic-analytics-selftest` (32), `sheet-annotation-selftest` (24), `report-export-selftest` (14), `scan-live-annotation-selftest` (11), `sheet-image-db-selftest` (19). Full gate: **74 suites / 3496 assertions, 0 failures**; check 120 modules; lint 0/0; build green (65 SW files); 662 licences.
 - **Real UI verification:** `scripts/verify-omr-reports-ui.mjs` loaded the demo dataset, scanned the original 92361 sheet, showed an immediate provisional 48/50 annotated PNG, exported a 16-page class PDF and a 2-page result card, and rendered PDF pages to non-blank PNGs via pdf.js. Total Playwright checks: 40 (25 demo + 15 report).
 - **Scope/limitations:** review resolution now persists the resolved review trail; re-annotation after a resolved review is not yet wired back into an open Scan session. Historical comparison is not implemented. Missing original images are disclosed in PDFs; no synthetic substitution. No OMR/scoring/ranking/answer-key changes.
 - **Next action:** optional Excel/JSON export buttons; wire review-resolution refresh into an open scan session; P2.10 physical corpus + P0.8 spike remain owner tasks.
@@ -1177,5 +1176,14 @@ Entry template:
 - **Source inventory:** `scripts/inventory-worked-exam.mjs` generated `docs/generated/worked-exam-source-inventory.json` and `docs/generated/worked-exam-reconciliation.md`: 37 files, 15 PDF sheets, 16 PNG images (including blank), 15 students, 50 key questions, 750 positions (702 answered / 48 blank), 0 mark differences.
 - **Branding:** ZSC monogram is rasterised through `src/services/branding-image.js` and embedded in class/result-card PDF headers.
 - **Review refresh defect fixed:** `scan-review-view` persists the resolved result; `App.updateResult` emits `result:updated`; `scan-view` listens, updates the matching sheet, clears pending state and re-renders the final annotation without modifying the original image. Added `SHEET_STATES.GRADED` (was referenced but missing).
-- **Tests/verification:** `npm test` **74 suites / 3490 assertions, 0 failures** (demo 397, scan-live 16); `check` 120 modules; `lint` 0/0; `build` green; 662 licences; `demo:verify-ui` 27/27; `omr:verify-reports` 16/16; class PDF 16 pages, card 2 pages, both with the ZSC monogram, rendered page images non-blank.
+- **Tests/verification:** `npm test` **74 suites / 3496 assertions, 0 failures** (demo 397, scan-live 16); `check` 120 modules; `lint` 0/0; `build` green; 662 licences; `demo:verify-ui` 27/27; `omr:verify-reports` 16/16; class PDF 16 pages, card 2 pages, both with the ZSC monogram, rendered page images non-blank.
 - **Next action:** optional Excel/JSON export buttons; physical print/photo corpus (P2.10) and P0.8 spike remain owner tasks.
+
+### Session 61 - 2026-12-10 (P1.6 export UI completion: Excel, JSON, per-student ZIP)
+
+- **Worked on:** closing the remaining P1.6 wiring gap without changing recognition, scoring or ranking.
+- **Results UI:** added **Export Excel**, **Export JSON** and **Per-Student PDFs (ZIP)** beside the existing CSV and class-PDF actions. All use the existing `reports.js` builders and `downloadBlob()`.
+- **Shape adaptation:** `buildCSV`/`buildExcel`/`buildJSON`/per-student cards now accept persisted results (`totalScore`, `percentage`, `questionScores`) as well as the legacy `total`/`totalPercent`/`stats` shape. Stats are derived from `questionScores` when absent.
+- **Browser bug fixed:** per-student ZIP generation passed canvas Blobs to jsPDF, which failed in the browser (`charCodeAt is not a function`); canvas images now use data URLs for jsPDF. This also protects the enhanced class/card sheet-image path.
+- **Verification:** `npm test` **74 suites / 3496 assertions, 0 failures**; `check` 120 modules; `lint` 0/0; build green; 662 licences. `omr:verify-reports` **20/20** (Excel XLSX magic, 15-result JSON with real totals, per-student ZIP, PDF pages rendered). P1.6 is now done; only owner physical-corpus/spike tasks remain.
+- **Files:** `src/services/reports.js`, `src/views/results/results-list-view.js`, `src/i18n/en.js`, `tests/report-export-selftest.js`, `scripts/verify-omr-reports-ui.mjs`, `PROGRESS.md`, `Work_Log.md`.

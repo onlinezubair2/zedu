@@ -363,6 +363,8 @@ const en = {
   'result.export.perStudent': 'Per-Student PDFs',
   'result.export.all': 'All',
   'result.export.pending': 'Include Pending',
+  'result.export.done': 'Export downloaded.',
+  'result.export.failed': 'Export failed:',
   'result.rank': 'Rank',
   'result.rankWithValue': 'Rank #{rank}',
   'result.percentileLabel': 'Percentile',

@@ -54,6 +54,27 @@ export function gateResults(results) {
  * @param {boolean} includePending - Include pending-review results.
  * @returns {string} CSV content.
  */
+function exportTotal(result) {
+  return result?.total ?? result?.totalScore ?? 0;
+}
+
+function exportPercent(result) {
+  return result?.totalPercent ?? result?.percentage ?? 0;
+}
+
+function exportStats(result) {
+  if (result?.stats) return result.stats;
+  const rows = result?.questionScores || result?.outcomes || [];
+  const stats = { correct: 0, wrong: 0, unanswered: 0 };
+  for (const row of rows) {
+    const outcome = row?.outcome ?? row?.state;
+    if (outcome === 'correct' || outcome === 'partial-correct' || outcome === 'numeric-match') stats.correct += 1;
+    else if (outcome === 'unattempted' || outcome === 'unanswered') stats.unanswered += 1;
+    else if (outcome === 'incorrect' || outcome === 'wrong') stats.wrong += 1;
+  }
+  return stats;
+}
+
 export function buildCSV(results, _exam = {}, includePending = false) {
   const { complete, pending } = gateResults(results);
   const rows = [...complete];
@@ -67,11 +88,11 @@ export function buildCSV(results, _exam = {}, includePending = false) {
   const body = rows.map((r) => [
     r.rollNumber ?? '',
     r.studentName ?? '',
-    r.stats?.correct ?? 0,
-    r.stats?.wrong ?? 0,
-    r.stats?.unanswered ?? 0,
-    r.total ?? 0,
-    r.totalPercent ?? 0,
+    exportStats(r).correct ?? 0,
+    exportStats(r).wrong ?? 0,
+    exportStats(r).unanswered ?? 0,
+    exportTotal(r),
+    exportPercent(r),
     r.grade ?? '',
     r.rank ?? '',
     r.percentile ?? 0,
@@ -118,11 +139,11 @@ export async function buildExcel(results, _exam = {}, includePending = false) {
     worksheet.addRow({
       roll: r.rollNumber ?? '',
       name: r.studentName ?? '',
-      correct: r.stats?.correct ?? 0,
-      wrong: r.stats?.wrong ?? 0,
-      unanswered: r.stats?.unanswered ?? 0,
-      total: r.total ?? 0,
-      percent: r.totalPercent ?? 0,
+      correct: exportStats(r).correct ?? 0,
+      wrong: exportStats(r).wrong ?? 0,
+      unanswered: exportStats(r).unanswered ?? 0,
+      total: exportTotal(r),
+      percent: exportPercent(r),
       grade: r.grade ?? '',
       rank: r.rank ?? '',
       percentile: r.percentile ?? 0,
@@ -165,13 +186,13 @@ export function buildJSON(results, exam = {}, includePending = false) {
     results: rows.map((r) => ({
       rollNumber: r.rollNumber,
       studentName: r.studentName,
-      total: r.total,
-      totalPercent: r.totalPercent,
+      total: exportTotal(r),
+      totalPercent: exportPercent(r),
       rank: r.rank,
       percentile: r.percentile,
       grade: r.grade,
       status: r._pending ? 'pending-review' : r.status,
-      stats: r.stats,
+      stats: exportStats(r),
       outcomes: r.outcomes,
       sectionTotals: r.sectionTotals,
       subjectTotals: r.subjectTotals,
@@ -201,7 +222,7 @@ export async function buildCombinedPDF(results, exam = {}, charts = [], _include
 
   // Summary table
   const totalStudents = complete.length + pending.length;
-  const scores = complete.map((r) => r.total ?? 0);
+  const scores = complete.map((r) => exportTotal(r));
   const mean = scores.length > 0 ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
   const sorted = [...scores].sort((a, b) => a - b);
   const median = sorted.length > 0 ? sorted[Math.floor(sorted.length / 2)] : 0;
@@ -454,7 +475,7 @@ async function addModelSheet(doc, model, imageProvider, { title = 'Annotated ori
         setId: model.result.setId,
       },
     });
-    const imgData = await canvasToJpeg(canvas);
+    const imgData = canvas.toDataURL('image/jpeg', 0.92);
     const { w, h } = pageSize(doc);
     const maxW = w - 28;
     const maxH = h - 60;
@@ -676,14 +697,14 @@ export async function buildPerStudentPDFs(results, exam = {}, keyOptions = {}, i
 
     // KPIs
     doc.setFontSize(11);
-    doc.text(`Score: ${r.total ?? 0}`, 20, 60);
-    doc.text(`Percent: ${(r.totalPercent ?? 0).toFixed(1)}%`, 80, 60);
+    doc.text(`Score: ${exportTotal(r)}`, 20, 60);
+    doc.text(`Percent: ${(exportPercent(r)).toFixed(1)}%`, 80, 60);
     doc.text(`Grade: ${r.grade ?? '-'}`, 20, 68);
     doc.text(`Rank: ${r.rank ?? '-'}`, 80, 68);
     doc.text(`Percentile: ${r.percentile ?? 0}%`, 140, 68);
 
     // Answer breakdown
-    const stats = r.stats ?? {};
+    const stats = exportStats(r);
     doc.text(`Correct: ${stats.correct ?? 0}`, 20, 80);
     doc.text(`Wrong: ${stats.wrong ?? 0}`, 80, 80);
     doc.text(`Unanswered: ${stats.unanswered ?? 0}`, 140, 80);
@@ -702,7 +723,7 @@ export async function buildPerStudentPDFs(results, exam = {}, keyOptions = {}, i
     keyCanvas.width = 300;
     keyCanvas.height = 60;
     drawKeyGrid(keyCanvas, { key, width: 10 });
-    const keyImg = await canvasToJpeg(keyCanvas);
+    const keyImg = keyCanvas.toDataURL('image/jpeg', 0.92);
     doc.addImage(keyImg, 'JPEG', 20, 110, 170, 34);
 
     // Comparison chart
@@ -710,12 +731,12 @@ export async function buildPerStudentPDFs(results, exam = {}, keyOptions = {}, i
     compCanvas.width = 200;
     compCanvas.height = 100;
     drawComparisonChart(compCanvas, {
-      you: r.totalPercent ?? 0,
+      you: exportPercent(r),
       top: r.stats?.topPercent ?? 0,
       mean: r.stats?.meanPercent ?? 0,
       max: 100
     });
-    const compImg = await canvasToJpeg(compCanvas);
+    const compImg = compCanvas.toDataURL('image/jpeg', 0.92);
     doc.addImage(compImg, 'JPEG', 20, 150, 85, 43);
 
     // Annotated bubble sheet (P4.3): a dedicated page showing the student's own
@@ -740,7 +761,7 @@ export async function buildPerStudentPDFs(results, exam = {}, keyOptions = {}, i
         studentMarks: r.total ?? r.totalScore ?? 0,
         title: '',
       });
-      const annotationImg = await canvasToJpeg(annotationCanvas);
+      const annotationImg = annotationCanvas.toDataURL('image/jpeg', 0.92);
       const annotationHeight = (annotationCanvas.height / annotationCanvas.width) * annotationWidth;
       doc.addImage(annotationImg, 'JPEG', 15, 28, annotationWidth, annotationHeight);
     }
@@ -768,7 +789,7 @@ export function computeAnalyticsSummary(results) {
   const allScores = [];
 
   for (const r of results) {
-    const total = r.total ?? 0;
+    const total = exportTotal(r);
     allScores.push(total);
     if (r.subjectTotals) {
       for (const [subject, data] of Object.entries(r.subjectTotals)) {

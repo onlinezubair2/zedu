@@ -25,7 +25,7 @@ function makeCanvas() {
 }
 globalThis.document = { createElement: () => makeCanvas() };
 const { buildReportModel } = await import('../src/services/report-model.js');
-const { buildResultCardPDF, buildClassResultsPDF } = await import('../src/services/reports.js');
+const { buildResultCardPDF, buildClassResultsPDF, buildExcel, buildJSON } = await import('../src/services/reports.js');
 
 const exam = {
   id: 'e1', name: 'Physics Monthly', classId: 'ZSC-10-A', subjectLabel: 'Physics',
@@ -110,6 +110,18 @@ test('an original image provider is annotated into the PDF', async () => {
   const bytes = new Uint8Array(pdf);
   check('PDF with original image is valid', new TextDecoder().decode(bytes.slice(0, 5)) === '%PDF-');
   check('PDF with image has multiple pages', pageCount(bytes) >= 4);
+});
+
+test('CSV/Excel/JSON exports accept persisted result shape', async () => {
+  const persisted = [result('r1', '260101', 'Top Student', 10)];
+  const json = JSON.parse(buildJSON(persisted, exam));
+  check('JSON total uses totalScore', json.results[0].total === 10);
+  check('JSON percent uses percentage', json.results[0].totalPercent === 100);
+  check('JSON stats derived from questionScores', json.results[0].stats.correct === 4);
+  const xlsx = await buildExcel(persisted, exam);
+  const bytes = new Uint8Array(xlsx);
+  check('Excel is a ZIP/XLSX payload', bytes[0] === 0x50 && bytes[1] === 0x4b);
+  check('Excel non-trivial', bytes.length > 1000);
 });
 
 summaryAsync();
