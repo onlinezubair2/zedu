@@ -11,6 +11,10 @@ const {
   executeQuickScanPromotion,
 } = await import('../src/services/quick-scan-promotion.js');
 const { reconcileResultAttachments } = await import('../src/services/result-attachments.js');
+const {
+  PROMOTION_STATUSES,
+  evaluatePromotionState,
+} = await import('../src/services/promotion-state.js');
 const { openEvalBeeRecords } = await import('../src/db/evalbee-records.js');
 
 const students = [
@@ -111,6 +115,53 @@ test('a TEST ID is never treated as a roll', () => {
   check('no result created', plan.results.length === 0);
   check('malformed outcome', plan.counts.malformed === 1);
   check('missing roll reason', plan.unresolved[0].reason === 'roll-missing');
+});
+
+test('promotion state precedence honours unresolved identities and exclusions', () => {
+  const expected = [{ resultId: 'r1', rollNumber: '000001', studentId: '000001' }];
+  const doneResult = { id: 'r1', rollNumber: '000001', studentId: '000001', attachment: 'done' };
+  const pendingResult = { id: 'r1', rollNumber: '000001', studentId: '000001', attachment: 'pending' };
+
+  const openReview = evaluatePromotionState({
+    exam: {
+      quickScanExpectedResults: expected,
+      quickScanIdentityReview: [{ sheetId: 's2', outcome: 'malformed', decision: null }],
+    },
+    results: [pendingResult],
+  });
+  check('open review wins over attachments', openReview.status === PROMOTION_STATUSES.PENDING_REVIEW);
+  check('open review is incomplete', openReview.complete === false);
+
+  const excludedOnly = evaluatePromotionState({
+    exam: {
+      quickScanExpectedResults: expected,
+      quickScanIdentityReview: [{ sheetId: 's2', outcome: 'unmatched', decision: { action: 'excluded' } }],
+    },
+    results: [doneResult],
+  });
+  check('explicit exclusion is not open review', excludedOnly.openReviewCount === 0);
+  check('excluded row counted separately', excludedOnly.excludedCount === 1);
+  check('excluded row does not block completion', excludedOnly.status === PROMOTION_STATUSES.COMPLETE);
+
+  const missing = evaluatePromotionState({
+    exam: { quickScanExpectedResults: expected, quickScanIdentityReview: [] },
+    results: [],
+  });
+  check('missing result is pending', missing.status === PROMOTION_STATUSES.PENDING);
+
+  const pendingAttachment = evaluatePromotionState({
+    exam: { quickScanExpectedResults: expected, quickScanIdentityReview: [] },
+    results: [pendingResult],
+  });
+  check('pending attachment status', pendingAttachment.status === PROMOTION_STATUSES.PENDING_ATTACHMENTS);
+  check('pending attachment is incomplete', pendingAttachment.complete === false);
+
+  const complete = evaluatePromotionState({
+    exam: { quickScanExpectedResults: expected, quickScanIdentityReview: [] },
+    results: [doneResult],
+  });
+  check('complete status', complete.status === PROMOTION_STATUSES.COMPLETE);
+  check('complete flag', complete.complete === true);
 });
 
 test('promotion plan copies keys, creates matched results, and reports unresolved rows', () => {
@@ -420,6 +471,279 @@ test('manual resolution and exclusion are recorded without silent attachment', (
   check('result records decision', plan.results[0].identityReviewDecision?.action === 'resolved');
   check('exam stores decisions', plan.exam.quickScanIdentityDecisions.length === 2);
   check('exam stores unresolved exclusion', plan.exam.quickScanIdentityReview.length === 1);
+});
+
+test('unresolved identity keeps promotion pending-review until an explicit decision', async () => {
+  const exams = [];
+  const results = [];
+  const links = new Map();
+  const adapters = {
+    sessionId: 'session-review-gate',
+    sheets: [
+      sheet(),
+      sheet({ sheetId: 's2', source: 'bad.jpg', rollNumber: 'ABC', identity: 'ABC' }),
+    ],
+    rows: [gradedRow('s1'), gradedRow('s2')],
+    keys: [key],
+    students,
+    classId: 'c1',
+    name: 'Review gate',
+    getAllExams: async () => exams,
+    getAllResults: async (examId) => results.filter((result) => result.examId === examId),
+    createExam: async (exam) => { exams.push({ ...exam }); return exam; },
+    updateExam: async (exam) => {
+      const index = exams.findIndex((row) => row.id === exam.id);
+      if (index >= 0) exams[index] = { ...exam };
+      return exam;
+    },
+    createAnswerKey: async (keySet) => keySet,
+    saveScanResult: async (result) => { results.push(result); return result; },
+    updateResult: async (result) => {
+      const index = results.findIndex((row) => row.id === result.id);
+      if (index >= 0) results[index] = result;
+      return result;
+    },
+    upsertLink: async (link) => { links.set(`${link.kind}:${link.cloneId}`, link); return link; },
+  };
+
+  const first = await executeQuickScanPromotion(adapters);
+  check('one matched result', first.created === 1);
+  check('unresolved review blocks completion', first.status === PROMOTION_STATUSES.PENDING_REVIEW);
+  check('first is incomplete', first.complete === false);
+  check('exam status pending-review', exams[0].quickScanPromotionStatus === PROMOTION_STATUSES.PENDING_REVIEW);
+
+  const second = await executeQuickScanPromotion({
+    ...adapters,
+    identityDecisions: [{ sheetId: 's2', action: 'excluded', decodedIdentity: 'ABC' }],
+  });
+  check('exclusion completes review', second.status === PROMOTION_STATUSES.COMPLETE);
+  check('retry is complete', second.complete === true);
+  check('no duplicate result', results.length === 1);
+  check('no duplicate exam', exams.length === 1);
+  check('exclusion retained', exams[0].quickScanIdentityDecisions.some((item) => item.action === 'excluded'));
+});
+
+test('attachment failure leaves promotion pending and retry completes it', async () => {
+  const exams = [];
+  const results = [];
+  const links = new Map();
+  let failLink = true;
+  const adapters = {
+    sessionId: 'session-attachment-retry',
+    sheets: [sheet()],
+    rows: [gradedRow('s1')],
+    keys: [key],
+    students,
+    classId: 'c1',
+    name: 'Attachment retry',
+    getAllExams: async () => exams,
+    getAllResults: async (examId) => results.filter((result) => result.examId === examId),
+    createExam: async (exam) => { exams.push({ ...exam }); return exam; },
+    updateExam: async (exam) => {
+      const index = exams.findIndex((row) => row.id === exam.id);
+      if (index >= 0) exams[index] = { ...exam };
+      return exam;
+    },
+    createAnswerKey: async (keySet) => keySet,
+    saveScanResult: async (result) => { results.push(result); return result; },
+    updateResult: async (result) => {
+      const index = results.findIndex((row) => row.id === result.id);
+      if (index >= 0) results[index] = result;
+      return result;
+    },
+    upsertLink: async (link) => {
+      if (failLink) throw new Error('simulated link failure');
+      links.set(`${link.kind}:${link.cloneId}`, link);
+      return link;
+    },
+  };
+
+  const first = await executeQuickScanPromotion(adapters);
+  check('result remains pending', results[0].attachment === 'pending');
+  check('first attempt is incomplete', first.complete === false);
+  check('attachment error reported', first.attachmentErrors.length === 1);
+  check('exam is pending attachments', exams[0].quickScanPromotionStatus === 'pending-attachments');
+
+  failLink = false;
+  const second = await executeQuickScanPromotion(adapters);
+  check('retry completed', second.complete === true);
+  check('retry wrote no new result', second.newResults === 0);
+  check('one result only', results.length === 1);
+  check('result now done', results[0].attachment === 'done');
+  check('link exists', links.has(`student:${results[0].id}`));
+  check('exam now complete', exams[0].quickScanPromotionStatus === 'complete');
+});
+
+test('one failed attachment among several keeps the whole promotion incomplete', async () => {
+  const exams = [];
+  const results = [];
+  const links = new Map();
+  let failStudent = '000002';
+  const adapters = {
+    sessionId: 'session-multi-attachment',
+    sheets: [
+      sheet(),
+      sheet({ sheetId: 's2', source: 'two.jpg', rollNumber: '000002', identity: '000002' }),
+      sheet({ sheetId: 's3', source: 'three.jpg', rollNumber: '000003', identity: '000003' }),
+    ],
+    rows: [gradedRow('s1'), gradedRow('s2'), gradedRow('s3')],
+    keys: [key],
+    students,
+    classId: null,
+    name: 'Multi attachment',
+    getAllExams: async () => exams,
+    getAllResults: async (examId) => results.filter((result) => result.examId === examId),
+    createExam: async (exam) => { exams.push({ ...exam }); return exam; },
+    updateExam: async (exam) => {
+      const index = exams.findIndex((row) => row.id === exam.id);
+      if (index >= 0) exams[index] = { ...exam };
+      return exam;
+    },
+    createAnswerKey: async (keySet) => keySet,
+    saveScanResult: async (result) => { results.push(result); return result; },
+    updateResult: async (result) => {
+      const index = results.findIndex((row) => row.id === result.id);
+      if (index >= 0) results[index] = result;
+      return result;
+    },
+    upsertLink: async (link) => {
+      if (link.targetId === failStudent) throw new Error('simulated student link failure');
+      links.set(`${link.kind}:${link.cloneId}`, link);
+      return link;
+    },
+  };
+
+  const first = await executeQuickScanPromotion(adapters);
+  check('three results persisted', results.length === 3);
+  check('two attachments done', results.filter((result) => result.attachment === 'done').length === 2);
+  check('one attachment pending', results.filter((result) => result.attachment === 'pending').length === 1);
+  check('promotion incomplete', first.complete === false);
+  check('status pending-attachments', first.status === PROMOTION_STATUSES.PENDING_ATTACHMENTS);
+  check('one attachment error', first.attachmentErrors.length === 1);
+  check('exam pending-attachments', exams[0].quickScanPromotionStatus === PROMOTION_STATUSES.PENDING_ATTACHMENTS);
+
+  failStudent = null;
+  const second = await executeQuickScanPromotion(adapters);
+  check('retry reuses one exam', exams.length === 1);
+  check('retry reuses three results', results.length === 3);
+  check('all attachments done', results.every((result) => result.attachment === 'done'));
+  check('retry completes', second.complete === true);
+  check('exam complete', exams[0].quickScanPromotionStatus === PROMOTION_STATUSES.COMPLETE);
+});
+
+test('D-023 reconcile repairs attachments and recalculates parent status idempotently', async () => {
+  const exams = [{
+    id: 'exam-reconcile',
+    quickScanSessionId: 'session-reconcile',
+    quickScan: true,
+    quickScanPromotionStatus: PROMOTION_STATUSES.PENDING_ATTACHMENTS,
+    quickScanExpectedResults: [{ resultId: 'r1', rollNumber: '000001', studentId: '000001' }],
+    quickScanIdentityReview: [],
+  }];
+  const results = [{
+    id: 'r1',
+    examId: 'exam-reconcile',
+    rollNumber: '000001',
+    studentId: '000001',
+    attachment: 'pending',
+  }];
+  const links = new Map();
+  const adapters = {
+    getAllResults: async () => results,
+    getAllExams: async () => exams,
+    getLink: async ({ cloneId, kind }) => links.get(`${kind}:${cloneId}`) || null,
+    getStudent: async (id) => students.find((student) => student.id === id) || null,
+    upsertLink: async (link) => { links.set(`${link.kind}:${link.cloneId}`, link); return link; },
+    updateResult: async (result) => {
+      const index = results.findIndex((row) => row.id === result.id);
+      if (index >= 0) results[index] = result;
+      return result;
+    },
+    updateExam: async (exam) => {
+      const index = exams.findIndex((row) => row.id === exam.id);
+      if (index >= 0) exams[index] = exam;
+      return exam;
+    },
+    getLinks: async () => [...links.values()],
+    removeLink: async ({ cloneId, kind }) => { links.delete(`${kind}:${cloneId}`); },
+  };
+
+  const first = await reconcileResultAttachments(adapters);
+  check('link repaired', first.repaired === 1);
+  check('result attachment done', results[0].attachment === 'done');
+  check('parent exam complete', exams[0].quickScanPromotionStatus === PROMOTION_STATUSES.COMPLETE);
+  check('completedAt set', typeof exams[0].completedAt === 'number');
+  check('one exam updated', first.examsUpdated === 1);
+
+  const second = await reconcileResultAttachments(adapters);
+  check('second pass idempotent', second.completed === 0 && second.examsUpdated === 0);
+  check('one link only', links.size === 1);
+});
+
+test('reconciliation preserves pending-review and pending-attachments correctly', async () => {
+  const exams = [
+    {
+      id: 'exam-review',
+      quickScanSessionId: 'session-review',
+      quickScan: true,
+      quickScanPromotionStatus: PROMOTION_STATUSES.PENDING_ATTACHMENTS,
+      quickScanExpectedResults: [{ resultId: 'r1', rollNumber: '000001', studentId: '000001' }],
+      quickScanIdentityReview: [{ sheetId: 's2', outcome: 'malformed', decision: null }],
+    },
+    {
+      id: 'exam-missing-student',
+      quickScanSessionId: 'session-missing',
+      quickScan: true,
+      quickScanPromotionStatus: PROMOTION_STATUSES.COMPLETE,
+      quickScanExpectedResults: [{ resultId: 'r2', rollNumber: '000002', studentId: 'missing' }],
+      quickScanIdentityReview: [],
+    },
+    {
+      id: 'exam-excluded',
+      quickScanSessionId: 'session-excluded',
+      quickScan: true,
+      quickScanPromotionStatus: PROMOTION_STATUSES.PENDING_REVIEW,
+      quickScanExpectedResults: [{ resultId: 'r3', rollNumber: '000003', studentId: '000003' }],
+      quickScanIdentityReview: [{
+        sheetId: 's4',
+        outcome: 'unmatched',
+        decision: { sheetId: 's4', action: 'excluded' },
+      }],
+    },
+  ];
+  const results = [
+    { id: 'r1', examId: 'exam-review', rollNumber: '000001', studentId: '000001', attachment: 'done' },
+    { id: 'r2', examId: 'exam-missing-student', rollNumber: '000002', studentId: 'missing', attachment: 'pending' },
+    { id: 'r3', examId: 'exam-excluded', rollNumber: '000003', studentId: '000003', attachment: 'done' },
+  ];
+  const links = new Map();
+  const adapters = {
+    getAllResults: async () => results,
+    getAllExams: async () => exams,
+    getLink: async ({ cloneId, kind }) => links.get(`${kind}:${cloneId}`) || null,
+    getStudent: async (id) => students.find((student) => student.id === id) || null,
+    upsertLink: async (link) => { links.set(`${link.kind}:${link.cloneId}`, link); return link; },
+    updateResult: async (result) => {
+      const index = results.findIndex((row) => row.id === result.id);
+      if (index >= 0) results[index] = result;
+      return result;
+    },
+    updateExam: async (exam) => {
+      const index = exams.findIndex((row) => row.id === exam.id);
+      if (index >= 0) exams[index] = exam;
+      return exam;
+    },
+    getLinks: async () => [...links.values()],
+    removeLink: async ({ cloneId, kind }) => { links.delete(`${kind}:${cloneId}`); },
+  };
+
+  await reconcileResultAttachments(adapters);
+  check('unresolved identity keeps pending-review',
+    exams.find((exam) => exam.id === 'exam-review').quickScanPromotionStatus === PROMOTION_STATUSES.PENDING_REVIEW);
+  check('missing student keeps pending-attachments',
+    exams.find((exam) => exam.id === 'exam-missing-student').quickScanPromotionStatus === PROMOTION_STATUSES.PENDING_ATTACHMENTS);
+  check('explicit exclusion allows complete',
+    exams.find((exam) => exam.id === 'exam-excluded').quickScanPromotionStatus === PROMOTION_STATUSES.COMPLETE);
 });
 
 test('records link upsert and removal are idempotent', async () => {

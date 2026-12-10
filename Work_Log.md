@@ -582,3 +582,23 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - Correction pass: class-scoped roster matching (same roll in two classes; duplicate external IDs), ambiguous matches do not choose arbitrarily, formula protection catches leading whitespace/control characters, class filter displays class names with IDs as values.
 - Tests: `sis-export-selftest` 79 assertions + `sis-export-ui-selftest` 27 assertions; real demo UI exported 15 rows (`092361`, `ZSC-9-ORIG-50-setA`, 84.0-style percentages).
 - Gate: 79 suites / 3731 assertions, 124 modules, lint 0, build/verify green, 662 licences. No schema, scoring, recognition or existing export changes.
+### Session 66 - 2026-12-10 (P4.5 Quick Scan records integration + promote-to-exam)
+
+- Added `src/services/quick-scan-identity.js`: exact canonical-roll / externalId matching, class scope from `students.classId`, explicit matched/unmatched/malformed/ambiguous outcomes; TEST ID is never treated as a roll.
+- Added `src/services/promotion-state.js`: central `pending` -> `pending-review` -> `pending-attachments` -> `complete` invariant; unresolved identities block completion, explicit exclusions do not, and reconciliation reuses the same evaluator.
+- Added `src/services/quick-scan-promotion.js` and App wrappers: stable session-id promotion, deterministic exam/key/result ids, repeated-call idempotency, partial-result resume, copied exam keys, D-023 pending -> link -> done, startup reconcile and orphan cleanup.
+- Added manual identity review in Quick Scan: choose student, resolve, exclude, undo; decoded identity and human decision are kept separately on the outcome/result/exam.
+- Corrected the exam-name contract (`name` alias to `examName`). Link failure now marks the exam `pending-attachments`, not complete, so retry/reconcile can finish attachments without creating another exam or result.
+- D-023 reconciliation now re-reads authoritative results and recalculates each Quick Scan exam status (including `pending-review`), without creating or deleting results.
+- Accepted limitation: the original in-memory Quick Scan session does not survive reload; only attachment-only recovery from persisted exams/results/links is supported.
+- Tests: promotion suite 151 assertions; Quick Scan workflow 140 assertions. Gate: 81 suites / 3998 assertions, 128 modules, lint 0, build/verify green, 662 licences.
+- P4.5 implementation is complete; the single institutional end-to-end suite remains to be run, so the tracker keeps P4.5 `in progress`.
+
+### Session 67 - 10/12/26 (P4.5 connected-stage institutional validation; App save-result fix)
+
+- Found during real UI validation: `App.saveScanResult()` returned the IndexedDB key from `createResult()`, so promotion used undefined result/student IDs, wrote `link:student:undefined`, and left attachments pending.
+- Fixed only `src/app.js`: capture the ID, read the persisted result with `store.getResult(id)`, verify it, emit and return the complete record. DB method contract unchanged.
+- Added `scripts/verify-p45-save-result-contract.mjs` (real App + real EvalBeeClone) and `tests/p45-institutional-e2e-selftest.js` (82 assertions).
+- Added `scripts/verify-p45-institutional-ui.mjs`: isolated five-student class, saved key, five PDFs, promote, five `done` attachments, five valid links, native results, SIS CSV; no undefined link IDs/targets.
+- State: connected stages pass; exam-bound pack, batch PDF and delivery remain BLOCKED/NOT VERIFIED under owner Option A. Full institutional workflow remains PARTIALLY VERIFIED.
+- Gate: 81 suites / 3998 assertions, 128 modules, lint 0, build/verify green, 662 licences.

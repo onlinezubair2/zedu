@@ -19,6 +19,10 @@ import {
   IDENTITY_REASONS,
   resolveQuickScanIdentity,
 } from './quick-scan-identity.js';
+import {
+  PROMOTION_STATUSES,
+  evaluatePromotionState,
+} from './promotion-state.js';
 
 let sequence = 0;
 
@@ -280,7 +284,12 @@ export function planQuickScanPromotion({
       createdAt: now,
       quickScan: true,
       quickScanSessionId: resolvedSessionId,
-      quickScanPromotionStatus: 'pending',
+      quickScanPromotionStatus: PROMOTION_STATUSES.PENDING,
+      quickScanExpectedResults: results.map((result) => ({
+        resultId: result.id,
+        rollNumber: result.rollNumber,
+        studentId: result.studentId,
+      })),
       quickScanIdentityCounts: resolvedCounts,
       quickScanIdentityReview: unresolved,
       quickScanIdentityDecisions: usedDecisions,
@@ -358,22 +367,31 @@ export async function executeQuickScanPromotion({
       persistedResults: [],
       attachmentErrors: [],
       resumed: Boolean(existingExam),
+      status: PROMOTION_STATUSES.PENDING,
       complete: false,
     };
   }
 
-  if (existingExam?.quickScanPromotionStatus === 'complete') {
+  if (existingExam?.quickScanPromotionStatus === PROMOTION_STATUSES.COMPLETE) {
     const existingResults = (await getAllResults(existingExam.id)) || [];
-    return {
-      ...plan,
+    const existingState = evaluatePromotionState({
       exam: existingExam,
-      created: existingResults.length,
-      newResults: 0,
-      persistedResults: existingResults,
-      attachmentErrors: [],
-      resumed: true,
-      complete: true,
-    };
+      results: existingResults,
+    });
+    if (existingState.complete) {
+      return {
+        ...plan,
+        exam: existingExam,
+        created: existingResults.length,
+        newResults: 0,
+        persistedResults: existingResults,
+        attachmentErrors: [],
+        resumed: true,
+        status: existingState.status,
+        state: existingState,
+        complete: true,
+      };
+    }
   }
 
   if (!existingExam) {
@@ -416,19 +434,29 @@ export async function executeQuickScanPromotion({
     persistedResults.push(saved);
   }
 
-  const complete = plan.results.every((result) => byRoll.has(result.rollNumber));
-  if (complete) {
-    const completedExam = {
-      ...(existingExam || plan.exam),
-      ...plan.exam,
-      quickScanPromotionStatus: 'complete',
-      quickScanIdentityDecisions: plan.decisions,
-      quickScanIdentityReview: plan.unresolved,
-      completedAt: Date.now(),
-    };
-    await updateExam(completedExam);
-    plan.exam = completedExam;
+  const evaluatedExam = {
+    ...(existingExam || plan.exam),
+    ...plan.exam,
+    quickScanExpectedResults: plan.exam.quickScanExpectedResults,
+    quickScanIdentityDecisions: plan.decisions,
+    quickScanIdentityReview: plan.unresolved,
+  };
+  const state = evaluatePromotionState({
+    exam: evaluatedExam,
+    results: [...byRoll.values()],
+    attachmentErrors,
+  });
+  const updatedExam = {
+    ...evaluatedExam,
+    quickScanPromotionStatus: state.status,
+  };
+  if (state.complete) {
+    updatedExam.completedAt = Date.now();
+  } else {
+    delete updatedExam.completedAt;
   }
+  await updateExam(updatedExam);
+  plan.exam = updatedExam;
 
   return {
     ...plan,
@@ -437,7 +465,9 @@ export async function executeQuickScanPromotion({
     persistedResults,
     attachmentErrors,
     resumed: Boolean(existingExam),
-    complete,
+    status: state.status,
+    state,
+    complete: state.complete,
   };
 }
 

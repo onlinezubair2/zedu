@@ -9,7 +9,7 @@ This file is the **single source of truth for project state**. The implementatio
 > review-to-live-Scan-preview refresh fix. The worked exam is reconciled 15/15
 > students and 750/750 positions (702 answered, 48 blank) with 0 differences.
 > Gate: 79 self-test suites / 3731 assertions, lint 0, 124 modules, build green,
-> 662 licences, 47 Playwright checks. Q1.3 (AI) is deferred; physical print/photo corpus (P2.10) remains. Read
+> 662 licences, 47 existing Playwright checks + 64 P4.5 connected-stage UI checks. Q1.3 (AI) is deferred; physical print/photo corpus (P2.10) remains. Read
 > `docs/DEMO_SCHOOL_DATA.md`, `docs/generated/worked-exam-reconciliation.md` and
 > `docs/limitations.md` for scope.
 
@@ -22,14 +22,14 @@ This file is the **single source of truth for project state**. The implementatio
 | Field | Value |
 | --- | --- |
 | Last updated | 2026-12-10 |
-| Program status | **P4.1 multi-page PDF/image bulk intake complete (D-082).** `/scan/bulk` accepts up to 100 MB per upload, renders PDF pages through pdf-intake at 200 dpi, processes units sequentially, groups pages by QR identity and reports pages/groups/identified/review/failure/graded counts. Linked mode reuses the existing key-selection, scoring and result/image persistence. The demo dataset, original 15/750/0 reconciliation, live annotation and PDF reports remain in place. All gates green: 79 suites / 3731 assertions, lint 0, check 124 modules, build green, 662 licences, 47 Playwright checks. Q1.3 (AI) deferred; owner physical corpus remains. |
-| Current sprint | Phase 1, demo/U-4, Phase R, P4.1, P4.2 and P4.4 complete. Phase 4 P4.5 and Phase 5 (P5.1-P5.6) remain not started. P3.5 blocked by P2.10. |
-| Current work item | P4.4 SIS gradebook CSV export — done. |
-| Next action | AI-buildable: P4.5 Quick Scan promote, P5.1-P5.6. Owner/human: P2.10 physical corpus, P0.8 device spike, Q1.3 backend approval. P3.5 final calibration is blocked by P2.10. |
-| Work items done | Programme: P0.1-P0.7, P1.1-P1.6, P2.1-P2.9, P3.1-P3.4, P4.1, P4.2, P4.3, P4.4 done; P3.5 in progress; P0.8, P2.10, P4.5, P5.1-P5.6, S17 not started. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1..U-4 and R-1..R-4 done. |
+| Program status | **P4.5 connected-stage institutional validation PASSED; full institutional workflow PARTIALLY VERIFIED.** The real UI/DB path now proves key save -> five-sheet Quick Scan -> promote -> five attached native results -> P4.4 SIS CSV, including the `saveScanResult()` App/DB contract regression. Exam-bound per-student pack, exam-bound batch PDF, and delivery remain BLOCKED/NOT VERIFIED under owner Option A (P4.2 annual-stock direction retained). Original in-memory Quick Scan sessions do not survive reload (accepted limitation); attachment-only recovery does. `/scan/bulk`, the demo dataset, original 15/750/0 reconciliation, live annotation and PDF reports remain in place. All current gates green: 81 suites / 3998 assertions, lint 0, check 128 modules, build green, 662 licences, 47 existing Playwright checks + 64 P4.5 connected-stage UI checks. Q1.3 (AI) deferred; owner physical corpus remains. |
+| Current sprint | Phase 1, demo/U-4, Phase R, P4.1, P4.2 and P4.4 complete. Phase 4 P4.5 connected stages are validated; the full institutional workflow remains in progress because pack/batch-PDF/delivery are outside the approved scope. Phase 5 (P5.1-P5.6) not started. P3.5 blocked by P2.10. |
+| Current work item | P4.5 Quick Scan records integration + promote-to-exam — connected stages validated; full institutional E2E partially verified. |
+| Next action | AI-buildable: P5.1-P5.6 after owner resolves whether to add exam-bound pack/batch-PDF/delivery. Owner/human: P2.10 physical corpus, P0.8 device spike, Q1.3 backend approval. P3.5 final calibration is blocked by P2.10. |
+| Work items done | Programme: P0.1-P0.7, P1.1-P1.6, P2.1-P2.9, P3.1-P3.4, P4.1, P4.2, P4.3, P4.4 done; P3.5 and P4.5 in progress; P0.8, P2.10, P5.1-P5.6, S17 not started. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1..U-4 and R-1..R-4 done. |
 | Milestone gates passed | none yet (M0 due end of Sprint 2) |
 | Releases shipped | none (v1.0 due at M3) |
-| Open blockers | P2.10 physical corpus (owner) blocks P3.5; P0.8 real-device spike (owner); Q1.3 AI needs an approved backend. P4.5/P5.1-P5.6/S17 are unstarted AI-buildable work. |
+| Open blockers | P2.10 physical corpus (owner) blocks P3.5; P0.8 real-device spike (owner); Q1.3 AI needs an approved backend. P4.5 institutional end-to-end evidence is the remaining AI-buildable gate; P5.1-P5.6/S17 are not started. |
 | Pending decisions | D-065 (deferred TEST ID/guide); D-070/D-071/D-072/D-073 accepted (Rev4 architecture, contracts, implementation, generation defaults); D-079 accepted (demo dataset + original fixture); D-080 accepted (live annotation + report model/topic/report architecture); D-081 accepted (staged demo manifest, verification, safe removal, review refresh); D-082 accepted (bulk intake architecture). Q1.3 AI deferred. |
 
 **Where the latest work lives (quick orientation for a new session):**
@@ -118,7 +118,7 @@ Status values: `not started` / `in progress` / `blocked` / `done`. Milestones: `
 | P4.2 | Reusable annual OMR sheet stock (owner-approved revision; supersedes pre-filled packs) | 4 | S12 | P2.2 | done | 2026-12-10 | 08 §8.2; D-083 |
 | P4.3 | Student result delivery | 4 | S13 | P1.6 | done | 2026-12-07 | 08 §8.3 |
 | P4.4 | SIS gradebook CSV export | 4 | S13 | P1.6, P2.7 | done | 2026-12-10 | 08 §8.4; D-084 |
-| P4.5 | Quick-scan records integration + promote-to-exam | 4 | S13 | P2.9, P0.5 | not started | | 08 §8.5 |
+| P4.5 | Quick-scan records integration + promote-to-exam | 4 | S13 | P2.9, P0.5 | in progress | 2026-12-10 | 08 §8.5; commits db54793, 94d4445 |
 | P5.1 | i18n full pass (English + Hindi) | 5 | S14 | P0.3 | not started | | 09 §9.1 |
 | P5.2 | Extended multi-page sheets beyond 200 questions | 5 | S14 | P2.2, P4.1 | not started | | 09 §9.2 |
 | P5.3 | 1D barcode sheet IDs (quagga2) | 5 | S15 | P2.4 | not started | | 09 §9.3 |
@@ -400,7 +400,7 @@ One list per work item. Tick only against objective evidence (a green command, a
 
 - [ ] `answer-key-library.js`: CRUD over `keySets`, exam-type aware, load/save in `quick-scan-view.js`
 - [ ] Quick-scan flow: load/enter key -> scan -> grade -> session summary; sessions persist
-- [ ] Identity-resolution seam documented for P4.5
+- [x] Identity-resolution seam documented for P4.5 (`quick-scan-identity.js`; exact roll/externalId only; TEST ID never treated as roll)
 - [ ] Quick-scan session self-test green; key-library unit tests green
 
 **P2.10 - Real-sheet corpus**
@@ -497,11 +497,14 @@ One list per work item. Tick only against objective evidence (a green command, a
 
 **P4.5 - Records integration + promote**
 
-- [ ] Roll matching against `EvalBeeRecords` (6-digit canonical key; `externalId` mapping per D-034); unmatched rolls become identity-review items
-- [ ] Promote-to-exam via `app.js` mutations only; promoted exam rankable and reportable immediately
-- [ ] Matched results attach to student profiles (enrolment-aware)
-- [ ] Attachment is two-step and reconciled (D-023): authoritative write in EvalBeeClone, idempotent link in EvalBeeRecords, reconcile pass on open
-- [ ] Institutional end-to-end self-test green: save key -> print pack -> batch PDF -> review -> deliver -> promote -> SIS export -> **M4 / v1.1**
+- [x] Roll matching against `EvalBeeRecords` (6-digit canonical key; `externalId` mapping per D-034); unmatched rolls become identity-review items (`quick-scan-identity.js`; 151 promotion assertions)
+- [x] Promote-to-exam via `app.js` mutations only; promoted exam rankable and reportable immediately (`app.promoteQuickScanSession`; stable session id; deterministic exam/key/result ids; idempotent retry/resume)
+- [x] Matched results attach to student profiles (enrolment-aware class scope; manual resolve/exclude/undo; decoded identity and decision retained separately)
+- [x] Attachment is two-step and reconciled (D-023): authoritative write in EvalBeeClone, idempotent link in EvalBeeRecords, reconcile pass on open; link failure leaves promotion `pending-attachments` for retry/reconcile
+- [x] Completion invariant centralised in `promotion-state.js`: `pending` -> `pending-review` -> `pending-attachments` -> `complete`; unresolved identities block completion, explicit exclusions are retained, reconciliation recalculates parent exam status without creating/destroying results
+- [x] Accepted limitation: original in-memory Quick Scan session (sheets, keys, manual decisions) does not survive browser reload; attachment-only recovery uses persisted exams/results/links
+- [x] Connected-stage institutional validation green (10/12/26): save 5-question key -> Quick Scan five original fixture PDFs -> promote -> five attached native results -> P4.4 SIS CSV (5 rows); real App/DB `saveScanResult` contract regression PASS; exam-bound pack, batch PDF and delivery remain outside approved scope
+- [ ] Full institutional end-to-end self-test green: save key -> print pack -> batch PDF -> review -> deliver -> promote -> SIS export -> **M4 / v1.1** (pack/PDF/delivery stages BLOCKED/NOT VERIFIED under owner Option A)
 
 ### Phase 5 - Reach and ML
 
@@ -575,7 +578,7 @@ One list per work item. Tick only against objective evidence (a green command, a
 | S11 (two weeks) | P3.4, P3.5 | not started | | synthetic gates |
 | S11B | Buffer (no scheduled features) | not started | | v1.0 (M3) gate: real-sheet gate, release checklist |
 | S12 | P4.1, P4.2 | done | both done | |
-| S13 | P4.3, P4.4, P4.5 | in progress | P4.3/P4.4 done; P4.5 not started | v1.1 (M4) |
+| S13 | P4.3, P4.4, P4.5 | in progress | P4.3/P4.4 done; P4.5 implementation done, institutional E2E pending | v1.1 (M4) |
 | S14 | P5.1, P5.2 | not started | | |
 | S15 | P5.3, P5.4 | not started | | |
 | S16 | P5.5, P5.6 | not started | | v1.2 (M5) |
@@ -598,8 +601,8 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **79 suites / 3731 assertions, 0 failures** | 2026-12-10 |
-| `npm run check` (import graph) | n/a (no modules) | **124 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
+| `npm test` (self-test suites) | 0 suites | **81 suites / 3998 assertions, 0 failures** | 2026-12-10 |
+| `npm run check` (import graph) | n/a (no modules) | **128 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
 | `npm run test:unit` (Vitest) | n/a | **1 file / 3 tests PASS** — pure core smoke (canonical roll, exact mark rounding, grade lookup) | 2026-12-10 |
 | `npm run verify` | n/a | **PASS** — build + all views render (0 errors); create-exam/theme/sheets interactions pass | 2026-12-10 |
 | `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-10 |
@@ -620,6 +623,7 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 | Bulk multi-page intake (P4.1) | n/a | **30 assertions + real UI PASS** — 100 MB envelope, page units, identity grouping/order, summary counts; 2-page PDF and two original PDFs decoded | 2026-12-10 |
 | Annual OMR stock (P4.2) | n/a | **97 assertions + real UI PASS** — 1-500 sheets, four ADM templates, six-field template-only QR/no `r=`, blank identity, recognition round-trip, 500-page PDF ~1.3 s | 2026-12-10 |
 | SIS gradebook CSV (P4.4) | n/a | **106 assertions + real UI PASS** — six columns, class-scoped roster matching (same-roll/duplicate-external tests), historical names, set suffixes, score/percent/date, strict complete gate, class-name filter, whitespace/control formula protection, CSV round-trip; 15-row demo export | 2026-12-10 |
+| Quick Scan records + promote (P4.5) | n/a | **151 promotion + 140 Quick Scan workflow + 82 connected-pipeline assertions PASS** — exact roll/externalId matching, TEST ID never a roll, malformed/unmatched/ambiguous, manual resolve/exclude/undo, `pending-review` blocking, deterministic ids, repeated-call idempotency, partial-result resume, D-023 pending→link→done, link-failure `pending-attachments` retry, reconciliation recalculation of parent exam status, orphan cleanup. **Connected-stage UI E2E PASS: key -> five-sheet Quick Scan -> promote -> native results -> SIS CSV (5 rows); save-result contract regression PASS; five attachments done; no undefined links. Exam-bound per-student pack, batch PDF, and delivery remain BLOCKED/NOT VERIFIED under owner Option A. Original in-memory session reload recovery remains an accepted limitation.** | 2026-12-10 |
 | Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** — the supplied `50 MCQs test pack` PNG/PDF sheets are digital renders (`renderType: digital-render`, no camera EXIF), not print→photograph captures | - |
 | Installability checks (D-031) | n/a | 13/13 passing (prior session) | 2026-11-30 |
 | Real-device spike (P0.8) | activates in S1 | **board says not started**; an older validation note said "done (prior sessions)" — owner confirmation/evidence needed before marking done | - |
@@ -1225,3 +1229,30 @@ Entry template:
 - **UI:** Results screen gained **Export SIS Gradebook CSV**, eligibility text and historical-class selector when multiple classes exist. Existing CSV/Excel/JSON/PDF/ZIP actions remain.
 - **Tests:** service 67 assertions + UI 25 assertions; real demo UI exported 15 rows with six columns, `092361`, `ZSC-9-ORIG-50-setA`, one-decimal percent. Full gate: **79 suites / 3731 assertions**, 124 modules, lint 0, build/verify green, 662 licences.
 - **Next action:** P4.5 Quick Scan records integration/promote-to-exam, then Phase 5.
+### Session 66 - 2026-12-10 (P4.5 Quick Scan records integration + promote-to-exam)
+
+- **Worked on:** P4.5 records integration and promote-to-exam, including the post-audit correction pass.
+- **Identity:** new `src/services/quick-scan-identity.js` resolves exact canonical rolls and exact `externalId` values only; class membership uses `students.classId` (subject-level `enrolments` carry no classId). TEST ID is never treated as a roll. Outcomes are `matched`, `unmatched`, `malformed`, `ambiguous`; duplicate session rolls become ambiguous, never an arbitrary pick.
+- **Promotion:** new `src/services/quick-scan-promotion.js`; App methods `previewQuickScanPromotion` and `promoteQuickScanSession`; promotion uses a stable session id, deterministic exam/key/result ids, existing-exam lookup, and a `quickScanPromotionStatus`. Repeats resume or return the existing exam; partial failures fill only missing results; authoritative results are never deleted.
+- **Attachment:** D-023 order is result `pending` -> idempotent record link -> `done`, with startup reconcile and orphan-link cleanup. A link failure leaves the result pending and marks the exam `pending-attachments` (not complete), so retry/reconcile can finish it.
+- **Completion state:** new `src/services/promotion-state.js` is the single evaluator used by promotion and reconciliation: `pending` -> `pending-review` -> `pending-attachments` -> `complete`. Unresolved identities block completion; explicit exclusions are retained and do not block; every expected result and attachment is verified before `complete`.
+- **Reconciliation:** D-023 now re-reads authoritative results, recalcs the parent Quick Scan exam status, keeps `pending-review` when unresolved identities remain, keeps `pending-attachments` when links are unresolved, and never creates/deletes results.
+- **Manual review:** Quick Scan shows unresolved identities with explicit student selection, resolve, exclude, and undo. The decoded identity and the manual decision are retained separately on the outcome, result, and exam metadata.
+- **Name contract:** the UI sends `name`; App translates to `examName` and the service also accepts the alias. Exact entered name is covered by test.
+- **Tests:** `tests/quick-scan-promotion-selftest.js` (151 assertions) and extended `tests/quick-scan-workflow-selftest.js` (140 assertions): identity outcomes, manual decisions, pending-review blocking, exclusion, name persistence, idempotent repeat, partial-result resume, attachment-failure retry, reconciliation status recalculation, orphan cleanup, link DB.
+- **Accepted limitation:** the original in-memory Quick Scan session (scanned sheets, key selection, manual identity decisions) does not survive a browser reload. Attachment-only recovery is supported from persisted exams/results/links. No new store, migration or persistent session model was introduced.
+- **Verification:** `npm test` **81 suites / 3998 assertions, 0 failures**; `npm run check` 128 modules; `npm run lint` 0/0; `npm run build` green; `node tests/verify-app.mjs` PASS (all views render, 0 errors); licences 662.
+- **Commits:** `db54793` (initial implementation), `94d4445` (idempotency/resume/manual-review corrections); attachment-completion correction recorded in this session.
+- **Remaining:** institutional end-to-end suite (save key -> print pack -> batch PDF -> review -> deliver -> promote -> SIS export) is not yet run as one test, so P4.5 remains `in progress`.
+- **Scope guard:** no OMR recognition, scoring, ranking, historical snapshot or SIS export contract changes.
+
+### Session 67 - 10/12/26 (P4.5 connected-stage institutional validation; save-result contract correction)
+
+- **Owner scope:** Option A - validate only connected stages; do not implement exam-bound per-student pack, exam-bound batch PDF, or delivery workflow.
+- **Defect found and corrected:** `App.saveScanResult()` returned the IndexedDB key from `store.createResult()` instead of the persisted result record. The promotion service then wrote `link:student:undefined` and failed to mark attachments done. The App wrapper now captures the returned ID, reads `store.getResult(id)`, verifies the record, emits it, and returns the complete record. Shared `EvalBeeClone.createResult()` contract unchanged.
+- **Focused regression:** new `scripts/verify-p45-save-result-contract.mjs` runs the real App + real `EvalBeeClone` in a fresh browser context: createResult returns an ID; saveScanResult returns the persisted record with student identity and `attachment: pending`; getResult retrieves it by ID.
+- **Service-level institutional pipeline:** new `tests/p45-institutional-e2e-selftest.js` (82 assertions): five synthetic students, known 5-question key, scores 5/4/3/0/3, promotion, attachments, SIS CSV, duplicate retry, attachment failure/reconciliation, unresolved identity/exclusion, shared state evaluator.
+- **Browser UI validation:** new `scripts/verify-p45-institutional-ui.mjs` in an isolated context with a dedicated five-student class: saved key, scanned five original fixture PDFs, promoted to native exam, verified five results, five `done` attachments, five valid links (no `undefined` clone/target), native result scores, and P4.4 SIS CSV with the exact six columns and five rows. Promotion button disabled after completion.
+- **Stage status:** Save key PASS; Quick Scan/review PASS; promote PASS; native results PASS; SIS CSV PASS; duplicate/retry PASS (service); attachment recovery PASS (service). Exam-bound per-student pack BLOCKED; exam-bound batch PDF BLOCKED; delivery/processing NOT VERIFIED; full institutional workflow PARTIALLY VERIFIED.
+- **Verification:** `node scripts/verify-p45-save-result-contract.mjs` PASS; `node tests/p45-institutional-e2e-selftest.js` 82 assertions PASS; `node scripts/verify-p45-institutional-ui.mjs` PASS; `npm test` **81 suites / 3998 assertions, 0 failures**; `npm run lint` 0/0; `npm run check` 128 modules; `npm run build` green; `node tests/verify-app.mjs` PASS; licences 662.
+- **Accepted limitations:** original in-memory Quick Scan session does not survive reload; only attachment-only recovery is supported. Physical print/photo validation not performed.

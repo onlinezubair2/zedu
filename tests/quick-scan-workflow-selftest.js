@@ -454,6 +454,86 @@ test('manual identity review resolves a sheet and records the decision', async (
   root.remove();
 });
 
+test('incomplete promotion keeps retry enabled and is not shown as success', async () => {
+  const app = makeApp();
+  let calls = 0;
+  let lastInput = null;
+  app.promoteQuickScanSession = async (input) => {
+    calls += 1;
+    lastInput = input;
+    return {
+      created: 1,
+      complete: false,
+      status: 'pending-attachments',
+      exam: { id: 'exam-incomplete', quickScanPromotionStatus: 'pending-attachments' },
+      state: { pendingAttachmentCount: 1, openReviewCount: 0 },
+      attachmentErrors: [{ resultId: 'r1' }],
+      outcomes: [],
+    };
+  };
+  const view = new QuickScanView(app, { query: {} });
+  const root = view.render();
+  document.getElementById('host').appendChild(root);
+  view.results = [{ sheetId: 's1' }];
+  view._scannedSheets = [{ sheetId: 's1', rollNumber: '000001' }];
+  view._allKeys = [{ id: 'k1', set: '01', questions: [] }];
+
+  const button = root.querySelector('#quick-promote-btn');
+  button.click();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+
+  const firstSessionId = lastInput.sessionId;
+  check('retry remains enabled', button.disabled === false);
+  check('pending attachment message shown',
+    root.querySelector('#quick-promote-status').textContent.includes(t('quickScan.promotePendingAttachments', { count: 1 })));
+  check('not reported as success',
+    !root.querySelector('#quick-promote-status').textContent.includes(t('quickScan.promoteDone', { created: 1 })));
+  check('attachment warning shown', root.querySelector('#quick-promote-review').textContent.includes(t('quickScan.promoteAttachmentWarning', { count: 1 })));
+  check('exam link preserved', root.querySelector('#quick-promote-status a')?.getAttribute('href') === '/results?examId=exam-incomplete');
+
+  button.click();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  check('retry calls service again', calls === 2);
+  check('retry reuses session id', lastInput.sessionId === firstSessionId);
+
+  app.promoteQuickScanSession = async () => ({
+    created: 1,
+    complete: true,
+    status: 'complete',
+    exam: { id: 'exam-incomplete', quickScanPromotionStatus: 'complete' },
+    state: { pendingAttachmentCount: 0, openReviewCount: 0 },
+    attachmentErrors: [],
+    outcomes: [],
+  });
+  button.click();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  check('success disables promotion', button.disabled === true);
+  check('success message shown',
+    root.querySelector('#quick-promote-status').textContent.includes(t('quickScan.promoteDone', { created: 1 })));
+  root.remove();
+});
+
+test('pending-review promotion is shown as review, not success', () => {
+  const view = new QuickScanView(makeApp(), { query: {} });
+  const root = view.render();
+  document.getElementById('host').appendChild(root);
+  view._renderPromotionOutcome({
+    created: 1,
+    complete: false,
+    status: 'pending-review',
+    exam: { id: 'exam-review', quickScanPromotionStatus: 'pending-review' },
+    state: { openReviewCount: 2, pendingAttachmentCount: 0 },
+    attachmentErrors: [],
+    outcomes: [],
+  });
+  check('review message shown',
+    root.querySelector('#quick-promote-status').textContent.includes(t('quickScan.promotePendingReview', { count: 2 })));
+  check('review is not success',
+    !root.querySelector('#quick-promote-status').textContent.includes(t('quickScan.promoteDone', { created: 1 })));
+  check('review keeps exam link', root.querySelector('#quick-promote-status a')?.getAttribute('href') === '/results?examId=exam-review');
+  root.remove();
+});
+
 test('promotion sends the current graded session through the app mutation', async () => {
   const app = makeApp();
   let payload = null;

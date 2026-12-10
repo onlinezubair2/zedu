@@ -415,8 +415,14 @@ export class App {
   // Persist a graded result derived from a scan and emit so the results list
   // and review queue refresh.
   async saveScanResult(result) {
-    const saved = await this.store.createResult(result);
-    this.bus.emit('result:created', { result });
+    const created = await this.store.createResult(result);
+    // createResult returns the IndexedDB key; callers need the persisted
+    // record (id, studentId, attachment state), so read it back explicitly.
+    const id = typeof created === 'string' ? created : created?.id;
+    if (!id) throw new Error('saveScanResult: createResult did not return a result id');
+    const saved = await this.store.getResult(id);
+    if (!saved) throw new Error(`saveScanResult: persisted result not found: ${id}`);
+    this.bus.emit('result:created', { result: saved });
     return saved;
   }
 
@@ -463,6 +469,8 @@ export class App {
       updateResult: (result) => this.updateResult(result),
       getLinks: () => records.getLinks(),
       removeLink: (key) => records.removeLink(key),
+      getAllExams: () => this.store.getAllExams(),
+      updateExam: (exam) => this.updateExam(exam),
     });
   }
 

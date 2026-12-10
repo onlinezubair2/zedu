@@ -253,7 +253,7 @@ export default class QuickScanView extends View {
 
     try {
       const outcome = await this.app.promoteQuickScanSession(this._promotionInput());
-      this._promotionComplete = Boolean(outcome?.exam);
+      this._promotionComplete = outcome?.complete === true;
       this._renderPromotionOutcome(outcome);
     } catch (err) {
       this._promoteStatus.textContent = `${t('quickScan.promoteFailed')} ${err.message}`;
@@ -275,11 +275,27 @@ export default class QuickScanView extends View {
       return;
     }
 
-    const counts = outcome.counts ?? {};
-    this._promoteStatus.textContent = t('quickScan.promoteDone', {
-      created: outcome.created,
-      unmatched: (counts.unmatched ?? 0) + (counts.malformed ?? 0) + (counts.ambiguous ?? 0),
-    });
+    const status = outcome.status ?? outcome.exam?.quickScanPromotionStatus ?? null;
+    if (outcome.complete === true || status === 'complete') {
+      this._promoteStatus.classList.remove('scan__warn');
+      this._promoteStatus.textContent = t('quickScan.promoteDone', {
+        created: outcome.created,
+      });
+    } else if (status === 'pending-review') {
+      this._promoteStatus.textContent = t('quickScan.promotePendingReview', {
+        count: outcome.state?.openReviewCount ?? 0,
+      });
+      this._promoteStatus.classList.add('scan__warn');
+    } else if (status === 'pending-attachments') {
+      this._promoteStatus.textContent = t('quickScan.promotePendingAttachments', {
+        count: outcome.state?.pendingAttachmentCount ?? outcome.attachmentErrors?.length ?? 0,
+      });
+      this._promoteStatus.classList.add('scan__warn');
+    } else {
+      this._promoteStatus.textContent = t('quickScan.promoteIncomplete');
+      this._promoteStatus.classList.add('scan__warn');
+    }
+
     const link = this.createElement('a', {
       class: 'btn',
       href: `/results?examId=${encodeURIComponent(outcome.exam.id)}`,

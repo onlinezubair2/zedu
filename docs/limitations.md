@@ -102,6 +102,24 @@ verification.
   Summary shows `No active session`, the graded results, or an error with Retry —
   never a permanent `Loading…`. Scan Sheets likewise clears loading on success or
   shows an error with Retry.
+- **Promotion states (10/12/26):** a Quick Scan promotion is `pending`,
+  `pending-review`, `pending-attachments`, or `complete`. It is complete only when
+  every expected matched/resolved result exists, every required student link is
+  `done`, and every scanned sheet is matched/resolved or explicitly excluded.
+  Unresolved identities keep it `pending-review`; missing/failed links keep it
+  `pending-attachments`.
+- **Reload recovery (10/12/26):** the promoted exam, results and student links
+  persist, so D-023 reconciliation can repair pending attachments after a reload
+  and recalculate the exam status. The original in-memory Quick Scan session
+  (scanned sheets, key selection and manual identity decisions) is **not**
+  persisted and cannot be resumed after a browser reload; re-scanning starts a
+  new session. No second exam is created to recover an existing promotion.
+- **Institutional workflow scope (10/12/26):** connected stages are validated
+  (answer key -> Quick Scan -> promote -> native results -> P4.4 SIS CSV), but an
+  exam-bound per-student sheet pack, exam-bound multi-student batch PDF, and a
+  distinct delivery/processing action are not present. The approved P4.2
+  direction is reusable generic annual stock. These absent stages must be
+  reported as BLOCKED/NOT VERIFIED, not as a full institutional pass.
 
 ## Analysis dashboard (P1.5)
 
