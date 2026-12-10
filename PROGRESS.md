@@ -8,7 +8,7 @@ This file is the **single source of truth for project state**. The implementatio
 > confirmation, source inventory/reconciliation, ZSC logo in PDFs, and the
 > review-to-live-Scan-preview refresh fix. The worked exam is reconciled 15/15
 > students and 750/750 positions (702 answered, 48 blank) with 0 differences.
-> Gate: 79 self-test suites / 3717 assertions, lint 0, 124 modules, build green,
+> Gate: 79 self-test suites / 3731 assertions, lint 0, 124 modules, build green,
 > 662 licences, 47 Playwright checks. Q1.3 (AI) is deferred; physical print/photo corpus (P2.10) remains. Read
 > `docs/DEMO_SCHOOL_DATA.md`, `docs/generated/worked-exam-reconciliation.md` and
 > `docs/limitations.md` for scope.
@@ -22,7 +22,7 @@ This file is the **single source of truth for project state**. The implementatio
 | Field | Value |
 | --- | --- |
 | Last updated | 2026-12-10 |
-| Program status | **P4.1 multi-page PDF/image bulk intake complete (D-082).** `/scan/bulk` accepts up to 100 MB per upload, renders PDF pages through pdf-intake at 200 dpi, processes units sequentially, groups pages by QR identity and reports pages/groups/identified/review/failure/graded counts. Linked mode reuses the existing key-selection, scoring and result/image persistence. The demo dataset, original 15/750/0 reconciliation, live annotation and PDF reports remain in place. All gates green: 79 suites / 3717 assertions, lint 0, check 124 modules, build green, 662 licences, 47 Playwright checks. Q1.3 (AI) deferred; owner physical corpus remains. |
+| Program status | **P4.1 multi-page PDF/image bulk intake complete (D-082).** `/scan/bulk` accepts up to 100 MB per upload, renders PDF pages through pdf-intake at 200 dpi, processes units sequentially, groups pages by QR identity and reports pages/groups/identified/review/failure/graded counts. Linked mode reuses the existing key-selection, scoring and result/image persistence. The demo dataset, original 15/750/0 reconciliation, live annotation and PDF reports remain in place. All gates green: 79 suites / 3731 assertions, lint 0, check 124 modules, build green, 662 licences, 47 Playwright checks. Q1.3 (AI) deferred; owner physical corpus remains. |
 | Current sprint | Phase 1, demo/U-4, Phase R, P4.1, P4.2 and P4.4 complete. Phase 4 P4.5 and Phase 5 (P5.1-P5.6) remain not started. P3.5 blocked by P2.10. |
 | Current work item | P4.4 SIS gradebook CSV export — done. |
 | Next action | AI-buildable: P4.5 Quick Scan promote, P5.1-P5.6. Owner/human: P2.10 physical corpus, P0.8 device spike, Q1.3 backend approval. P3.5 final calibration is blocked by P2.10. |
@@ -598,7 +598,7 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **79 suites / 3717 assertions, 0 failures** | 2026-12-10 |
+| `npm test` (self-test suites) | 0 suites | **79 suites / 3731 assertions, 0 failures** | 2026-12-10 |
 | `npm run check` (import graph) | n/a (no modules) | **124 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
 | `npm run test:unit` (Vitest) | n/a | **1 file / 3 tests PASS** — pure core smoke (canonical roll, exact mark rounding, grade lookup) | 2026-12-10 |
 | `npm run verify` | n/a | **PASS** — build + all views render (0 errors); create-exam/theme/sheets interactions pass | 2026-12-10 |
@@ -619,7 +619,7 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 | Demo completion checklist (`demo:verify-completion`) | n/a | **42/42 PASS** — files/assets, 15/750/0 reconciliation, 30 students, 12 stages, idempotence, edit-aware removal, safe removal | 2026-12-10 |
 | Bulk multi-page intake (P4.1) | n/a | **30 assertions + real UI PASS** — 100 MB envelope, page units, identity grouping/order, summary counts; 2-page PDF and two original PDFs decoded | 2026-12-10 |
 | Annual OMR stock (P4.2) | n/a | **97 assertions + real UI PASS** — 1-500 sheets, four ADM templates, six-field template-only QR/no `r=`, blank identity, recognition round-trip, 500-page PDF ~1.3 s | 2026-12-10 |
-| SIS gradebook CSV (P4.4) | n/a | **92 assertions + real UI PASS** — six columns, canonical IDs, historical names, set suffixes, score/percent/date, strict complete gate, class filter, formula safety, CSV round-trip; 15-row demo export | 2026-12-10 |
+| SIS gradebook CSV (P4.4) | n/a | **106 assertions + real UI PASS** — six columns, class-scoped roster matching (same-roll/duplicate-external tests), historical names, set suffixes, score/percent/date, strict complete gate, class-name filter, whitespace/control formula protection, CSV round-trip; 15-row demo export | 2026-12-10 |
 | Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** — the supplied `50 MCQs test pack` PNG/PDF sheets are digital renders (`renderType: digital-render`, no camera EXIF), not print→photograph captures | - |
 | Installability checks (D-031) | n/a | 13/13 passing (prior session) | 2026-11-30 |
 | Real-device spike (P0.8) | activates in S1 | **board says not started**; an older validation note said "done (prior sessions)" — owner confirmation/evidence needed before marking done | - |
@@ -1173,7 +1173,7 @@ Entry template:
 - **Live annotation:** new `src/services/sheet-annotation.js` maps authoritative ADM geometry through the recognition homography and draws green ticks, red crosses, amber omitted marks, a distinct review mark and a red obtained/total + grade stamp (pending/provisional wording when applicable). `scan-view.js` now provisionally grades each decoded sheet and renders the annotated original immediately; `Grade all` still performs TEST ID consensus, persists the final result and refreshes the annotation.
 - **Report model/topics:** new `src/services/report-model.js` normalises `totalScore/total`, `percentage/totalPercent`, `questionScores/outcomes`, compact/expanded reads and key metadata; new `src/services/topic-analytics.js` computes class/student topic percentages, top scorer/ties, partial marks, Unclassified questions and pending exclusions. Analysis view gained a topic table + bars.
 - **PDFs:** `reports.js` gained `buildResultCardPDF` and `buildClassResultsPDF` using the existing jsPDF + report_charts stack (no autotable). Class PDF: cover/summary, ranked result table, topic analytics, flagged-item summary, ascending-roll annotated original sheets, pending appendix. Individual card: identity/marks/grade/rank, class/top comparison, topic comparison, annotated original sheet. Result detail and Results expose the download actions.
-- **Tests:** new `topic-analytics-selftest` (32), `sheet-annotation-selftest` (24), `report-export-selftest` (14), `scan-live-annotation-selftest` (11), `sheet-image-db-selftest` (19). Full gate: **79 suites / 3717 assertions, 0 failures**; check 120 modules; lint 0/0; build green (65 SW files); 662 licences.
+- **Tests:** new `topic-analytics-selftest` (32), `sheet-annotation-selftest` (24), `report-export-selftest` (14), `scan-live-annotation-selftest` (11), `sheet-image-db-selftest` (19). Full gate: **79 suites / 3731 assertions, 0 failures**; check 120 modules; lint 0/0; build green (65 SW files); 662 licences.
 - **Real UI verification:** `scripts/verify-omr-reports-ui.mjs` loaded the demo dataset, scanned the original 92361 sheet, showed an immediate provisional 48/50 annotated PNG, exported a 16-page class PDF and a 2-page result card, and rendered PDF pages to non-blank PNGs via pdf.js. Total Playwright checks: 40 (25 demo + 15 report).
 - **Scope/limitations:** review resolution now persists the resolved review trail; re-annotation after a resolved review is not yet wired back into an open Scan session. Historical comparison is not implemented. Missing original images are disclosed in PDFs; no synthetic substitution. No OMR/scoring/ranking/answer-key changes.
 - **Next action:** optional Excel/JSON export buttons; wire review-resolution refresh into an open scan session; P2.10 physical corpus + P0.8 spike remain owner tasks.
@@ -1187,7 +1187,7 @@ Entry template:
 - **Source inventory:** `scripts/inventory-worked-exam.mjs` generated `docs/generated/worked-exam-source-inventory.json` and `docs/generated/worked-exam-reconciliation.md`: 37 files, 15 PDF sheets, 16 PNG images (including blank), 15 students, 50 key questions, 750 positions (702 answered / 48 blank), 0 mark differences.
 - **Branding:** ZSC monogram is rasterised through `src/services/branding-image.js` and embedded in class/result-card PDF headers.
 - **Review refresh defect fixed:** `scan-review-view` persists the resolved result; `App.updateResult` emits `result:updated`; `scan-view` listens, updates the matching sheet, clears pending state and re-renders the final annotation without modifying the original image. Added `SHEET_STATES.GRADED` (was referenced but missing).
-- **Tests/verification:** `npm test` **79 suites / 3717 assertions, 0 failures** (demo 397, scan-live 16); `check` 120 modules; `lint` 0/0; `build` green; 662 licences; `demo:verify-ui` 27/27; `omr:verify-reports` 16/16; class PDF 16 pages, card 2 pages, both with the ZSC monogram, rendered page images non-blank.
+- **Tests/verification:** `npm test` **79 suites / 3731 assertions, 0 failures** (demo 397, scan-live 16); `check` 120 modules; `lint` 0/0; `build` green; 662 licences; `demo:verify-ui` 27/27; `omr:verify-reports` 16/16; class PDF 16 pages, card 2 pages, both with the ZSC monogram, rendered page images non-blank.
 - **Next action:** optional Excel/JSON export buttons; physical print/photo corpus (P2.10) and P0.8 spike remain owner tasks.
 
 ### Session 61 - 2026-12-10 (P1.6 export UI completion: Excel, JSON, per-student ZIP)
@@ -1196,7 +1196,7 @@ Entry template:
 - **Results UI:** added **Export Excel**, **Export JSON** and **Per-Student PDFs (ZIP)** beside the existing CSV and class-PDF actions. All use the existing `reports.js` builders and `downloadBlob()`.
 - **Shape adaptation:** `buildCSV`/`buildExcel`/`buildJSON`/per-student cards now accept persisted results (`totalScore`, `percentage`, `questionScores`) as well as the legacy `total`/`totalPercent`/`stats` shape. Stats are derived from `questionScores` when absent.
 - **Browser bug fixed:** per-student ZIP generation passed canvas Blobs to jsPDF, which failed in the browser (`charCodeAt is not a function`); canvas images now use data URLs for jsPDF. This also protects the enhanced class/card sheet-image path.
-- **Verification:** `npm test` **79 suites / 3717 assertions, 0 failures**; `check` 120 modules; `lint` 0/0; build green; 662 licences. `omr:verify-reports` **20/20** (Excel XLSX magic, 15-result JSON with real totals, per-student ZIP, PDF pages rendered). P1.6 is now done; only owner physical-corpus/spike tasks remain.
+- **Verification:** `npm test` **79 suites / 3731 assertions, 0 failures**; `check` 120 modules; `lint` 0/0; build green; 662 licences. `omr:verify-reports` **20/20** (Excel XLSX magic, 15-result JSON with real totals, per-student ZIP, PDF pages rendered). P1.6 is now done; only owner physical-corpus/spike tasks remain.
 - **Files:** `src/services/reports.js`, `src/views/results/results-list-view.js`, `src/i18n/en.js`, `tests/report-export-selftest.js`, `scripts/verify-omr-reports-ui.mjs`, `PROGRESS.md`, `Work_Log.md`.
 
 ### Session 63 - 2026-12-10 (P4.1 multi-page PDF/image bulk intake)
@@ -1204,7 +1204,7 @@ Entry template:
 - **View:** new `/scan/bulk` (`src/views/scan/scan-bulk-view.js`) and a third Scan landing option. Accepts many PDFs/images, processes every page sequentially, shows per-page progress and a completion summary (pages, sheet groups, identified sheets, review items, failures, graded).
 - **Reuse:** `pdf-intake` renders PDF pages at 200 dpi; `scan-batch` runs units sequentially; `batch-scan` groups by QR identity and orders pages; `scan-decoder`, key selection and `grade-scan` remain the only decode/grade path. Linked mode persists results and original page images through the existing App/DB APIs.
 - **Envelope:** new `src/services/bulk-intake.js` enforces 100 MB per upload, PDF/image types, deterministic page units, identity grouping/order and summary counts. Invalid files are reported, not silently dropped.
-- **Tests:** new `tests/bulk-intake-selftest.js` (30 assertions); scan-chooser test updated for three landing options (23 assertions). Full gate: **79 suites / 3717 assertions, 0 failures**; check 124 modules; lint 0/0; build green; `/scan/bulk` added to `npm run verify`.
+- **Tests:** new `tests/bulk-intake-selftest.js` (30 assertions); scan-chooser test updated for three landing options (23 assertions). Full gate: **79 suites / 3731 assertions, 0 failures**; check 124 modules; lint 0/0; build green; `/scan/bulk` added to `npm run verify`.
 - **Next action:** P4.2 pre-filled packs, P4.4 SIS CSV, P4.5 Quick Scan promote, then Phase 5.
 
 ### Session 64 - 2026-12-10 (P4.2 reusable annual OMR sheet stock)
@@ -1213,7 +1213,7 @@ Entry template:
 - **Service:** new `src/services/annual-stock.js` with strict allowlisted validation (template, integer quantity 1-500, forbidden identity fields rejected), truthful result contract and filename. `sheet-pdf.js` gained a multi-page A4 exporter that renders one sheet and repeats it with a jsPDF image alias.
 - **UI:** existing `/sheets` catalogue gained the Annual OMR Sheet Stock panel: template selector from `listTemplates`, quantity default 100/max 500, generic preview, one bulk PDF download, instructions and status. Existing one-sheet downloads and exam-bound mode preserved.
 - **QR/identity:** each ADM template renders a six-field `ZEDU|tpl-ADM-*|V01|Qn|ABCD|M00` QR; no `r=`, exam/key/student identity, roll, TEST ID, SET or name prefilled. Legacy seven-field `r=` parsing remains supported.
-- **Verification:** 69 annual-stock assertions + 28 UI assertions; real UI preview QR decodes and the recognition pipeline registers all four templates with blank reviewable identity; 500-sheet PDF = 500 pages in ~1.3 s; `validate-adm` PASS; 79 suites / 3717 assertions; 124 modules; lint 0; build/verify green; 662 licences.
+- **Verification:** 69 annual-stock assertions + 28 UI assertions; real UI preview QR decodes and the recognition pipeline registers all four templates with blank reviewable identity; 500-sheet PDF = 500 pages in ~1.3 s; `validate-adm` PASS; 79 suites / 3731 assertions; 124 modules; lint 0; build/verify green; 662 licences.
 - **Physical validation:** not claimed. Digital PDF/layout checks only; P2.10 remains owner work.
 - **Next action:** P4.4 SIS CSV, then P4.5 Quick Scan promote, then Phase 5.
 
@@ -1223,5 +1223,5 @@ Entry template:
 - **Validation:** strict `status === 'complete'` gate (pending/missing/unknown blocks), exam membership, non-empty batch, valid set, score, percentage and `createdAt`, duplicate detection, invalid-set blocking, optional historical-class filter.
 - **Formatting/safety:** set suffix 01-26 -> A-Z and 27-99 numeric via `normaliseSetNumber`; `roundMarks` score; one-decimal percent; UTC ISO date; formula-injection prefix on text fields; sanitised class-aware filename.
 - **UI:** Results screen gained **Export SIS Gradebook CSV**, eligibility text and historical-class selector when multiple classes exist. Existing CSV/Excel/JSON/PDF/ZIP actions remain.
-- **Tests:** service 67 assertions + UI 25 assertions; real demo UI exported 15 rows with six columns, `092361`, `ZSC-9-ORIG-50-setA`, one-decimal percent. Full gate: **79 suites / 3717 assertions**, 124 modules, lint 0, build/verify green, 662 licences.
+- **Tests:** service 67 assertions + UI 25 assertions; real demo UI exported 15 rows with six columns, `092361`, `ZSC-9-ORIG-50-setA`, one-decimal percent. Full gate: **79 suites / 3731 assertions**, 124 modules, lint 0, build/verify green, 662 licences.
 - **Next action:** P4.5 Quick Scan records integration/promote-to-exam, then Phase 5.

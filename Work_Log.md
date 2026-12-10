@@ -579,5 +579,6 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 
 - Added `src/services/sis-export.js`: fixed six-column export, canonical roster IDs, exact external-ID matching, historical name fallbacks, set suffix mapping, stored score/percentage/UTC date, strict complete gate, class filter, duplicate/invalid detection, formula-injection protection, sanitised filename.
 - Added read-only student/class wrappers to `src/app.js`; Results UI gained **Export SIS Gradebook CSV**, eligibility status and historical-class selector.
-- Tests: `sis-export-selftest` 67 assertions + `sis-export-ui-selftest` 25 assertions; real demo UI exported 15 rows (`092361`, `ZSC-9-ORIG-50-setA`, 84.0-style percentages).
-- Gate: 79 suites / 3717 assertions, 124 modules, lint 0, build/verify green, 662 licences. No schema, scoring, recognition or existing export changes.
+- Correction pass: class-scoped roster matching (same roll in two classes; duplicate external IDs), ambiguous matches do not choose arbitrarily, formula protection catches leading whitespace/control characters, class filter displays class names with IDs as values.
+- Tests: `sis-export-selftest` 79 assertions + `sis-export-ui-selftest` 27 assertions; real demo UI exported 15 rows (`092361`, `ZSC-9-ORIG-50-setA`, 84.0-style percentages).
+- Gate: 79 suites / 3731 assertions, 124 modules, lint 0, build/verify green, 662 licences. No schema, scoring, recognition or existing export changes.

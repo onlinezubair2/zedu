@@ -231,12 +231,15 @@ See `docs/DEMO_SCHOOL_DATA.md` and `docs/demo-zedu-manifest.json`.
   automatic grade submission is implemented.
 - Every included result must have exact `status === 'complete'`. Pending or
   malformed results block the export rather than being silently dropped.
-- Roster matching is stable-ID based (canonical six-digit roll / exact external
-  ID). Unmatched long IDs are not truncated. Historical snapshot names are
-  fallbacks; result records are never rewritten.
+- Roster matching is stable-ID based and scoped to the result historical class
+  (exam class only as the legacy fallback). Same-roll students in different
+  classes and duplicate external IDs cannot cross-match; ambiguous matches are
+  not chosen arbitrarily. Unmatched long IDs are not truncated. Historical
+  snapshot names are fallbacks; result records are never rewritten.
 - Assessment IDs use `<examId>-set<suffix>` (01-26 -> A-Z, 27-99 numeric).
   Scores use `roundMarks`, percentages one decimal, dates UTC `YYYY-MM-DD`.
-  Text fields are protected against spreadsheet formula injection.
+  Text fields are protected against spreadsheet formula injection, including
+  formula characters preceded by spaces, tabs, CR, LF or control characters.
 - An institution-supplied SIS template is not included; verification uses the
   documented six-column reference contract.
 

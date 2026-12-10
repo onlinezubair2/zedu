@@ -712,3 +712,11 @@ extExamNumber(type) returns the smallest unused 0-99 **including cancelled exams
 - **Consequences:** Schools can export a fixed-format SIS CSV without a backend. Incomplete or ambiguous results cannot silently enter the file. No schema, scoring, recognition or existing export output changed.
 - **Verification:** 67 service assertions + 25 UI assertions; real demo UI exported 15 rows with six columns, `092361`, `ZSC-9-ORIG-50-setA`; 79 suites / 3717 assertions, 124 modules, lint 0, build/verify green, 662 licences.
 - **Source:** Owner P4.4 brief; this session.
+
+### D-085 - P4.4 correction: class-scoped roster matching and whitespace-safe formula guard
+
+- **Status:** Accepted.
+- **Decision:** SIS roster matching is restricted to the result's historical `classId` (exam class only as the documented legacy fallback). The roster index is built per class; same-roll students in different classes and duplicate external IDs cannot cross-match. Ambiguous matches return no roster match, never an arbitrary student. Formula protection now skips leading whitespace/control characters before checking `= + - @ ! $ % ^ & (` and prefixes the whole field with an apostrophe; numeric score/percent are untouched. The class filter displays readable class names but keeps class IDs as option values.
+- **Consequences:** A Class A result cannot take a same-roll Class B student's name. Formula-like values hidden behind tabs/spaces/CR/LF/NUL cannot bypass the guard. No schema, scoring, recognition, export-column or UI-layout change.
+- **Verification:** service tests 79 assertions (class-disambiguation and whitespace/control cases added), UI tests 27 assertions (class-name labels); full suite 79 suites / 3731 assertions; lint/build/verify green; 662 licences.
+- **Source:** Owner review of P4.4; this session.

@@ -156,6 +156,53 @@ test('I. spreadsheet formula injection protection', () => {
   check('formula-like assessment neutralised', parseCsv(formula.csv)[1][2].startsWith("'@exam-setA"));
 });
 
+test('class-aware roster matching disambiguates same roll and external IDs', () => {
+  const classStudents = [
+    { id: 'c1-000023', roll: '000023', name: 'Class One Ali', classId: 'c1' },
+    { id: 'c2-000023', roll: '000023', name: 'Class Two Ali', classId: 'c2' },
+    { id: 'c1-ext', roll: '111111', externalId: '999999999999', name: 'External C1', classId: 'c1' },
+    { id: 'c2-ext', roll: '222222', externalId: '999999999999', name: 'External C2', classId: 'c2' },
+  ];
+  const c1 = buildSISCsv({ results: [result({
+    id: 'c1r', rollNumber: '000023', studentId: '000023',
+    identitySnapshot: { studentId: '000023', rollNumber: '000023', classId: 'c1' },
+  })], exam, students: classStudents });
+  check('class c1 same-roll name', parseCsv(c1.csv)[1][1] === 'Class One Ali');
+  const c2 = buildSISCsv({ results: [result({
+    id: 'c2r', rollNumber: '000023', studentId: '000023',
+    identitySnapshot: { studentId: '000023', rollNumber: '000023', classId: 'c2' },
+  })], exam, students: classStudents });
+  check('class c2 same-roll name', parseCsv(c2.csv)[1][1] === 'Class Two Ali');
+  const ext1 = buildSISCsv({ results: [result({
+    id: 'e1r', rollNumber: '999999999999', studentId: '999999999999',
+    identitySnapshot: { studentId: '999999999999', classId: 'c1' },
+  })], exam, students: classStudents });
+  check('duplicate external ID class c1', parseCsv(ext1.csv)[1][1] === 'External C1');
+  const ext2 = buildSISCsv({ results: [result({
+    id: 'e2r', rollNumber: '999999999999', studentId: '999999999999',
+    identitySnapshot: { studentId: '999999999999', classId: 'c2' },
+  })], exam, students: classStudents });
+  check('duplicate external ID class c2', parseCsv(ext2.csv)[1][1] === 'External C2');
+  const ambiguous = buildSISCsv({ results: [result({
+    id: 'amb', rollNumber: '000023', studentId: '000023',
+    studentName: 'Scanned Ambiguous', identitySnapshot: { studentId: '000023', classId: null },
+  })], exam: { id: 'exam-123', classId: null }, students: classStudents });
+  const ambiguousRow = parseCsv(ambiguous.csv)[1];
+  check('ambiguous match does not choose a class name', ambiguousRow[1] === 'Scanned Ambiguous');
+});
+
+test('formula protection catches leading whitespace/control characters', () => {
+  for (const value of [' =SUM(1,1)', '\t=SUM(1,1)', '\r+cmd', '\n-1+1', '\u0000@x']) {
+    const out = build([result({
+      id: 'f-' + value, rollNumber: '777777', studentId: '777777',
+      identitySnapshot: { studentId: '777777', rollNumber: '777777', classId: 'c1', studentName: value },
+      studentName: value,
+    })]);
+    const cell = parseCsv(out.csv)[1][1];
+    check('neutralised: ' + JSON.stringify(value), cell.startsWith("'"));
+  }
+});
+
 test('J. CSV round-trip preserves the six-column contract', () => {
   const out = build([result({ totalScore: 42, percentage: 84 })]);
   const rows = parseCsv(out.csv);

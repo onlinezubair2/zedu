@@ -41,6 +41,7 @@ function makeApp({ results = [result()], students = [{ id: '000023', roll: '0000
     getAllResults: async () => results,
     listAnswerKeys: async () => [{ id: 'k1', set: '01' }],
     getStudents: async () => students,
+    getClasses: async () => [{ id: 'c1', name: 'Class One' }, { id: 'c2', name: 'Class Two' }],
   };
 }
 
@@ -95,6 +96,8 @@ test('class filter appears only when multiple historical classes exist', async (
   const select = root.querySelector('#sis-class-filter');
   check('class filter visible', !select.classList.contains('hidden'));
   check('all classes option', [...select.options].some((o) => o.value === ''));
+  check('class names displayed', [...select.options].some((o) => o.value === 'c1' && o.textContent === 'Class One'));
+  check('class ids retained as values', [...select.options].some((o) => o.value === 'c2'));
   select.value = 'c1';
   select.dispatchEvent(new dom.window.Event('change'));
   check('filtered status shows one result', root.querySelector('#sis-status').textContent.includes('1 complete'));

@@ -73,14 +73,16 @@ this.createElement('header', {}, [
     if (!listEl) return;
 
     try {
-      const [results, keySets, exams] = await Promise.all([
+      const [results, keySets, exams, classes] = await Promise.all([
         this.app.getAllResults(this.examId),
         this.app.listAnswerKeys(this.examId),
         this.app.getAllExams(),
+        this.app.getClasses ? this.app.getClasses() : Promise.resolve([]),
       ]);
       this._results = results || [];
       this._keySets = keySets || [];
       this._exam = (exams || []).find((exam) => exam.id === this.examId) || null;
+      this._classes = classes || [];
       listEl.innerHTML = '';
 
       if (!results || results.length === 0) {
@@ -103,6 +105,11 @@ this.createElement('header', {}, [
 
   _resultClassId(result) {
     return result?.identitySnapshot?.classId ?? result?.classId ?? this._exam?.classId ?? null;
+  }
+
+  _classLabel(classId) {
+    const record = (this._classes || []).find((klass) => String(klass.id) === String(classId));
+    return record?.name || String(classId);
   }
 
   _bindSisClassFilter() {
@@ -129,7 +136,9 @@ this.createElement('header', {}, [
       const current = select.value;
       select.textContent = '';
       select.appendChild(this.createElement('option', { value: '' }, [t('result.sis.allClasses')]));
-      for (const classId of classes) select.appendChild(this.createElement('option', { value: classId }, [classId]));
+      for (const classId of classes) {
+        select.appendChild(this.createElement('option', { value: classId }, [this._classLabel(classId)]));
+      }
       select.value = classes.includes(current) ? current : '';
       select.classList.remove('hidden');
     } else {

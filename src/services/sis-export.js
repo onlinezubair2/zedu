@@ -55,7 +55,17 @@ function isoDate(value) {
 
 function safeText(value) {
   const text = String(value ?? '');
-  if (/^[=+\-@!$%^&()]/.test(text)) return "'" + text;
+  let index = 0;
+  while (index < text.length) {
+    const code = text.charCodeAt(index);
+    // Skip leading whitespace/control characters before checking for a formula.
+    if (code === 9 || code === 10 || code === 13 || code === 127 || (code >= 0 && code <= 32)) {
+      index += 1;
+      continue;
+    }
+    break;
+  }
+  if (/^[=+\-@!$%^&()]/.test(text.slice(index))) return "'" + text;
   return text;
 }
 
@@ -63,45 +73,90 @@ function resultClassId(result, exam) {
   return result?.identitySnapshot?.classId ?? result?.classId ?? exam?.classId ?? null;
 }
 
-function buildRosterIndex(students) {
-  const byId = new Map();
-  const byRoll = new Map();
-  const byExternalId = new Map();
-  for (const student of students || []) {
-    if (!student) continue;
-    const id = String(student.id ?? '').trim();
-    const roll = String(student.roll ?? '').trim();
-    const external = String(student.externalId ?? '').trim();
-    if (id) byId.set(id, student);
-    if (roll) byRoll.set(roll, student);
-    const canonical = canonicalOrNull(id) || canonicalOrNull(roll);
-    if (canonical) {
-      if (!byId.has(canonical)) byId.set(canonical, student);
-      if (!byRoll.has(canonical)) byRoll.set(canonical, student);
-    }
-    if (external) byExternalId.set(external, student);
-  }
-  return { byId, byRoll, byExternalId };
+function emptyRosterIndex() {
+  return { byId: new Map(), byRoll: new Map(), byExternalId: new Map() };
 }
 
-function matchRoster(result, index) {
+function pushCandidate(map, key, student) {
+  if (!key) return;
+  if (!map.has(key)) map.set(key, []);
+  map.get(key).push(student);
+}
+
+function addStudentToIndex(index, student) {
+  const id = String(student.id ?? '').trim();
+  const roll = String(student.roll ?? '').trim();
+  const external = String(student.externalId ?? '').trim();
+  if (id) pushCandidate(index.byId, id, student);
+  if (roll) pushCandidate(index.byRoll, roll, student);
+  const canonical = canonicalOrNull(id) || canonicalOrNull(roll);
+  if (canonical) {
+    pushCandidate(index.byId, canonical, student);
+    pushCandidate(index.byRoll, canonical, student);
+  }
+  if (external) pushCandidate(index.byExternalId, external, student);
+}
+
+function buildRosterIndex(students) {
+  const global = emptyRosterIndex();
+  const byClass = new Map();
+  for (const student of students || []) {
+    if (!student) continue;
+    addStudentToIndex(global, student);
+    const classId = String(student.classId ?? '').trim();
+    if (classId) {
+      if (!byClass.has(classId)) byClass.set(classId, emptyRosterIndex());
+      addStudentToIndex(byClass.get(classId), student);
+    }
+  }
+  return { global, byClass };
+}
+
+function uniqueMatch(map, key) {
+  const candidates = map.get(key);
+  if (!candidates || candidates.length === 0) return null;
+  const unique = [...new Set(candidates)];
+  // Ambiguous matches are never resolved arbitrarily.
+  return unique.length === 1 ? unique[0] : null;
+}
+
+function matchRosterInIndex(result, index) {
+  if (!index) return null;
   const snapshot = result?.identitySnapshot || {};
   const candidates = [snapshot.studentId, snapshot.rollNumber, result?.studentId, result?.rollNumber]
     .map((value) => String(value ?? '').trim())
     .filter(Boolean);
   for (const candidate of candidates) {
     if (candidate.length > 6) {
-      if (index.byExternalId.has(candidate)) return index.byExternalId.get(candidate);
+      const external = uniqueMatch(index.byExternalId, candidate);
+      if (external) return external;
       // Never truncate an unmatched long ID into a guessed roster identity.
       continue;
     }
     const canonical = canonicalOrNull(candidate);
-    if (canonical && index.byId.has(canonical)) return index.byId.get(canonical);
-    if (canonical && index.byRoll.has(canonical)) return index.byRoll.get(canonical);
-    if (index.byId.has(candidate)) return index.byId.get(candidate);
-    if (index.byRoll.has(candidate)) return index.byRoll.get(candidate);
+    if (canonical) {
+      const byId = uniqueMatch(index.byId, canonical);
+      if (byId) return byId;
+      const byRoll = uniqueMatch(index.byRoll, canonical);
+      if (byRoll) return byRoll;
+    }
+    const byId = uniqueMatch(index.byId, candidate);
+    if (byId) return byId;
+    const byRoll = uniqueMatch(index.byRoll, candidate);
+    if (byRoll) return byRoll;
   }
   return null;
+}
+
+function matchRoster(result, index, classId) {
+  if (!index) return null;
+  if (classId) {
+    // Restrict candidates to the result's historical class. Never cross-match a
+    // same roll/external ID from another class.
+    return matchRosterInIndex(result, index.byClass.get(classId));
+  }
+  // No historical/exam class: only a globally unique match is safe.
+  return matchRosterInIndex(result, index.global);
 }
 
 function rosterIdentity(result, matched) {
@@ -193,7 +248,7 @@ export function evaluateSISExport({ results, exam, students = [], classId = null
     const submitted = isoDate(result.createdAt);
     if (!submitted) { error('invalid-date', 'result has no valid submission date'); continue; }
 
-    const matched = matchRoster(result, index);
+    const matched = matchRoster(result, index, resultClassId(result, exam));
     const rosterId = rosterIdentity(result, matched);
     const suffix = setSuffix(set);
     rows.push({
