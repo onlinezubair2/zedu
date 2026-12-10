@@ -43,16 +43,30 @@ verification.
 
 ## Examination generation
 
-- Sets: **01–99**, all sharing one TEST ID; Section-B printed before Section-C;
-  questions shuffle **within** a section only; Fisher–Yates with stable input;
-  pinned/`none` options and TRUE_FALSE keep fixed order; passage groups move
-  together.
+- **Currently deferred in the UI ("Soon available").** The generation services
+  exist, but the Generate Exam action is disabled and `/exams/generate` shows a
+  coming-soon notice. Use the pre-designed blank sheets (ADM S50/S100/S150/S200)
+  on the Sheets page and import an answer key under Quick Scan.
+- When enabled, sets run **01–99**, all sharing one TEST ID; Section-B printed
+  before Section-C; questions shuffle **within** a section only; Fisher–Yates
+  with stable input; pinned/`none` options and TRUE_FALSE keep fixed order;
+  passage groups move together.
 - One stored seed per set; the exact seed is printed on the paper.
 - Reproducibility requires the same seed, algorithm version, and approved
   content snapshot (`sourceVersion`).
 - Algorithm version `zedu-exam-generation-v1`. Unknown versions are refused on
   re-download; a historical generation is never silently re-run through a newer
   algorithm.
+
+## Answer key and negative marking (D-075)
+
+- The answer-key file/editor is `set, QNo, answer, testId` (+ optional metadata).
+  Every question is **MCQ_4**; the answer-sheet column equals QNo. Legacy files
+  with `type` / `answerSheetColumn` / `negative` / `negativeValue` still import
+  (those columns are ignored).
+- **Negative marking is an exam-level setting** (`negativeMarking` +
+  `negativeMarks` per wrong answer), configured on the exam form — not on the
+  answer key.
 
 ## Outputs
 

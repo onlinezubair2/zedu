@@ -26,7 +26,7 @@ using PowerShell (`pwsh`) on Windows (Node, Vite 5).
 
 ### `npm test`
 `node tests/run-tests.mjs` — runs every `*-selftest.js` child process.
-**Green — 60 suites / 2550 assertions, 0 failed.**
+**Green — 65 suites / 2764 assertions, 0 failed.**
 
 Rev4 exam-production suites (added this tranche):
 - `user-membership-selftest.js` (61), `authorization-selftest.js` (54),
@@ -40,8 +40,12 @@ Rev4 exam-production suites (added this tranche):
 Plus the pre-existing OMR/foundation suites (sheet geometry/renderer, ADM,
 robustness, backup, reports, register, scoring, ranking, etc.).
 
+Recent additions: `sheet-catalogue-selftest.js` (61) and
+`ui-redesign-selftest.js` (38: route-family active nav, workflow-bar states,
+Results-row keyboard access).
+
 ### `npm run check`
-Imports / exports / dependency resolution: **Green (105 modules)** — 0 unresolved,
+Imports / exports / dependency resolution: **Green (109 modules)** — 0 unresolved,
 0 bare undeclared imports, 0 unused runtime deps.
 
 ### `npm run lint`
@@ -73,8 +77,12 @@ self-test suites, not the Vitest matcher.
 - Rev4 implementation decisions: D-070 (adoption/local-only), D-071 (question +
   generation contracts), D-072 (implementation tranche), D-073 (generation
   defaults/guards).
-- Physical print→photo validation (P2.10) and the real-device spike (P0.8)
-  remain owner tasks.
+- Recent decisions: D-074 (Sheets blank-sheet catalogue; EVB retired), D-075
+  (answer key `set,QNo,answer,testId`; exam-level negative marking; generation
+  deferred), D-076 (presentation-only UI/UX redesign; Results-row keyboard
+  accessibility exception).
+- Physical print→photo validation (P2.10), the real-device spike (P0.8), and the
+  baseline/final UI screenshots (360/1440 px, both themes) remain owner tasks.
 
 ## Run summary
 - `npm install` — dependency tree present and resolvable (lock file committed).

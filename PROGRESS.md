@@ -3,13 +3,14 @@
 This file is the **single source of truth for project state**. The implementation AI reads it at the start of every session and updates it before ending every session. If this file and any other document disagree, this file wins for status, and `plan/` (the programme) wins for specification.
 
 > **Start here (new session):** §1 Status Snapshot below is current. Latest work =
-> the **Rev4 exam-production module** (plan file `14`, decisions D-070/D-072/D-073),
-> fully implemented for the local-only scope. Last commit `9608805` on `main`
-> (pushed to `origin/main`). Gate: 60 self-test suites / 2550 assertions, lint 0,
-> 105 modules, build green, 659 licences. Only **Q1.3 (AI)** is deferred (needs a
-> backend). Physical corpus (P2.10) / spike (P0.8) remain owner tasks. Read
-> `14-exam-platform-v3-integration-plan.md` for the spec and `docs/limitations.md`
-> for supported/unsupported scope.
+> the **UI/UX redesign** (D-076, presentation-only) on top of the **answer-key
+> simplification / exam-level negative marking / deferred generation** (D-075) and
+> the **blank-sheet catalogue + EVB retirement** (D-074). Last commit `e624456` on
+> `main` (pushed to `origin/main`). Gate: 65 self-test suites / 2764 assertions,
+> lint 0, 109 modules, build green, 659 licences. Only **Q1.3 (AI)** is deferred
+> (needs a backend); question-paper generation is "Soon available"; physical corpus
+> (P2.10) / spike (P0.8) remain owner tasks. Read `14-exam-platform-v3-integration-plan.md`
+> for the Rev4 spec and `docs/limitations.md` for supported/unsupported scope.
 
 ---
 
@@ -138,6 +139,16 @@ Status values: `not started` / `in progress` / `blocked` / `done`. Milestones: `
 
 *`Q1.3` (AI) and the server half of `I0.2` are OUT OF SCOPE for the local-only release (D-070) until a backend is separately approved. Rev4 §18 numbers these G/I/S/Q/G1/B in its own sequence; the row order above follows that sequence.*
 **Deferred capabilities (never scheduled silently - each starts only on its written trigger, `plan/11` §11.5):** OpenCV.js WASM migration (trigger: per-mark accuracy below 99.5 percent or review-route above 12 percent after Phase 3 calibration, or an operation proves impractical in Canvas2D; or the P0.8 spike fails its exit criteria, which evaluates the trigger at once rather than after Phase 3); shadow normalisation (trigger: residual shadow-band failures with shadow-classified illumination flags after Phase 3); optional extensions - standards tagging, attendance, white-label, AI generation, collaborative grading, encrypted sync, LTI passback (trigger: a named institutional requirement per item). A trigger fires by a DECISIONS.md record plus a new board row.
+
+### Phase U - UI/UX redesign (presentation-only)
+
+*The Zedu UI/UX improvement plan implemented as a presentation-only work item (D-076). No OMR, grading, data, persistence, route or export logic is touched.*
+
+| ID | Work item | Phase | Depends on | Status | Done on | Spec |
+| --- | --- | --- | --- | --- | --- | --- |
+| U-1 | UI/UX redesign: design tokens, shell, route-family active nav, exam workflow bar, screen restyle, light/dark, responsive, focus/a11y (Results-row keyboard exception) | U | - | done | 2026-12-10 | UI/UX plan; D-076 |
+
+**Also landed (pre-redesign):** D-074 (Sheets blank-sheet catalogue; EVB "Set A-D" family retired), D-075 (answer-key schema `set,QNo,answer,testId` + MCQ_4 only; negative marking moved to exam metadata; question-paper generation deferred as "Soon available"), and the Quick Scan Excel-default template.
 
 ## 4. Acceptance Checklists
 
@@ -552,8 +563,8 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **60 suites / 2550 assertions, 0 failures** | 2026-12-09 |
-| `npm run check` (import graph) | n/a (no modules) | **105 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-09 |
+| `npm test` (self-test suites) | 0 suites | **65 suites / 2764 assertions, 0 failures** | 2026-12-10 |
+| `npm run check` (import graph) | n/a (no modules) | **109 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
 | `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-09 |
 | `npm run validate-adm` | activates with ADM family | **PASS on all 4 templates** (GEOMETRY, PDF, QR, MARKERS, MAP, SCANNER_RENDER_ROUNDTRIP, SCORING_ROUNDTRIP, **SET_NUMBER_ROUNDTRIP**); real-test grade report 15/15 match | 2026-12-03 |
 | `npm run check-sheet-print` | activates with P2.2 | 200/200 checks green (all presets + ADM family) | 2026-12-09 |
@@ -1017,3 +1028,23 @@ Entry template:
 - **Validation counts:** **63 suites / 2662 assertions, 0 failures**; `check` 106 modules; `lint` 0/0; `build` green; precache 51 files.
 - **Browser smoke (headless Chromium, built dist):** `/register/import` and `/exams/key` render the working toolbars; Download Template fires `student-template.xlsx` and `answer-key-template.xlsx`; 10/10 observable checks, 0 console errors. Downloaded templates verified: student = 9 cols/5 rows + Instructions; answer key = 18 cols (8 canonical + 10 metadata)/10 rows + Instructions.
 - **Next action:** optional Q1.3 (AI) when a backend is approved.
+
+### Session 48 - 2026-12-09/10 (Sheets catalogue, Excel-default template, answer-key simplification, negative marking, generation deferred; D-074/D-075)
+
+- **Sheets tab:** `/sheets` no longer redirects to Exams when opened without `examId`. New `src/services/sheet-catalogue.js` (`buildSheetCatalogue`) lists blank sheets with specs and per-card PDF download (`sheet-templates.js` + `sheet-pdf.js`); exam-linked `?examId=` keeps the existing preparation UI. The legacy EVB ("Set number A–D") family is retired from all selection (`ENABLED_FAMILIES = { EVB:false, ADM:true }`) but stays resolvable for legacy renders/decodes (D-074). Quick Scan answer-key template format now defaults to **Excel** (xlsx) with CSV secondary.
+- **Answer key schema (D-075):** canonical columns are now `set, QNo, answer, testId` (+ optional metadata). Removed `type` (always MCQ_4), `answerSheetColumn` (always = QNo), `negative`, `negativeValue`. Updated `answer-key-csv.js`, `answer-key-template.js` (14-col CSV/XLSX), `answer-key-import.js` (tolerant: legacy columns ignored), `answer-key-editor.js` (QNo / Answer / Remove), `answer-key-library.js`, `app.js`. AI prompt and help text updated.
+- **Negative marking:** moved to exam metadata — `exam.negativeMarking` (boolean) + `exam.negativeMarks` (per-wrong deduction), with fields on the exam form; `scoring.js` honours the exam setting (legacy key-level flags still supported for stored keys).
+- **Generation deferred:** Exam detail "Generate Exam" is disabled ("Soon available"); `/exams/generate` renders a coming-soon message. Pre-designed ADM blank sheets remain available on Sheets.
+- **Tests:** new `sheet-catalogue-selftest`; updated answer-key template/import/library, quick-scan-workflow and grade-scan (exam-level negative cases). Gate: 64 suites / 2726 assertions, 0 failures; lint 0/0; check 107 modules; build green.
+- **Decisions:** D-074, D-075.
+
+### Session 49 - 2026-12-10 (UI/UX redesign, presentation-only; D-076)
+
+- **Design system:** expanded tokens (spacing scale `--space-1..6`, semantic success/info + soft variants for light/dark, focus token, radius/shadow); replaced hardcoded status colours (`#2f9e44`, `#d64545`, `#d99a1a`, `#3b82f6`) with tokens; `:focus-visible` on links/buttons/inputs/selects/tabs; shell widened to 1200px with page-level responsive rules and print rules.
+- **Navigation:** new `src/ui/nav-active.js` route-family active matching wired into `main.js` (detail/subroutes highlight their parent; `/exams/review` -> Exams; `/scan/*` -> Scan; `/results/detail` -> Results). All eight destinations retained; mobile nav scrolls horizontally.
+- **Workflow bar:** new `src/ui/workflow-bar.js` (Exam -> Prepare Sheets -> Scan Sheets -> Review Scans -> Results), integrated into exam detail/key/import/review, sheets (exam mode), scan (exam mode), scan review, results list and result detail. Review Scans is disabled when no live `ctx.state.result`. No completion logic.
+- **Screens:** Home cards (titles+descriptions), shared card/button/form/table/empty/loading styles, Sheets catalogue + two-panel preparation + print, scan landing/workspace + gate chips, Quick Scan grouping, review tabs/items, diagnostics, Results status badges + keyboard rows, result-detail rhythm, Settings/Teacher Profile grouping, coming-soon panel, `.btn--danger` for the existing delete action, `.hidden` utility.
+- **Accessibility (permitted exception):** Results rows get `tabindex="0"`, `role="link"`, Enter/Space invoking the identical navigation; focus-visible across controls; status communicated as text + colour.
+- **Tests:** new `tests/ui-redesign-selftest.js` (38 assertions: nav families, workflow bar states, results-row keyboard). Full gate: **65 suites / 2764 assertions, 0 failures**; `check` 109 modules; `lint` 0/0; `build` green (52 SW files); licences 659.
+- **No logic changed:** no OMR, grading, data, persistence, route or export behaviour touched. Screenshot capture (360/1440, both themes) remains an owner-run Playwright task; known `_export()` toast stub documented, not changed.
+- **Decision:** D-076.

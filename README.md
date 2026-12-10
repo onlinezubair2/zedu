@@ -173,11 +173,18 @@ docs/           CHECKS.md, limitations.md, screenshots/, omr-maps/, notes
 
 **Current status.** v0.0.0. ADM bubble-sheet family complete and verified;
 Rev4 exam-production module implemented (G0, I0.1–I0.3, S1, Q1.1/Q1.2/Q1.4,
-G1.1–G1.6, B1, G1.7) with a functional `/exams/generate` UI. All gates green:
-**60 self-test suites / 2550 assertions**, lint clean, 105 modules, build green,
+G1.1–G1.6, B1, G1.7). The **UI/UX redesign** (D-076) is applied: design tokens,
+route-family active navigation, an exam workflow bar, consistent screen styling,
+light/dark refinement, responsive layout and keyboard focus. The answer key is
+simplified to `set,QNo,answer,testId` (MCQ_4 only; D-075) and negative marking is
+an exam-level setting. The Sheets tab is a blank-sheet catalogue (ADM only, D-074).
+Question-paper generation is deferred ("Soon available"). All gates green:
+**65 self-test suites / 2764 assertions**, lint clean, 109 modules, build green,
 659 licences — see `docs/CHECKS.md`. Q1.3 (AI) deferred (needs a backend).
 
 **Known issues / gaps.** Physical print→photo corpus (P2.10) and the real-device
-spike (P0.8) are owner tasks. Pre-existing >500 kB chunk warning; the P1.5
-analysis view and P1.6 export UI are not yet wired (services exist). See
-`docs/limitations.md` and `AUDIT_BRIEF.md`.
+spike (P0.8) are owner tasks. Baseline/final UI screenshots (360/1440 px, both
+themes) are an owner-run Playwright task. Question-paper generation (MCQ+True/False)
+is deferred. Pre-existing >500 kB chunk warning; the P1.5 analysis view and P1.6
+export UI are not yet wired (services exist). See `docs/limitations.md` and
+`AUDIT_BRIEF.md`.
