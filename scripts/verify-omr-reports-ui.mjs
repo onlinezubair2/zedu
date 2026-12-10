@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { parseCsv } from '../src/utils/helpers.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -137,6 +138,19 @@ async function main() {
     await zipDownload.saveAs(zipPath);
     const zipBytes = fs.readFileSync(zipPath);
     check('Per-student ZIP downloaded', zipBytes.length > 1000 && zipBytes[0] === 0x50 && zipBytes[1] === 0x4b);
+
+    const [sisDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Export SIS Gradebook CSV' }).click(),
+    ]);
+    const sisPath = path.join(outDir, 'sis-gradebook.csv');
+    await sisDownload.saveAs(sisPath);
+    const sisRows = parseCsv(fs.readFileSync(sisPath, 'utf8'));
+    check('SIS export has six columns', JSON.stringify(sisRows[0]) === JSON.stringify(['roster_id','student_name','assessment_id','score','percent','submitted_at']));
+    check('SIS export has 15 result rows', sisRows.length === 16);
+    check('SIS roster_id preserves six digits', sisRows[1][0] === '092361');
+    check('SIS assessment_id includes set suffix', sisRows[1][2] === 'ZSC-9-ORIG-50-setA');
+    check('SIS percent is one decimal', /^\d+\.\d$/.test(sisRows[1][4]));
 
     // --- Individual result card PDF ----------------------------------------
     await page.locator('.result-row').first().click();

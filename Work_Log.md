@@ -574,3 +574,10 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - QR remains the six-field template-only ZEDU/M00 payload; no `r=`; legacy seven-field parsing retained. No DB writes, no recognition/scoring changes.
 - Tests: annual-stock (69), annual-stock UI (28); real UI preview QR for all four ADM templates, 500-sheet PDF 500 pages ~1.5 s. `validate-adm` PASS, 77 suites / 3625 assertions, 123 modules, lint 0, build/verify green.
 - Physical print/photo validation not claimed; P2.10 remains owner work.
+
+### Session 65 - 2026-12-10 (P4.4 SIS Gradebook CSV export; D-084)
+
+- Added `src/services/sis-export.js`: fixed six-column export, canonical roster IDs, exact external-ID matching, historical name fallbacks, set suffix mapping, stored score/percentage/UTC date, strict complete gate, class filter, duplicate/invalid detection, formula-injection protection, sanitised filename.
+- Added read-only student/class wrappers to `src/app.js`; Results UI gained **Export SIS Gradebook CSV**, eligibility status and historical-class selector.
+- Tests: `sis-export-selftest` 67 assertions + `sis-export-ui-selftest` 25 assertions; real demo UI exported 15 rows (`092361`, `ZSC-9-ORIG-50-setA`, 84.0-style percentages).
+- Gate: 79 suites / 3717 assertions, 124 modules, lint 0, build/verify green, 662 licences. No schema, scoring, recognition or existing export changes.

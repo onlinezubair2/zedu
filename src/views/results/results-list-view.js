@@ -8,6 +8,7 @@ import { buildReportModels } from '../../services/report-model.js';
 import { buildAnalysisModel } from './analysis-view.js';
 import { downloadBlob } from '../../services/download.js';
 import { loadLogoPngDataUrl } from '../../services/branding-image.js';
+import { buildSISCsv, evaluateSISExport, sisFileName } from '../../services/sis-export.js';
 import { createWorkflowBar } from '../../ui/workflow-bar.js';
 
 export default class ResultsListView extends View {
@@ -53,7 +54,15 @@ this.createElement('header', {}, [
             type: 'button', class: 'btn', id: 'export-results-zip',
             onClick: () => void this._exportStudentZip(),
           }, [t('result.export.perStudent')]),
+          this.createElement('select', { class: 'field__control hidden', id: 'sis-class-filter', 'aria-label': t('result.sis.class') }, [
+            this.createElement('option', { value: '' }, [t('result.sis.allClasses')]),
+          ]),
+          this.createElement('button', {
+            type: 'button', class: 'btn', id: 'export-sis', disabled: true,
+            onClick: () => void this._exportSis(),
+          }, [t('result.sis.export')]),
         ]),
+        this.createElement('p', { class: 'help-text', id: 'sis-status', 'aria-live': 'polite' }, [t('result.sis.loading')]),
         this.createElement('div', { class: 'results-list card' }, [this.loadingState(t('list.loading'))]),
       ]),
     ]);
@@ -64,13 +73,19 @@ this.createElement('header', {}, [
     if (!listEl) return;
 
     try {
-      const results = await this.app.getAllResults(this.examId);
+      const [results, keySets, exams] = await Promise.all([
+        this.app.getAllResults(this.examId),
+        this.app.listAnswerKeys(this.examId),
+        this.app.getAllExams(),
+      ]);
       this._results = results || [];
-      this._keySets = await this.app.listAnswerKeys(this.examId);
+      this._keySets = keySets || [];
+      this._exam = (exams || []).find((exam) => exam.id === this.examId) || null;
       listEl.innerHTML = '';
 
       if (!results || results.length === 0) {
         listEl.textContent = t('result.empty');
+        this._refreshSisState();
         return;
       }
 
@@ -79,8 +94,82 @@ this.createElement('header', {}, [
 
       const table = this._buildTable(sorted);
       listEl.appendChild(table);
+      this._bindSisClassFilter();
+      this._refreshSisState();
     } catch (err) {
       listEl.textContent = `Error: ${err.message}`;
+    }
+  }
+
+  _resultClassId(result) {
+    return result?.identitySnapshot?.classId ?? result?.classId ?? this._exam?.classId ?? null;
+  }
+
+  _bindSisClassFilter() {
+    const select = this.root.querySelector('#sis-class-filter');
+    if (!select || this._sisBound) return;
+    this._sisBound = true;
+    select.addEventListener('change', () => this._refreshSisState());
+  }
+
+  _refreshSisState() {
+    const button = this.root.querySelector('#export-sis');
+    const status = this.root.querySelector('#sis-status');
+    const select = this.root.querySelector('#sis-class-filter');
+    if (!button || !status || !select) return;
+    const results = this._results || [];
+    const exam = this._exam;
+    if (!exam) {
+      button.disabled = true;
+      status.textContent = t('result.sis.unavailable');
+      return;
+    }
+    const classes = [...new Set(results.map((result) => this._resultClassId(result)).filter(Boolean))];
+    if (classes.length > 1) {
+      const current = select.value;
+      select.textContent = '';
+      select.appendChild(this.createElement('option', { value: '' }, [t('result.sis.allClasses')]));
+      for (const classId of classes) select.appendChild(this.createElement('option', { value: classId }, [classId]));
+      select.value = classes.includes(current) ? current : '';
+      select.classList.remove('hidden');
+    } else {
+      select.classList.add('hidden');
+      select.value = '';
+    }
+    const classId = select.value || null;
+    const evaluation = evaluateSISExport({ results, exam, students: [], classId });
+    if (evaluation.ok) {
+      button.disabled = false;
+      status.textContent = t('result.sis.ready', { count: evaluation.selected });
+    } else {
+      button.disabled = true;
+      if (evaluation.code === 'pending-review') {
+        status.textContent = t('result.sis.pending', { complete: evaluation.complete ?? 0, pending: evaluation.pending ?? 0 });
+      } else if (evaluation.code === 'no-results') {
+        status.textContent = t('result.sis.noResults');
+      } else {
+        status.textContent = t('result.sis.unavailable');
+      }
+    }
+  }
+
+  async _exportSis() {
+    const button = this.root.querySelector('#export-sis');
+    const status = this.root.querySelector('#sis-status');
+    if (button) button.disabled = true;
+    if (status) status.textContent = t('result.sis.exporting');
+    try {
+      const { exam, results } = await this._exportContext();
+      const students = this.app.getStudents ? await this.app.getStudents() : [];
+      const classId = this.root.querySelector('#sis-class-filter')?.value || null;
+      const built = buildSISCsv({ results, exam, students, classId });
+      downloadBlob(new Blob([built.csv], { type: 'text/csv;charset=utf-8;' }), sisFileName(exam.id, built.fileSuffix));
+      this.app.toast?.(t('result.sis.done', { count: built.rowCount }));
+    } catch (err) {
+      this.app.toast?.(`${t('result.sis.error')} ${err.message}`);
+    } finally {
+      if (button) button.disabled = false;
+      this._refreshSisState();
     }
   }
 

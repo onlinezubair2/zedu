@@ -62,10 +62,14 @@ Objective: the one-way institutional export schools treat as table stakes (CSV l
 
 | Concern | Specification |
 | --- | --- |
-| Columns | `roster_id` (6-digit right-justified), `student_name` (roster-matched, else scanned identity), `assessment_id` (exam ID with set suffix, e.g. examId-setA), `score` (roundMarks precision), `percent` (one decimal), `submitted_at` (ISO date) |
-| Module | `sis-export.js` reusing the existing CSV helpers (comma-only, quoted commas, UTF-8 BOM, CRLF) - no duplication |
-| Gate | Button in the reports panel, filter by exam and optionally class, enabled only when every included result has `status = complete` |
-| Verification | Unit test on the six-column format; round-trip against a common SIS import template (the template is an input the institution supplies; until then the test uses the documented six-column reference in this chapter); gating test |
+| Columns | Exactly six, in order: `roster_id` (6-digit canonical), `student_name` (roster-matched, else historical snapshot, else scanned identity), `assessment_id` (`<examId>-set<suffix>`), `score` (stored final score via `roundMarks`), `percent` (stored percentage, one decimal), `submitted_at` (`createdAt` converted to UTC `YYYY-MM-DD`). No extra columns. |
+| Module | `src/services/sis-export.js` is pure/read-only and reuses `buildCsv()` (BOM, RFC 4180 quoting, CRLF). It never accesses DOM/IndexedDB/App/network/download APIs. |
+| Set suffix | `01`-`26` -> `A`-`Z`; `27`-`99` -> two-digit numeric; legacy letters normalise through `normaliseSetNumber()`. Invalid/missing set blocks the export. |
+| Roster matching | Stable IDs only: roster `id`/`roll`, canonical six-digit forms, and exact `externalId` matches. Long unmatched IDs are never truncated; `roster_id` is left blank and the scanned name is retained. |
+| Historical identity | Roster matching is used only to build the export; results, snapshots, class/set/roll/name fields are never rewritten. |
+| Gate | Results UI action **Export SIS Gradebook CSV**, disabled until every included result has exact `status === 'complete'`. Pending results block the export; they are not silently dropped. Optional class filter uses historical `identitySnapshot.classId`, with the exam class only as the documented legacy fallback. |
+| Safety | Text fields starting with spreadsheet formula characters are prefixed before `buildCsv()`; numeric score/percent remain numeric. Filename is sanitised and class-aware. |
+| Verification | `tests/sis-export-selftest.js` (67 assertions) covers structure, roster IDs, names, sets, scores, dates, gate, class filter, formula injection and CSV round-trip. `tests/sis-export-ui-selftest.js` (25 assertions) covers the Results action/state. Real UI verified 15-row demo export with six columns, `092361` and `ZSC-9-ORIG-50-setA`. |
 
 ## 8.5 P4.5 - Quick-Scan Records Integration and Promote-to-Exam
 

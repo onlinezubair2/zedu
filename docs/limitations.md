@@ -223,6 +223,23 @@ See `docs/DEMO_SCHOOL_DATA.md` and `docs/demo-zedu-manifest.json`.
   existing ADM renderer and jsPDF stack. Digital PDF checks only; physical
   print/photograph validation remains P2.10.
 
+## SIS gradebook CSV (P4.4)
+
+- Results screen offers **Export SIS Gradebook CSV** with exactly six columns:
+  `roster_id, student_name, assessment_id, score, percent, submitted_at`.
+  This is a one-way, local CSV export; no SIS API, LTI passback, cloud upload or
+  automatic grade submission is implemented.
+- Every included result must have exact `status === 'complete'`. Pending or
+  malformed results block the export rather than being silently dropped.
+- Roster matching is stable-ID based (canonical six-digit roll / exact external
+  ID). Unmatched long IDs are not truncated. Historical snapshot names are
+  fallbacks; result records are never rewritten.
+- Assessment IDs use `<examId>-set<suffix>` (01-26 -> A-Z, 27-99 numeric).
+  Scores use `roundMarks`, percentages one decimal, dates UTC `YYYY-MM-DD`.
+  Text fields are protected against spreadsheet formula injection.
+- An institution-supplied SIS template is not included; verification uses the
+  documented six-column reference contract.
+
 ## Verification boundaries (honest)
 
 - All behavior above is verified by the repository self-test suites

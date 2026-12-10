@@ -704,3 +704,11 @@ extExamNumber(type) returns the smallest unused 0-99 **including cancelled exams
 - **Consequences:** The physical sheet is a reusable form; roll, name, TEST ID and SET are completed at each sitting. Exam/key selection remains the existing scan workflow. The old pre-filled-pack design is superseded but retained in history. 500 pages was measured at ~1.5 s / ~370 KB for the S50 template.
 - **Verification:** 69 annual-stock assertions + 28 UI assertions; real preview QR decoded for all four ADM templates with six fields/no `r=`; 2-page PDFs for each template; 500-page S50 PDF. `validate-adm` PASS; 77 suites / 3625 assertions; 123 modules; lint 0; build/verify green; 662 licences.
 - **Source:** Owner prompt/spec revision; this session.
+
+### D-084 - P4.4 SIS gradebook CSV contract
+
+- **Status:** Accepted.
+- **Decision:** The SIS export is a dedicated, read-only six-column CSV (`roster_id, student_name, assessment_id, score, percent, submitted_at`) in the results workflow. It reuses `buildCsv()`; no extra columns, SIS API, LTI or network path. Roster matching uses canonical six-digit IDs and exact external-ID matches only; long unmatched IDs are never truncated. Historical snapshot names are fallbacks; result records are not rewritten. Assessment IDs are `<examId>-set<suffix>` with 01-26 -> A-Z and 27-99 numeric. All included results must have exact `status === 'complete'`; pending/missing/unknown status blocks export. The optional class filter uses historical `identitySnapshot.classId`, with the exam class only as the documented legacy fallback. Scores use `roundMarks`, percentages one decimal, dates UTC `YYYY-MM-DD`; text fields receive spreadsheet formula protection.
+- **Consequences:** Schools can export a fixed-format SIS CSV without a backend. Incomplete or ambiguous results cannot silently enter the file. No schema, scoring, recognition or existing export output changed.
+- **Verification:** 67 service assertions + 25 UI assertions; real demo UI exported 15 rows with six columns, `092361`, `ZSC-9-ORIG-50-setA`; 79 suites / 3717 assertions, 124 modules, lint 0, build/verify green, 662 licences.
+- **Source:** Owner P4.4 brief; this session.

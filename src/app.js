@@ -154,6 +154,12 @@ export class App {
     return this.requireRecords().putTeacher({ ...profile, id: 'teacher-primary' });
   }
 
+  // Read-only register accessors used by export/reporting views.
+  getStudents() { return this.requireRecords().getStudents(); }
+  getStudentsByClass(classId) { return this.requireRecords().getStudentsByClass(classId); }
+  getClasses() { return this.requireRecords().getClasses(); }
+  getClass(id) { return this.requireRecords().getClass(id); }
+
   saveInstitution(institution) {
     return this.requireRecords().putInstitution(institution);
   }
