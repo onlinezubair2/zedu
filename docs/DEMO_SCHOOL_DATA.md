@@ -3,6 +3,20 @@
 This document describes the fictional Zedu School and College dataset and the
 original 50-MCQ worked-examination integration. It is demonstration data only.
 
+## Completion checklist
+
+- [x] Verified worked-exam fixture built from the real scan pipeline
+- [x] Demonstration-school data module (institution, staff, classes, subjects, syllabi)
+- [x] Idempotent demonstration seeder with safe removal and manifest
+- [x] ZSC monogram asset and PDF/institution branding
+- [x] Settings UI for load / verify / remove
+- [x] Demonstration-school self-tests including the 15-student reconciliation
+- [x] `docs/DEMO_SCHOOL_DATA.md` and machine-readable manifest
+- [x] Validation gates run
+
+Run `npm run demo:verify-completion` to re-check every item against the files
+and a fresh fake-IndexedDB seed. It prints 42 checks.
+
 ## What is created
 
 | Area | Records |

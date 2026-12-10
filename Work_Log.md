@@ -553,3 +553,9 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - Fixed browser jsPDF failure in per-student ZIP by using canvas data URLs instead of Blob image payloads.
 - Verification: 74 suites / 3496 assertions; 120 modules; lint 0; build green; 662 licences; OMR/report UI 20/20 with Excel/JSON/ZIP downloads and rendered PDF pages.
 - P1.6 complete. Remaining owner tasks: physical print/photo corpus (P2.10) and real-device spike (P0.8).
+
+### Session 62 - 2026-12-10 (Demo completion checklist verifier)
+
+- Added `scripts/verify-demo-completion.mjs` / `npm run demo:verify-completion`: checks all demo files/assets, reconciliation evidence, a fresh fake-IndexedDB seed, idempotence, 12-stage manifest, verification counts, edit-aware removal and safe removal. Result: **42/42 PASS**.
+- Added a checked completion checklist to `docs/DEMO_SCHOOL_DATA.md`.
+- No application behaviour changed.

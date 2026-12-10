@@ -26,6 +26,7 @@
     "demo:build-fixture": "node scripts/build-worked-exam-fixture.mjs",
     "demo:verify-ui": "node scripts/verify-demo-school-ui.mjs",
     "demo:inventory": "node scripts/inventory-worked-exam.mjs",
+    "demo:verify-completion": "node scripts/verify-demo-completion.mjs",
     "omr:verify-reports": "node scripts/verify-omr-reports-ui.mjs",
     "verify": "npm run build && node tests/verify-app.mjs"
   },
