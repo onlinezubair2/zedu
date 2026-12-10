@@ -610,7 +610,7 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 | Topic analytics + report model (R-2) | n/a | **35 assertions PASS** — per-student percentages, class averages, top/tie, max marks, partial marks, multi-topic, Unclassified and pending exclusions; analysis view topic table/bars | 2026-12-10 |
 | Class/individual PDF reports (R-3) | n/a | **23 export assertions + 20 real-UI checks PASS** — class PDF 16 pages, result card 2 pages, Excel/JSON/ZIP exports, ZSC logo, pdf.js-rendered non-blank pages | 2026-12-10 |
 | Demo completion checklist (`demo:verify-completion`) | n/a | **42/42 PASS** — files/assets, 15/750/0 reconciliation, 30 students, 12 stages, idempotence, edit-aware removal, safe removal | 2026-12-10 |
-| Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** (digital PDF -> reader proven only) | - |
+| Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** — the supplied `50 MCQs test pack` PNG/PDF sheets are digital renders (`renderType: digital-render`, no camera EXIF), not print→photograph captures | - |
 | Installability checks (D-031) | n/a | 13/13 passing (prior session) | 2026-11-30 |
 | Real-device spike (P0.8) | activates in S1 | done (prior sessions) | - |
 

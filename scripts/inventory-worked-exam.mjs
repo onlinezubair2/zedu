@@ -119,6 +119,9 @@ async function main() {
       blankQuestionResponses: groundTruth.length * keyRows.length - groundTruth.reduce((sum, s) => sum + Object.keys(s.answers).length, 0),
       sha256: files.find((f) => f.path === 'expected_marks_ground_truth.csv')?.sha256 ?? null,
     },
+    renderType: 'digital-render',
+    physicalPrintPhotoCorpus: false,
+    renderNotes: 'The 15 PNG sheets and 15 PDFs are generated from the ADM S50 template by generate_sheets_zedu.py (2480x3508 px, no camera EXIF). They validate the digital-render pipeline, not a print-then-photograph capture.',
     files,
     counts: {
       files: files.length,

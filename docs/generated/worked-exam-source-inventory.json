@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T04:14:56.368Z",
+  "generatedAt": "2026-12-10T04:59:51.923Z",
   "sourceFolder": "Worked exam files/50 MCQs test pack",
   "answerKey": {
     "file": "answer_key.xlsx",
@@ -16,6 +16,9 @@
     "blankQuestionResponses": 48,
     "sha256": "339dc135fb0726cad9b4795558d886985d09ea1558562444093db08a99b03480"
   },
+  "renderType": "digital-render",
+  "physicalPrintPhotoCorpus": false,
+  "renderNotes": "The 15 PNG sheets and 15 PDFs are generated from the ADM S50 template by generate_sheets_zedu.py (2480x3508 px, no camera EXIF). They validate the digital-render pipeline, not a print-then-photograph capture.",
   "files": [
     {
       "path": "answer_key.xlsx",

@@ -153,7 +153,7 @@ The **original 50-MCQ worked examination** comes from:
 
 - Answer key: `answer_key.xlsx` (50 questions, set `01`, TEST ID `001`).
 - Ground truth: `expected_marks_ground_truth.csv` (15 students, 750 question positions: 702 answered and 48 blank).
-- Sheets: the 300-dpi PNG/PDF renderings of the supplied bubble sheets.
+- Sheets: 300-dpi PNG/PDF **digital renderings** generated from the ADM S50 template (`generate_sheets_zedu.py`); they are not camera photographs and cannot satisfy P2.10 print→photograph validation.
 
 The source pack records a microbiology paper (`BS Micro / Sem 3`). For the
 school demonstration it is mapped to Grade 9 Biology **without changing the
@@ -178,7 +178,7 @@ The committed evidence is `docs/generated/worked-exam-reconciliation.json`:
 - 0 response mismatches.
 - All rolls, marks and percentages match the supplied ground truth.
 - All decoded sheets had zero review items.
-- Source inventory: `docs/generated/worked-exam-source-inventory.json`.
+- Source inventory: `docs/generated/worked-exam-source-inventory.json` (records `renderType: digital-render`, `physicalPrintPhotoCorpus: false`).
 - Student-by-student table: `docs/generated/worked-exam-reconciliation.md`.
 
 The seeder uses those verified reads, not a reconstruction from the ground
