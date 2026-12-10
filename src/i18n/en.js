@@ -368,6 +368,8 @@ const en = {
   'sheet.downloadPdf': 'Download PDF',
   'sheet.generating': 'Generating…',
   'sheet.questionCount': '{count} questions',
+  'sheet.commonSpecs': 'Common sheet specifications',
+  'sheet.commonSpecsHint': 'These details are identical for every sheet below.',
   'sheet.family.evb': 'Zedu Standard',
   'sheet.family.adm': 'Addmen-style',
   'sheet.spec.family': 'Family',

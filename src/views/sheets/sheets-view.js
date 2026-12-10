@@ -124,7 +124,20 @@ export default class SheetsView extends View {
   // -------------------------------------------------------------------------
   _buildCatalogue() {
     const entries = buildSheetCatalogue();
-    const cards = entries.map((entry) => this._catalogueCard(entry));
+    const defs = this._specDefinitions();
+    // Shared specifications (identical for every template) go in one panel; the
+    // per-template differences (currently answer columns) stay on each tile.
+    const shared = entries.length > 1
+      ? defs.filter((d) => {
+        const first = d.value(entries[0]);
+        if (first === null || first === undefined || first === '') return false;
+        return entries.every((e) => d.value(e) === first);
+      })
+      : [];
+    const sharedKeys = new Set(shared.map((d) => d.key));
+    const perTile = defs.filter((d) => !sharedKeys.has(d.key));
+
+    const cards = entries.map((entry) => this._catalogueCard(entry, perTile));
 
     this.root = this.createElement('article', { class: 'view' }, [
       this.createElement('header', {}, [
@@ -132,6 +145,7 @@ export default class SheetsView extends View {
         this.createElement('p', { class: 'home__tagline' }, [t('sheet.subtitle')]),
       ]),
       this.createElement('div', { class: 'view__body' }, [
+        shared.length > 0 ? this._sharedSpecsPanel(shared, entries) : null,
         cards.length === 0
           ? this.createElement('p', { class: 'empty-state' }, [t('sheet.empty')])
           : this.createElement('div', { class: 'sheet-catalogue' }, cards),
@@ -139,28 +153,45 @@ export default class SheetsView extends View {
     ]);
   }
 
-  _catalogueCard(entry) {
-    const specRow = (labelKey, value) =>
-      value === null || value === undefined
-        ? null
-        : this.createElement('div', { class: 'sheet-card__spec' }, [
-          this.createElement('span', { class: 'sheet-card__spec-label' }, [t(labelKey)]),
-          this.createElement('span', { class: 'sheet-card__spec-value' }, [String(value)]),
-        ]);
+  // Every catalogue specification as { key, labelKey, value(entry) }. Values are
+  // display strings; family is intentionally not shown.
+  _specDefinitions() {
+    return [
+      { key: 'paper', labelKey: 'sheet.spec.paper', value: (e) => e.specs.paper },
+      { key: 'options', labelKey: 'sheet.spec.options', value: (e) => e.specs.optionCount },
+      { key: 'rollDigits', labelKey: 'sheet.spec.rollDigits', value: (e) => e.specs.rollDigits },
+      { key: 'rollGrid', labelKey: 'sheet.spec.rollGrid', value: (e) => (e.specs.rollRows && e.specs.rollColumns ? `${e.specs.rollRows} × ${e.specs.rollColumns}` : null) },
+      { key: 'testId', labelKey: 'sheet.spec.testId', value: (e) => e.specs.testIdDigits },
+      { key: 'answerColumns', labelKey: 'sheet.spec.answerColumns', value: (e) => e.specs.answerColumns },
+      { key: 'setNumber', labelKey: 'sheet.spec.setNumber', value: (e) => e.specs.setNumberRange },
+      { key: 'qr', labelKey: 'sheet.spec.qr', value: (e) => (e.specs.qr ? t('common.yes') : t('common.no')) },
+      { key: 'twoUp', labelKey: 'sheet.spec.twoUp', value: (e) => (e.specs.twoUp ? t('common.yes') : t('common.no')) },
+    ];
+  }
 
-    const specs = [
-      specRow('sheet.spec.family', entry.family === 'ADM' ? t('sheet.family.adm') : t('sheet.family.evb')),
-      specRow('sheet.spec.paper', entry.specs.paper),
-      specRow('sheet.spec.options', entry.specs.optionCount),
-      specRow('sheet.spec.rollDigits', entry.specs.rollDigits),
-      specRow('sheet.spec.rollGrid', entry.specs.rollRows && entry.specs.rollColumns
-        ? `${entry.specs.rollRows} × ${entry.specs.rollColumns}` : null),
-      specRow('sheet.spec.testId', entry.specs.testIdDigits),
-      specRow('sheet.spec.answerColumns', entry.specs.answerColumns),
-      specRow('sheet.spec.setNumber', entry.specs.setNumberRange),
-      specRow('sheet.spec.qr', entry.specs.qr ? t('common.yes') : t('common.no')),
-      specRow('sheet.spec.twoUp', entry.specs.twoUp ? t('common.yes') : t('common.no')),
-    ].filter(Boolean);
+  _specRow(labelKey, value) {
+    if (value === null || value === undefined || value === '') return null;
+    return this.createElement('div', { class: 'sheet-spec' }, [
+      this.createElement('span', { class: 'sheet-spec__label' }, [t(labelKey)]),
+      this.createElement('span', { class: 'sheet-spec__value' }, [String(value)]),
+    ]);
+  }
+
+  _sharedSpecsPanel(sharedDefs, entries) {
+    const rows = sharedDefs.map((d) => this._specRow(d.labelKey, d.value(entries[0]))).filter(Boolean);
+    return this.createElement('section', { class: 'sheet-specs-panel card' }, [
+      this.createElement('div', { class: 'sheet-specs-panel__head' }, [
+        this.createElement('h2', {}, [t('sheet.commonSpecs')]),
+        this.createElement('p', { class: 'help-text' }, [t('sheet.commonSpecsHint')]),
+      ]),
+      this.createElement('div', { class: 'sheet-specs-panel__grid' }, rows),
+    ]);
+  }
+
+  _catalogueCard(entry, perTileDefs) {
+    const specs = perTileDefs
+      .map((d) => this._specRow(d.labelKey, d.value(entry)))
+      .filter(Boolean);
 
     const downloadBtn = this.createElement('button', {
       class: 'btn btn--primary',
@@ -170,14 +201,13 @@ export default class SheetsView extends View {
       void this._downloadBlankSheet(entry, downloadBtn);
     });
 
+    const head = this.createElement('div', { class: 'sheet-card__head' }, [
+      this.createElement('h2', { class: 'sheet-card__title' }, [entry.displayName]),
+    ]);
+
     return this.createElement('div', { class: 'sheet-card card' }, [
-      this.createElement('div', { class: 'sheet-card__head' }, [
-        this.createElement('h2', { class: 'sheet-card__title' }, [entry.displayName]),
-        this.createElement('span', { class: 'sheet-card__count' }, [
-          t('sheet.questionCount', { count: entry.questionCount }),
-        ]),
-      ]),
-      this.createElement('div', { class: 'sheet-card__specs' }, specs),
+      head,
+      specs.length > 0 ? this.createElement('div', { class: 'sheet-card__specs' }, specs) : null,
       this.createElement('div', { class: 'sheet-card__actions' }, [downloadBtn]),
     ]);
   }

@@ -1993,3 +1993,40 @@ td, th { vertical-align: middle; }
   .form-actions { flex-direction: column; align-items: stretch; }
   .ak-toolbar .ak-spacer { display: none; }
 }
+
+/* Sheets catalogue: shared specs panel + simplified tiles */
+.sheet-specs-panel { margin-bottom: var(--space-4); }
+.sheet-specs-panel__head h2 { margin: 0 0 4px; font-size: 1.05rem; }
+.sheet-specs-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-3);
+}
+
+.sheet-spec {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  border-bottom: 1px dashed var(--color-border);
+  padding-bottom: 4px;
+  font-size: 0.88rem;
+}
+.sheet-spec__label { color: var(--color-muted); }
+.sheet-spec__value { font-weight: 600; text-align: right; }
+
+.sheet-catalogue {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+.sheet-card {
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 150px;
+}
+.sheet-card__head { align-items: flex-start; }
+.sheet-card__title { font-size: 1.08rem; line-height: 1.3; }
+.sheet-card__specs { margin-top: 0; }
+
+@media (max-width: 480px) {
+  .sheet-specs-panel__grid { grid-template-columns: 1fr; }
+}

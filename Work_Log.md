@@ -458,3 +458,9 @@ pm run check-sheet-print (100/100 checks green across 8 presets), ESLint clean (
 - **Tests:** new `tests/ui-redesign-selftest.js` (38 assertions: nav families, workflow bar states, results-row keyboard). Full gate: 65 suites / 2764 assertions, 0 fail; lint 0/0; check 109 modules; build green (52 SW files).
 - **Notes:** No OMR, grading, data, persistence or export logic changed. Screenshot capture (360/1440, both themes) remains an owner-run Playwright task.
 - **Decision:** D-076.
+
+### Session 50 - 2026-12-10 (Sheets catalogue polish)
+
+- Renamed ADM catalogue titles to `50/100/150/200 MCQs Bubble Sheet`.
+- Removed the per-tile "Family: Addmen-style" row. Moved the specs that are identical for every template into a single "Common sheet specifications" panel (Paper, Options per question, Roll number digits, Test ID digits, Set number, QR, 2-up). Each tile now shows only its name, its differing "Answer columns" value, and a Download PDF button.
+- No service/data/OMR/grading logic changed. Gate: 65 suites / 2764 assertions, lint 0/0, build green (52 SW files).
