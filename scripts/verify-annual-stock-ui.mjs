@@ -70,6 +70,25 @@ async function main() {
       check(key + ' QR has no r= field', !String(qr.text).includes('r='));
       check(key + ' QR matches template', qr.parsed?.templateId === key);
       check(key + ' QR schema M00', qr.parsed?.schema === 'M00');
+      const decoded = await page.locator('#annual-stock-preview-canvas').evaluate(async (c) => {
+        const { decodeSheet } = await import('/src/services/scan-decoder.js');
+        const ctx = c.getContext('2d');
+        const img = ctx.getImageData(0, 0, c.width, c.height);
+        const result = await decodeSheet({ data: img.data, width: img.width, height: img.height });
+        return {
+          ok: result.ok,
+          templateId: result.result?.templateId ?? null,
+          roll: result.result?.rollNumber ?? null,
+          testId: result.result?.testId ?? null,
+          setNumber: result.result?.setNumber ?? null,
+          reviewCount: result.result?.reviewItems?.length ?? 0,
+        };
+      });
+      check(key + ' recognition registers the generic sheet', decoded.ok === true && decoded.templateId === key);
+      check(key + ' recognition invents no roll', !decoded.roll);
+      check(key + ' recognition invents no TEST ID', !decoded.testId);
+      check(key + ' recognition invents no SET', !decoded.setNumber);
+      check(key + ' blank identity is reviewable', decoded.reviewCount > 0);
 
       const [download] = await Promise.all([
         page.waitForEvent('download'),
