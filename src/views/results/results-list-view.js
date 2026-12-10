@@ -28,6 +28,12 @@ this.createElement('header', {}, [
         ]),
         this.createElement('div', { class: 'view__body' }, [
         createWorkflowBar({ examId, current: 'results', onNavigate: (href) => this.app.routeTo(href) }),
+        this.createElement('div', { class: 'form-actions' }, [
+          this.createElement('button', {
+            type: 'button', class: 'btn',
+            onClick: () => this.app.routeTo(`/results/analysis?examId=${this.examId}`),
+          }, [t('result.analysis')]),
+        ]),
         this.createElement('div', { class: 'results-list card' }, [this.loadingState(t('list.loading'))]),
       ]),
     ]);

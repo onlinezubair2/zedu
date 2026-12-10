@@ -3,16 +3,18 @@
 This file is the **single source of truth for project state**. The implementation AI reads it at the start of every session and updates it before ending every session. If this file and any other document disagree, this file wins for status, and `plan/` (the programme) wins for specification.
 
 > **Start here (new session):** §1 Status Snapshot below is current. Latest work =
-> **Zedu School and College demonstration dataset (U-4, D-079)**: idempotent
-> seeded institution/staff/classes/students/subjects/syllabi/exams plus the
-> original 50-MCQ worked examination verified through the real scan pipeline.
-> Settings provides deliberate load/update and scoped removal. Gate: 67 self-test
-> suites / 3305 assertions, lint 0, 115 modules, build green, 662 licences,
-> 22 Playwright UI checks. Only **Q1.3 (AI)** is deferred (needs a backend);
-> question-paper generation is "Soon available"; physical print/photo corpus
-> (P2.10) / spike (P0.8) remain owner tasks. Read `docs/DEMO_SCHOOL_DATA.md` for
-> the demo dataset, `14-exam-platform-v3-integration-plan.md` for the Rev4 spec
-> and `docs/limitations.md` for supported/unsupported scope.
+> **P1.5 Analysis Dashboard**: a new `/results/analysis` screen now uses the
+> existing item-analytics service for difficulty, discrimination, flags, score
+> distribution, ranking, per-set filtering, CSV export and a wrong-key banner.
+> The analyses adapt the persisted result shape without changing scoring.
+> Gate: 69 self-test suites / 3371 assertions, lint 0, 116 modules, build green,
+> 662 licences, 25 Playwright UI checks. The demonstration dataset (U-4, D-079)
+> remains available. Only **Q1.3 (AI)** is deferred (needs a backend);
+> question-paper generation is "Soon available"; P1.6 export wiring and the
+> physical print/photo corpus (P2.10) / spike (P0.8) remain. Read
+> `docs/DEMO_SCHOOL_DATA.md` for the demo dataset,
+> `14-exam-platform-v3-integration-plan.md` for the Rev4 spec and
+> `docs/limitations.md` for supported/unsupported scope.
 
 ---
 
@@ -23,11 +25,11 @@ This file is the **single source of truth for project state**. The implementatio
 | Field | Value |
 | --- | --- |
 | Last updated | 2026-12-10 |
-| Program status | **Zedu School and College demonstration dataset + original 50-MCQ worked-exam integration (U-4, D-079) complete.** Idempotent, namespaced seeder; deliberate Settings activation; scoped removal; machine-readable manifest; original fixture reconciled 15/15 students and 750/750 responses through the real scan pipeline. All gates green: 67 suites / 3305 assertions, lint 0, check 115 modules, build green, 662 licences, 22 demo UI Playwright checks. Earlier Rev4 work remains in place (D-075 answer-key schema, D-076 UI redesign, D-077 Quick Scan intake, D-078 decoder DPI fix). Q1.3 (AI) deferred (D-070). Genuine Phase-1 gaps remain (P1.5 analysis view, P1.6 export tests/wiring). |
-| Current sprint | Rev4 Phases I0/S1/Q1/G1/B1 complete (Q1.3 deferred; generation UI gated). Operational demo dataset U-4 complete. |
-| Current work item | Zedu demonstration dataset (U-4) — done. No in-scope code work outstanding. |
-| Next action | Optional/future: Q1.3 (AI) when a backend is approved (D-070); redesign question-paper generation (MCQ + True/False); P2.10 physical corpus + P0.8 spike (owner); wire P1.5 analysis view + P1.6 export UI if desired. |
-| Work items done | Programme: 30/40 board rows done-or-in-progress + P3.5/P1.5/P1.6 in progress. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1, U-2, U-3, U-4 done. |
+| Program status | **P1.5 Analysis Dashboard complete**: `/results/analysis` uses `computeItemStats` for difficulty, point-biserial discrimination and flags, with score distribution, ranking, per-set filter, sortable item table, CSV export and wrong-key banner. Persisted results are adapted (`totalScore`/`questionScores`) in the view; scoring and analytics formulas are unchanged. All gates green: 69 suites / 3371 assertions, lint 0, check 116 modules, build green, 662 licences, 25 demo/analysis UI Playwright checks. The Zedu demonstration dataset (U-4, D-079) and original 750/750 worked-exam reconciliation remain in place. Q1.3 (AI) deferred (D-070); P1.6 export UI remains. |
+| Current sprint | Phase 1 completion (P1.5 done; P1.6 in progress). Rev4 I0/S1/Q1/G1/B1 complete (Q1.3 deferred; generation UI gated). Operational demo dataset U-4 complete. |
+| Current work item | P1.5 Analysis Dashboard — done. |
+| Next action | Wire the existing P1.6 report/export builders (CSV/Excel/JSON/PDF/ZIP) into the results UI with tests; optional Q1.3 (AI) only with an approved backend; P2.10 physical corpus + P0.8 spike (owner). |
+| Work items done | Programme: P1.5 done; P3.5/P1.6 in progress. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1, U-2, U-3, U-4 done. |
 | Milestone gates passed | none yet (M0 due end of Sprint 2) |
 | Releases shipped | none (v1.0 due at M3) |
 | Open blockers | P2.10 physical corpus (owner); P0.8 real-device spike (owner). Q1.3 AI needs a backend (owner/unapproved). |
@@ -35,7 +37,13 @@ This file is the **single source of truth for project state**. The implementatio
 
 **Where the latest work lives (quick orientation for a new session):**
 
-*Zedu demonstration dataset (newest operational work - D-079):*
+*P1.5 Analysis Dashboard (newest work - `/results/analysis`):*
+- **View:** `src/views/results/analysis-view.js` (default `AnalysisView`; exported pure helpers `toAnalyticsResults`, `buildAnalysisModel`, `scoreDistribution`, `filterItemsBySet`, `sortItems`, `analysisCsv`).
+- **Analytics service:** `src/services/item-analytics.js` (`computeItemStats`) — unchanged formulas; the view adapts persisted `totalScore`/`questionScores` into `total.score`/`outcomes[]`.
+- **Route/links:** `/results/analysis?examId=...` in `src/routes/index.js`; buttons on `results-list-view.js` and `exam-detail-view.js`.
+- **Tests:** `tests/item-analytics-selftest.js` (43 assertions) and `tests/analysis-view-selftest.js` (20 assertions); demo UI script now exercises the real 50-item analysis screen.
+
+*Zedu demonstration dataset (D-079):*
 - **Seeder:** `src/services/demo-school-seed.js` (`seedDemoSchool`, `removeDemoSchool`, `getDemoStatus`, `DEMO_MANIFEST_SETTING='demo:zedu:manifest'`). Deterministic `DEMO-ZEDU-001` / `ZSC-*` ids; every record carries `demo:true` + `demoManifestId`.
 - **Data:** `src/data/demo-school/demo-school-data.js` (institution, 10 staff, 2 classes, 30 students, 10 subjects, 20 syllabi, 8 exams). `worked-exam-source.js` + `worked-exam-verified-reads.js` are generated from the original pack.
 - **Original fixture tooling:** `scripts/build-worked-exam-fixture.mjs` re-runs the real recognition pipeline over the 15 source PNGs and rewrites the verified reads; `docs/generated/worked-exam-reconciliation.json` records 15/15 students and 750/750 responses.
@@ -91,7 +99,7 @@ Status values: `not started` / `in progress` / `blocked` / `done`. Milestones: `
 | P1.2 | Results data model and backup | 1 | S3 | P0.2 | done | 2026-11-30 | 05 §5.2 |
 | P1.3 | Scoring engine (7 rules, roundMarks) | 1 | S4 | P1.1, P1.2 | done | 2026-11-30 | 05 §5.3 |
 | P1.4 | Ranking and grades (both methods) | 1 | S4 | P1.3 | done | 2026-11-30 | 05 §5.4 |
-| P1.5 | Analysis dashboard with item analytics | 1 | S5 | P1.3 | in progress | | 05 §5.5 |
+| P1.5 | Analysis dashboard with item analytics | 1 | S5 | P1.3 | done | 2026-12-10 | 05 §5.5 |
 | P1.6 | Reports and exports (PDF, ZIP, CSV, Excel, JSON) | 1 | S5 | P1.2, P1.4 | in progress | | 05 §5.6 |
 | P2.1 | Sheet geometry, standard presets, set-code and digit grids | 2 | S6 | P0.1, P0.5 | done | 2026-11-30 | 06 §6.1 |
 | P2.2 | Sheet renderer with QR and ArUco payloads (format EVB1, immutable templates) | 2 | S6 | P2.1 | done | 2026-11-30 | 06 §6.2 |
@@ -575,8 +583,8 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **67 suites / 3305 assertions, 0 failures** | 2026-12-10 |
-| `npm run check` (import graph) | n/a (no modules) | **115 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
+| `npm test` (self-test suites) | 0 suites | **69 suites / 3371 assertions, 0 failures** | 2026-12-10 |
+| `npm run check` (import graph) | n/a (no modules) | **116 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
 | `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-10 |
 | `npm run validate-adm` | activates with ADM family | **PASS on all 4 templates** (GEOMETRY, PDF, QR, MARKERS, MAP, SCANNER_RENDER_ROUNDTRIP, SCORING_ROUNDTRIP, **SET_NUMBER_ROUNDTRIP**); real-test grade report 15/15 match | 2026-12-03 |
 | `npm run check-sheet-print` | activates with P2.2 | 200/200 checks green (all presets + ADM family) | 2026-12-09 |
@@ -585,8 +593,9 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 | Real-world workflow (key + 15 filled sheets -> grade) | activates with ADM family | **S200: 15/15 sheets PASS** (SET 01/TEST ID 001, -0.25 negative; scores 200..165/200 match expected). S150/S200 raw sample scans 15/15 PASS. **S50 original PDFs (D-078 re-check): 15/15 decoded, 750/750 answers vs `expected_marks_ground_truth.csv`; actual Quick Scan UI 2/2 (roll 92361 -> 48/50, roll 68579 -> 47/50; SET 01 / TEST ID 001; 0 failures, 0 review).** | 2026-12-10 |
 | Quick Scan + Scan summary UI (Playwright) | n/a | **PASS** — Prepare/Upload split, three template/AI actions, one upload action, auto-import + validation, save/edit/duplicate handling, two original PDFs graded, empty/ready/error summary states, 360/768 no overflow, dark theme | 2026-12-10 |
 | Demo dataset seeder (`demo-school-seed-selftest`) | n/a | **389 assertions PASS** — 30 students, 30 enrolments, 10 subjects, 20 published syllabi, 8 exams, idempotent re-seed, scoped removal, legacy-row restore | 2026-12-10 |
-| Demo dataset UI end-to-end (Playwright) | n/a | **22/22 PASS** — Settings load, Classes/roster, Subjects, Teacher, Exams, key editor (50 cells), Results (15 rows, 92361, 48/50), Quick Scan key, Settings remove | 2026-12-10 |
+| Demo dataset UI end-to-end (Playwright) | n/a | **25/25 PASS** — Settings load, Classes/roster, Subjects, Teacher, Exams, key editor (50 cells), Results (15 rows, 92361, 48/50), Analysis (50 items), Quick Scan key, Settings remove | 2026-12-10 |
 | Original worked exam through real scan pipeline | n/a | **15/15 students, 750/750 responses, 0 mismatches**; rolls/TEST ID/SET, marks, percentages and grades match source ground truth; reconciliation JSON committed | 2026-12-10 |
+| Analysis dashboard (P1.5) | n/a | **63 assertions + 6 real-UI checks PASS** — difficulty/discrimination, degenerate cases, wrong-key heuristic, multi-set, exclusions, persisted-result adaptation, distribution/sort/filter/CSV; real exam renders 50 item rows | 2026-12-10 |
 | Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** (digital PDF -> reader proven only) | - |
 | Installability checks (D-031) | n/a | 13/13 passing (prior session) | 2026-11-30 |
 | Real-device spike (P0.8) | activates in S1 | done (prior sessions) | - |
@@ -1120,3 +1129,14 @@ Entry template:
 - **Scope guard:** no database schema, migration, OMR geometry/threshold, scoring/ranking, answer-key schema, Pharm.D. catalogue or production seed behaviour changed; the demo seeder never runs automatically.
 - **Decision:** D-079.
 - **Next action:** no in-scope code work outstanding. Optional/future: Q1.3 (AI) only with an approved backend; P2.10 physical corpus / P0.8 spike (owner); P1.5 analysis view and P1.6 export UI if desired.
+
+### Session 58 - 2026-12-10 (P1.5 Analysis Dashboard + item analytics; no scoring changes)
+
+- **Worked on:** P1.5 — wire the existing `computeItemStats` service into the application rather than leaving it unused.
+- **View:** new `src/views/results/analysis-view.js` at `/results/analysis?examId=...`. Shows exam/student/mean/median/top summary, excluded-item count, score-distribution table, ranking table, and a sortable/filterable item-analysis table with flag chips, CSV export and a wrong-key banner with jump-to-item. Buttons added to Results and Exam Detail.
+- **Adaptation:** persisted results carry `totalScore`/`questionScores`; the view maps these to the analytics contract (`total.score`/`outcomes[]`) using the existing outcome names. `item-analytics.js` formulas and `scoring.js` were not changed.
+- **Tests:** new `tests/item-analytics-selftest.js` (43 assertions: difficulty, point-biserial, degenerates, wrong-key heuristic, multi-set, invalid/SUBJECTIVE exclusions, view adapters) and `tests/analysis-view-selftest.js` (20 assertions: route registration, real render, ranking/distribution/items, wrong-key banner/jump).
+- **Verification:** `npm test` **69 suites / 3371 assertions, 0 failures**; `check` 116 modules; `lint` 0/0; `build` green (59 SW files); `check-licenses` 662. Demo UI script now also visits the real original-exam analysis screen: **25/25 checks**, 50 item rows.
+- **Files:** `src/views/results/analysis-view.js` (new), `src/routes/index.js`, `src/views/results/results-list-view.js`, `src/views/exams/exam-detail-view.js`, `src/i18n/en.js`, `src/app.css`, `tests/item-analytics-selftest.js` (new), `tests/analysis-view-selftest.js` (new), `scripts/verify-demo-school-ui.mjs`, `PROGRESS.md`, `Work_Log.md`.
+- **Scope guard:** no DB schema/migration, OMR/recognition, scoring/ranking, answer-key schema or demo-seed behaviour changed.
+- **Next action:** P1.6 — wire `reports.js` builders (CSV/Excel/JSON/combined PDF/per-student ZIP) into the results UI with tests.

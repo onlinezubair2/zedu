@@ -511,3 +511,11 @@ pm run check-sheet-print (100/100 checks green across 8 presets), ESLint clean (
 - **Branding/docs:** original `public/assets/zedu-school-monogram.svg`; `docs/DEMO_SCHOOL_DATA.md`; machine-readable `docs/demo-zedu-manifest.json`.
 - **Verification:** `npm test` 67 suites / 3305 assertions, 0 failures (new demo suite 389); `check` 115 modules; `lint` 0/0; `build` green; `check-licenses` 662; `check-sheet-print` all green; `demo:verify-ui` 22/22 Playwright checks; fixture rerun 15/15 + 750/750.
 - **Scope:** no DB schema/migration, OMR geometry/threshold, scoring/ranking, answer-key schema, Pharm.D. catalogue or production seed behaviour changed. Decision: D-079.
+
+### Session 58 - 2026-12-10 (P1.5 analysis dashboard + item analytics)
+
+- **View:** added `src/views/results/analysis-view.js` and route `/results/analysis?examId=...`; links from Results and Exam Detail. Shows summary stats, score distribution, ranking, and a sortable/per-set-filtered item table with flag chips, CSV export and wrong-key banner/jump-to-item.
+- **Data adaptation:** the view maps persisted `totalScore`/`questionScores` into the `computeItemStats` contract (`total.score`/`outcomes[]`); no scoring or item-analytics formula changed.
+- **Tests:** new `tests/item-analytics-selftest.js` (43 assertions) and `tests/analysis-view-selftest.js` (20 assertions). Demo UI verification extended with the real 50-item original-exam analysis screen.
+- **Verification:** `npm test` 69 suites / 3371 assertions, 0 failures; `check` 116 modules; `lint` 0/0; `build` green (59 SW files); `check-licenses` 662; `demo:verify-ui` 25/25.
+- **Scope:** no DB schema/migration, OMR/recognition, scoring/ranking, answer-key schema or demo-seed changes.

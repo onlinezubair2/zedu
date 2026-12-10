@@ -99,6 +99,11 @@ export const ROUTES = {
     title: t('result.detail'),
     component: () => import('../views/results/result-detail-view.js'),
   },
+  '/results/analysis': {
+    name: 'results/analysis',
+    title: t('analysis.title'),
+    component: () => import('../views/results/analysis-view.js'),
+  },
 
   '/settings': {
     name: 'settings',

@@ -103,6 +103,19 @@ verification.
   never a permanent `Loading…`. Scan Sheets likewise clears loading on success or
   shows an error with Retry.
 
+## Analysis dashboard (P1.5)
+
+- `/results/analysis?examId=...` is available from Results and Exam Detail. It
+  shows score distribution, ranking, and per-item difficulty, point-biserial
+  discrimination and flags (low discrimination, extreme difficulty,
+  wrong-key-suspect), with per-set filtering, sorting, CSV export and a
+  wrong-key jump banner.
+- Invalid and SUBJECTIVE items are excluded from difficulty/discrimination; the
+  excluded count is shown. The view adapts persisted result records
+  (`totalScore`/`questionScores`) to the existing analytics service without
+  changing scoring formulas.
+- This is a tabular dashboard; no additional charting library is added.
+
 ## Outputs
 
 - **Question paper:** `.docx` (OOXML via `fflate`). Contains institution

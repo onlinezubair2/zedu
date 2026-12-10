@@ -104,6 +104,10 @@ export default class ExamDetailView extends View {
         }, [t('exam.questionReview')]),
       this.createElement('button', {
         class: 'btn',
+        onClick: () => this.app.routeTo(`/results/analysis?examId=${exam.id}`),
+      }, [t('analysis.open')]),
+      this.createElement('button', {
+        class: 'btn',
         disabled: true,
         title: t('exam.generateExamSoon'),
       }, [t('exam.generateExamSoon')]),
@@ -135,6 +139,10 @@ export default class ExamDetailView extends View {
         class: 'btn',
         onClick: () => this.app.routeTo(`/exams/review?id=${exam.id}`),
       }, [t('exam.questionReview')]),
+      this.createElement('button', {
+        class: 'btn',
+        onClick: () => this.app.routeTo(`/results/analysis?examId=${exam.id}`),
+      }, [t('analysis.open')]),
       this.createElement('button', {
         class: 'btn',
         disabled: true,

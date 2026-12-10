@@ -98,6 +98,13 @@ async function main() {
     check('Results show student Ahmed Raza', resultsText.includes('Ahmed Raza'));
     check('Results show 48/50 top score', resultsText.includes('48/50'));
 
+    await page.goto(`${base}/results/analysis?examId=ZSC-9-ORIG-50`, { waitUntil: 'networkidle' });
+    await page.locator('.analysis__table tbody tr').first().waitFor({ timeout: 30000 });
+    const analysisText = await page.locator('body').textContent();
+    check('Analysis dashboard shows item analysis', analysisText.includes('Item analysis'));
+    check('Analysis dashboard includes Ahmed Raza', analysisText.includes('Ahmed Raza'));
+    check('Analysis dashboard renders 50 item rows', (await page.locator('.analysis__table tbody tr').count()) === 50);
+
     await page.goto(`${base}/quick-scan`, { waitUntil: 'networkidle' });
     const quickText = await page.locator('body').textContent();
     check('Quick Scan library exposes the original key', quickText.includes('SET 01') && quickText.includes('TEST ID 001'));
