@@ -472,11 +472,30 @@ export default class ScanView extends View {
   }
 
   async _loadExamInfo(examId) {
-    const exams = await this.app.getAllExams();
-    const exam = (exams || []).find((e) => String(e.id) === String(examId));
-    const keySets = (await this.app.listAnswerKeys(examId)) || [];
-    this.examInfo = { exam: exam || null, keySets };
-    this._renderSummary();
+    try {
+      const exams = await this.app.getAllExams();
+      const exam = (exams || []).find((e) => String(e.id) === String(examId));
+      const keySets = (await this.app.listAnswerKeys(examId)) || [];
+      this.examInfo = { exam: exam || null, keySets };
+      this._renderSummary();
+    } catch {
+      this._renderSummaryError();
+    }
+  }
+
+  _renderSummaryError() {
+    if (!this._summaryEl) return;
+    this._summaryEl.innerHTML = '';
+    this._summaryEl.appendChild(this.createElement('p', { class: 'help-text scan__warn' }, [
+      t('scan.summaryError'),
+    ]));
+    this._summaryEl.appendChild(this.createElement('button', {
+      type: 'button', class: 'btn', onClick: () => {
+        this._summaryEl.innerHTML = '';
+        this._summaryEl.appendChild(this.loadingState(t('list.loading')));
+        void this._loadExamInfo(this.examId);
+      },
+    }, [t('common.retry')]));
   }
 
   destroy() {

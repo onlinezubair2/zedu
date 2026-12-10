@@ -8,7 +8,7 @@
 import { View } from '../utils/router.js';
 import { t } from '../utils/i18n.js';
 import {
-  listKeys, exportKeyToCsv, saveKey, deleteKey,
+  listKeys, saveKey, deleteKey,
 } from '../services/answer-key-library.js';
 import { scoreResult } from '../services/scoring.js';
 import { createBatchKeyContext } from '../services/key-selection.js';
@@ -39,7 +39,8 @@ export default class QuickScanView extends View {
         this.backLink('/'),
       ]),
       this.createElement('div', { class: 'view__body' }, [
-        this._answerKeyCard(),
+        this._prepareKeyCard(),
+        this._uploadKeyCard(),
         this.createElement('div', { class: 'quick-scan card' }, [
           this.createElement('h2', {}, [t('quickScan.scan')]),
           this.createElement('p', { class: 'help-text' }, [t('quickScan.scanIntro')]),
@@ -61,7 +62,9 @@ export default class QuickScanView extends View {
         ]),
         this.createElement('div', { class: 'quick-scan-results card' }, [
           this.createElement('h2', {}, [t('quickScan.summary')]),
-          this.createElement('div', { id: 'quick-summary' }, [this.loadingState(t('list.loading'))]),
+          this.createElement('div', { id: 'quick-summary' }, [
+            this.createElement('p', { class: 'empty-state' }, [t('quickScan.noSession')]),
+          ]),
         ]),
       ]),
     ]);
@@ -73,70 +76,48 @@ export default class QuickScanView extends View {
     return this.root;
   }
 
-  // Answer Key card: template download, import workflow, AI prompt, saved keys.
-  _answerKeyCard() {
-    const templateSelect = this.createElement('select', { class: 'field__control', id: 'ak-template-format' }, [
-      this.createElement('option', { value: 'xlsx', selected: true }, [t('quickScan.templateXlsx')]),
-      this.createElement('option', { value: 'csv' }, [t('quickScan.templateCsv')]),
+  // Box 1: prepare a key (download a template or copy the AI prompt).
+  _prepareKeyCard() {
+    return this.createElement('div', { class: 'quick-scan card ak-prepare' }, [
+      this.createElement('h2', {}, [t('quickScan.prepareTitle')]),
+      this.createElement('p', { class: 'help-text' }, [t('quickScan.prepareIntro')]),
+      this.createElement('div', { class: 'form-actions' }, [
+        this.createElement('button', {
+          type: 'button', class: 'btn', id: 'ak-template-xlsx',
+          onClick: () => this._downloadTemplate('xlsx'),
+        }, [t('quickScan.excelTemplate')]),
+        this.createElement('button', {
+          type: 'button', class: 'btn', id: 'ak-template-csv',
+          onClick: () => this._downloadTemplate('csv'),
+        }, [t('quickScan.csvTemplate')]),
+        this.createElement('button', {
+          type: 'button', class: 'btn', id: 'ak-ai-prompt',
+          onClick: () => this._copyAiPrompt(),
+        }, [t('quickScan.aiPrompt')]),
+      ]),
     ]);
-    const templateBtn = this.createElement('button', {
-      type: 'button', class: 'btn', onClick: () => this._downloadTemplate(templateSelect.value),
-    }, [t('quickScan.downloadTemplate')]);
+  }
 
+  // Box 2: upload a completed key. Selecting a file starts import immediately.
+  _uploadKeyCard() {
     const fileInput = this.createElement('input', {
       type: 'file', accept: '.csv,.xlsx', id: 'quick-key-file', class: 'hidden',
     });
     this._on(fileInput, 'change', () => this._onKeyFileChosen(fileInput));
 
-    const chooseBtn = this.createElement('button', {
-      type: 'button', class: 'btn', onClick: () => fileInput.click(),
-    }, [t('quickScan.chooseFile')]);
+    const uploadBtn = this.createElement('button', {
+      type: 'button', class: 'btn btn--primary', id: 'ak-upload-btn',
+      onClick: () => fileInput.click(),
+    }, [t('quickScan.uploadKey')]);
 
-    const filenameEl = this.createElement('span', { class: 'ak-filename', id: 'ak-filename' }, [t('quickScan.noFileChosen')]);
-
-    const importBtn = this.createElement('button', {
-      type: 'button', class: 'btn btn--primary', id: 'ak-import-btn', disabled: true,
-      onClick: () => this._runImport(),
-    }, [t('quickScan.importContinue')]);
-
-    const promptBtn = this.createElement('button', {
-      type: 'button', class: 'btn', onClick: () => this._copyAiPrompt(),
-    }, [t('quickScan.copyAiPrompt')]);
-
-    const editBtn = this.createElement('button', {
-      type: 'button', class: 'btn', id: 'ak-edit-btn', onClick: () => this._openEditor(),
-    }, [t('quickScan.viewEdit')]);
-
-    return this.createElement('div', { class: 'quick-scan card ak-workflow' }, [
-      this.createElement('h2', {}, [t('quickScan.key')]),
-
-      // Saved keys list
+    return this.createElement('div', { class: 'quick-scan card ak-upload' }, [
+      this.createElement('h2', {}, [t('quickScan.uploadTitle')]),
+      this.createElement('p', { class: 'help-text' }, [t('quickScan.uploadIntro')]),
+      this.createElement('div', { class: 'form-actions' }, [uploadBtn]),
+      this.createElement('p', { class: 'help-text', id: 'ak-upload-status' }, [t('quickScan.noAnswerKey')]),
       this.createElement('div', { class: 'key-library', id: 'key-library' }),
-
-      // Template download row
-      this.createElement('div', { class: 'ak-toolbar' }, [
-        this.createElement('div', { class: 'field' }, [
-          this.createElement('label', { class: 'field__label' }, [t('quickScan.downloadTemplate')]),
-          templateSelect,
-        ]),
-        templateBtn,
-        this.createElement('span', { class: 'ak-spacer' }),
-        editBtn,
-        promptBtn,
-      ]),
-
-      // Import workflow row
-      this.createElement('div', { class: 'ak-import-row' }, [
-        chooseBtn,
-        filenameEl,
-        importBtn,
-      ]),
-      this.createElement('p', { class: 'help-text' }, [t('quickScan.supportedTypes'), ' ', t('quickScan.importIntro')]),
-
-      // Preview / editor mount points
       this.createElement('div', { id: 'ak-preview-mount' }),
       this.createElement('div', { id: 'ak-editor-mount' }),
-
       fileInput,
     ]);
   }
@@ -151,24 +132,21 @@ export default class QuickScanView extends View {
       this._allKeys = keys || [];
       el.textContent = '';
       if (!keys || keys.length === 0) {
-        el.appendChild(this.createElement('p', { class: 'empty-state' }, [t('quickScan.noKeys')]));
+        this._setUploadStatus(t('quickScan.noAnswerKey'));
         return;
       }
+      this._setUploadStatus(t('quickScan.answerKeyReady'));
       for (const k of keys) {
-        const item = this.createElement('span', { class: 'key-item-row' }, [
-          this.createElement('button', {
-            type: 'button', class: 'btn key-item',
-            onClick: () => this._selectKey(k),
-          }, [`${k.name || k.id} (${k.set || '01'}${k.testId ? ' / ' + k.testId : ''})`]),
-          this.createElement('button', {
-            type: 'button', class: 'btn btn--ghost key-item-export',
-            onClick: () => this._exportKey(k),
-          }, [t('quickScan.exportCsv')]),
-        ]);
-        el.appendChild(item);
+        const label = this._keyLabel(k);
+        el.appendChild(this.createElement('button', {
+          type: 'button', class: 'btn btn--ghost key-item',
+          title: t('quickScan.editKey'),
+          onClick: () => { this._selectKey(k); this._openEditor(); },
+        }, [t('quickScan.editKeyLabel', { key: label })]));
       }
-    } catch (err) {
-      el.textContent = `Error: ${err.message}`;
+    } catch {
+      el.textContent = '';
+      this._setUploadStatus(t('quickScan.keyLoadError'));
     }
   }
 
@@ -176,18 +154,19 @@ export default class QuickScanView extends View {
     return this.app.store;
   }
 
-  _selectKey(k) {
-    this.currentKey = k;
-    this.app.toast?.(t('quickScan.keyLoaded', { name: k.name || k.id }));
+  _keyLabel(k) {
+    const set = k.set || '01';
+    const setLabel = t('quickScan.setShort', { set });
+    return k.testId ? `${setLabel} · ${t('quickScan.testIdShort', { testId: k.testId })}` : setLabel;
   }
 
-  _exportKey(k) {
-    try {
-      const csv = exportKeyToCsv(k);
-      downloadBlob(csv, `key-${k.id}.csv`, 'text/csv;charset=utf-8;');
-    } catch (err) {
-      this.app.toast?.(`${t('quickScan.importError')} ${err.message}`);
-    }
+  _setUploadStatus(text) {
+    const el = this.root.querySelector('#ak-upload-status');
+    if (el) el.textContent = text;
+  }
+
+  _selectKey(k) {
+    this.currentKey = k;
   }
 
   // ── Template download ──────────────────────────────────────────────────────
@@ -201,7 +180,7 @@ export default class QuickScanView extends View {
       } else {
         downloadBlob(buildAnswerKeyTemplateCsv(), 'answer-key-template.csv', 'text/csv;charset=utf-8;');
       }
-      this.app.toast?.(t('quickScan.importIntro'));
+      this.app.toast?.(t('quickScan.templateDownloaded'));
     } catch (err) {
       this.app.toast?.(`${t('quickScan.importError')} ${err.message}`);
     }
@@ -239,23 +218,19 @@ export default class QuickScanView extends View {
     if (!ok) throw new Error('copy failed');
   }
 
-  // ── Import: choose file → parse → preview → confirm ────────────────────────
+  // ── Upload: choose file → parse → preview → confirm ───────────────────────
   _onKeyFileChosen(input) {
     const file = input.files && input.files[0];
-    const nameEl = this.root.querySelector('#ak-filename');
-    const importBtn = this.root.querySelector('#ak-import-btn');
+    const mount = this.root.querySelector('#ak-preview-mount');
+    if (mount) mount.textContent = '';
+    this._pendingPreview = null;
     if (!file) {
       this._pendingFile = null;
-      if (nameEl) nameEl.textContent = t('quickScan.noFileChosen');
-      if (importBtn) importBtn.disabled = true;
       return;
     }
     this._pendingFile = file;
-    if (nameEl) nameEl.textContent = file.name;
-    if (importBtn) importBtn.disabled = false;
-    // Clear any prior preview.
-    const mount = this.root.querySelector('#ak-preview-mount');
-    if (mount) mount.textContent = '';
+    // No separate "Import" step: selecting a file starts validation at once.
+    void this._runImport();
   }
 
   async _runImport() {
@@ -264,6 +239,7 @@ export default class QuickScanView extends View {
     const format = detectFormat(file.name);
     const mount = this.root.querySelector('#ak-preview-mount');
     if (mount) mount.textContent = t('list.loading');
+    this._setUploadStatus(t('quickScan.importingKey'));
 
     try {
       let input;
@@ -278,7 +254,7 @@ export default class QuickScanView extends View {
       this._renderPreview(file, preview);
     } catch (err) {
       if (mount) mount.textContent = '';
-      this.app.toast?.(`${t('quickScan.importError')} ${err.message}`);
+      this._setUploadStatus(`${t('quickScan.importError')} ${err.message}`);
     }
   }
 
@@ -292,7 +268,6 @@ export default class QuickScanView extends View {
     const infos = preview.issues.filter((i) => i.severity === 'info');
 
     const stats = this.createElement('div', { class: 'ak-preview__summary' }, [
-      this._stat(t('quickScan.previewFile'), file.name),
       this._stat(t('quickScan.previewFormat'), preview.format || '?'),
       this._stat(t('quickScan.previewSets'), String(preview.counts.sets)),
       this._stat(t('quickScan.previewQuestions'), String(preview.counts.questions)),
@@ -313,6 +288,7 @@ export default class QuickScanView extends View {
     }
 
     const canSave = preview.ok && errors.length === 0;
+    this._setUploadStatus(canSave ? t('quickScan.previewReady') : t('quickScan.previewNeedsFix'));
     const saveBtn = this.createElement('button', {
       type: 'button', class: 'btn btn--primary', disabled: !canSave,
       onClick: () => this._confirmImport(file, preview),
@@ -321,9 +297,10 @@ export default class QuickScanView extends View {
       type: 'button', class: 'btn', onClick: () => {
         mount.textContent = '';
         this._pendingPreview = null;
+        this._pendingFile = null;
         const input = this.root.querySelector('#quick-key-file');
         if (input) input.value = '';
-        this._onKeyFileChosen(input);
+        void this._loadLibrary();
       },
     }, [t('quickScan.cancelImport')]);
 
@@ -380,13 +357,15 @@ export default class QuickScanView extends View {
       }
       this.app.toast?.(t('quickScan.savedToLibrary', { count: stored.length }));
       this._pendingPreview = null;
+      this._pendingFile = null;
       const mount = this.root.querySelector('#ak-preview-mount');
       if (mount) mount.textContent = '';
       const input = this.root.querySelector('#quick-key-file');
-      if (input) { input.value = ''; this._onKeyFileChosen(input); }
+      if (input) input.value = '';
       await this._loadLibrary();
       this._openEditor();
     } catch (err) {
+      this._setUploadStatus(`${t('quickScan.saveFailed')} ${err.message}`);
       this.app.toast?.(`${t('quickScan.saveFailed')} ${err.message}`);
     }
   }
@@ -728,7 +707,13 @@ export default class QuickScanView extends View {
 
       // Grade the whole accumulated session once, after every unit is decoded.
       if (this._scannedSheets.length > 0 && this._allKeys && this._allKeys.length > 0) {
-        this.gradeSheets(this._scannedSheets);
+        try {
+          this.gradeSheets(this._scannedSheets);
+        } catch {
+          this._renderSummaryError();
+        }
+      } else if (this._scannedSheets.length === 0 && (!this.results || this.results.length === 0)) {
+        this._renderSummaryEmpty();
       }
 
       if (statusEl) {
@@ -883,6 +868,31 @@ export default class QuickScanView extends View {
       )),
     ]);
     el.appendChild(table);
+  }
+
+  _renderSummaryEmpty() {
+    const el = this.root.querySelector('#quick-summary');
+    if (!el) return;
+    el.textContent = '';
+    el.appendChild(this.createElement('p', { class: 'empty-state' }, [t('quickScan.noSession')]));
+  }
+
+  _renderSummaryError() {
+    const el = this.root.querySelector('#quick-summary');
+    if (!el) return;
+    el.textContent = '';
+    el.appendChild(this.createElement('p', { class: 'help-text scan__warn' }, [
+      t('quickScan.summaryError'),
+    ]));
+    el.appendChild(this.createElement('button', {
+      type: 'button', class: 'btn', onClick: () => {
+        try {
+          this.gradeSheets(this._scannedSheets);
+        } catch {
+          this._renderSummaryError();
+        }
+      },
+    }, [t('common.retry')]));
   }
 
   destroy() {

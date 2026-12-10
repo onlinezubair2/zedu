@@ -1873,6 +1873,8 @@ td, th { vertical-align: middle; }
 .ak-toolbar { gap: var(--space-3); }
 .ak-workflow { gap: var(--space-4); }
 .key-library { display: flex; flex-direction: column; gap: var(--space-2); }
+.ak-upload .key-library .key-item { align-self: flex-start; text-align: left; }
+.ak-upload #ak-upload-status { margin: 0; }
 .key-item-row {
   display: flex;
   align-items: center;

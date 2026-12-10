@@ -130,25 +130,36 @@ function makeApp() {
   };
 }
 
-test('quick-scan view renders the answer-key workflow controls', () => {
+test('quick-scan view separates answer-key preparation from upload', () => {
   const view = new QuickScanView(makeApp(), { query: {} });
   const root = view.render();
   document.getElementById('host').appendChild(root);
 
-  check('template select present', !!root.querySelector('#ak-template-format'));
-  check('Excel template is the default format', (() => {
-    const sel = root.querySelector('#ak-template-format');
-    return sel && sel.value === 'xlsx';
-  })());
+  const prepare = root.querySelector('.ak-prepare');
+  const upload = root.querySelector('.ak-upload');
+  check('prepare card present', !!prepare);
+  check('upload card present', !!upload);
+  check('prepare heading', prepare.textContent.includes(t('quickScan.prepareTitle')));
+  check('upload heading', upload.textContent.includes(t('quickScan.uploadTitle')));
+
+  check('Excel template action present', !!root.querySelector('#ak-template-xlsx'));
+  check('CSV template action present', !!root.querySelector('#ak-template-csv'));
+  check('AI prompt action present', !!root.querySelector('#ak-ai-prompt'));
+  check('exactly one primary upload action', root.querySelectorAll('#ak-upload-btn').length === 1);
+  check('upload button is primary', root.querySelector('#ak-upload-btn').classList.contains('btn--primary'));
+
+  check('redundant Import / Continue removed', !root.querySelector('#ak-import-btn'));
+  check('redundant View / Edit button removed', !root.querySelector('#ak-edit-btn'));
+  check('key export control removed', ![...root.querySelectorAll('button')]
+    .some((b) => b.textContent === t('quickScan.exportCsv')));
+  check('uploaded filename display removed', !root.querySelector('#ak-filename'));
+  check('upload status starts with no key', root.querySelector('#ak-upload-status').textContent === t('quickScan.noAnswerKey'));
+
   check('library mount present', !!root.querySelector('#key-library'));
   check('file input accepts CSV and XLSX only', (() => {
     const inp = root.querySelector('#quick-key-file');
     return inp && inp.accept.includes('.csv') && inp.accept.includes('.xlsx')
       && !inp.accept.includes('.docx') && !inp.accept.includes('.pdf');
-  })());
-  check('import button present and disabled initially', (() => {
-    const b = root.querySelector('#ak-import-btn');
-    return b && b.disabled === true;
   })());
 
   // Every button has an onclick-like handler (no inert buttons): confirm by
@@ -163,18 +174,50 @@ test('quick-scan view renders the answer-key workflow controls', () => {
   root.remove();
 });
 
-test('choosing a file enables the import button and shows filename', () => {
+test('choosing a file starts the import workflow automatically', () => {
   const view = new QuickScanView(makeApp(), { query: {} });
   const root = view.render();
   document.getElementById('host').appendChild(root);
-  // Simulate file selection through the handler directly (jsdom files are read-only).
-  view._pendingFile = { name: 'k.csv' };
-  const nameEl = root.querySelector('#ak-filename');
-  const importBtn = root.querySelector('#ak-import-btn');
-  // Re-run the chosen handler with a fake input.
+  let imports = 0;
+  view._runImport = async () => { imports += 1; };
   view._onKeyFileChosen({ files: [{ name: 'k.csv' }] });
-  check('filename shown', nameEl.textContent === 'k.csv');
-  check('import enabled', importBtn.disabled === false);
+  check('pending file retained', view._pendingFile && view._pendingFile.name === 'k.csv');
+  check('import runs once on selection', imports === 1);
+  check('no second import button needed', !root.querySelector('#ak-import-btn'));
+  root.remove();
+});
+
+test('saved keys show a ready status and an edit route without export', async () => {
+  const view = new QuickScanView(makeApp(), { query: {} });
+  const root = view.render();
+  document.getElementById('host').appendChild(root);
+  const keys = [{
+    id: 'k1', set: '01', testId: '001',
+    questions: [{ id: 1, type: 'MCQ_4', answerSheetColumn: 1, answer: 'A' }],
+  }];
+  view.app.store = { getKeySetsByExam: async () => keys };
+  await view._loadLibrary();
+  check('status says answer key ready', root.querySelector('#ak-upload-status').textContent === t('quickScan.answerKeyReady'));
+  const items = [...root.querySelectorAll('#key-library .key-item')];
+  check('one saved key shown', items.length === 1);
+  check('key labelled by SET and TEST ID', items[0].textContent.includes('SET 01') && items[0].textContent.includes('TEST ID 001'));
+  check('no filename shown', !items[0].textContent.includes('answer_key.xlsx'));
+  check('no export control on the key row', !root.querySelector('.key-item-export'));
+  root.remove();
+});
+
+test('quick-scan summary starts empty and can show an error with retry', () => {
+  const view = new QuickScanView(makeApp(), { query: {} });
+  const root = view.render();
+  document.getElementById('host').appendChild(root);
+  const summary = root.querySelector('#quick-summary');
+  check('no permanent loading state', !summary.querySelector('.loading-state'));
+  check('empty state shown', summary.textContent.includes(t('quickScan.noSession')));
+
+  view._renderSummaryError();
+  check('error message shown', summary.textContent.includes(t('quickScan.summaryError')));
+  check('retry action offered', [...summary.querySelectorAll('button')]
+    .some((b) => b.textContent === t('common.retry')));
   root.remove();
 });
 
