@@ -23,6 +23,7 @@ import {
 } from '../../services/answer-key-template.js';
 import { buildAiPrompt, extractAnswerKey } from '../../services/answer-key-import.js';
 import { createAnswerKeyEditor } from '../../components/answer-key-editor.js';
+import { createWorkflowBar } from '../../ui/workflow-bar.js';
 
 export default class ExamKeyView extends View {
   render() {
@@ -46,6 +47,7 @@ export default class ExamKeyView extends View {
         this.backLink(`/exams/detail?id=${this.examId}`),
       ]),
       this.createElement('div', { class: 'view__body' }, [
+        createWorkflowBar({ examId: this.examId, current: 'exam', onNavigate: (href) => this.app.routeTo(href) }),
         this._uploadSection(),
         this.createElement('div', { class: 'key-editor' }, [this.loadingState(t('list.loading'))]),
       ]),

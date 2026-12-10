@@ -4,6 +4,7 @@
 import { View } from '../../utils/router.js';
 import { t } from '../../utils/i18n.js';
 import { gateResults } from '../../services/reports.js';
+import { createWorkflowBar } from '../../ui/workflow-bar.js';
 
 export default class ResultsListView extends View {
   render() {
@@ -19,12 +20,14 @@ export default class ResultsListView extends View {
   }
 
   _build() {
+    const examId = this.ctx.query?.examId;
     this.root = this.createElement('article', { class: 'view' }, [
 this.createElement('header', {}, [
           this.createElement('h1', {}, [t('results.title')]),
            this.backLink(`/exams/detail?id=${this.ctx.query?.examId}`),
         ]),
         this.createElement('div', { class: 'view__body' }, [
+        createWorkflowBar({ examId, current: 'results', onNavigate: (href) => this.app.routeTo(href) }),
         this.createElement('div', { class: 'results-list card' }, [this.loadingState(t('list.loading'))]),
       ]),
     ]);
@@ -68,9 +71,20 @@ this.createElement('header', {}, [
     const rowsContainer = this.createElement('div', { class: 'results-rows' });
 
     for (const result of results) {
+      const target = `/results/detail?id=${result.id}&examId=${result.examId}`;
+      const activate = () => this.app.routeTo(target);
       const row = this.createElement('div', {
         class: 'result-row grid grid--6 clickable',
-        onClick: () => this.app.routeTo(`/results/detail?id=${result.id}&examId=${result.examId}`),
+        tabindex: '0',
+        role: 'link',
+        'aria-label': `${result.studentName ?? '?'} — ${result.rollNumber ?? '?'}`,
+        onClick: activate,
+        onKeyDown: (event) => {
+          if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+            event.preventDefault();
+            activate();
+          }
+        },
       }, [
         this.createElement('div', { class: 'result-rank' }, [t('result.rankWithValue', { rank: result.rank ?? '?' })]),
         this.createElement('div', {}, [result.rollNumber ?? '?']),

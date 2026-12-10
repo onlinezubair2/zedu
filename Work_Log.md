@@ -447,3 +447,14 @@ pm run check-sheet-print (100/100 checks green across 8 presets), ESLint clean (
 - **Question-paper generation:** the Generate Exam button on exam detail is disabled ("Soon available") and `/exams/generate` renders a coming-soon message. The pre-designed blank ADM sheets remain on the Sheets page.
 - **Tests:** updated answer-key-template / answer-key-import / answer-key-library / quick-scan-workflow / grade-scan self-tests (added exam-level negative cases). Gate: 64 suites / 2726 assertions, 0 fail; lint 0/0; check 107 modules; build green.
 - **Decision:** D-075.
+
+### Session - 2026-12-10 (UI/UX redesign, presentation-only; D-076)
+
+- **Design system:** expanded `:root`/`[data-theme='dark']` tokens (spacing scale, success/info + soft variants, focus, radius/shadow); added `:focus-visible`; replaced hardcoded status colours with tokens; widened the shell to 1200px with page-level responsive rules.
+- **Navigation:** `src/ui/nav-active.js` route-family active matching wired into `main.js`; global nav keeps all eight destinations with scrollable mobile row and improved active state.
+- **Workflow bar:** new `src/ui/workflow-bar.js` (Exam -> Prepare Sheets -> Scan Sheets -> Review Scans -> Results), integrated into exam detail/key/import/review, sheets (exam mode), scan (exam mode), scan review, results list and result detail. Review Scans disabled without live context.
+- **Screens:** Home cards (titles + descriptions), shared card/button/form/table/empty/loading styles, Sheets catalogue + two-panel preparation + print rules, scan landing/workspace gate chips, Quick Scan grouping, review tabs/items, diagnostics, results list status badges + keyboard rows, result detail rhythm, settings/teacher profile grouping, coming-soon panel.
+- **Accessibility:** Results rows keyboard reachable (Enter/Space -> same navigation); focus-visible across controls; status shown as text + colour.
+- **Tests:** new `tests/ui-redesign-selftest.js` (38 assertions: nav families, workflow bar states, results-row keyboard). Full gate: 65 suites / 2764 assertions, 0 fail; lint 0/0; check 109 modules; build green (52 SW files).
+- **Notes:** No OMR, grading, data, persistence or export logic changed. Screenshot capture (360/1440, both themes) remains an owner-run Playwright task.
+- **Decision:** D-076.

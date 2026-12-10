@@ -27,6 +27,22 @@ const en = {
   'nav.settings': 'Settings',
   'home.scan': 'Scan',
 
+  // Home entry cards
+  'home.title': 'Examination workspace',
+  'home.subtitle': 'Manage exams, prepare answer sheets, scan and grade, then review results — all locally on this device.',
+  'home.scanDesc': 'Capture and grade OMR sheets with the camera or a file.',
+  'home.examsDesc': 'Create exams, answer keys and question sources.',
+  'home.sheetsDesc': 'Download blank answer sheets and prepare prints.',
+  'home.resultsDesc': 'Review scores, grades, rankings and breakdowns.',
+
+  // Exam workflow bar
+  'workflow.label': 'Exam workflow',
+  'workflow.exam': 'Exam',
+  'workflow.prepareSheets': 'Prepare Sheets',
+  'workflow.scanSheets': 'Scan Sheets',
+  'workflow.reviewScans': 'Review Scans',
+  'workflow.results': 'Results',
+
   // Shared actions
   'action.save': 'Save',
   'action.cancel': 'Cancel',

@@ -3,6 +3,7 @@
 
 import { View } from '../../utils/router.js';
 import { t } from '../../utils/i18n.js';
+import { createWorkflowBar } from '../../ui/workflow-bar.js';
 
 export default class ResultDetailView extends View {
   render() {
@@ -30,6 +31,7 @@ export default class ResultDetailView extends View {
         ]),
       ]),
       this.createElement('div', { class: 'view__body' }, [
+        createWorkflowBar({ examId: this._navExamId, current: 'results', onNavigate: (href) => this.app.routeTo(href) }),
         this.createElement('div', { class: 'result-detail__info card' }, [this.loadingState(t('list.loading'))]),
         this.createElement('div', { class: 'result-detail__breakdown card' }, [this.loadingState(t('list.loading'))]),
         this.createElement('div', { class: 'result-detail__review card' }, [this.loadingState(t('list.loading'))]),

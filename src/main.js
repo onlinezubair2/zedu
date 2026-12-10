@@ -10,6 +10,7 @@ import './app.css';
 import { createApp } from './app.js';
 import { t } from './utils/i18n.js';
 import { BRAND } from './utils/branding.js';
+import { isActiveHref } from './ui/nav-active.js';
 
 const NAV = [
   { href: '/', label: 'nav.home' },
@@ -58,7 +59,7 @@ function buildNav(app) {
 
   const setActive = (path) => {
     for (const link of links) {
-      link.classList.toggle('is-active', link._navHref === path);
+      link.classList.toggle('is-active', isActiveHref(link._navHref, path));
     }
   };
 

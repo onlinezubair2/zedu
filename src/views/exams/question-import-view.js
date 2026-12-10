@@ -6,6 +6,7 @@
 //
 // Conventions: textContent only; mutations via app.*; route-level lazy import.
 import { View } from '../../utils/router.js';
+import { createWorkflowBar } from '../../ui/workflow-bar.js';
 import { t } from '../../utils/i18n.js';
 import { downloadBlob } from '../../services/download.js';
 import {
@@ -32,6 +33,7 @@ export default class QuestionImportView extends View {
         this.backLink(`/exams/detail?id=${this.examId}`),
       ]),
       this.createElement('div', { class: 'view__body' }, [
+        createWorkflowBar({ examId: this.examId, current: 'exam', onNavigate: (href) => this.app.routeTo(href) }),
         this.createElement('p', { class: 'help-text' }, [t('questions.import.intro')]),
         this._toolbar(),
         this.createElement('div', { id: 'q-import-preview', class: 'question-import__preview' }),

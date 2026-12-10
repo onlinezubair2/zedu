@@ -5,6 +5,7 @@
 //
 // Conventions: textContent only; route-level lazy import.
 import { View } from '../../utils/router.js';
+import { createWorkflowBar } from '../../ui/workflow-bar.js';
 import { t } from '../../utils/i18n.js';
 
 const STATUS_FILTERS = ['all', 'pending', 'approved', 'rejected'];
@@ -25,6 +26,7 @@ export default class QuestionReviewView extends View {
         this.backLink(`/exams/detail?id=${this.examId}`),
       ]),
       this.createElement('div', { class: 'view__body' }, [
+        createWorkflowBar({ examId: this.examId, current: 'exam', onNavigate: (href) => this.app.routeTo(href) }),
         this._progressBar(),
         this._filterBar(),
         this.createElement('div', { id: 'q-review-actions', class: 'q-review__bulk' }),

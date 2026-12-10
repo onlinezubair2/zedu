@@ -3,6 +3,7 @@
 
 import { View } from '../../utils/router.js';
 import { t } from '../../utils/i18n.js';
+import { createWorkflowBar } from '../../ui/workflow-bar.js';
 
 export default class ExamDetailView extends View {
   render() {
@@ -16,13 +17,24 @@ export default class ExamDetailView extends View {
     return this.root;
   }
 
+  _workflowBar(examId) {
+    return createWorkflowBar({
+      examId,
+      current: 'exam',
+      onNavigate: (href) => this.app.routeTo(href),
+    });
+  }
+
   _build() {
+    const examId = this.ctx.query?.id;
+    const bar = this._workflowBar(examId);
     this.root = this.createElement('article', { class: 'view' }, [
         this.createElement('header', {}, [
           this.createElement('h1', {}, [t('exam.detail.title')]),
           this.backLink('/exams'),
         ]),
         this.createElement('div', { class: 'view__body' }, [
+        bar,
         this.createElement('div', { class: 'exam-detail__info card' }, [this.loadingState(t('list.loading'))]),
         this.createElement('div', { class: 'exam-detail__keys card' }, [this.loadingState(t('list.loading'))]),
       ]),

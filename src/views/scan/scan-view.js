@@ -15,6 +15,7 @@ import { runGates, createAutoCapture, GATES } from '../../services/capture-gates
 import { decodeSheet } from '../../services/scan-decoder.js';
 import { buildResultFromScan } from '../../services/grade-scan.js';
 import { selectKeyForSheet } from '../../services/key-selection.js';
+import { createWorkflowBar } from '../../ui/workflow-bar.js';
 
 const STATUS_LABELS = {
   [SHEET_STATES.PENDING]: t('scan.sheetReading'),
@@ -31,6 +32,7 @@ export default class ScanView extends View {
     this.session = createSession({ examId: this.examId });
 
     const body = this.examId ? [
+      createWorkflowBar({ examId: this.examId, current: 'scan', onNavigate: (href) => this.app.routeTo(href) }),
       this._summary(),
       this.createElement('div', { class: 'scan-card card' }, [
         this.createElement('p', { class: 'help-text' }, [t('scan.intro')]),

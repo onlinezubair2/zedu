@@ -13,6 +13,7 @@ import { getAllPresets } from '../../services/standard-sheets.js';
 import { listTemplates, renderTemplate } from '../../services/sheet-templates.js';
 import { downloadSheetPdf } from '../../services/sheet-pdf.js';
 import { buildSheetCatalogue } from '../../services/sheet-catalogue.js';
+import { createWorkflowBar } from '../../ui/workflow-bar.js';
 
 export default class SheetsView extends View {
   render() {
@@ -35,6 +36,7 @@ export default class SheetsView extends View {
         this.backLink(`/exams/detail?id=${this.examId}`),
       ]),
       this.createElement('div', { class: 'view__body' }, [
+        createWorkflowBar({ examId: this.examId, current: 'sheets', onNavigate: (href) => this.app.routeTo(href) }),
         this.createElement('div', { class: 'sheets-layout' }, [
           this.createElement('div', { class: 'sheets-config card' }, [
             this.createElement('h2', {}, [t('sheet.template')]),
@@ -84,12 +86,12 @@ export default class SheetsView extends View {
               }, [t('sheet.print')]),
               this.createElement('button', {
                 class: 'btn',
-                id: 'export-btn',
-              }, [t('sheet.export')]),
-              this.createElement('button', {
-                class: 'btn',
                 id: 'export-pdf-btn',
               }, [t('sheet.exportPdf')]),
+              this.createElement('button', {
+                class: 'btn',
+                id: 'export-btn',
+              }, [t('sheet.export')]),
             ]),
           ]),
           this.createElement('div', { class: 'sheets-preview card' }, [

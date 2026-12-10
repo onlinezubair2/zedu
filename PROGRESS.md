@@ -20,7 +20,7 @@ This file is the **single source of truth for project state**. The implementatio
 | Field | Value |
 | --- | --- |
 | Last updated | 2026-12-10 |
-| Program status | **Answer key simplified (D-075: `set,QNo,answer,testId`, MCQ_4 only) + negative marking moved to exam metadata + question-paper generation deferred as "Soon available".** All gates green: 64 suites / 2726 assertions, lint 0, check 107 modules, build green. Q1.3 (AI) deferred (D-070). Genuine Phase-1 gaps remain (P1.5 analysis view, P1.6 export tests/wiring). |
+| Program status | **Answer key simplified (D-075: `set,QNo,answer,testId`, MCQ_4 only) + negative marking moved to exam metadata + question-paper generation deferred as "Soon available".** All gates green: 65 suites / 2764 assertions, lint 0, check 109 modules, build green. UI/UX redesign applied (D-076). Q1.3 (AI) deferred (D-070). Genuine Phase-1 gaps remain (P1.5 analysis view, P1.6 export tests/wiring). |
 | Current sprint | Rev4 Phases I0/S1/Q1/G1/B1 (complete; Q1.3 deferred; generation UI now gated) |
 | Current work item | Answer-key/template overhaul (D-075); generation deferred pending its redesign. |
 | Next action | Optional/future: Q1.3 (AI) when a backend is approved (D-070); redesign question-paper generation (MCQ + True/False); P2.10 physical corpus + P0.8 spike (owner); wire P1.5 analysis view + P1.6 export UI if desired. |

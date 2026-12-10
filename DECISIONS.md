@@ -609,3 +609,15 @@ extExamNumber(type) returns the smallest unused 0-99 **including cancelled exams
 - **Implementation:** `answer-key-csv.js` (canonical columns, tolerant parser, `defaultAnswerSheetColumn`), `answer-key-template.js` (14-column CSV/XLSX), `answer-key-import.js` (QNo/answer required; legacy columns ignored), `answer-key-editor.js` (QNo/Answer grid; type/column normalised), `answer-key-library.js`/`app.js` (no negative persistence), `scoring.js` (exam-level negative), `exam-form-view.js` (negative-marking fields), `exam-detail-view.js` (Generate Exam gated), `exam-generate-view.js` (Soon-available message).
 - **Consequences:** The answer key is MCQ_4-only in this release. Question types beyond MCQ_4 in stored keys are normalised to MCQ_4 on edit. `ANSWER_KEY_COLUMNS` is now `['set','QNo','answer','testId']`.
 - **Source:** Owner request; this session.
+
+### D-076 - UI/UX redesign (presentation-only) + accessibility exception
+
+- **Status:** Accepted.
+- **Decision:** Adopt the Zedu comprehensive UI/UX improvement plan as a UI-only work item. All changes are visual/presentational: design tokens, shared components, global shell, route-family active navigation, an exam workflow bar, per-screen styling, light/dark refinement, responsive layout, and keyboard focus. No OMR, grading, scoring, recognition, persistence, routes, exports or business logic changed.
+- **Navigation:** `src/ui/nav-active.js` implements explicit route-family active matching (detail/subroutes highlight their parent; `/exams/review` -> Exams; `/scan/*` -> Scan; `/results/detail` -> Results).
+- **Workflow bar:** `src/ui/workflow-bar.js` renders Exam -> Prepare Sheets -> Scan Sheets -> Review Scans -> Results from existing routes only. It never infers completion and disables Review Scans when no live review context (`ctx.state.result`) exists.
+- **Accessibility exception (permitted by the plan §5.9):** clickable Results rows gained `tabindex="0"`, `role="link"` and Enter/Space handling that invoke the exact same existing row-navigation action. No destination or query changed.
+- **Tokens:** added spacing scale (`--space-1..6`), semantic `--color-success`/`--color-info` (+ soft variants) for both themes, focus token, radius/shadow scales. Replaced hardcoded status colours (`#2f9e44`, `#d64545`, `#d99a1a`, `#3b82f6`) with tokens.
+- **Scope guard:** question-paper generation stays disabled ("Soon available"); Quick Scan stays separate; `/exams/review` (Review Questions) stays distinct from `/scan/review` (Review Scans). Known issues (review `_export()` toast stub) are documented, not changed.
+- **Verification:** 65 suites / 2764 assertions, lint 0, 109 modules, build green. Baseline/final screenshots at 360/1440 px in both themes remain an owner-run task (Playwright lives in devDependencies).
+- **Source:** Owner request (UI/UX plan); this session.

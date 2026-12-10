@@ -10,6 +10,7 @@ import { View } from '../../utils/router.js';
 import { t } from '../../utils/i18n.js';
 import { resolveReviewItem, resultStatus } from '../../services/results.js';
 import { REVIEW_REASONS } from '../../services/mark-confidence.js';
+import { createWorkflowBar } from '../../ui/workflow-bar.js';
 
 const REASON_KEY = {
   [REVIEW_REASONS.AMBIGUOUS_MARGIN]: 'review.reason.ambiguousMargin',
@@ -42,6 +43,12 @@ export default class ScanReviewView extends View {
         ]),
       ]),
       this.createElement('div', { class: 'view__body' }, [
+        createWorkflowBar({
+          examId: this._navExamId,
+          current: 'review',
+          hasReviewContext: Boolean(this.result),
+          onNavigate: (href) => this.app.routeTo(href),
+        }),
         this.createElement('div', { class: 'tabs' }, [
           this._tabButton(t('review.tab.queue'), true, () => this._showQueue()),
           this._tabButton(t('review.tab.audit'), false, () => this._showAudit()),
