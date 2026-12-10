@@ -593,7 +593,7 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 | --- | --- | --- | --- |
 | `npm test` (self-test suites) | 0 suites | **74 suites / 3496 assertions, 0 failures** | 2026-12-10 |
 | `npm run check` (import graph) | n/a (no modules) | **120 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
-| `npm run test:unit` (Vitest) | n/a | **No test files found** — the repository uses `npm test` self-tests; Vitest exits 1 with no files (pre-existing, not introduced) | 2026-12-10 |
+| `npm run test:unit` (Vitest) | n/a | **1 file / 3 tests PASS** — pure core smoke (canonical roll, exact mark rounding, grade lookup) | 2026-12-10 |
 | `npm run verify` | n/a | **PASS** — build + all views render (0 errors); create-exam/theme/sheets interactions pass | 2026-12-10 |
 | `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-10 |
 | `npm run validate-adm` | activates with ADM family | **PASS on all 4 templates** (GEOMETRY, PDF, QR, MARKERS, MAP, SCANNER_RENDER_ROUNDTRIP, SCORING_ROUNDTRIP, **SET_NUMBER_ROUNDTRIP**); real-test grade report 15/15 match | 2026-12-03 |
