@@ -24,7 +24,10 @@ import { canonicalRoll } from './db/roll.js';
 import { DEFAULT_GRADE_BANDS } from './utils/types.js';
 import { normaliseSetNumber, normaliseTestId } from './utils/exam-metadata.js';
 import { buildUserContext, canGenerateForCourse } from './services/authorization.js';
-import { executeQuickScanPromotion } from './services/quick-scan-promotion.js';
+import {
+  executeQuickScanPromotion,
+  planQuickScanPromotion,
+} from './services/quick-scan-promotion.js';
 import { reconcileResultAttachments } from './services/result-attachments.js';
 import catalogue from './data/pharmd_courses_by_semester.json';
 
@@ -417,18 +420,34 @@ export class App {
     return saved;
   }
 
+  // Quick Scan identity preview (P4.5). No writes: the view uses this to offer
+  // manual resolution/exclusion before promotion.
+  async previewQuickScanPromotion(input = {}) {
+    const records = this.requireRecords();
+    const students = await records.getStudents();
+    return planQuickScanPromotion({
+      ...input,
+      students,
+    });
+  }
+
   // Quick Scan promotion (P4.5). The ordered writes (exam, keys, result pending,
   // idempotent link, done) stay inside this controller; the view only calls it.
+  // The session id makes the complete operation resumable.
   async promoteQuickScanSession(input = {}) {
     const records = this.requireRecords();
     const students = await records.getStudents();
     return executeQuickScanPromotion({
       ...input,
+      examName: input.examName ?? input.name,
       students,
       createExam: (exam) => this.createExam(exam),
       createAnswerKey: (keySet) => this.createAnswerKey(keySet),
       saveScanResult: (result) => this.saveScanResult(result),
       updateResult: (result) => this.updateResult(result),
+      updateExam: (exam) => this.updateExam(exam),
+      getAllExams: () => this.store.getAllExams(),
+      getAllResults: (examId) => this.store.getAllResults(examId),
       upsertLink: (link) => records.upsertLink(link),
     });
   }

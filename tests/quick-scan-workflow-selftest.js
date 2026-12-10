@@ -411,6 +411,49 @@ test('grading keeps TEST ID majority detection and SET-based key selection', () 
   check('source retained per row', out.rows[0].source === 'Class_A.pdf (Page 1)');
 });
 
+test('manual identity review resolves a sheet and records the decision', async () => {
+  const app = makeApp();
+  app.getStudents = async () => [{ id: '000001', roll: '000001', name: 'Alice', classId: 'c1' }];
+  let lastInput = null;
+  app.previewQuickScanPromotion = async (input) => {
+    lastInput = input;
+    const decision = input.identityDecisions?.[0] ?? null;
+    return {
+      outcomes: [{
+        sheetId: 's1',
+        source: 'one.jpg',
+        decodedIdentity: '999999',
+        identity: '999999',
+        outcome: decision?.action === 'resolved' ? 'matched' : 'unmatched',
+        reason: decision ? null : 'no-roster-match',
+        decision,
+      }],
+    };
+  };
+  const view = new QuickScanView(app, { query: {} });
+  const root = view.render();
+  document.getElementById('host').appendChild(root);
+  view.results = [{ sheetId: 's1' }];
+  view._scannedSheets = [{ sheetId: 's1' }];
+
+  await view._refreshIdentityReview();
+  const select = root.querySelector('#quick-promote-review select');
+  check('student selector rendered', !!select);
+  select.value = '000001';
+  const resolve = [...root.querySelectorAll('#quick-promote-review button')]
+    .find((button) => button.textContent === t('quickScan.resolve'));
+  check('resolve button rendered', !!resolve);
+  resolve.click();
+  await new Promise((done) => setTimeout(done, 0));
+
+  check('decision stored', view._identityDecisions.get('s1')?.action === 'resolved');
+  check('selected student stored', view._identityDecisions.get('s1')?.studentId === '000001');
+  check('original identity preserved', view._identityDecisions.get('s1')?.decodedIdentity === '999999');
+  check('decision sent to preview', lastInput.identityDecisions[0].studentId === '000001');
+  check('decision list rendered', root.querySelector('#quick-promote-review').textContent.includes(t('quickScan.manualDecisions')));
+  root.remove();
+});
+
 test('promotion sends the current graded session through the app mutation', async () => {
   const app = makeApp();
   let payload = null;
@@ -438,6 +481,8 @@ test('promotion sends the current graded session through the app mutation', asyn
   check('app called with rows', payload.rows === view.results);
   check('app called with keys', payload.keys === view._allKeys);
   check('exam name passed', payload.name === 'Promotion Test');
+  check('stable session id passed', typeof payload.sessionId === 'string' && payload.sessionId.length > 0);
+  check('manual decisions passed', Array.isArray(payload.identityDecisions));
   check('success message shown', root.querySelector('#quick-promote-status').textContent.includes(t('quickScan.viewExam')));
   check('results link points at exam', root.querySelector('#quick-promote-status a')?.getAttribute('href') === '/results?examId=exam-1');
   root.remove();

@@ -54,6 +54,9 @@ function outcome(outcomeName, fields = {}) {
   };
 }
 
+// Class membership is the register's students.classId. The separate enrolments
+// store is subject-level (studentId + subjectId + status) and carries no
+// classId, so it is not a second class-membership source.
 function dedupeStudents(students) {
   const byKey = new Map();
   for (const student of students) {

@@ -32,6 +32,10 @@ export default class QuickScanView extends View {
     this._pendingFile = null;
     this._pendingPreview = null;
     this._editingKey = null;
+    this._sessionId = this._newSessionId();
+    this._identityDecisions = new Map();
+    this._promotionStudents = [];
+    this._promotionComplete = false;
 
     this.root = this.createElement('article', { class: 'view' }, [
       this.createElement('header', {}, [
@@ -75,6 +79,7 @@ export default class QuickScanView extends View {
 
     void this._loadLibrary();
     void this._loadPromotionClasses();
+    void this._loadPromotionStudents();
     return this.root;
   }
 
@@ -95,6 +100,7 @@ export default class QuickScanView extends View {
       id: 'quick-promote-class',
       'aria-label': t('quickScan.classLabel'),
     }, [this.createElement('option', { value: '' }, [t('quickScan.allClasses')])]);
+    this._on(this._promoteClass, 'change', () => this._clearDecisionsAndRefresh());
     this._promoteButton = this.createElement('button', {
       type: 'button',
       class: 'btn btn--primary',
@@ -128,6 +134,23 @@ export default class QuickScanView extends View {
     ]);
   }
 
+  _newSessionId() {
+    if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+    return `quick-scan-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+
+  _promotionInput() {
+    return {
+      sessionId: this._sessionId,
+      name: String(this._promoteName?.value ?? '').trim(),
+      classId: String(this._promoteClass?.value ?? '').trim() || null,
+      sheets: this._scannedSheets,
+      rows: this.results,
+      keys: this._allKeys,
+      identityDecisions: [...this._identityDecisions.values()],
+    };
+  }
+
   async _loadPromotionClasses() {
     if (typeof this.app.getClasses !== 'function') return;
     try {
@@ -142,6 +165,77 @@ export default class QuickScanView extends View {
     }
   }
 
+  async _loadPromotionStudents() {
+    if (typeof this.app.getStudents !== 'function') return;
+    try {
+      const students = (await this.app.getStudents()) || [];
+      this._promotionStudents = [...students].sort((a, b) => {
+        const aa = String(a.name ?? `${a.firstName ?? ''} ${a.lastName ?? ''}`).trim();
+        const bb = String(b.name ?? `${b.firstName ?? ''} ${b.lastName ?? ''}`).trim();
+        return aa.localeCompare(bb);
+      });
+    } catch {
+      this._promotionStudents = [];
+    }
+  }
+
+  _studentLabel(student) {
+    const name = String(student.name ?? `${student.firstName ?? ''} ${student.lastName ?? ''}`).trim();
+    const roll = String(student.roll ?? student.id ?? '');
+    return name ? `${roll} · ${name}` : roll;
+  }
+
+  _clearDecisionsAndRefresh() {
+    this._identityDecisions.clear();
+    void this._refreshIdentityReview();
+  }
+
+  async _refreshIdentityReview() {
+    if (!this._promoteReview) return;
+    if (!this.results || this.results.length === 0) {
+      this._promoteReview.textContent = '';
+      return;
+    }
+    if (typeof this.app.previewQuickScanPromotion !== 'function') return;
+    if (this._promotionStudents.length === 0) await this._loadPromotionStudents();
+    try {
+      const plan = await this.app.previewQuickScanPromotion(this._promotionInput());
+      this._renderIdentityReview(plan.outcomes ?? [], true);
+    } catch {
+      // A preview failure must not block promotion; the write path reports errors.
+    }
+  }
+
+  _resolveIdentity(sheetId, studentId) {
+    const item = (this._lastReviewOutcomes ?? []).find((row) => row.sheetId === sheetId);
+    if (!item || !studentId) return;
+    this._identityDecisions.set(sheetId, {
+      sheetId,
+      action: 'resolved',
+      studentId,
+      decodedIdentity: item.decodedIdentity ?? item.identity ?? null,
+      decidedAt: Date.now(),
+    });
+    void this._refreshIdentityReview();
+  }
+
+  _excludeIdentity(sheetId) {
+    const item = (this._lastReviewOutcomes ?? []).find((row) => row.sheetId === sheetId);
+    if (!item) return;
+    this._identityDecisions.set(sheetId, {
+      sheetId,
+      action: 'excluded',
+      decodedIdentity: item.decodedIdentity ?? item.identity ?? null,
+      decidedAt: Date.now(),
+    });
+    void this._refreshIdentityReview();
+  }
+
+  _undoDecision(sheetId) {
+    this._identityDecisions.delete(sheetId);
+    void this._refreshIdentityReview();
+  }
+
   async _promoteSession() {
     if (!this.results || this.results.length === 0) {
       this.app.toast?.(t('quickScan.promoteNoSession'));
@@ -152,28 +246,21 @@ export default class QuickScanView extends View {
       return;
     }
 
-    const name = String(this._promoteName?.value ?? '').trim();
-    const classId = String(this._promoteClass?.value ?? '').trim() || null;
     this._promoteButton.disabled = true;
     this._promoteStatus.textContent = t('quickScan.promoting');
     this._promoteStatus.classList.remove('scan__warn');
     this._promoteReview.textContent = '';
 
     try {
-      const outcome = await this.app.promoteQuickScanSession({
-        name,
-        classId,
-        sheets: this._scannedSheets,
-        rows: this.results,
-        keys: this._allKeys,
-      });
+      const outcome = await this.app.promoteQuickScanSession(this._promotionInput());
+      this._promotionComplete = Boolean(outcome?.exam);
       this._renderPromotionOutcome(outcome);
     } catch (err) {
       this._promoteStatus.textContent = `${t('quickScan.promoteFailed')} ${err.message}`;
       this._promoteStatus.classList.add('scan__warn');
       this.app.toast?.(`${t('quickScan.promoteFailed')} ${err.message}`);
     } finally {
-      this._promoteButton.disabled = false;
+      this._promoteButton.disabled = this._promotionComplete;
     }
   }
 
@@ -184,7 +271,7 @@ export default class QuickScanView extends View {
     if (!outcome || outcome.created === 0) {
       this._promoteStatus.textContent = t('quickScan.promoteNone');
       this._promoteStatus.classList.add('scan__warn');
-      this._renderIdentityReview(outcome?.outcomes ?? []);
+      this._renderIdentityReview(outcome?.outcomes ?? [], false);
       return;
     }
 
@@ -199,7 +286,7 @@ export default class QuickScanView extends View {
     }, [t('quickScan.viewExam')]);
     this._promoteStatus.appendChild(document.createTextNode(' '));
     this._promoteStatus.appendChild(link);
-    this._renderIdentityReview(outcome.outcomes ?? []);
+    this._renderIdentityReview(outcome.outcomes ?? [], false);
     if (outcome.attachmentErrors?.length) {
       this._promoteReview.appendChild(this.createElement('p', { class: 'help-text scan__warn' }, [
         t('quickScan.promoteAttachmentWarning', { count: outcome.attachmentErrors.length }),
@@ -207,28 +294,105 @@ export default class QuickScanView extends View {
     }
   }
 
-  _renderIdentityReview(outcomes) {
+  _renderIdentityReview(outcomes, editable) {
     if (!this._promoteReview) return;
     this._promoteReview.textContent = '';
+    this._lastReviewOutcomes = outcomes;
     const review = outcomes.filter((item) => item.outcome !== 'matched');
-    if (review.length === 0) return;
 
-    this._promoteReview.appendChild(this.createElement('h4', {}, [t('quickScan.identityReview')]));
+    if (review.length > 0) {
+      this._promoteReview.appendChild(this.createElement('h4', {}, [t('quickScan.identityReview')]));
+      const headers = [
+        this.createElement('th', {}, [t('quickScan.source')]),
+        this.createElement('th', {}, [t('quickScan.decodedIdentity')]),
+        this.createElement('th', {}, [t('quickScan.identityOutcome')]),
+        this.createElement('th', {}, [t('quickScan.identityReason')]),
+      ];
+      if (editable) headers.push(this.createElement('th', {}, [t('quickScan.identityDecision')]));
+
+      const table = this.createElement('table', { class: 'register__table' }, [
+        this.createElement('thead', {}, [this.createElement('tr', {}, headers)]),
+        this.createElement('tbody', {}, review.map((item) => {
+          const cells = [
+            this.createElement('td', {}, [String(item.source || item.sheetId || '—')]),
+            this.createElement('td', {}, [String(item.decodedIdentity ?? item.identity ?? '—')]),
+            this.createElement('td', {}, [t(`quickScan.identity.${item.outcome}`)]),
+            this.createElement('td', {}, [String(item.reason || '—')]),
+          ];
+          if (editable) cells.push(this._decisionControl(item));
+          return this.createElement('tr', {}, cells);
+        })),
+      ]);
+      this._promoteReview.appendChild(table);
+    }
+
+    this._renderDecisionList();
+  }
+
+  _decisionControl(item) {
+    if (item.decision) {
+      const label = item.decision.action === 'resolved'
+        ? t('quickScan.decisionResolved')
+        : t('quickScan.decisionExcluded');
+      return this.createElement('td', {}, [
+        this.createElement('span', { class: 'help-text' }, [label]),
+      ]);
+    }
+
+    const select = this.createElement('select', {
+      class: 'field__control',
+      'aria-label': t('quickScan.chooseStudent'),
+    }, [
+      this.createElement('option', { value: '' }, [t('quickScan.chooseStudent')]),
+      ...this._promotionStudents.map((student) => this.createElement('option', {
+        value: String(student.id ?? student.roll),
+      }, [this._studentLabel(student)])),
+    ]);
+    return this.createElement('td', {}, [
+      select,
+      this.createElement('button', {
+        type: 'button',
+        class: 'btn',
+        onClick: () => this._resolveIdentity(item.sheetId, select.value),
+      }, [t('quickScan.resolve')]),
+      this.createElement('button', {
+        type: 'button',
+        class: 'btn btn--ghost',
+        onClick: () => this._excludeIdentity(item.sheetId),
+      }, [t('quickScan.exclude')]),
+    ]);
+  }
+
+  _renderDecisionList() {
+    if (this._identityDecisions.size === 0) return;
+    this._promoteReview.appendChild(this.createElement('h4', {}, [t('quickScan.manualDecisions')]));
     const table = this.createElement('table', { class: 'register__table' }, [
       this.createElement('thead', {}, [
         this.createElement('tr', {}, [
-          this.createElement('th', {}, [t('quickScan.source')]),
-          this.createElement('th', {}, [t('quickScan.identity')]),
-          this.createElement('th', {}, [t('quickScan.identityOutcome')]),
-          this.createElement('th', {}, [t('quickScan.identityReason')]),
+          this.createElement('th', {}, [t('quickScan.decodedIdentity')]),
+          this.createElement('th', {}, [t('quickScan.identityDecision')]),
+          this.createElement('th', {}, [t('quickScan.student')]),
+          this.createElement('th', {}, [t('quickScan.undo')]),
         ]),
       ]),
-      this.createElement('tbody', {}, review.map((item) => this.createElement('tr', {}, [
-        this.createElement('td', {}, [String(item.source || item.sheetId || '—')]),
-        this.createElement('td', {}, [String(item.identity || '—')]),
-        this.createElement('td', {}, [t(`quickScan.identity.${item.outcome}`)]),
-        this.createElement('td', {}, [String(item.reason || '—')]),
-      ]))),
+      this.createElement('tbody', {}, [...this._identityDecisions.values()].map((decision) => {
+        const student = this._promotionStudents.find(
+          (row) => String(row.id ?? row.roll) === String(decision.studentId),
+        );
+        return this.createElement('tr', {}, [
+          this.createElement('td', {}, [String(decision.decodedIdentity ?? '—')]),
+          this.createElement('td', {}, [decision.action === 'resolved'
+            ? t('quickScan.decisionResolved') : t('quickScan.decisionExcluded')]),
+          this.createElement('td', {}, [student ? this._studentLabel(student) : '—']),
+          this.createElement('td', {}, [
+            this.createElement('button', {
+              type: 'button',
+              class: 'btn btn--ghost',
+              onClick: () => this._undoDecision(decision.sheetId),
+            }, [t('quickScan.undo')]),
+          ]),
+        ]);
+      })),
     ]);
     this._promoteReview.appendChild(table);
   }
@@ -996,6 +1160,7 @@ export default class QuickScanView extends View {
     this.results = rows;
     this._expectedTestId = ctx.expectedTestId();
     this._renderSummary(rows);
+    void this._refreshIdentityReview();
     return { graded: rows.length, rows, expectedTestId: this._expectedTestId, testIdMismatches };
   }
 

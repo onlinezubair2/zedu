@@ -167,12 +167,16 @@ test('execute promotion writes result pending, link, then done', async () => {
   const savedResults = [];
   const links = new Map();
   const outcome = await executeQuickScanPromotion({
+    sessionId: 'session-execution',
     sheets: [sheet()],
     rows: [gradedRow('s1')],
     keys: [key],
     students,
     classId: 'c1',
     examName: 'Execution',
+    getAllExams: async () => [],
+    getAllResults: async () => savedResults,
+    updateExam: async (exam) => exam,
     createExam: async (exam) => { writes.push('exam'); return exam; },
     createAnswerKey: async (keySet) => { writes.push('key'); return keySet; },
     saveScanResult: async (result) => {
@@ -205,12 +209,16 @@ test('a crash between result and link leaves pending for reconcile', async () =>
   const savedResults = [];
   const links = new Map();
   const failed = await executeQuickScanPromotion({
+    sessionId: 'session-crash',
     sheets: [sheet()],
     rows: [gradedRow('s1')],
     keys: [key],
     students,
     classId: 'c1',
     examName: 'Crash',
+    getAllExams: async () => [],
+    getAllResults: async () => savedResults,
+    updateExam: async (exam) => exam,
     createExam: async (exam) => exam,
     createAnswerKey: async (keySet) => keySet,
     saveScanResult: async (result) => {
@@ -248,6 +256,170 @@ test('a crash between result and link leaves pending for reconcile', async () =>
   check('link repaired', reconciled.repaired === 1);
   check('orphan removed', reconciled.removed === 1);
   check('attachment now done', savedResults[0].attachment === 'done');
+});
+
+test('the exam name entered by the user is persisted exactly', async () => {
+  const exams = [];
+  const outcome = await executeQuickScanPromotion({
+    sessionId: 'session-name',
+    name: 'Pharmacology Midterm',
+    sheets: [sheet()],
+    rows: [gradedRow('s1')],
+    keys: [key],
+    students,
+    classId: 'c1',
+    getAllExams: async () => exams,
+    getAllResults: async () => [],
+    updateExam: async (exam) => exam,
+    createExam: async (exam) => { exams.push(exam); return exam; },
+    createAnswerKey: async (keySet) => keySet,
+    saveScanResult: async (result) => result,
+    updateResult: async (result) => result,
+    upsertLink: async (link) => link,
+  });
+  check('exact name persisted', exams[0].name === 'Pharmacology Midterm');
+  check('plan reports exact name', outcome.exam.name === 'Pharmacology Midterm');
+});
+
+test('repeated promotion with the same session id returns the existing exam', async () => {
+  const exams = [];
+  const results = [];
+  const keys = new Map();
+  const links = new Map();
+  const adapters = {
+    sessionId: 'session-idempotent',
+    sheets: [
+      sheet(),
+      sheet({ sheetId: 's2', source: 'two.jpg', rollNumber: '000002', identity: '000002' }),
+    ],
+    rows: [gradedRow('s1'), gradedRow('s2')],
+    keys: [key],
+    students,
+    classId: 'c1',
+    name: 'Idempotent exam',
+    getAllExams: async () => exams,
+    getAllResults: async (examId) => results.filter((result) => result.examId === examId),
+    createExam: async (exam) => { exams.push(exam); return exam; },
+    updateExam: async (exam) => {
+      const index = exams.findIndex((row) => row.id === exam.id);
+      if (index >= 0) exams[index] = exam;
+      return exam;
+    },
+    createAnswerKey: async (keySet) => { keys.set(keySet.id, keySet); return keySet; },
+    saveScanResult: async (result) => { results.push(result); return result; },
+    updateResult: async (result) => {
+      const index = results.findIndex((row) => row.id === result.id);
+      if (index >= 0) results[index] = result;
+      return result;
+    },
+    upsertLink: async (link) => { links.set(`${link.kind}:${link.cloneId}`, link); return link; },
+  };
+
+  const first = await executeQuickScanPromotion(adapters);
+  const second = await executeQuickScanPromotion(adapters);
+
+  check('one exam only', exams.length === 1);
+  check('keys not duplicated', keys.size === 1);
+  check('results not duplicated', results.length === 2);
+  check('first created two', first.created === 2);
+  check('second resumed', second.resumed === true);
+  check('second wrote no new results', second.newResults === 0);
+  check('exam marked complete', exams[0].quickScanPromotionStatus === 'complete');
+  check('second returns complete', second.complete === true);
+});
+
+test('a failed promotion resumes and fills only the missing results', async () => {
+  const exams = [];
+  const results = [];
+  const keys = new Map();
+  const links = new Map();
+  let failThird = true;
+  const adapters = {
+    sessionId: 'session-resume',
+    sheets: [
+      sheet(),
+      sheet({ sheetId: 's2', source: 'two.jpg', rollNumber: '000002', identity: '000002' }),
+      sheet({ sheetId: 's3', source: 'three.jpg', rollNumber: '000003', identity: '000003' }),
+    ],
+    rows: [gradedRow('s1'), gradedRow('s2'), gradedRow('s3')],
+    keys: [key],
+    students,
+    classId: null,
+    name: 'Resume exam',
+    getAllExams: async () => exams,
+    getAllResults: async (examId) => results.filter((result) => result.examId === examId),
+    createExam: async (exam) => { exams.push(exam); return exam; },
+    updateExam: async (exam) => {
+      const index = exams.findIndex((row) => row.id === exam.id);
+      if (index >= 0) exams[index] = exam;
+      return exam;
+    },
+    createAnswerKey: async (keySet) => { keys.set(keySet.id, keySet); return keySet; },
+    saveScanResult: async (result) => {
+      if (failThird && results.length === 2) throw new Error('simulated result write failure');
+      results.push(result);
+      return result;
+    },
+    updateResult: async (result) => {
+      const index = results.findIndex((row) => row.id === result.id);
+      if (index >= 0) results[index] = result;
+      return result;
+    },
+    upsertLink: async (link) => { links.set(`${link.kind}:${link.cloneId}`, link); return link; },
+  };
+
+  let failed = null;
+  try {
+    await executeQuickScanPromotion(adapters);
+  } catch (error) {
+    failed = error;
+  }
+  check('first attempt failed', failed?.message.includes('simulated'));
+  check('partial results retained', results.length === 2);
+  check('exam retained', exams.length === 1);
+  check('exam still pending', exams[0].quickScanPromotionStatus === 'pending');
+
+  failThird = false;
+  const resumed = await executeQuickScanPromotion(adapters);
+  check('one exam after resume', exams.length === 1);
+  check('all three results', results.length === 3);
+  check('no duplicate rolls', new Set(results.map((row) => row.rollNumber)).size === 3);
+  check('resume created one', resumed.newResults === 1);
+  check('resume complete', resumed.complete === true);
+  check('exam now complete', exams[0].quickScanPromotionStatus === 'complete');
+});
+
+test('manual resolution and exclusion are recorded without silent attachment', () => {
+  const plan = planQuickScanPromotion({
+    sessionId: 'session-manual',
+    sheets: [
+      sheet({ sheetId: 's1', rollNumber: '999999', identity: '999999' }),
+      sheet({ sheetId: 's2', rollNumber: 'ABC', identity: 'ABC' }),
+    ],
+    rows: [gradedRow('s1'), gradedRow('s2')],
+    keys: [key],
+    students,
+    classId: 'c1',
+    name: 'Manual review',
+    identityDecisions: [
+      { sheetId: 's1', action: 'resolved', studentId: '000003', decodedIdentity: '999999' },
+      { sheetId: 's2', action: 'excluded', decodedIdentity: 'ABC' },
+    ],
+  });
+
+  const resolved = plan.outcomes.find((item) => item.sheetId === 's1');
+  const excluded = plan.outcomes.find((item) => item.sheetId === 's2');
+  check('resolved becomes matched', resolved.outcome === 'matched');
+  check('resolved student is explicit', resolved.studentId === '000003');
+  check('resolved is marked manual', resolved.manual === true);
+  check('original decoded identity preserved', resolved.decodedIdentity === '999999');
+  check('excluded does not match', excluded.outcome === 'unmatched');
+  check('exclusion reason', excluded.reason === 'manual-exclusion');
+  check('one promoted result', plan.results.length === 1);
+  check('result preserves decoded identity', plan.results[0].decodedIdentity === '999999');
+  check('result records decision', plan.results[0].identityReviewDecision?.action === 'resolved');
+  check('exam stores decisions', plan.exam.quickScanIdentityDecisions.length === 2);
+  check('exam stores unresolved exclusion', plan.exam.quickScanIdentityReview.length === 1);
 });
 
 test('records link upsert and removal are idempotent', async () => {
