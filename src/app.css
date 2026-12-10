@@ -2165,3 +2165,23 @@ td, th { vertical-align: middle; }
 }
 .analysis__row--wrong { background: var(--color-danger-soft, rgba(214, 69, 69, 0.08)); }
 .analysis__row--highlight { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+
+/* Live annotated original sheet (scan session) */
+.scan__annotation-link { display: block; margin-top: var(--space-2); }
+.scan__annotation {
+  display: block;
+  width: min(100%, 520px);
+  height: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+}
+.scan__sheet-grade { color: var(--color-muted); font-size: 0.85rem; }
+
+/* Topic-wise analytics bars */
+.analysis__topic-bars { display: flex; flex-direction: column; gap: 6px; margin-top: var(--space-2); }
+.analysis__topic-bar { display: grid; grid-template-columns: minmax(120px, 220px) 1fr 64px; gap: var(--space-2); align-items: center; font-size: 0.85rem; }
+.analysis__topic-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.analysis__bar-track { height: 10px; border-radius: var(--radius-pill); background: var(--color-surface-2); overflow: hidden; }
+.analysis__bar-fill { display: block; height: 100%; background: var(--color-primary); }
+.analysis__bar-value { text-align: right; color: var(--color-muted); }

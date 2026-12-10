@@ -163,7 +163,7 @@ export default class ScanReviewView extends View {
     return this.createElement('button', { type: 'button', class: cls, onClick }, [label]);
   }
 
-  _resolve(item, decision) {
+  async _resolve(item, decision) {
     // Every human decision is logged (metric feed, D-022).
     this.auditLog.push({
       reviewItemId: item.id,
@@ -174,6 +174,13 @@ export default class ScanReviewView extends View {
       at: Date.now(),
     });
     this.result = resolveReviewItem(this.result, item.id);
+    try {
+      if (this.result?.id && typeof this.app.updateResult === 'function') {
+        await this.app.updateResult(this.result);
+      }
+    } catch (err) {
+      this.app.toast?.(`${t('review.saveFailed')} ${err.message}`);
+    }
     this.app.bus?.emit?.('review:changed', { reviewItemId: item.id, decision });
     this._showQueue();
   }

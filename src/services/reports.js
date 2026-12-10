@@ -18,6 +18,9 @@ import {
 import { buildCsv } from '../utils/helpers.js';
 import { resultIsComplete } from './results.js';
 import { BRAND } from '../utils/branding.js';
+import { studentCardFilename } from './result-card.js';
+import { computeTopicAnalytics, studentTopicComparison } from './topic-analytics.js';
+import { buildAnnotationMarks, drawAnnotatedSheet } from './sheet-annotation.js';
 
 // Export gating: results with status !== 'complete' are excluded by default.
 // When `includePending` is true, they are flagged with a banner instead of
@@ -295,6 +298,354 @@ function annotationQuestions(r) {
   }));
 }
 
+// ---------------------------------------------------------------------------
+// Enhanced result-card and class-report builders (live annotated sheets).
+// These use the shared report-model/topic-analytics/annotation services and
+// jsPDF only; no second PDF engine or table plugin is added.
+// ---------------------------------------------------------------------------
+
+function pageSize(doc) {
+  return { w: doc.internal.pageSize.getWidth(), h: doc.internal.pageSize.getHeight() };
+}
+
+function addFooter(doc) {
+  const { w, h } = pageSize(doc);
+  doc.setFontSize(8);
+  doc.setTextColor(110, 110, 110);
+  doc.text(BRAND.FOOTER, w / 2, h - 7, { align: 'center' });
+  doc.setTextColor(0, 0, 0);
+}
+
+function ensureSpace(doc, y, needed, margin = 18) {
+  const { h } = pageSize(doc);
+  if (y + needed <= h - margin) return y;
+  doc.addPage();
+  addFooter(doc);
+  return 24;
+}
+
+function drawTable(doc, { x = 14, y = 30, headers = [], rows = [], widths = [], fontSize = 8, rowHeight = 7 }) {
+  const { w } = pageSize(doc);
+  const tableWidth = widths.reduce((sum, value) => sum + value, 0) || (w - 28);
+  const scale = (w - 28) / tableWidth;
+  const scaled = widths.map((value) => value * scale);
+  const drawRow = (cells, bold = false, fill = null) => {
+    if (fill) {
+      doc.setFillColor(...fill);
+      doc.rect(x, y - 5, w - 28, rowHeight, 'F');
+    }
+    doc.setFontSize(fontSize);
+    doc.setFont('helvetica', bold ? 'bold' : 'normal');
+    doc.setTextColor(fill ? 255 : 0, fill ? 255 : 0, fill ? 255 : 0);
+    let cx = x;
+    for (let i = 0; i < cells.length; i += 1) {
+      const text = String(cells[i] ?? '');
+      const maxChars = Math.max(3, Math.floor(scaled[i] / (fontSize * 0.55)));
+      doc.text(text.length > maxChars ? `${text.slice(0, maxChars - 1)}…` : text, cx + 1, y);
+      cx += scaled[i];
+    }
+    if (fill) doc.setTextColor(0, 0, 0);
+    doc.setFont('helvetica', 'normal');
+  };
+
+  y = ensureSpace(doc, y, rowHeight * 2);
+  drawRow(headers, true, [52, 101, 164]);
+  y += rowHeight;
+  for (const row of rows) {
+    y = ensureSpace(doc, y, rowHeight);
+    drawRow(row);
+    y += rowHeight;
+  }
+  return y;
+}
+
+function classMetrics(models) {
+  const eligible = (models || []).filter((m) => m?.result?.status === 'complete' && !m.result.provisional);
+  const scores = eligible.map((m) => m.result.percentage).filter((n) => typeof n === 'number');
+  const sorted = scores.slice().sort((a, b) => a - b);
+  const mean = scores.length ? scores.reduce((sum, n) => sum + n, 0) / scores.length : null;
+  const median = sorted.length
+    ? (sorted.length % 2 === 1 ? sorted[Math.floor(sorted.length / 2)]
+      : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2)
+    : null;
+  const top = sorted.length ? sorted[sorted.length - 1] : null;
+  const topStudent = eligible.find((m) => m.result.percentage === top) || null;
+  return {
+    eligible,
+    pending: (models || []).filter((m) => m?.result?.status !== 'complete' || m.result.provisional),
+    count: eligible.length,
+    mean,
+    median,
+    top,
+    topStudent,
+  };
+}
+
+function resultCardHeader(doc, model, title) {
+  const { w } = pageSize(doc);
+  doc.setFontSize(16);
+  doc.setFont('helvetica', 'bold');
+  doc.text(model.exam.institutionName || BRAND.FULL_NAME, w / 2, 18, { align: 'center' });
+  doc.setFontSize(13);
+  doc.text(title, w / 2, 26, { align: 'center' });
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`${model.exam.name || ''} · ${model.exam.academicYear || ''}`, w / 2, 32, { align: 'center' });
+  doc.setTextColor(0, 0, 0);
+}
+
+function resultStatusLabel(model) {
+  if (model.result.provisional) return 'PROVISIONAL RESULT';
+  if (model.result.status === 'pending-review') return 'PENDING REVIEW';
+  if (model.result.status === 'failed') return 'RECOGNITION FAILED';
+  return 'COMPLETE';
+}
+
+async function addModelSheet(doc, model, imageProvider, { title = 'Annotated original bubble sheet' } = {}) {
+  doc.addPage();
+  addFooter(doc);
+  resultCardHeader(doc, model, title);
+  doc.setFontSize(9);
+  doc.text(`Student: ${model.student.studentName || '—'}   Roll: ${model.student.rollNumber || '—'}`, 18, 41);
+  doc.text(`Obtained: ${model.result.obtainedMarks ?? '—'} / ${model.result.maximumMarks ?? '—'}   Grade: ${model.result.provisional || model.result.status !== 'complete' ? 'PENDING' : (model.result.grade || '—')}`, 18, 47);
+  if (!imageProvider) {
+    doc.text('Original scan unavailable — no image provider supplied.', 18, 58);
+    return;
+  }
+  try {
+    const image = await imageProvider(model);
+    if (!image || !image.source) {
+      doc.text('Original scan unavailable for this result.', 18, 58);
+      return;
+    }
+    const width = image.width || image.source.width;
+    const height = image.height || image.source.height;
+    if (!width || !height) {
+      doc.text('Original scan unavailable (invalid image dimensions).', 18, 58);
+      return;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const marks = buildAnnotationMarks({
+      templateId: model.sheet.templateId,
+      homography: model.sheet.homography,
+      questionScores: model.raw?.result?.questionScores || [],
+      reads: model.reads || model.raw?.result?.reads || [],
+      reviewItems: model.raw?.result?.reviewItems || [],
+    });
+    drawAnnotatedSheet(canvas, {
+      originalImage: image.source,
+      marks,
+      obtainedMarks: model.result.obtainedMarks,
+      maximumMarks: model.result.maximumMarks,
+      grade: model.result.grade,
+      status: model.result.status,
+      provisional: model.result.provisional,
+      identity: {
+        studentName: model.student.studentName,
+        rollNumber: model.student.rollNumber,
+        examName: model.exam.name,
+        setId: model.result.setId,
+      },
+    });
+    const imgData = await canvasToJpeg(canvas);
+    const { w, h } = pageSize(doc);
+    const maxW = w - 28;
+    const maxH = h - 60;
+    const ratio = width / height;
+    let drawW = maxW;
+    let drawH = drawW / ratio;
+    if (drawH > maxH) {
+      drawH = maxH;
+      drawW = drawH * ratio;
+    }
+    doc.addImage(imgData, 'JPEG', (w - drawW) / 2, 54, drawW, drawH, undefined, 'FAST');
+    image.release?.();
+  } catch (err) {
+    doc.text(`Original scan could not be added: ${err?.message || 'unknown error'}`, 18, 58);
+  }
+}
+
+/**
+ * Enhanced individual result card PDF.
+ * @param {{model:object, models:object[], imageProvider?:Function}} input
+ * @returns {Promise<ArrayBuffer>}
+ */
+export async function buildResultCardPDF({ model, models = [], imageProvider = null } = {}) {
+  if (!model) throw new Error('buildResultCardPDF requires a report model');
+  const doc = new jsPDF();
+  addFooter(doc);
+  resultCardHeader(doc, model, 'Student Result Card');
+
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Student', 18, 44);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`Name: ${model.student.studentName || '—'}`, 18, 52);
+  doc.text(`Roll No: ${model.student.rollNumber || '—'}`, 18, 59);
+  doc.text(`Class: ${model.exam.classId || '—'}`, 18, 66);
+  doc.text(`Subject: ${model.exam.subjectLabel || '—'}`, 18, 73);
+  doc.text(`Exam: ${model.exam.name || '—'}`, 18, 80);
+
+  doc.setFont('helvetica', 'bold');
+  doc.text('Performance', 110, 44);
+  doc.setFontSize(20);
+  doc.text(`${model.result.obtainedMarks ?? '—'} / ${model.result.maximumMarks ?? '—'}`, 110, 58);
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`Percentage: ${model.result.percentage === null ? '—' : `${model.result.percentage.toFixed(2)}%`}`, 110, 68);
+  doc.text(`Grade: ${model.result.provisional || model.result.status !== 'complete' ? 'PENDING' : (model.result.grade || '—')}`, 110, 75);
+  doc.text(`Rank: ${model.result.rank ?? '—'}`, 110, 82);
+  doc.text(`Status: ${resultStatusLabel(model)}`, 18, 92);
+
+  const metrics = classMetrics(models);
+  const myPercent = model.result.percentage;
+  doc.setFont('helvetica', 'bold');
+  doc.text('Class comparison', 18, 108);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`Student: ${myPercent === null ? '—' : `${myPercent.toFixed(2)}%`}`, 18, 116);
+  doc.text(`Class average: ${metrics.mean === null ? '—' : `${metrics.mean.toFixed(2)}%`}`, 18, 123);
+  doc.text(`Top scorer: ${metrics.top === null ? '—' : `${metrics.top.toFixed(2)}%`}${metrics.topStudent ? ` (Roll ${metrics.topStudent.student.rollNumber})` : ''}`, 18, 130);
+
+  const topicAnalytics = computeTopicAnalytics(models);
+  const topicRows = studentTopicComparison(model, topicAnalytics.topics);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Topic-wise performance', 18, 146);
+  doc.setFont('helvetica', 'normal');
+  drawTable(doc, {
+    x: 18, y: 154, headers: ['Topic', 'Student', 'Class avg', 'Top', 'Difference'],
+    rows: topicRows.map((row) => [
+      row.topicName,
+      row.studentPercentage === null ? '—' : `${row.studentPercentage.toFixed(1)}%`,
+      row.classAveragePercentage === null ? '—' : `${row.classAveragePercentage.toFixed(1)}%`,
+      row.topStudentPercentage === null ? '—' : `${row.topStudentPercentage.toFixed(1)}%`,
+      row.differenceFromAverage === null ? '—' : `${row.differenceFromAverage > 0 ? '+' : ''}${row.differenceFromAverage.toFixed(1)}%`,
+    ]),
+    widths: [90, 34, 34, 28, 34],
+    fontSize: 8,
+  });
+
+  await addModelSheet(doc, model, imageProvider, { title: 'Annotated original bubble sheet' });
+  return doc.output('arraybuffer');
+}
+
+/**
+ * Complete class results PDF (single document).
+ * @param {{models:object[], exam:object, imageProvider?:Function, itemStats?:object, onProgress?:Function}} input
+ * @returns {Promise<ArrayBuffer>}
+ */
+export async function buildClassResultsPDF({
+  models = [], exam = {}, imageProvider = null, itemStats = null, onProgress = null,
+} = {}) {
+  const doc = new jsPDF();
+  addFooter(doc);
+  const first = models[0] || { exam: { institutionName: '', name: '', academicYear: '', classId: '', subjectLabel: '', maximumMarks: null } };
+  const headerModel = { ...first, exam: { ...first.exam, ...exam } };
+  resultCardHeader(doc, headerModel, 'Class Results Report');
+  const metrics = classMetrics(models);
+  const topicAnalytics = computeTopicAnalytics(models);
+
+  doc.setFontSize(10);
+  doc.text(`Class: ${exam.classId || headerModel.exam.classId || '—'}   Subject: ${exam.subjectLabel || headerModel.exam.subjectLabel || '—'}`, 18, 41);
+  doc.text(`Eligible results: ${metrics.count}   Pending/provisional: ${metrics.pending.length}`, 18, 48);
+  doc.text(`Class average: ${metrics.mean === null ? '—' : `${metrics.mean.toFixed(2)}%`}   Median: ${metrics.median === null ? '—' : `${metrics.median.toFixed(2)}%`}`, 18, 55);
+  doc.text(`Top score: ${metrics.top === null ? '—' : `${metrics.top.toFixed(2)}%`}   Highest marks: ${metrics.eligible.reduce((max, m) => Math.max(max, m.result.obtainedMarks ?? 0), 0)}`, 18, 62);
+
+  doc.setFont('helvetica', 'bold');
+  doc.text('Class result table', 18, 78);
+  doc.setFont('helvetica', 'normal');
+  const ranked = metrics.eligible.slice().sort((a, b) => (a.result.rank ?? 999) - (b.result.rank ?? 999) || String(a.student.rollNumber).localeCompare(String(b.student.rollNumber)));
+  drawTable(doc, {
+    x: 18, y: 86,
+    headers: ['Rank', 'Roll', 'Student', 'Obtained', 'Percent', 'Grade', 'Status'],
+    rows: ranked.map((m) => [
+      m.result.rank ?? '—', m.student.rollNumber, m.student.studentName,
+      `${m.result.obtainedMarks ?? '—'}/${m.result.maximumMarks ?? '—'}`,
+      m.result.percentage === null ? '—' : `${m.result.percentage.toFixed(1)}%`,
+      m.result.grade || '—', resultStatusLabel(m),
+    ]),
+    widths: [22, 30, 70, 40, 30, 24, 40],
+    fontSize: 8,
+  });
+
+  let y = ensureSpace(doc, 100, 70);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Topic-wise analytics', 18, y);
+  doc.setFont('helvetica', 'normal');
+  y = drawTable(doc, {
+    x: 18, y: y + 8,
+    headers: ['Topic', 'Max', 'Class avg', 'Avg %', 'Top %', 'Top roll', 'Students'],
+    rows: topicAnalytics.topics.map((topic) => [
+      topic.topicName, topic.maximumMarks,
+      topic.classAverageMarks ?? '—',
+      topic.classAveragePercentage === null ? '—' : `${topic.classAveragePercentage.toFixed(1)}%`,
+      topic.topStudentPercentage === null ? '—' : `${topic.topStudentPercentage.toFixed(1)}%`,
+      topic.topStudentRollNumber || '—', topic.studentsIncluded,
+    ]),
+    widths: [80, 24, 30, 30, 26, 34, 30],
+    fontSize: 8,
+  });
+  if (topicAnalytics.unclassifiedQuestions > 0) {
+    y = ensureSpace(doc, y + 6, 10);
+    doc.setFontSize(8);
+    doc.setTextColor(180, 83, 9);
+    doc.text(`${topicAnalytics.unclassifiedQuestions} question(s) have no topic metadata and are grouped as Unclassified.`, 18, y);
+    doc.setTextColor(0, 0, 0);
+  }
+
+  // Compact item-analysis flags summary.
+  const items = itemStats?.items || [];
+  const flagged = items.filter((item) => (item.flags || []).length > 0);
+  y = ensureSpace(doc, y + 12, 20);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Item-analysis summary', 18, y);
+  doc.setFont('helvetica', 'normal');
+  y = drawTable(doc, {
+    x: 18, y: y + 8,
+    headers: ['Question', 'Set', 'Difficulty', 'Discrimination', 'Flags'],
+    rows: flagged.map((item) => [
+      item.questionId, item.set ?? '',
+      item.difficulty === null ? '—' : Number(item.difficulty).toFixed(3),
+      item.discrimination === null ? '—' : Number(item.discrimination).toFixed(3),
+      (item.flags || []).join(', '),
+    ]),
+    widths: [34, 24, 34, 48, 110],
+    fontSize: 8,
+  });
+  if (itemStats?.excludedCount) {
+    y = ensureSpace(doc, y + 5, 10);
+    doc.setFontSize(8);
+    doc.text(`Excluded from item analytics: ${itemStats.excludedCount}`, 18, y);
+  }
+
+  // Append annotated original sheets in ascending roll order.
+  const sheets = metrics.eligible.slice().sort((a, b) => String(a.student.rollNumber).localeCompare(String(b.student.rollNumber), undefined, { numeric: true }));
+  let index = 0;
+  for (const model of sheets) {
+    index += 1;
+    if (typeof onProgress === 'function') onProgress({ phase: 'sheets', index, total: sheets.length, rollNumber: model.student.rollNumber });
+    await addModelSheet(doc, model, imageProvider, { title: 'Annotated original bubble sheet' });
+  }
+
+  if (metrics.pending.length > 0) {
+    doc.addPage();
+    addFooter(doc);
+    resultCardHeader(doc, headerModel, 'Pending / provisional appendix');
+    drawTable(doc, {
+      x: 18, y: 46,
+      headers: ['Roll', 'Student', 'Status', 'Review items'],
+      rows: metrics.pending.map((m) => [
+        m.student.rollNumber, m.student.studentName, resultStatusLabel(m), m.result.reviewCount ?? 0,
+      ]),
+      widths: [40, 100, 60, 50],
+      fontSize: 9,
+    });
+  }
+
+  return doc.output('arraybuffer');
+}
+
 export async function buildPerStudentPDFs(results, exam = {}, keyOptions = {}, includePending = false) {
   const { complete, pending } = gateResults(results);
   const rows = [...complete];
@@ -309,7 +660,6 @@ export async function buildPerStudentPDFs(results, exam = {}, keyOptions = {}, i
 
   for (const r of rows) {
     const doc = new jsPDF();
-    const name = (r.studentName ?? 'Student').replace(/[^a-zA-Z0-9 ]/g, '').replace(/\s+/g, '_');
 
     // Identity
     doc.setFontSize(16);
@@ -396,7 +746,7 @@ export async function buildPerStudentPDFs(results, exam = {}, keyOptions = {}, i
 
     const pdfBlob = doc.output('blob');
     const pdfArray = new Uint8Array(await pdfBlob.arrayBuffer());
-    files[`result_${name}_${r.rollNumber ?? 'unknown'}.pdf`] = pdfArray;
+    files[studentCardFilename(r)] = pdfArray;
   }
 
   const zipBuffer = zipSync(files);
@@ -469,6 +819,8 @@ export default {
   buildJSON,
   buildCombinedPDF,
   buildPerStudentPDFs,
+  buildResultCardPDF,
+  buildClassResultsPDF,
   computeAnalyticsSummary,
   annotationQuestions,
   dominantPick,

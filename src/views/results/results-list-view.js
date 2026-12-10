@@ -3,7 +3,10 @@
 
 import { View } from '../../utils/router.js';
 import { t } from '../../utils/i18n.js';
-import { gateResults } from '../../services/reports.js';
+import { gateResults, buildClassResultsPDF } from '../../services/reports.js';
+import { buildReportModels } from '../../services/report-model.js';
+import { buildAnalysisModel } from './analysis-view.js';
+import { downloadBlob } from '../../services/download.js';
 import { createWorkflowBar } from '../../ui/workflow-bar.js';
 
 export default class ResultsListView extends View {
@@ -33,6 +36,10 @@ this.createElement('header', {}, [
             type: 'button', class: 'btn',
             onClick: () => this.app.routeTo(`/results/analysis?examId=${this.examId}`),
           }, [t('result.analysis')]),
+          this.createElement('button', {
+            type: 'button', class: 'btn btn--primary', id: 'export-class-pdf',
+            onClick: () => void this._exportClassPdf(),
+          }, [t('result.export.classPdf')]),
         ]),
         this.createElement('div', { class: 'results-list card' }, [this.loadingState(t('list.loading'))]),
       ]),
@@ -45,6 +52,8 @@ this.createElement('header', {}, [
 
     try {
       const results = await this.app.getAllResults(this.examId);
+      this._results = results || [];
+      this._keySets = await this.app.listAnswerKeys(this.examId);
       listEl.innerHTML = '';
 
       if (!results || results.length === 0) {
@@ -59,6 +68,68 @@ this.createElement('header', {}, [
       listEl.appendChild(table);
     } catch (err) {
       listEl.textContent = `Error: ${err.message}`;
+    }
+  }
+
+  async _exportClassPdf() {
+    const button = this.root.querySelector('#export-class-pdf');
+    if (!this.examId) return;
+    if (button) button.disabled = true;
+    try {
+      const exams = await this.app.getAllExams();
+      const exam = (exams || []).find((e) => e.id === this.examId);
+      if (!exam) throw new Error(t('common.notFound'));
+      const results = this._results || await this.app.getAllResults(this.examId);
+      const keySets = this._keySets || await this.app.listAnswerKeys(this.examId);
+      const imagesByResult = new Map();
+      for (const result of results || []) {
+        const images = await this.app.getSheetImagesByResult(result.id);
+        const image = images[0] || null;
+        if (image) {
+          const { blob, ...metadata } = image;
+          void blob;
+          imagesByResult.set(result.id, metadata);
+        }
+      }
+      const models = buildReportModels({ exam, results: results || [], keySets: keySets || [], imagesByResult });
+      const analysis = buildAnalysisModel(results || [], keySets || []);
+      const imageProvider = async (model) => {
+        const imageId = model.sheet.imageId;
+        if (!imageId || typeof createImageBitmap !== 'function') return null;
+        const image = await this.app.getSheetImage(imageId);
+        if (!image?.blob) return null;
+        const bitmap = await createImageBitmap(image.blob);
+        return {
+          source: bitmap,
+          width: image.width,
+          height: image.height,
+          release: () => bitmap.close?.(),
+        };
+      };
+      if (button) button.textContent = t('result.classPdfPreparing');
+      const pdf = await buildClassResultsPDF({
+        models,
+        exam,
+        imageProvider,
+        itemStats: analysis,
+        onProgress: (progress) => {
+          if (button) {
+            button.textContent = t('result.classPdfProgress', {
+              index: progress.index ?? 0,
+              total: progress.total ?? 0,
+            });
+          }
+        },
+      });
+      downloadBlob(new Blob([pdf], { type: 'application/pdf' }), `class-results-${this.examId}.pdf`);
+      this.app.toast?.(t('result.classPdfDownloaded'));
+    } catch (err) {
+      this.app.toast?.(`${t('result.classPdfError')} ${err.message}`);
+    } finally {
+      if (button) {
+        button.disabled = false;
+        button.textContent = t('result.export.classPdf');
+      }
     }
   }
 

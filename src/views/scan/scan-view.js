@@ -15,6 +15,7 @@ import { runGates, createAutoCapture, GATES } from '../../services/capture-gates
 import { decodeSheet } from '../../services/scan-decoder.js';
 import { buildResultFromScan } from '../../services/grade-scan.js';
 import { selectKeyForSheet } from '../../services/key-selection.js';
+import { buildAnnotationMarks, drawAnnotatedSheet } from '../../services/sheet-annotation.js';
 import { createWorkflowBar } from '../../ui/workflow-bar.js';
 
 const STATUS_LABELS = {
@@ -228,9 +229,33 @@ export default class ScanView extends View {
         statusEl.textContent = `${t('scan.rejected')} ${check.reason}`;
         return;
       }
-      const sheet = addSheet(this.session, { sheetId: `sheet-${Date.now()}` });
+      const sheetId = `sheet-${Date.now()}-${this.session.sheets.length + 1}`;
+      const sheet = addSheet(this.session, { sheetId });
       sheet.state = SHEET_STATES.READING;
       statusEl.textContent = t('scan.reading');
+
+      // Preserve the ORIGINAL scan before recognition. The blob is durable in
+      // EvalBeeClone.sheetImages; the in-memory pixels are only used to render
+      // the immediate annotated preview and are released afterwards.
+      const imageBlob = typeof canvas.convertToBlob === 'function'
+        ? await canvas.convertToBlob({ type: 'image/png' }).catch(() => null)
+        : null;
+      if (imageBlob) {
+        const imageId = `sheetimg-${sheetId}`;
+        await this.app.saveSheetImage({
+          id: imageId,
+          sheetId,
+          blob: imageBlob,
+          mimeType: imageBlob.type || 'image/png',
+          filename: file.name || 'scan.png',
+          width: img.width,
+          height: img.height,
+          capturedAt: Date.now(),
+          resultId: null,
+        });
+        sheet.imageId = imageId;
+        sheet.imageBlob = imageBlob;
+      }
 
       // Decode with the sheet's own QR-selected reader (map-driven). An
       // unidentified or ambiguous sheet is surfaced for review, never guessed.
@@ -249,7 +274,18 @@ export default class ScanView extends View {
       sheet.reads = decoded.result.reads || [];
       sheet.reviewItems = decoded.result.reviewItems || [];
       sheet.reviewCount = sheet.reviewItems.length;
+      sheet.templateId = decoded.result.templateId || null;
+      sheet.homography = decoded.result.diagnostics?.registration?.homography || null;
       sheet.state = sheet.reviewCount > 0 ? SHEET_STATES.REVIEW : SHEET_STATES.READ;
+
+      if (sheet.imageId) {
+        await this.app.saveSheetImage({
+          id: sheet.imageId,
+          sheetId,
+          templateId: sheet.templateId,
+          homography: sheet.homography,
+        });
+      }
 
       statusEl.textContent = sheet.state === SHEET_STATES.READ
         ? t('scan.decoded', { count: sheet.reads.length })
@@ -258,6 +294,20 @@ export default class ScanView extends View {
       // consensus, spec §3) happens on "Grade all", not per sheet.
       sheet.pendingResult = decoded.result;
       sheet.buffered = true;
+
+      // Immediate provisional grade + annotation. This never persists a final
+      // result: the batch boundary still reconciles TEST IDs and re-grades.
+      try {
+        const provisional = await this._provisionalGrade(sheet);
+        if (provisional) {
+          sheet.provisionalResult = provisional;
+          await this._renderAnnotation(sheet, provisional, {
+            data: img.data, width: img.width, height: img.height,
+          }, true);
+        }
+      } catch {
+        // Keep the decoded sheet; the batch Grade all path remains available.
+      }
       this._rerender();
       this.app.bus?.emit?.('scan:captured', { file, width: img.width, height: img.height, decoded });
     } catch (err) {
@@ -272,11 +322,78 @@ export default class ScanView extends View {
    */
   async _gradingContext() {
     if (!this.examId) return null;
+    if (this._gradeCtx) return this._gradeCtx;
     const exams = await this.app.getAllExams();
     const exam = (exams || []).find((e) => e.id === this.examId);
     if (!exam) return null;
     const keys = await this.app.listAnswerKeys(this.examId);
-    return { exam, keys: keys || null };
+    this._gradeCtx = { exam, keys: keys || null };
+    return this._gradeCtx;
+  }
+
+  async _provisionalGrade(sheet) {
+    const ctx = await this._gradingContext();
+    if (!ctx || !ctx.keys) return null;
+    const { key } = selectKeyForSheet(ctx.keys, {
+      set: sheet.pendingResult.setNumber,
+      testId: sheet.pendingResult.testId,
+      expectedTestId: ctx.exam.expectedTestId || null,
+    });
+    const result = buildResultFromScan({
+      scan: sheet.pendingResult,
+      keySet: key,
+      exam: ctx.exam,
+      sheetId: sheet.sheetId,
+    });
+    return { ...result, provisional: true };
+  }
+
+  async _renderAnnotation(sheet, result, source, provisional) {
+    if (!source || typeof document === 'undefined') return;
+    const width = source.width;
+    const height = source.height;
+    if (!width || !height) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const marks = buildAnnotationMarks({
+      templateId: sheet.templateId,
+      homography: sheet.homography,
+      questionScores: result.questionScores || [],
+      reads: result.reads || [],
+      reviewItems: result.reviewItems || [],
+    });
+    drawAnnotatedSheet(canvas, {
+      originalImage: source,
+      marks,
+      obtainedMarks: result.totalScore ?? null,
+      maximumMarks: result.maxMarks ?? null,
+      grade: result.grade ?? '',
+      status: result.status ?? 'pending-review',
+      provisional,
+      identity: {
+        rollNumber: result.rollNumber || sheet.identity || '',
+        examName: this.examInfo?.exam?.name || this._gradeCtx?.exam?.name || '',
+        setId: result.setId || sheet.pendingResult?.setNumber || '',
+      },
+    });
+    sheet.annotatedDataUrl = canvas.toDataURL('image/png');
+  }
+
+  async _refreshFinalAnnotation(sheet, result) {
+    if (typeof createImageBitmap !== 'function') return;
+    try {
+      const image = sheet.imageId ? await this.app.getSheetImage(sheet.imageId) : null;
+      if (!image?.blob) return;
+      const bitmap = await createImageBitmap(image.blob);
+      try {
+        await this._renderAnnotation(sheet, result, bitmap, false);
+      } finally {
+        bitmap.close?.();
+      }
+    } catch {
+      // The result is still persisted; the preview is best-effort.
+    }
   }
 
   /**
@@ -338,8 +455,19 @@ export default class ScanView extends View {
         });
         await this.app.saveScanResult(result);
         sheet.result = result;
+        sheet.provisionalResult = null;
         sheet.state = SHEET_STATES.GRADED;
         sheet.buffered = false;
+        if (sheet.imageId) {
+          await this.app.saveSheetImage({
+            id: sheet.imageId,
+            sheetId: sheet.sheetId,
+            resultId: result.id,
+            templateId: sheet.templateId,
+            homography: sheet.homography,
+          });
+        }
+        await this._refreshFinalAnnotation(sheet, result);
         graded += 1;
         if (notice === 'set') {
           statusEl.textContent = t('scan.setNoMatch', { set: matchedSet || sheet.pendingResult.setNumber || '?' });
@@ -447,14 +575,39 @@ export default class ScanView extends View {
         STATUS_LABELS[sheet.state] || sheet.state,
       ]),
     ]);
-    if (sheet.result) {
+    const shownResult = sheet.result || sheet.provisionalResult;
+    if (shownResult) {
       row.appendChild(this.createElement('span', { class: 'scan__sheet-score' }, [
-        `${t('scan.sheetGraded')}: ${sheet.result.totalScore}/${sheet.result.maxMarks}`,
+        `${sheet.provisionalResult ? t('scan.provisional') : t('scan.sheetGraded')}: ${shownResult.totalScore}/${shownResult.maxMarks}`,
+      ]));
+      if (shownResult.grade) {
+        row.appendChild(this.createElement('span', { class: 'scan__sheet-grade' }, [
+          sheet.provisionalResult ? t('scan.gradePending') : `${t('scan.grade')}: ${shownResult.grade}`,
+        ]));
+      }
+    }
+    if (sheet.reviewCount > 0) {
+      row.appendChild(this.createElement('span', { class: 'scan__sheet-reason' }, [
+        t('scan.reviewCount', { count: sheet.reviewCount }),
       ]));
     }
     if (sheet.failureReason) {
       row.appendChild(this.createElement('span', { class: 'scan__sheet-reason' }, [
         sheet.failureReason,
+      ]));
+    }
+    if (sheet.annotatedDataUrl) {
+      li.appendChild(this.createElement('a', {
+        href: sheet.annotatedDataUrl,
+        target: '_blank',
+        rel: 'noopener',
+        class: 'scan__annotation-link',
+      }, [
+        this.createElement('img', {
+          src: sheet.annotatedDataUrl,
+          alt: t('scan.annotationAlt'),
+          class: 'scan__annotation',
+        }),
       ]));
     }
     li.appendChild(row);

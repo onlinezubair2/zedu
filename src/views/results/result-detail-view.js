@@ -4,6 +4,10 @@
 import { View } from '../../utils/router.js';
 import { t } from '../../utils/i18n.js';
 import { createWorkflowBar } from '../../ui/workflow-bar.js';
+import { buildResultCardPDF } from '../../services/reports.js';
+import { buildReportModel, buildReportModels } from '../../services/report-model.js';
+import { downloadBlob } from '../../services/download.js';
+import { studentCardFilename } from '../../services/result-card.js';
 
 export default class ResultDetailView extends View {
   render() {
@@ -32,6 +36,12 @@ export default class ResultDetailView extends View {
       ]),
       this.createElement('div', { class: 'view__body' }, [
         createWorkflowBar({ examId: this._navExamId, current: 'results', onNavigate: (href) => this.app.routeTo(href) }),
+        this.createElement('div', { class: 'form-actions' }, [
+          this.createElement('button', {
+            type: 'button', class: 'btn btn--primary', id: 'download-result-card',
+            onClick: () => void this._downloadResultCard(),
+          }, [t('result.downloadCard')]),
+        ]),
         this.createElement('div', { class: 'result-detail__info card' }, [this.loadingState(t('list.loading'))]),
         this.createElement('div', { class: 'result-detail__breakdown card' }, [this.loadingState(t('list.loading'))]),
         this.createElement('div', { class: 'result-detail__review card' }, [this.loadingState(t('list.loading'))]),
@@ -70,6 +80,7 @@ export default class ResultDetailView extends View {
         return;
       }
 
+      this._result = result;
       this._navExamId = this._navExamId || (result.examId || null);
       this._refreshNavLinks();
       this._renderInfo(infoEl, result);
@@ -77,6 +88,49 @@ export default class ResultDetailView extends View {
       this._renderReview(reviewEl, result);
     } catch (err) {
       infoEl.textContent = `Error: ${err.message}`;
+    }
+  }
+
+  async _downloadResultCard() {
+    const result = this._result;
+    if (!result || !this._navExamId) {
+      this.app.toast?.(t('result.cardUnavailable'));
+      return;
+    }
+    const button = this.root.querySelector('#download-result-card');
+    if (button) button.disabled = true;
+    try {
+      const [exams, results, keySets] = await Promise.all([
+        this.app.getAllExams(),
+        this.app.getAllResults(this._navExamId),
+        this.app.listAnswerKeys(this._navExamId),
+      ]);
+      const exam = (exams || []).find((e) => e.id === this._navExamId);
+      if (!exam) throw new Error(t('common.notFound'));
+      const images = await this.app.getSheetImagesByResult(result.id);
+      const sheetImage = images[0]
+        || (result.sheetId ? (await this.app.getSheetImagesBySheet(result.sheetId))[0] : null)
+        || null;
+      let models = buildReportModels({ exam, results: results || [], keySets: keySets || [] });
+      const model = buildReportModel({ exam, result, keySets: keySets || [], sheetImage });
+      models = models.map((m) => (m.result.id === result.id ? model : m));
+      const imageProvider = async (m) => {
+        if (m.result.id !== result.id || !sheetImage?.blob || typeof createImageBitmap !== 'function') return null;
+        const bitmap = await createImageBitmap(sheetImage.blob);
+        return {
+          source: bitmap,
+          width: sheetImage.width,
+          height: sheetImage.height,
+          release: () => bitmap.close?.(),
+        };
+      };
+      const pdf = await buildResultCardPDF({ model, models, imageProvider });
+      downloadBlob(new Blob([pdf], { type: 'application/pdf' }), studentCardFilename(result));
+      this.app.toast?.(t('result.cardDownloaded'));
+    } catch (err) {
+      this.app.toast?.(`${t('result.cardError')} ${err.message}`);
+    } finally {
+      if (button) button.disabled = false;
     }
   }
 

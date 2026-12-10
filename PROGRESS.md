@@ -33,7 +33,7 @@ This file is the **single source of truth for project state**. The implementatio
 | Milestone gates passed | none yet (M0 due end of Sprint 2) |
 | Releases shipped | none (v1.0 due at M3) |
 | Open blockers | P2.10 physical corpus (owner); P0.8 real-device spike (owner). Q1.3 AI needs a backend (owner/unapproved). |
-| Pending decisions | D-065 (deferred TEST ID/guide); D-070/D-071/D-072/D-073 accepted (Rev4 architecture, contracts, implementation, generation defaults); D-079 accepted (demo dataset + original fixture). Q1.3 AI deferred. |
+| Pending decisions | D-065 (deferred TEST ID/guide); D-070/D-071/D-072/D-073 accepted (Rev4 architecture, contracts, implementation, generation defaults); D-079 accepted (demo dataset + original fixture); D-080 accepted (live annotation + report model/topic/report architecture). Q1.3 AI deferred. |
 
 **Where the latest work lives (quick orientation for a new session):**
 
@@ -167,6 +167,16 @@ Status values: `not started` / `in progress` / `blocked` / `done`. Milestones: `
 | U-2 | Quick Scan improvements: compact/collapsible answer-key grid; multi-file + multi-page PDF intake with progress and per-page failure handling | U | - | done | 2026-12-10 | Quick Scan prompt; D-077 |
 | U-3 | Quick Scan decoder fix: resolution-independent bubble sampling (200-DPI PDFs) + honest decode/review reporting; regression + real-file verification scripts | U | - | done | 2026-12-10 | Decoder bug report; D-078 |
 | U-4 | Zedu School and College demonstration dataset: idempotent seeder, staff/classes/students/subjects/syllabi, 8 exams, original 50-MCQ worked-exam integration, safe removal, manifest, Settings activation, UI verification | U | - | done | 2026-12-10 | `docs/DEMO_SCHOOL_DATA.md`; D-079 |
+
+### Phase R - Live annotated OMR sheets and reports
+
+*Reuses the existing OMR reader, scoring, ranking, item analytics and jsPDF stack; no recognition/scoring rules changed (D-080).*
+
+| ID | Work item | Phase | Depends on | Status | Done on | Spec |
+| --- | --- | --- | --- | --- | --- | --- |
+| R-1 | Original-sheet retention, live provisional annotation in Scan, REPORT-model adapter, sheet-image DB/App APIs | R | P2.8/P1.2 | done | 2026-12-10 | Live OMR brief; D-080 |
+| R-2 | Topic metadata resolution + pure topic analytics (class and student), topic section in Analysis | R | P1.5 | done | 2026-12-10 | Live OMR brief; D-080 |
+| R-3 | Individual result-card PDF + single class-results PDF with summary, result table, topics, item flags, annotated sheets and pending appendix | R | R-1/R-2 | done | 2026-12-10 | Live OMR brief; D-080 |
 
 **Also landed (pre-redesign):** D-074 (Sheets blank-sheet catalogue; EVB "Set A-D" family retired), D-075 (answer-key schema `set,QNo,answer,testId` + MCQ_4 only; negative marking moved to exam metadata; question-paper generation deferred as "Soon available"), and the Quick Scan Excel-default template.
 
@@ -583,8 +593,8 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **69 suites / 3371 assertions, 0 failures** | 2026-12-10 |
-| `npm run check` (import graph) | n/a (no modules) | **116 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
+| `npm test` (self-test suites) | 0 suites | **74 suites / 3477 assertions, 0 failures** | 2026-12-10 |
+| `npm run check` (import graph) | n/a (no modules) | **119 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
 | `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-10 |
 | `npm run validate-adm` | activates with ADM family | **PASS on all 4 templates** (GEOMETRY, PDF, QR, MARKERS, MAP, SCANNER_RENDER_ROUNDTRIP, SCORING_ROUNDTRIP, **SET_NUMBER_ROUNDTRIP**); real-test grade report 15/15 match | 2026-12-03 |
 | `npm run check-sheet-print` | activates with P2.2 | 200/200 checks green (all presets + ADM family) | 2026-12-09 |
@@ -596,6 +606,9 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 | Demo dataset UI end-to-end (Playwright) | n/a | **25/25 PASS** — Settings load, Classes/roster, Subjects, Teacher, Exams, key editor (50 cells), Results (15 rows, 92361, 48/50), Analysis (50 items), Quick Scan key, Settings remove | 2026-12-10 |
 | Original worked exam through real scan pipeline | n/a | **15/15 students, 750/750 responses, 0 mismatches**; rolls/TEST ID/SET, marks, percentages and grades match source ground truth; reconciliation JSON committed | 2026-12-10 |
 | Analysis dashboard (P1.5) | n/a | **63 assertions + 6 real-UI checks PASS** — difficulty/discrimination, degenerate cases, wrong-key heuristic, multi-set, exclusions, persisted-result adaptation, distribution/sort/filter/CSV; real exam renders 50 item rows | 2026-12-10 |
+| Live annotated Scan (R-1) | n/a | **11 assertions + real UI PASS** — original PNG+registration saved; one decoded sheet provisionally graded and annotated before Grade all; 48/50 shown with Grade pending; no invention without a key | 2026-12-10 |
+| Topic analytics + report model (R-2) | n/a | **32 assertions PASS** — per-student percentages, class averages, top/tie, max marks, partial marks, multi-topic, Unclassified and pending exclusions; analysis view topic table/bars | 2026-12-10 |
+| Class/individual PDF reports (R-3) | n/a | **14 PDF assertions + 15 real-UI checks PASS** — valid single class PDF (16 pages for 15 results), result card (2 pages), page images rendered via pdf.js (non-blank), missing-sheet disclosure; 40 Playwright checks total | 2026-12-10 |
 | Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** (digital PDF -> reader proven only) | - |
 | Installability checks (D-031) | n/a | 13/13 passing (prior session) | 2026-11-30 |
 | Real-device spike (P0.8) | activates in S1 | done (prior sessions) | - |
@@ -1140,3 +1153,16 @@ Entry template:
 - **Files:** `src/views/results/analysis-view.js` (new), `src/routes/index.js`, `src/views/results/results-list-view.js`, `src/views/exams/exam-detail-view.js`, `src/i18n/en.js`, `src/app.css`, `tests/item-analytics-selftest.js` (new), `tests/analysis-view-selftest.js` (new), `scripts/verify-demo-school-ui.mjs`, `PROGRESS.md`, `Work_Log.md`.
 - **Scope guard:** no DB schema/migration, OMR/recognition, scoring/ranking, answer-key schema or demo-seed behaviour changed.
 - **Next action:** P1.6 — wire `reports.js` builders (CSV/Excel/JSON/combined PDF/per-student ZIP) into the results UI with tests.
+
+
+### Session 59 - 2026-12-10 (Live annotated OMR sheets, topic analytics and class/individual PDF reports; Phase R/D-080)
+
+- **Worked on:** Phase R — live annotation of the original scan in the linked Scan Sheet flow, topic-level analytics, and the class/individual PDF reports.
+- **Original image retention:** EvalBeeClone gained `putSheetImage/getSheetImage/getSheetImagesBySheet/getSheetImagesByResult/deleteSheetImage/sheetImagesByResult` + `updateResult`; App exposes wrappers. Scan saves the original PNG before recognition and stores template/homography/result links. The original image is never overwritten by the annotation.
+- **Live annotation:** new `src/services/sheet-annotation.js` maps authoritative ADM geometry through the recognition homography and draws green ticks, red crosses, amber omitted marks, a distinct review mark and a red obtained/total + grade stamp (pending/provisional wording when applicable). `scan-view.js` now provisionally grades each decoded sheet and renders the annotated original immediately; `Grade all` still performs TEST ID consensus, persists the final result and refreshes the annotation.
+- **Report model/topics:** new `src/services/report-model.js` normalises `totalScore/total`, `percentage/totalPercent`, `questionScores/outcomes`, compact/expanded reads and key metadata; new `src/services/topic-analytics.js` computes class/student topic percentages, top scorer/ties, partial marks, Unclassified questions and pending exclusions. Analysis view gained a topic table + bars.
+- **PDFs:** `reports.js` gained `buildResultCardPDF` and `buildClassResultsPDF` using the existing jsPDF + report_charts stack (no autotable). Class PDF: cover/summary, ranked result table, topic analytics, flagged-item summary, ascending-roll annotated original sheets, pending appendix. Individual card: identity/marks/grade/rank, class/top comparison, topic comparison, annotated original sheet. Result detail and Results expose the download actions.
+- **Tests:** new `topic-analytics-selftest` (32), `sheet-annotation-selftest` (24), `report-export-selftest` (14), `scan-live-annotation-selftest` (11), `sheet-image-db-selftest` (19). Full gate: **74 suites / 3477 assertions, 0 failures**; check 119 modules; lint 0/0; build green (65 SW files); 662 licences.
+- **Real UI verification:** `scripts/verify-omr-reports-ui.mjs` loaded the demo dataset, scanned the original 92361 sheet, showed an immediate provisional 48/50 annotated PNG, exported a 16-page class PDF and a 2-page result card, and rendered PDF pages to non-blank PNGs via pdf.js. Total Playwright checks: 40 (25 demo + 15 report).
+- **Scope/limitations:** review resolution now persists the resolved review trail; re-annotation after a resolved review is not yet wired back into an open Scan session. Historical comparison is not implemented. Missing original images are disclosed in PDFs; no synthetic substitution. No OMR/scoring/ranking/answer-key changes.
+- **Next action:** optional Excel/JSON export buttons; wire review-resolution refresh into an open scan session; P2.10 physical corpus + P0.8 spike remain owner tasks.

@@ -658,3 +658,17 @@ extExamNumber(type) returns the smallest unused 0-99 **including cancelled exams
 - **No changes:** no database schema/migration, OMR geometry/threshold, scoring/ranking, answer-key schema, Pharm.D. catalogue or production seed behaviour changed.
 - **Verification:** 67 suites / 3305 assertions, lint 0, 115 modules, build green, 662 licences; demo UI Playwright 22/22; original fixture 15/15 + 750/750.
 - **Source:** Owner request (complete demonstration data implementation); this session.
+
+
+### D-080 - Live annotated original sheets + report-model/topic/PDF architecture
+
+- **Status:** Accepted.
+- **Decision:**
+  - Preserve every linked scan as an ORIGINAL image record in the existing `sheetImages` store (blob + filename/MIME + dimensions + template + homography + result link). The annotated image is a separate rendering; it never overwrites the original.
+  - Annotate using the SAME `adm-sheet` geometry and template->scan homography used by `adm-reader`; do not independently guess bubble positions. Correct/incorrect/omitted/review/invalid outcomes remain distinct, and the stamp uses the configured result grade/status (pending/provisional wording when not final).
+  - Report generators consume one stable adapter (`report-model.js`) for persisted result shapes. Topic aggregation uses per-student percentages from the same question rows (not a separate scoring formula); pending/provisional results are excluded from confirmed class averages; missing topics become `Unclassified`, never guessed.
+  - Class and individual PDFs are built with the existing jsPDF + `report_charts` stack. The class export is one document (cover/summary, ranked table, topics, item flags, ascending-roll annotated sheets, pending appendix); the individual card reuses the same model/topic service and appends the annotated original sheet.
+- **Implementation:** `src/services/report-model.js`, `src/services/topic-analytics.js`, `src/services/sheet-annotation.js`; `src/db/evalbee-clone.js` sheet-image CRUD + `updateResult`; `src/app.js` wrappers; `src/views/scan/scan-view.js` live provisional grading/preview; `src/views/results/{analysis-view,results-list-view,result-detail-view}.js`; `src/services/reports.js` `buildResultCardPDF`/`buildClassResultsPDF`.
+- **Consequences:** Original evidence is retained and traceable; report exports disclose missing images rather than substituting synthetic sheets. Historical comparison and live re-annotation after an already-open review session are not implemented in this phase. No OMR/scoring/ranking/answer-key rules changed.
+- **Verification:** 74 suites / 3477 assertions, lint 0, 119 modules, build green, 662 licences; Playwright verified the real provisional annotation (48/50), a 16-page class PDF, a 2-page result card and rendered PDF pages.
+- **Source:** Owner brief (live annotated OMR + class/individual PDF reports); this session.

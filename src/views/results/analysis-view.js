@@ -11,6 +11,8 @@ import { View } from '../../utils/router.js';
 import { t } from '../../utils/i18n.js';
 import { computeItemStats } from '../../services/item-analytics.js';
 import { OUTCOMES } from '../../services/scoring.js';
+import { buildReportModels } from '../../services/report-model.js';
+import { computeTopicAnalytics } from '../../services/topic-analytics.js';
 import { buildCsv } from '../../utils/helpers.js';
 import { downloadBlob } from '../../services/download.js';
 import { createWorkflowBar } from '../../ui/workflow-bar.js';
@@ -149,6 +151,7 @@ export default class AnalysisView extends View {
     this._infoEl = this.createElement('div', { class: 'card analysis__summary' }, [this.loadingState(t('list.loading'))]);
     this._wrongKeyEl = this.createElement('div', { class: 'analysis__wrong-key' });
     this._distributionEl = this.createElement('div', { class: 'card' });
+    this._topicsEl = this.createElement('div', { class: 'card analysis__topics' });
     this._rankingEl = this.createElement('div', { class: 'card' });
     this._itemsEl = this.createElement('div', { class: 'card analysis__items' });
 
@@ -162,6 +165,7 @@ export default class AnalysisView extends View {
         this._infoEl,
         this._wrongKeyEl,
         this._distributionEl,
+        this._topicsEl,
         this._rankingEl,
         this._itemsEl,
       ]),
@@ -181,9 +185,12 @@ export default class AnalysisView extends View {
       const model = buildAnalysisModel(this.results, this.keySets);
       this.items = model.items;
       this.excludedCount = model.excludedCount;
+      const reportModels = buildReportModels({ exam: this.exam, results: this.results, keySets: this.keySets });
+      this.topicAnalytics = computeTopicAnalytics(reportModels);
       this._renderSummary();
       this._renderWrongKeyBanner();
       this._renderDistribution();
+      this._renderTopics();
       this._renderRanking();
       this._renderItems();
     } catch (err) {
@@ -253,6 +260,59 @@ export default class AnalysisView extends View {
       ]),
       this.createElement('tbody', {}, rows),
     ]));
+  }
+
+  _renderTopics() {
+    this._topicsEl.textContent = '';
+    this._topicsEl.appendChild(this.createElement('h2', {}, [t('analysis.topics')]));
+    const topics = this.topicAnalytics?.topics || [];
+    if (topics.length === 0) {
+      this._topicsEl.appendChild(this.createElement('p', { class: 'empty-state' }, [t('analysis.noTopics')]));
+      return;
+    }
+    this._topicsEl.appendChild(this.createElement('p', { class: 'help-text' }, [
+      t('analysis.topicsHelp', {
+        students: this.topicAnalytics.eligibleCount,
+        pending: this.topicAnalytics.pendingCount,
+        unclassified: this.topicAnalytics.unclassifiedQuestions,
+      }),
+    ]));
+    const rows = topics.map((topic) => this.createElement('tr', {}, [
+      this.createElement('td', {}, [topic.topicName]),
+      this.createElement('td', {}, [String(topic.maximumMarks ?? '—')]),
+      this.createElement('td', {}, [topic.classAveragePercentage === null ? '—' : `${topic.classAveragePercentage.toFixed(1)}%`]),
+      this.createElement('td', {}, [topic.topStudentPercentage === null ? '—' : `${topic.topStudentPercentage.toFixed(1)}%`]),
+      this.createElement('td', {}, [String(topic.topStudentRollNumber ?? '—')]),
+      this.createElement('td', {}, [String(topic.studentsIncluded ?? 0)]),
+    ]));
+    this._topicsEl.appendChild(this.createElement('table', { class: 'score-table' }, [
+      this.createElement('thead', {}, [
+        this.createElement('tr', {}, [
+          this.createElement('th', {}, [t('analysis.topic')]),
+          this.createElement('th', {}, [t('analysis.maxMarks')]),
+          this.createElement('th', {}, [t('analysis.classAverage')]),
+          this.createElement('th', {}, [t('analysis.topScore')]),
+          this.createElement('th', {}, [t('analysis.topRoll')]),
+          this.createElement('th', {}, [t('analysis.students')]),
+        ]),
+      ]),
+      this.createElement('tbody', {}, rows),
+    ]));
+    const bars = this.createElement('div', { class: 'analysis__topic-bars' });
+    for (const topic of topics) {
+      if (topic.classAveragePercentage === null) continue;
+      bars.appendChild(this.createElement('div', { class: 'analysis__topic-bar' }, [
+        this.createElement('span', { class: 'analysis__topic-name' }, [topic.topicName]),
+        this.createElement('span', { class: 'analysis__bar-track' }, [
+          this.createElement('span', {
+            class: 'analysis__bar-fill',
+            style: { width: `${Math.max(0, Math.min(100, topic.classAveragePercentage))}%` },
+          }),
+        ]),
+        this.createElement('span', { class: 'analysis__bar-value' }, [`${topic.classAveragePercentage.toFixed(1)}%`]),
+      ]));
+    }
+    this._topicsEl.appendChild(bars);
   }
 
   _renderRanking() {

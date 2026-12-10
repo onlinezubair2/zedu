@@ -167,6 +167,30 @@ verification.
 
 See `docs/DEMO_SCHOOL_DATA.md` and `docs/demo-zedu-manifest.json`.
 
+## Live annotated sheets and PDF reports (D-080)
+
+- The linked Scan flow stores the original scan in the existing `sheetImages`
+  store and annotates a separate canvas using the same ADM geometry/homography
+  as recognition. The original is never overwritten.
+- A single decoded sheet is graded provisionally and shown immediately. The
+  batch **Grade all** boundary still performs TEST ID consensus and persists the
+  final result; the final annotation is refreshed from that result.
+- Correct, incorrect, omitted and review-required marks are visually distinct.
+  Pending/provisional results show `GRADE PENDING` / `PROVISIONAL RESULT`, never
+  a confirmed grade.
+- The class PDF is one document with summary, ranked results, topic analytics,
+  flagged-item summary, ascending-roll annotated sheets and a pending appendix.
+  The individual card includes identity/marks/rank, class/top and topic
+  comparisons, and the annotated sheet. Missing original images are disclosed in
+  the PDF rather than replaced with a synthetic sheet.
+- Review-item resolution persists the review trail through `updateResult`.
+  Re-annotating an already-open Scan session after a later review resolution is
+  **not** wired in this release.
+- Historical (previous-examination) comparison is **not implemented**.
+- Topic averages use eligible complete results only; pending/provisional results
+  are excluded. Questions without topic metadata are grouped as `Unclassified`
+  and counted; topics are never guessed from question numbers or wording.
+
 ## Verification boundaries (honest)
 
 - All behavior above is verified by the repository self-test suites

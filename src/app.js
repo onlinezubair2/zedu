@@ -351,8 +351,34 @@ export class App {
     return this.store.getResult(id);
   }
 
+  updateResult(result) {
+    return this.store.updateResult(result);
+  }
+
   deleteResult(id) {
     return this.store.deleteResult(id);
+  }
+
+  // Original-sheet evidence (live annotation + PDF reports). The image record
+  // is written before recognition and updated with the result/registration.
+  saveSheetImage(image) {
+    return this.store.putSheetImage(image);
+  }
+
+  getSheetImage(id) {
+    return this.store.getSheetImage(id);
+  }
+
+  getSheetImagesBySheet(sheetId) {
+    return this.store.getSheetImagesBySheet(sheetId);
+  }
+
+  getSheetImagesByResult(resultId) {
+    return this.store.getSheetImagesByResult(resultId);
+  }
+
+  deleteSheetImage(id) {
+    return this.store.deleteSheetImage(id);
   }
 
   // Scan / grading mutations (P2.6-P2.9). Views and workers persist graded

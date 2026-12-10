@@ -296,6 +296,99 @@ export class EvalBeeClone extends Database {
     return { ...stored, reads: expandReads(stored.reads) };
   }
 
+  // Update an existing result in place (review resolution / re-grading). This
+  // intentionally skips the create-time unique index check: the caller is
+  // updating the same (rollNumber, examId) record, not creating a second one.
+  async updateResult(result) {
+    if (!result || !result.id) throw new Error('updateResult requires result.id');
+    const existing = await this._read('results', (store) => store.get(result.id));
+    if (!existing) throw new Error(`result not found: ${result.id}`);
+    const stored = {
+      ...existing,
+      ...result,
+      reads: compactReads(result.reads ?? existing.reads),
+      status: result.status ?? existing.status ?? 'pending-review',
+      attachment: result.attachment ?? existing.attachment ?? 'pending',
+      reviewItems: result.reviewItems ?? existing.reviewItems ?? [],
+      metadata: result.metadata ?? existing.metadata ?? null,
+      metadataCorrections: result.metadataCorrections ?? existing.metadataCorrections ?? [],
+      updatedAt: Date.now(),
+    };
+    await this._write('results', (store) => store.put(stored));
+    return stored;
+  }
+
+  // --- Original sheet images (report evidence) ----------------------------
+  // The image record stores the ORIGINAL scan (never the annotated overlay)
+  // plus the registration data required to map template coordinates back onto
+  // that image. Results reference the image by `sheetId` / `resultId`.
+  async putSheetImage(image) {
+    if (!image || !image.sheetId) throw new Error('sheetImage requires sheetId');
+    const id = image.id || `sheetimg-${image.sheetId}`;
+    const existing = await this._read('sheetImages', (store) => store.get(id));
+    const record = {
+      ...existing,
+      ...image,
+      id,
+      capturedAt: image.capturedAt ?? existing?.capturedAt ?? Date.now(),
+      updatedAt: Date.now(),
+    };
+    await this._write('sheetImages', (store) => store.put(record));
+    return record;
+  }
+
+  getSheetImage(id) {
+    return this._read('sheetImages', (store) => store.get(id));
+  }
+
+  getSheetImagesBySheet(sheetId) {
+    return this._read('sheetImages', (store) => store.index('bySheet').getAll(sheetId));
+  }
+
+  async getSheetImagesByResult(resultId) {
+    const all = await this._read('sheetImages', (store) => store.getAll());
+    return all.filter((image) => image.resultId === resultId);
+  }
+
+  async deleteSheetImage(id) {
+    return this._write('sheetImages', (store) => store.delete(id));
+  }
+
+  async deleteSheetImagesBySheet(sheetId) {
+    const images = await this.getSheetImagesBySheet(sheetId);
+    await this._write('sheetImages', async (store) => {
+      for (const image of images) store.delete(image.id);
+    });
+    return images.length;
+  }
+
+  async deleteSheetImagesByResult(resultId) {
+    const images = await this.getSheetImagesByResult(resultId);
+    await this._write('sheetImages', async (store) => {
+      for (const image of images) store.delete(image.id);
+    });
+    return images.length;
+  }
+
+  // Review crops are owned by the review workflow. Kept here so images and
+  // crops share the same durable store family.
+  async putReviewCrop(crop) {
+    if (!crop || !crop.id) throw new Error('reviewCrop requires id');
+    return this._write('reviewCrops', (store) => store.put({ ...crop, updatedAt: Date.now() }));
+  }
+
+  getReviewCrop(id) {
+    return this._read('reviewCrops', (store) => store.get(id));
+  }
+
+  getReviewCropsByReview(reviewId) {
+    return this._read('reviewCrops', (store) => store.index('byReview').getAll(reviewId));
+  }
+
+  async deleteReviewCrop(id) {
+    return this._write('reviewCrops', (store) => store.delete(id));
+  }
+
   // --- Question bank (Rev4 Q1.1) ------------------------------------------
   // Validates the canonical question shape before persistence and bumps `rev`
   // when an approved question's content changes (Rev4 §6.4). Callers persist
@@ -454,6 +547,7 @@ export class EvalBeeClone extends Database {
   }
 
   async deleteResult(id) {
+    await this.deleteSheetImagesByResult(id);
     return this._write('results', (store) => store.delete(id));
   }
 

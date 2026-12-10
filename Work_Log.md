@@ -519,3 +519,13 @@ pm run check-sheet-print (100/100 checks green across 8 presets), ESLint clean (
 - **Tests:** new `tests/item-analytics-selftest.js` (43 assertions) and `tests/analysis-view-selftest.js` (20 assertions). Demo UI verification extended with the real 50-item original-exam analysis screen.
 - **Verification:** `npm test` 69 suites / 3371 assertions, 0 failures; `check` 116 modules; `lint` 0/0; `build` green (59 SW files); `check-licenses` 662; `demo:verify-ui` 25/25.
 - **Scope:** no DB schema/migration, OMR/recognition, scoring/ranking, answer-key schema or demo-seed changes.
+
+
+### Session 59 - 2026-12-10 (Live annotated OMR sheets + topic analytics + class/individual PDFs; Phase R/D-080)
+
+- **Original scans:** added `sheetImages` CRUD to EvalBeeClone/App (`put/get/getBySheet/getByResult/delete`) and in-place `updateResult`. Scan stores the original PNG before recognition plus template/homography/result links; annotation never overwrites the original.
+- **Live annotation:** `src/services/sheet-annotation.js` maps the authoritative ADM geometry through the recognition homography and draws correct ticks, wrong crosses, omitted question marks, distinct review marks and a red obtained/total + grade stamp (pending/provisional wording). `scan-view.js` grades a single decoded sheet provisionally and displays the annotated original immediately; `Grade all` retains TEST ID consensus and refreshes final annotations.
+- **Topic/report layer:** `report-model.js` normalises result shapes (totalScore/total, percentage/totalPercent, questionScores/outcomes, compact/expanded reads); `topic-analytics.js` computes class/student topic percentages, top/ties, partial marks, Unclassified and pending exclusions. Analysis view shows topic table + bars.
+- **PDFs:** `buildResultCardPDF` and `buildClassResultsPDF` in reports.js (existing jsPDF + charts; no new dependency). Class PDF includes summary, ranked table, topics, item flags, ascending-roll annotated original sheets and pending appendix; individual card includes identity, marks/grade/rank, class/top and topic comparisons, plus the annotated sheet.
+- **Tests/tools:** new topic-analytics (32), sheet-annotation (24), report-export (14), scan-live-annotation (11), sheet-image-db (19) self-tests; `scripts/verify-omr-reports-ui.mjs` drives the real UI and renders generated PDF pages through pdf.js. Gate: 74 suites / 3477 assertions, lint 0, 119 modules, build green (65 SW files), 662 licences; 40 Playwright checks.
+- **Limitations:** review resolution persists the review trail but does not live-refresh an already-open scan preview; historical comparison is not implemented; PDFs disclose missing original images rather than substituting. No OMR/scoring/ranking/answer-key changes.
