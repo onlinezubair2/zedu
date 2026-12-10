@@ -131,10 +131,10 @@ function makeConfig({ id, displayName, questionCount, answerColumnCount, questio
 }
 
 export const ADM_TEMPLATES = {
-  'tpl-ADM-S50-v1': makeConfig({ id: 'tpl-ADM-S50-v1', displayName: 'Addmen-style 50 Questions (A-D)', questionCount: 50, answerColumnCount: 5, questionsPerColumn: 10, standard: true, columnPitchPx: 335 }),
-  'tpl-ADM-S100-v1': makeConfig({ id: 'tpl-ADM-S100-v1', displayName: 'Addmen-style 100 Questions (A-D)', questionCount: 100, answerColumnCount: 5, questionsPerColumn: 20, standard: true, columnPitchPx: 335 }),
-  'tpl-ADM-S150-v1': makeConfig({ id: 'tpl-ADM-S150-v1', displayName: 'Addmen-style 150 Questions (A-D)', questionCount: 150, answerColumnCount: 6, questionsPerColumn: 25, standard: true, columnPitchPx: 279 }),
-  'tpl-ADM-S200-v1': makeConfig({ id: 'tpl-ADM-S200-v1', displayName: 'Addmen-style 200 Questions (A-D)', questionCount: 200, answerColumnCount: 4, questionsPerColumn: 50, standard: false, columnPitchPx: 419 }),
+  'tpl-ADM-S50-v1': makeConfig({ id: 'tpl-ADM-S50-v1', displayName: '50 MCQs Bubble Sheet', questionCount: 50, answerColumnCount: 5, questionsPerColumn: 10, standard: true, columnPitchPx: 335 }),
+  'tpl-ADM-S100-v1': makeConfig({ id: 'tpl-ADM-S100-v1', displayName: '100 MCQs Bubble Sheet', questionCount: 100, answerColumnCount: 5, questionsPerColumn: 20, standard: true, columnPitchPx: 335 }),
+  'tpl-ADM-S150-v1': makeConfig({ id: 'tpl-ADM-S150-v1', displayName: '150 MCQs Bubble Sheet', questionCount: 150, answerColumnCount: 6, questionsPerColumn: 25, standard: true, columnPitchPx: 279 }),
+  'tpl-ADM-S200-v1': makeConfig({ id: 'tpl-ADM-S200-v1', displayName: '200 MCQs Bubble Sheet', questionCount: 200, answerColumnCount: 4, questionsPerColumn: 50, standard: false, columnPitchPx: 419 }),
 };
 
 // ---------------------------------------------------------------------------
