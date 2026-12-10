@@ -1,0 +1,224 @@
+{
+  "manifestId": "DEMO-ZEDU-001",
+  "version": 1,
+  "generatedAt": "2026-12-10T02:36:18.790Z",
+  "institution": {
+    "id": "DEMO-ZEDU-001",
+    "name": "Zedu School and College",
+    "provenance": "demonstration_data",
+    "verificationStatus": "unverified",
+    "academicSession": "2026-27"
+  },
+  "branding": {
+    "logo": "/assets/zedu-school-monogram.svg",
+    "primaryColour": "#0b1f3a",
+    "secondaryColour": "#0f7a5a",
+    "accent": "#ffffff"
+  },
+  "idPatterns": {
+    "institution": "DEMO-ZEDU-001",
+    "users": "teacher-primary, ZSC-T002..ZSC-T010",
+    "memberships": "ZSC-M001..ZSC-M010",
+    "teachingAssignments": "ZSC-ASG-<class>-<subject>, ZSC-ASG-COORD-*",
+    "subjects": "ZSC-SSC-*",
+    "classes": "ZSC-09-A, ZSC-10-A",
+    "students": "canonical six-digit student id; Grade 9 keeps source roll in roll/sourceRoll",
+    "enrolments": "ZSC-ENR-<studentId>",
+    "syllabi": "ZSC-SYL-<class>-<subject>",
+    "syllabusVersions": "ZSC-SYLV-<class>-<subject>-V1",
+    "exams": "ZSC-9-ORIG-50 plus ZSC-{9,10}-{MTH,PHY,SCI,CHM,ENG}-01",
+    "keySets": "ZSC-KEY-<examId>",
+    "questions": "ZSC-Q-<examId>-NN",
+    "results": "ZSC-RES-<examId>-<roll>"
+  },
+  "counts": {
+    "staff": 10,
+    "classes": 2,
+    "students": 30,
+    "enrolments": 30,
+    "subjects": 10,
+    "syllabi": 20,
+    "syllabusVersions": 20,
+    "exams": 8,
+    "keySets": 9,
+    "originalResults": 15,
+    "originalResponses": 750
+  },
+  "classes": [
+    {
+      "id": "ZSC-09-A",
+      "name": "Grade 9 / SSC-I",
+      "gradeLevel": 9,
+      "section": "A",
+      "students": 15
+    },
+    {
+      "id": "ZSC-10-A",
+      "name": "Grade 10 / SSC-II",
+      "gradeLevel": 10,
+      "section": "A",
+      "students": 15
+    }
+  ],
+  "subjects": [
+    {
+      "id": "ZSC-SSC-ENG",
+      "name": "English",
+      "compulsory": true
+    },
+    {
+      "id": "ZSC-SSC-URD",
+      "name": "Urdu",
+      "compulsory": true
+    },
+    {
+      "id": "ZSC-SSC-MATH",
+      "name": "Mathematics",
+      "compulsory": true
+    },
+    {
+      "id": "ZSC-SSC-PHY",
+      "name": "Physics",
+      "compulsory": false
+    },
+    {
+      "id": "ZSC-SSC-CHM",
+      "name": "Chemistry",
+      "compulsory": false
+    },
+    {
+      "id": "ZSC-SSC-BIO",
+      "name": "Biology",
+      "compulsory": false
+    },
+    {
+      "id": "ZSC-SSC-CS",
+      "name": "Computer Science",
+      "compulsory": false
+    },
+    {
+      "id": "ZSC-SSC-ISL",
+      "name": "Islamiat",
+      "compulsory": true
+    },
+    {
+      "id": "ZSC-SSC-PST",
+      "name": "Pakistan Studies",
+      "compulsory": true
+    },
+    {
+      "id": "ZSC-SSC-TQ",
+      "name": "Tarjuma-tul-Quran",
+      "compulsory": true
+    }
+  ],
+  "exams": [
+    {
+      "id": "ZSC-9-ORIG-50",
+      "name": "Grade 9 — Original 50 MCQs Worked Examination",
+      "classId": "ZSC-09-A",
+      "questions": 50,
+      "keySetId": "ZSC-KEY-ZSC-9-ORIG-50",
+      "source": "original_worked_exam_fixture"
+    },
+    {
+      "id": "ZSC-9-MTH-01",
+      "name": "Grade 9 Mathematics — Chapter Test 01",
+      "classId": "ZSC-09-A",
+      "subjectId": "ZSC-SSC-MATH",
+      "questions": 25,
+      "keySetId": "ZSC-KEY-ZSC-9-MTH-01",
+      "source": "demo-exam"
+    },
+    {
+      "id": "ZSC-9-PHY-01",
+      "name": "Grade 9 Physics — Monthly Assessment 01",
+      "classId": "ZSC-09-A",
+      "subjectId": "ZSC-SSC-PHY",
+      "questions": 50,
+      "keySetId": "ZSC-KEY-ZSC-9-PHY-01",
+      "source": "demo-exam"
+    },
+    {
+      "id": "ZSC-9-SCI-01",
+      "name": "Grade 9 Biology — MCQ Assessment 01",
+      "classId": "ZSC-09-A",
+      "subjectId": "ZSC-SSC-BIO",
+      "questions": 25,
+      "keySetId": "ZSC-KEY-ZSC-9-SCI-01",
+      "source": "demo-exam"
+    },
+    {
+      "id": "ZSC-10-MTH-01",
+      "name": "Grade 10 Mathematics — Chapter Test 01",
+      "classId": "ZSC-10-A",
+      "subjectId": "ZSC-SSC-MATH",
+      "questions": 50,
+      "keySetId": "ZSC-KEY-ZSC-10-MTH-01",
+      "source": "demo-exam"
+    },
+    {
+      "id": "ZSC-10-PHY-01",
+      "name": "Grade 10 Physics — Monthly Assessment 01",
+      "classId": "ZSC-10-A",
+      "subjectId": "ZSC-SSC-PHY",
+      "questions": 50,
+      "keySetId": "ZSC-KEY-ZSC-10-PHY-01",
+      "source": "demo-exam"
+    },
+    {
+      "id": "ZSC-10-CHM-01",
+      "name": "Grade 10 Chemistry — MCQ Assessment 01",
+      "classId": "ZSC-10-A",
+      "subjectId": "ZSC-SSC-CHM",
+      "questions": 25,
+      "keySetId": "ZSC-KEY-ZSC-10-CHM-01",
+      "source": "demo-exam"
+    },
+    {
+      "id": "ZSC-10-ENG-01",
+      "name": "Grade 10 English — Monthly Assessment 01",
+      "classId": "ZSC-10-A",
+      "subjectId": "ZSC-SSC-ENG",
+      "questions": 100,
+      "keySetId": "ZSC-KEY-ZSC-10-ENG-01",
+      "source": "demo-exam"
+    }
+  ],
+  "originalFixture": {
+    "folder": "Worked exam files/50 MCQs test pack",
+    "answerKeyXlsxSha256": "8470c73095479311182af8a4f6a2b611a46abeab1bada70055dd985b0d634480",
+    "groundTruthCsvSha256": "339dc135fb0726cad9b4795558d886985d09ea1558562444093db08a99b03480",
+    "keyQuestions": 50,
+    "students": 15,
+    "reconciliation": {
+      "comparisons": 750,
+      "mismatches": 0,
+      "agreement": 1,
+      "allDecoded": true,
+      "allMarksMatch": true
+    },
+    "verifiedReads": {
+      "students": 15,
+      "generatedAt": "2026-12-10T02:31:51.252Z",
+      "pipeline": "decodeSheet (QR -> ADM reader) over the original 300-dpi PNG sheets"
+    }
+  },
+  "provenance": {
+    "institution": "fictional demonstration record — unverified",
+    "staff": "fictional names",
+    "syllabi": "KPK Board-style demonstration syllabus — not officially verified",
+    "originalResults": "genuine source-ground-truth records decoded through the real scan pipeline",
+    "demoResults": "synthetic demonstration results; not scanned sheets"
+  },
+  "removal": {
+    "manifestSetting": "demo:zedu:manifest",
+    "scope": "only records marked with demoManifestId DEMO-ZEDU-001"
+  },
+  "quickScanKey": {
+    "id": "ZSC-KEY-QUICK-ORIG-50",
+    "examId": "__quick_scan_library__",
+    "questions": 50,
+    "source": "original_worked_exam_fixture"
+  }
+}

@@ -88,6 +88,24 @@ const en = {
   'settings.storageAlert': 'Backup reminder',
   'settings.backup': 'Back up now',
 
+  // Demonstration dataset (Zedu School and College)
+  'settings.demo': 'Demonstration data',
+  'settings.demo.loading': 'Checking demonstration data…',
+  'settings.demo.load': 'Load / update Zedu demonstration data',
+  'settings.demo.remove': 'Remove demonstration data',
+  'settings.demo.loadConfirm': 'Load (or reconcile) the fictional Zedu School and College demonstration dataset? Existing user records are not deleted.',
+  'settings.demo.removeConfirm': 'Remove only the Zedu demonstration records? Unrelated students, exams, scans and results are preserved.',
+  'settings.demo.working': 'Working…',
+  'settings.demo.stage': 'Seeding stage: {stage}',
+  'settings.demo.loaded': 'Demonstration data ready: {students} students, {exams} examinations.',
+  'settings.demo.removed': 'Demonstration data removed ({students} students).',
+  'settings.demo.failed': 'Demonstration seed failed:',
+  'settings.demo.removeFailed': 'Demonstration removal failed:',
+  'settings.demo.unavailable': 'The records database is not available in this session.',
+  'settings.demo.notLoaded': 'No Zedu demonstration data is loaded.',
+  'settings.demo.summary': 'Loaded: {students} students · {classes} classes · {exams} examinations · {results} results.',
+  'settings.demo.statusError': 'Could not read demonstration status:',
+
   // Register (P0.5)
   'register.dashboard': 'Dashboard',
   'register.classes': 'Classes',

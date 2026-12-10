@@ -132,6 +132,28 @@ verification.
   (`billingState: 'shadow-metered'`). A browser-provided flag cannot enable paid
   operations.
 
+## Demonstration dataset (D-079)
+
+- The Zedu School and College dataset is **fictional and unverified**. Institution,
+  staff, Grade 10 students, the seven demonstration examinations, their keys and
+  their synthetic results are demonstration records, not real institutional data.
+- The dataset is loaded deliberately from **Settings -> Demonstration data**; it is
+  never seeded at startup. Records carry `demo:true` + `demoManifestId` and can be
+  removed only through the stored manifest (no global IndexedDB reset).
+- The **original 50-MCQ worked examination** is the only source-backed exam. It is
+  a microbiology fixture mapped to Grade 9 Biology without changing its key, rolls,
+  answers or ground truth. Its 15 sheets are digital 300-dpi renderings, not
+  physical print/photograph proof.
+- KPK chapter outlines are "KPK Board-style demonstration syllabus - not officially
+  verified"; they do not reproduce the current official syllabus.
+- The seven non-original exams use synthetic read patterns labelled
+  `demo-synthetic`; no scanned images are claimed for them.
+- Grade 9 keeps the original five-digit roll in `roll`/`sourceRoll`; the stored key
+  is the canonical six-digit id. The 30 enrolments are one active class-scoped
+  enrolment per student, not ten subject rows per student.
+
+See `docs/DEMO_SCHOOL_DATA.md` and `docs/demo-zedu-manifest.json`.
+
 ## Verification boundaries (honest)
 
 - All behavior above is verified by the repository self-test suites

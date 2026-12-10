@@ -21,6 +21,7 @@ export default class SettingsView extends View {
       this._themeField(),
       this._markingSection(),
       this._bandsSection(),
+      this._demoSection(),
       this._storageSection(),
     ];
     this.root = this.createElement('article', { class: 'view settings' }, [
@@ -167,6 +168,102 @@ export default class SettingsView extends View {
       };
     });
     void this.app.updateSettings({ gradeBands: bands });
+  }
+
+  _demoSection() {
+    const status = document.createElement('div');
+    status.className = 'settings__status';
+    status.textContent = t('settings.demo.loading');
+    this._demoStatusEl = status;
+
+    const load = this.button(t('settings.demo.load'), 'btn btn--primary', () => {
+      void this._loadDemoData();
+    });
+    const remove = this.button(t('settings.demo.remove'), 'btn btn--ghost', () => {
+      void this._removeDemoData();
+    });
+    void this.refreshDemoStatus();
+    return this._section('settings.demo', [status, load, remove]);
+  }
+
+  async _confirmDemo(message) {
+    if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
+      return window.confirm(message);
+    }
+    return false;
+  }
+
+  async _loadDemoData() {
+    if (!this.app.records || !this.app.store) {
+      this.app.toast?.(t('settings.demo.unavailable'));
+      return;
+    }
+    const ok = await this._confirmDemo(t('settings.demo.loadConfirm'));
+    if (!ok) return;
+    const status = this._demoStatusEl;
+    if (status) status.textContent = t('settings.demo.working');
+    try {
+      const { seedDemoSchool } = await import('../services/demo-school-seed.js');
+      const report = await seedDemoSchool({
+        records: this.app.records,
+        store: this.app.store,
+        onStage: (stage) => {
+          if (status) status.textContent = t('settings.demo.stage', { stage: stage.stage });
+        },
+      });
+      this.app.toast?.(t('settings.demo.loaded', { students: report.counts.students, exams: report.counts.exams }));
+      await this.refreshDemoStatus();
+      this.app.bus?.emit?.('demo:loaded', { manifestId: report.manifestId });
+    } catch (err) {
+      if (status) status.textContent = `${t('settings.demo.failed')} ${err.message}`;
+      this.app.toast?.(`${t('settings.demo.failed')} ${err.message}`);
+    }
+  }
+
+  async _removeDemoData() {
+    if (!this.app.records || !this.app.store) {
+      this.app.toast?.(t('settings.demo.unavailable'));
+      return;
+    }
+    const ok = await this._confirmDemo(t('settings.demo.removeConfirm'));
+    if (!ok) return;
+    const status = this._demoStatusEl;
+    if (status) status.textContent = t('settings.demo.working');
+    try {
+      const { removeDemoSchool } = await import('../services/demo-school-seed.js');
+      const report = await removeDemoSchool({ records: this.app.records, store: this.app.store });
+      if (!report.removed) {
+        this.app.toast?.(t('settings.demo.notLoaded'));
+      } else {
+        this.app.toast?.(t('settings.demo.removed', { students: report.counts.students ?? 0 }));
+        this.app.bus?.emit?.('demo:removed', { manifestId: report.manifestId });
+      }
+      await this.refreshDemoStatus();
+    } catch (err) {
+      if (status) status.textContent = `${t('settings.demo.removeFailed')} ${err.message}`;
+      this.app.toast?.(`${t('settings.demo.removeFailed')} ${err.message}`);
+    }
+  }
+
+  async refreshDemoStatus() {
+    const el = this._demoStatusEl;
+    if (!el) return;
+    try {
+      const { getDemoStatus } = await import('../services/demo-school-seed.js');
+      const info = await getDemoStatus({ records: this.app.records, store: this.app.store });
+      if (!info.loaded) {
+        el.textContent = t('settings.demo.notLoaded');
+        return;
+      }
+      el.textContent = t('settings.demo.summary', {
+        students: info.counts.students ?? 0,
+        classes: info.counts.classes ?? 0,
+        exams: info.counts.exams ?? 0,
+        results: info.counts.results ?? 0,
+      });
+    } catch (err) {
+      el.textContent = `${t('settings.demo.statusError')} ${err.message}`;
+    }
   }
 
   _storageSection() {

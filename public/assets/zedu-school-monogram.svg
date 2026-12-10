@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Zedu School and College monogram</title>
+  <desc id="desc">An original academic monogram with the letters ZSC in white on a navy shield, framed by emerald green.</desc>
+  <defs>
+    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1f3a"/>
+      <stop offset="1" stop-color="#14345c"/>
+    </linearGradient>
+    <linearGradient id="emerald" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f7a5a"/>
+      <stop offset="1" stop-color="#16a34a"/>
+    </linearGradient>
+  </defs>
+  <!-- Shield -->
+  <path d="M128 8 232 40v86c0 58-42 99-104 122C66 225 24 184 24 126V40L128 8Z" fill="url(#navy)" stroke="url(#emerald)" stroke-width="8"/>
+  <!-- Inner emerald frame -->
+  <path d="M128 22 220 50v76c0 50-36 86-92 108-56-22-92-58-92-108V50l92-28Z" fill="none" stroke="#e9fbf3" stroke-opacity=".28" stroke-width="2"/>
+  <!-- Open book -->
+  <path d="M58 112c22-10 44-10 70 2 26-12 48-12 70-2v54c-22-10-44-10-70 2-26-12-48-12-70-2v-54Z" fill="#ffffff" fill-opacity=".10"/>
+  <path d="M128 114v54" stroke="#e9fbf3" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+  <!-- ZSC monogram -->
+  <g fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-weight="700" text-anchor="middle">
+    <text x="128" y="111" font-size="46" letter-spacing="2">Z</text>
+    <text x="128" y="170" font-size="46" letter-spacing="2">S</text>
+    <text x="128" y="213" font-size="30" letter-spacing="6" fill="#7ff0c4">C</text>
+  </g>
+  <!-- Emerald base rule -->
+  <rect x="82" y="222" width="92" height="5" rx="2.5" fill="url(#emerald)"/>
+</svg>

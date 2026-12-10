@@ -23,6 +23,8 @@
     "preview-adm": "node scripts/preview-adm-templates.mjs",
     "validate-adm": "node scripts/validate-adm-templates.mjs",
     "assess-dataset": "node scripts/assess-education-dataset.mjs",
+    "demo:build-fixture": "node scripts/build-worked-exam-fixture.mjs",
+    "demo:verify-ui": "node scripts/verify-demo-school-ui.mjs",
     "verify": "npm run build && node tests/verify-app.mjs"
   },
   "devDependencies": {

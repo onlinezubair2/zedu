@@ -3,16 +3,16 @@
 This file is the **single source of truth for project state**. The implementation AI reads it at the start of every session and updates it before ending every session. If this file and any other document disagree, this file wins for status, and `plan/` (the programme) wins for specification.
 
 > **Start here (new session):** §1 Status Snapshot below is current. Latest work =
-> **Quick Scan UI simplification + Session Summary fix**: two separated answer-key
-> sections (prepare / upload), automatic import on file selection, removed redundant
-> export/view-edit/filename controls, and explicit summary loading/empty/ready/error
-> states on Quick Scan and Scan Sheets. The original-S50 acceptance (D-078) remains
-> verified end-to-end. Gate: 66 self-test suites / 2916 assertions, lint 0, 111
-> modules, build green, 662 licences. Only **Q1.3 (AI)** is deferred (needs a
-> backend); question-paper generation is "Soon available"; physical print/photo
-> corpus (P2.10) / spike (P0.8) remain owner tasks. Read
-> `14-exam-platform-v3-integration-plan.md` for the Rev4 spec and
-> `docs/limitations.md` for supported/unsupported scope.
+> **Zedu School and College demonstration dataset (U-4, D-079)**: idempotent
+> seeded institution/staff/classes/students/subjects/syllabi/exams plus the
+> original 50-MCQ worked examination verified through the real scan pipeline.
+> Settings provides deliberate load/update and scoped removal. Gate: 67 self-test
+> suites / 3305 assertions, lint 0, 115 modules, build green, 662 licences,
+> 22 Playwright UI checks. Only **Q1.3 (AI)** is deferred (needs a backend);
+> question-paper generation is "Soon available"; physical print/photo corpus
+> (P2.10) / spike (P0.8) remain owner tasks. Read `docs/DEMO_SCHOOL_DATA.md` for
+> the demo dataset, `14-exam-platform-v3-integration-plan.md` for the Rev4 spec
+> and `docs/limitations.md` for supported/unsupported scope.
 
 ---
 
@@ -23,19 +23,26 @@ This file is the **single source of truth for project state**. The implementatio
 | Field | Value |
 | --- | --- |
 | Last updated | 2026-12-10 |
-| Program status | **Answer key simplified (D-075: `set,QNo,answer,testId`, MCQ_4 only) + negative marking moved to exam metadata + question-paper generation deferred as "Soon available".** All gates green: 66 suites / 2916 assertions, lint 0, check 111 modules, build green, 662 licences. UI/UX redesign (D-076), Quick Scan multi-file/multi-page intake + compact editor (D-077), ADM decoder DPI fix (D-078), and the **Quick Scan UI simplification + Session Summary state fix** (two answer-key sections, auto-import, empty/error summary states). Original-S50 acceptance remains verified (15/15 PDFs, 750/750 answers, actual UI 2/2). Q1.3 (AI) deferred (D-070). Genuine Phase-1 gaps remain (P1.5 analysis view, P1.6 export tests/wiring). |
-| Current sprint | Rev4 Phases I0/S1/Q1/G1/B1 (complete; Q1.3 deferred; generation UI now gated) |
-| Current work item | Quick Scan UI simplification + Session Summary state fix (UI/workflow only). Generation remains deferred pending its redesign. |
+| Program status | **Zedu School and College demonstration dataset + original 50-MCQ worked-exam integration (U-4, D-079) complete.** Idempotent, namespaced seeder; deliberate Settings activation; scoped removal; machine-readable manifest; original fixture reconciled 15/15 students and 750/750 responses through the real scan pipeline. All gates green: 67 suites / 3305 assertions, lint 0, check 115 modules, build green, 662 licences, 22 demo UI Playwright checks. Earlier Rev4 work remains in place (D-075 answer-key schema, D-076 UI redesign, D-077 Quick Scan intake, D-078 decoder DPI fix). Q1.3 (AI) deferred (D-070). Genuine Phase-1 gaps remain (P1.5 analysis view, P1.6 export tests/wiring). |
+| Current sprint | Rev4 Phases I0/S1/Q1/G1/B1 complete (Q1.3 deferred; generation UI gated). Operational demo dataset U-4 complete. |
+| Current work item | Zedu demonstration dataset (U-4) — done. No in-scope code work outstanding. |
 | Next action | Optional/future: Q1.3 (AI) when a backend is approved (D-070); redesign question-paper generation (MCQ + True/False); P2.10 physical corpus + P0.8 spike (owner); wire P1.5 analysis view + P1.6 export UI if desired. |
-| Work items done | Programme: 30/40 board rows done-or-in-progress + P3.5/P1.5/P1.6 in progress. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). |
+| Work items done | Programme: 30/40 board rows done-or-in-progress + P3.5/P1.5/P1.6 in progress. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1, U-2, U-3, U-4 done. |
 | Milestone gates passed | none yet (M0 due end of Sprint 2) |
 | Releases shipped | none (v1.0 due at M3) |
 | Open blockers | P2.10 physical corpus (owner); P0.8 real-device spike (owner). Q1.3 AI needs a backend (owner/unapproved). |
-| Pending decisions | D-065 (deferred TEST ID/guide); D-070/D-071/D-072/D-073 accepted (Rev4 architecture, contracts, implementation, generation defaults). Q1.3 AI deferred. |
+| Pending decisions | D-065 (deferred TEST ID/guide); D-070/D-071/D-072/D-073 accepted (Rev4 architecture, contracts, implementation, generation defaults); D-079 accepted (demo dataset + original fixture). Q1.3 AI deferred. |
 
 **Where the latest work lives (quick orientation for a new session):**
 
-*Rev4 exam-production module (the most recent work - plan file `14`, D-070/D-072/D-073):*
+*Zedu demonstration dataset (newest operational work - D-079):*
+- **Seeder:** `src/services/demo-school-seed.js` (`seedDemoSchool`, `removeDemoSchool`, `getDemoStatus`, `DEMO_MANIFEST_SETTING='demo:zedu:manifest'`). Deterministic `DEMO-ZEDU-001` / `ZSC-*` ids; every record carries `demo:true` + `demoManifestId`.
+- **Data:** `src/data/demo-school/demo-school-data.js` (institution, 10 staff, 2 classes, 30 students, 10 subjects, 20 syllabi, 8 exams). `worked-exam-source.js` + `worked-exam-verified-reads.js` are generated from the original pack.
+- **Original fixture tooling:** `scripts/build-worked-exam-fixture.mjs` re-runs the real recognition pipeline over the 15 source PNGs and rewrites the verified reads; `docs/generated/worked-exam-reconciliation.json` records 15/15 students and 750/750 responses.
+- **UI:** Settings -> Demonstration data (load/update + remove), implemented in `src/views/settings-view.js`; `scripts/verify-demo-school-ui.mjs` drives the real screens.
+- **Docs/manifest:** `docs/DEMO_SCHOOL_DATA.md`, `docs/demo-zedu-manifest.json`, brand asset `public/assets/zedu-school-monogram.svg`.
+
+*Rev4 exam-production module (plan file `14`, D-070/D-072/D-073):*
 - **Generation engine:** `src/services/exam-generation.js` (`generateExam`, `EXAM_GENERATION_ALGORITHM_VERSION='zedu-exam-generation-v1'`, `DEFAULT_GUARDS`, `columnForPosition`, `deriveSetSeed`, `computeSourceVersion`). Pure; deterministic sets 01-99, one TEST ID, per-set seed, section-order invariant, guards.
 - **DOCX paper:** `src/services/question-paper-docx.js` (`renderQuestionPaperDocx`, `buildRenderModel`) - OOXML via `fflate` (no extra dependency).
 - **Bubble sheets + QR:** `src/services/bubble-sheet-generation.js` (`planBubbleSheets`, `buildBubbleSheetQrPayload`, `QR_REUSE_WARNING`); ADM renderer honours `qrEnabled`/`setNumber` (`adm-renderer.js`, `sheet-templates.js`).
@@ -151,6 +158,7 @@ Status values: `not started` / `in progress` / `blocked` / `done`. Milestones: `
 | U-1 | UI/UX redesign: design tokens, shell, route-family active nav, exam workflow bar, screen restyle, light/dark, responsive, focus/a11y (Results-row keyboard exception) | U | - | done | 2026-12-10 | UI/UX plan; D-076 |
 | U-2 | Quick Scan improvements: compact/collapsible answer-key grid; multi-file + multi-page PDF intake with progress and per-page failure handling | U | - | done | 2026-12-10 | Quick Scan prompt; D-077 |
 | U-3 | Quick Scan decoder fix: resolution-independent bubble sampling (200-DPI PDFs) + honest decode/review reporting; regression + real-file verification scripts | U | - | done | 2026-12-10 | Decoder bug report; D-078 |
+| U-4 | Zedu School and College demonstration dataset: idempotent seeder, staff/classes/students/subjects/syllabi, 8 exams, original 50-MCQ worked-exam integration, safe removal, manifest, Settings activation, UI verification | U | - | done | 2026-12-10 | `docs/DEMO_SCHOOL_DATA.md`; D-079 |
 
 **Also landed (pre-redesign):** D-074 (Sheets blank-sheet catalogue; EVB "Set A-D" family retired), D-075 (answer-key schema `set,QNo,answer,testId` + MCQ_4 only; negative marking moved to exam metadata; question-paper generation deferred as "Soon available"), and the Quick Scan Excel-default template.
 
@@ -567,8 +575,8 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **66 suites / 2916 assertions, 0 failures** | 2026-12-10 |
-| `npm run check` (import graph) | n/a (no modules) | **111 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
+| `npm test` (self-test suites) | 0 suites | **67 suites / 3305 assertions, 0 failures** | 2026-12-10 |
+| `npm run check` (import graph) | n/a (no modules) | **115 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
 | `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-10 |
 | `npm run validate-adm` | activates with ADM family | **PASS on all 4 templates** (GEOMETRY, PDF, QR, MARKERS, MAP, SCANNER_RENDER_ROUNDTRIP, SCORING_ROUNDTRIP, **SET_NUMBER_ROUNDTRIP**); real-test grade report 15/15 match | 2026-12-03 |
 | `npm run check-sheet-print` | activates with P2.2 | 200/200 checks green (all presets + ADM family) | 2026-12-09 |
@@ -576,6 +584,9 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 | OMR fixture regression (10/10) | activates with P2.3 | factory 264 assertions green; SHA-256 determinism verified | 2026-11-30 |
 | Real-world workflow (key + 15 filled sheets -> grade) | activates with ADM family | **S200: 15/15 sheets PASS** (SET 01/TEST ID 001, -0.25 negative; scores 200..165/200 match expected). S150/S200 raw sample scans 15/15 PASS. **S50 original PDFs (D-078 re-check): 15/15 decoded, 750/750 answers vs `expected_marks_ground_truth.csv`; actual Quick Scan UI 2/2 (roll 92361 -> 48/50, roll 68579 -> 47/50; SET 01 / TEST ID 001; 0 failures, 0 review).** | 2026-12-10 |
 | Quick Scan + Scan summary UI (Playwright) | n/a | **PASS** — Prepare/Upload split, three template/AI actions, one upload action, auto-import + validation, save/edit/duplicate handling, two original PDFs graded, empty/ready/error summary states, 360/768 no overflow, dark theme | 2026-12-10 |
+| Demo dataset seeder (`demo-school-seed-selftest`) | n/a | **389 assertions PASS** — 30 students, 30 enrolments, 10 subjects, 20 published syllabi, 8 exams, idempotent re-seed, scoped removal, legacy-row restore | 2026-12-10 |
+| Demo dataset UI end-to-end (Playwright) | n/a | **22/22 PASS** — Settings load, Classes/roster, Subjects, Teacher, Exams, key editor (50 cells), Results (15 rows, 92361, 48/50), Quick Scan key, Settings remove | 2026-12-10 |
+| Original worked exam through real scan pipeline | n/a | **15/15 students, 750/750 responses, 0 mismatches**; rolls/TEST ID/SET, marks, percentages and grades match source ground truth; reconciliation JSON committed | 2026-12-10 |
 | Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** (digital PDF -> reader proven only) | - |
 | Installability checks (D-031) | n/a | 13/13 passing (prior session) | 2026-11-30 |
 | Real-device spike (P0.8) | activates in S1 | done (prior sessions) | - |
@@ -1095,3 +1106,17 @@ Entry template:
 - **Summary states:** Quick Scan now starts at `No active session`, shows the result table after grading, shows a meaningful error with Retry if grading fails, and returns to the empty state when a scan yields no graded sheets. Scan Sheets clears loading on success (`exam + key` summary) or shows `Could not load the session summary` + Retry on failure; no polling was added.
 - **Verification:** `npm test` **66 suites / 2916 assertions, 0 failures**; `check` 111 modules; `lint` 0/0; `build` green (54 SW files); `check-licenses` 662. Targeted: quick-scan-workflow 109, scan-chooser 21 (incl. summary success/error/retry), views 168. Browser (Playwright/Chromium): template downloads (`answer-key-template.xlsx/.csv`), AI prompt toast, auto-import, invalid-key block, save, library edit, duplicate replace, two original S50 PDFs graded (92361 48/50; 68579 47/50), empty/loaded summary, 360/768 px no overflow, dark theme, no page errors.
 - **Scope:** no OMR geometry, thresholds, QR/ArUco, PDF rendering, recognition, answer-key schema, scoring/negative marking, ranking, IndexedDB schema/records, template formats, library architecture or report/export behaviour changed.
+
+### Session 57 - 2026-12-10 (Zedu School and College demonstration dataset + original worked-exam integration; U-4/D-079)
+
+- **Worked on:** a complete, interconnected demonstration dataset for Zedu School and College, plus the original 50-MCQ worked examination from `Worked exam files/50 MCQs test pack`.
+- **Institution/staff:** `DEMO-ZEDU-001` (Peshawar, 2026–27, unverified demonstration provenance), original ZSC monogram, 10 staff users + 10 memberships (principal, 2 HODs, 7 teachers), 20 class/subject assignments + 2 HOD coordination assignments.
+- **Academic:** `ZSC-09-A` and `ZSC-10-A`; 15 students each (30 total); 30 active enrolments; 10 `ZSC-SSC-*` subjects; 20 class-specific syllabi with published/immutable version 1 and 6 demonstration units each.
+- **Exams:** 8 examinations — original 50-MCQ fixture + 7 demonstration exams (25/50/100 MCQs); 8 complete exam keys + 1 Quick Scan library copy; 35 syllabus-tagged question-bank samples; 15 original results + 105 clearly-labelled `demo-synthetic` results with ranks/percentiles.
+- **Original fixture:** `scripts/build-worked-exam-fixture.mjs` runs all 15 source PNGs through the real `decodeSheet -> ADM reader` pipeline. Result: 15/15 decoded, 750/750 responses match ground truth, 0 mismatches; all rolls (5-digit preserved), marks, percentages, grades and ranks agree. Committed evidence: `docs/generated/worked-exam-reconciliation.json`. The source is a microbiology fixture mapped to Grade 9 Biology without changing key/rolls/answers/truth; source sheets are digital renderings, not physical photos.
+- **Architecture:** new `src/services/demo-school-seed.js` with deterministic `DEMO-*`/`ZSC-*` ids and `demo`/`demoManifestId`; idempotent re-seed (no duplicates); scoped removal using the stored manifest; legacy `teacher-primary` captured and restored; no global reset; Settings load/update/remove UI.
+- **Verification:** `npm test` **67 suites / 3305 assertions, 0 failures** (new suite 389 assertions); `npm run check` 115 modules; `npm run lint` 0/0; `npm run build` green; `npm run check-licenses` 662; `npm run check-sheet-print` all green. `npm run demo:verify-ui` 22/22 Playwright checks; original fixture rerun 15/15 + 750/750.
+- **Files:** `src/services/demo-school-seed.js`, `src/data/demo-school/{demo-school-data.js,worked-exam-source.js,worked-exam-verified-reads.js}`, `public/assets/zedu-school-monogram.svg`, `scripts/build-worked-exam-fixture.mjs`, `scripts/verify-demo-school-ui.mjs`, `tests/demo-school-seed-selftest.js`, `src/views/settings-view.js`, `src/i18n/en.js`, `package.json`, `docs/DEMO_SCHOOL_DATA.md`, `docs/demo-zedu-manifest.json`, `docs/generated/worked-exam-reconciliation.json`.
+- **Scope guard:** no database schema, migration, OMR geometry/threshold, scoring/ranking, answer-key schema, Pharm.D. catalogue or production seed behaviour changed; the demo seeder never runs automatically.
+- **Decision:** D-079.
+- **Next action:** no in-scope code work outstanding. Optional/future: Q1.3 (AI) only with an approved backend; P2.10 physical corpus / P0.8 spike (owner); P1.5 analysis view and P1.6 export UI if desired.
