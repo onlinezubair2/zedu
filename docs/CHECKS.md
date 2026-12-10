@@ -12,7 +12,7 @@ using PowerShell (`pwsh`) on Windows (Node, Vite 5).
 | Check | Command | Result |
 | --- | --- | --- |
 | Self-test suites | `npm test` | **Green — 65 suites / 2764 assertions, 0 failed** |
-| Static checks (imports/exports) | `npm run check` | **Green — 109 modules resolve, 6 bare imports declared, 6 runtime deps used** |
+| Static checks (imports/exports) | `npm run check` | **Green — 111 modules resolve, 7 bare imports declared, 7 runtime deps used** |
 | ESLint | `npm run lint` | **Green — 0 errors, 0 warnings** |
 | Production build | `npm run build` | **Green** (pre-existing >500 kB chunk warning; SW caches 51 files) |
 | License audit | `npm run check-licenses` | **Green — 659 components within the allowed set** |
@@ -26,7 +26,7 @@ using PowerShell (`pwsh`) on Windows (Node, Vite 5).
 
 ### `npm test`
 `node tests/run-tests.mjs` — runs every `*-selftest.js` child process.
-**Green — 65 suites / 2764 assertions, 0 failed.**
+**Green — 65 suites / 2812 assertions, 0 failed.**
 
 Rev4 exam-production suites (added this tranche):
 - `user-membership-selftest.js` (61), `authorization-selftest.js` (54),
@@ -45,7 +45,7 @@ Recent additions: `sheet-catalogue-selftest.js` (61) and
 Results-row keyboard access).
 
 ### `npm run check`
-Imports / exports / dependency resolution: **Green (109 modules)** — 0 unresolved,
+Imports / exports / dependency resolution: **Green (111 modules)** — 0 unresolved,
 0 bare undeclared imports, 0 unused runtime deps.
 
 ### `npm run lint`
@@ -56,7 +56,7 @@ Imports / exports / dependency resolution: **Green (109 modules)** — 0 unresol
 files (~2.2 MB). Pre-existing chunk-size warning (>500 kB) — not new.
 
 ### `npm run check-licenses`
-`license-checker` on the transitive tree — **659 components** within MIT /
+`license-checker` on the transitive tree — **662 components** within MIT /
 Apache-2.0 / BSD / ISC. (`mammoth` was trialled for DOCX then removed because it
 pulls `argparse -> PSF-2.0`; DOCX is built on the existing `fflate` dependency.)
 
@@ -80,7 +80,8 @@ self-test suites, not the Vitest matcher.
 - Recent decisions: D-074 (Sheets blank-sheet catalogue; EVB retired), D-075
   (answer key `set,QNo,answer,testId`; exam-level negative marking; generation
   deferred), D-076 (presentation-only UI/UX redesign; Results-row keyboard
-  accessibility exception).
+  accessibility exception), D-077 (Quick Scan compact editor + multi-file /
+  multi-page PDF intake via pdfjs-dist, Apache-2.0).
 - Physical print→photo validation (P2.10), the real-device spike (P0.8), and the
   baseline/final UI screenshots (360/1440 px, both themes) remain owner tasks.
 

@@ -464,3 +464,12 @@ pm run check-sheet-print (100/100 checks green across 8 presets), ESLint clean (
 - Renamed ADM catalogue titles to `50/100/150/200 MCQs Bubble Sheet`.
 - Removed the per-tile "Family: Addmen-style" row. Moved the specs that are identical for every template into a single "Common sheet specifications" panel (Paper, Options per question, Roll number digits, Test ID digits, Set number, QR, 2-up). Each tile now shows only its name, its differing "Answer columns" value, and a Download PDF button.
 - No service/data/OMR/grading logic changed. Gate: 65 suites / 2764 assertions, lint 0/0, build green (52 SW files).
+
+### Session 52 - 2026-12-10 (Quick Scan: compact/collapsible editor + multi-file/multi-page PDF intake; D-077)
+
+- **Editor:** compact responsive multi-column answer-key grid (QNo + A–D selector + remove) with a collapsible section; collapse only hides the body and never resets edits/set/dirty state. Shared by Quick Scan and exam-key views; add/remove/validation/persistence unchanged.
+- **Scanning:** file picker now accepts multiple images and PDFs (camera preserved). New `scan-batch.js` (sequential unit runner with progress + per-unit failure capture) and `pdf-intake.js` (pdfjs-dist page rendering at ~200 DPI to OffscreenCanvas, separate from OMR, resources released). Every image and every PDF page is one unit, processed in deterministic order; results accumulate into one session; grading preserves TEST ID majority + SET selection. Per-page failures reported without aborting.
+- **UI:** progress panel (file/page/processed/success/failed + bar) and "Failed scans" list; summary table adds Source + Identity.
+- **Dependency:** `pdfjs-dist@^4.10.38` (Apache-2.0); check-licenses 662.
+- **Tests:** extended quick-scan-workflow selftest; Playwright PDF-render check (single + 3 pages) passed. Gate: 65 suites / 2812 assertions, lint 0/0, check 111 modules, build green (54 SW files).
+- **No OMR/grading/scoring/answer-key-schema changes.** Decision: D-077.

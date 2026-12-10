@@ -14,6 +14,8 @@ import { scoreResult } from '../services/scoring.js';
 import { createBatchKeyContext } from '../services/key-selection.js';
 import { intakeStrategy, validateIntake } from '../services/sheet-intake.js';
 import { decodeSheet } from '../services/scan-decoder.js';
+import { runScanUnits, scanUnitLabel } from '../services/scan-batch.js';
+import { openPdf } from '../services/pdf-intake.js';
 import { downloadBlob } from '../services/download.js';
 import {
   buildAnswerKeyTemplateCsv, buildAnswerKeyTemplateXlsx,
@@ -43,10 +45,18 @@ export default class QuickScanView extends View {
           this.createElement('div', { class: 'form-actions' }, [
             this.createElement('button', { type: 'button', class: 'btn btn--primary', onClick: () => this._startCamera() }, [t('scan.startCamera')]),
             this.createElement('button', { type: 'button', class: 'btn', onClick: () => this._pickScanFile() }, [t('scan.chooseFile')]),
-            this.createElement('input', { type: 'file', accept: 'image/*', capture: 'environment', id: 'quick-scan-file', class: 'hidden' }),
+            this.createElement('input', {
+              type: 'file',
+              accept: 'image/*,application/pdf,.pdf,.png,.jpg,.jpeg,.webp,.bmp',
+              id: 'quick-scan-file',
+              class: 'hidden',
+              multiple: true,
+            }),
           ]),
           this.createElement('video', { id: 'quick-scan-preview', class: 'scan-preview', autoplay: true, playsinline: true }),
+          this._progressPanel(),
           this.createElement('div', { id: 'quick-scan-status', class: 'help-text' }),
+          this.createElement('div', { id: 'quick-scan-failures', class: 'scan-failures' }),
         ]),
         this.createElement('div', { class: 'quick-scan-results card' }, [
           this.createElement('h2', {}, [t('quickScan.summary')]),
@@ -56,7 +66,7 @@ export default class QuickScanView extends View {
     ]);
 
     const scanInput = this.root.querySelector('#quick-scan-file');
-    this._on(scanInput, 'change', () => this._onScanFile(scanInput));
+    this._on(scanInput, 'change', () => this._onScanFiles(scanInput));
 
     void this._loadLibrary();
     return this.root;
@@ -438,12 +448,27 @@ export default class QuickScanView extends View {
           if (!editor.isDirty() || this._confirmDiscard()) mount.textContent = '';
         },
       }, [t('quickScan.close')]);
-      const actions = this.createElement('div', { class: 'form-actions' }, [saveBtn, discardBtn, closeBtn]);
+      const actions = this.createElement('div', { class: 'form-actions ak-editor__actions' }, [saveBtn, discardBtn, closeBtn]);
 
-      mount.appendChild(this.createElement('div', { class: 'card' }, [
-        this.createElement('h3', {}, [t('quickScan.editTitle')]),
-        editor.el,
-        actions,
+      // Collapsible editor: the header stays visible; toggling only hides the
+      // body (working copy, active set and dirty state are untouched).
+      const body = this.createElement('div', { class: 'ak-editor__body' }, [editor.el, actions]);
+      const toggleBtn = this.createElement('button', {
+        type: 'button', class: 'btn btn--ghost ak-editor__toggle',
+        'aria-expanded': 'true', id: 'ak-editor-toggle',
+      }, [t('quickScan.collapse')]);
+      this._on(toggleBtn, 'click', () => {
+        const collapsed = body.classList.toggle('hidden');
+        toggleBtn.textContent = collapsed ? t('quickScan.expand') : t('quickScan.collapse');
+        toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      });
+
+      mount.appendChild(this.createElement('div', { class: 'card ak-editor-card' }, [
+        this.createElement('div', { class: 'ak-editor__header' }, [
+          this.createElement('h3', {}, [t('quickScan.editTitle')]),
+          toggleBtn,
+        ]),
+        body,
       ]));
       this._editor = editor;
     })();
@@ -505,6 +530,62 @@ export default class QuickScanView extends View {
     return this.root.querySelector('#quick-scan-status');
   }
 
+  _progressPanel() {
+    return this.createElement('div', { id: 'quick-scan-progress', class: 'scan-progress hidden' }, [
+      this.createElement('p', { class: 'scan-progress__line', id: 'quick-progress-file' }),
+      this.createElement('p', { class: 'scan-progress__line', id: 'quick-progress-page' }),
+      this.createElement('p', { class: 'scan-progress__line', id: 'quick-progress-counts' }),
+      this.createElement('div', { class: 'scan-progress__track' }, [
+        this.createElement('div', { class: 'scan-progress__fill', id: 'quick-progress-fill' }),
+      ]),
+    ]);
+  }
+
+  _setProgress({ fileLabel, pageLabel, processed, total, succeeded, failed }) {
+    const panel = this.root.querySelector('#quick-scan-progress');
+    if (!panel) return;
+    panel.classList.remove('hidden');
+    const fileEl = this.root.querySelector('#quick-progress-file');
+    const pageEl = this.root.querySelector('#quick-progress-page');
+    const countsEl = this.root.querySelector('#quick-progress-counts');
+    const fillEl = this.root.querySelector('#quick-progress-fill');
+    if (fileEl) fileEl.textContent = fileLabel || '';
+    if (pageEl) pageEl.textContent = pageLabel || '';
+    if (countsEl) {
+      countsEl.textContent = t('quickScan.progressCounts', {
+        processed: processed ?? 0,
+        total: total ?? 0,
+        ok: succeeded ?? 0,
+        failed: failed ?? 0,
+      });
+    }
+    if (fillEl) {
+      const pct = total > 0 ? Math.round(((processed ?? 0) / total) * 100) : 0;
+      fillEl.style.width = `${pct}%`;
+    }
+  }
+
+  _hideProgress(delay = 0) {
+    const panel = this.root.querySelector('#quick-scan-progress');
+    if (!panel) return;
+    const hide = () => panel.classList.add('hidden');
+    if (delay > 0) setTimeout(hide, delay); else hide();
+  }
+
+  _renderFailures(failures) {
+    const el = this.root.querySelector('#quick-scan-failures');
+    if (!el) return;
+    el.textContent = '';
+    if (!failures || failures.length === 0) return;
+    el.appendChild(this.createElement('h3', { class: 'scan-failures__title' }, [t('quickScan.failures')]));
+    const list = this.createElement('ul', { class: 'scan-failures__list' });
+    for (const f of failures) {
+      const label = scanUnitLabel(f.unit) || t('quickScan.unknownSource');
+      list.appendChild(this.createElement('li', {}, [`${label} — ${f.reason}`]));
+    }
+    el.appendChild(list);
+  }
+
   async _startCamera() {
     const statusEl = this._status();
     const video = this.root.querySelector('#quick-scan-preview');
@@ -533,84 +614,187 @@ export default class QuickScanView extends View {
     try {
       const blob = await this._imageCapture.takePhoto();
       const file = new File([blob], 'capture.jpg', { type: 'image/jpeg' });
-      await this._processScanFile(file);
+      await this._processScanFiles([file]);
     } catch (err) {
       const statusEl = this._status();
       if (statusEl) statusEl.textContent = `${t('scan.captureError')} ${err.message}`;
     }
   }
 
-  async _onScanFile(input) {
-    const file = input.files && input.files[0];
-    if (!file) return;
-    await this._processScanFile(file);
+  async _onScanFiles(input) {
+    const files = input && input.files ? Array.from(input.files) : [];
+    if (files.length === 0) return;
+    await this._processScanFiles(files);
     input.value = '';
   }
 
-  async _processScanFile(file) {
+  // Build one scan unit per image file and one unit per PDF page, in selection
+  // order (pages ascending). PDFs are opened here so the progress total is known
+  // up front; docs are destroyed in the finally block.
+  async _buildScanUnits(files, openPdfFn = openPdf) {
+    const units = [];
+    const setupFailures = [];
+    const docs = [];
+    for (let fi = 0; fi < files.length; fi += 1) {
+      const file = files[fi];
+      const strategy = intakeStrategy(file, {
+        supportsImageOrientation: typeof createImageBitmap === 'function',
+      });
+      if (strategy.kind === 'image') {
+        units.push({ kind: 'image', file, fileName: file.name, fileIndex: fi + 1, bytes: file.size });
+        continue;
+      }
+      if (strategy.kind === 'pdf') {
+        try {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          const doc = await openPdfFn(bytes);
+          docs.push(doc);
+          for (let p = 1; p <= doc.pageCount; p += 1) {
+            units.push({ kind: 'pdfPage', doc, fileName: file.name, pageNumber: p, fileIndex: fi + 1 });
+          }
+        } catch (err) {
+          setupFailures.push({
+            unit: { fileName: file.name },
+            index: -1,
+            reason: `${t('quickScan.pdfError')}: ${err.message}`,
+          });
+        }
+        continue;
+      }
+      setupFailures.push({
+        unit: { fileName: file.name },
+        index: -1,
+        reason: t('quickScan.unsupportedFile'),
+      });
+    }
+    return { units, setupFailures, docs };
+  }
+
+  async _processScanFiles(files) {
     const statusEl = this._status();
-    const strategy = intakeStrategy(file, {
-      supportsImageOrientation: typeof createImageBitmap === 'function',
-    });
     if (statusEl) statusEl.textContent = t('scan.reading');
 
-    if (typeof createImageBitmap !== 'function' || typeof OffscreenCanvas === 'undefined') {
+    if (typeof createImageBitmap !== 'function') {
       if (statusEl) statusEl.textContent = t('scan.unsupported');
       return;
     }
+
+    const failuresEl = this.root.querySelector('#quick-scan-failures');
+    if (failuresEl) failuresEl.textContent = '';
+
+    const { units, setupFailures, docs } = await this._buildScanUnits(files);
+    const total = units.length;
+    const totalFiles = files.length;
+    let lastFailures = [...setupFailures];
+
+    if (total === 0) {
+      this._renderFailures(lastFailures);
+      if (statusEl) statusEl.textContent = lastFailures.length ? t('quickScan.scanComplete', { ok: 0, failed: lastFailures.length }) : t('scan.unsupported');
+      return;
+    }
+
+    this._setProgress({ processed: 0, total, succeeded: 0, failed: setupFailures.length });
+
     try {
-      const bitmap = await createImageBitmap(file, strategy.orientation === 'from-image'
-        ? { imageOrientation: 'from-image' }
-        : undefined);
+      const outcome = await runScanUnits(units, async (unit) => {
+        const frame = unit.kind === 'pdfPage'
+          ? await unit.doc.renderPage(unit.pageNumber)
+          : await this._loadImageData(unit.file);
+        return this._decodeAndAccumulate(frame, unit);
+      }, {
+        onProgress: ({ processed, succeeded, failed, unit }) => {
+          const fileLabel = t('quickScan.progressFile', {
+            index: unit.fileIndex || 1,
+            total: totalFiles,
+            name: unit.fileName || '',
+          });
+          const pageLabel = unit.pageNumber
+            ? t('quickScan.progressPage', { page: unit.pageNumber, pages: unit.doc?.pageCount ?? '?' })
+            : '';
+          this._setProgress({
+            fileLabel,
+            pageLabel,
+            processed,
+            total,
+            succeeded,
+            failed: failed + setupFailures.length,
+          });
+        },
+      });
+
+      lastFailures = [...setupFailures, ...outcome.failures];
+      this._renderFailures(lastFailures);
+
+      // Grade the whole accumulated session once, after every unit is decoded.
+      if (this._scannedSheets.length > 0 && this._allKeys && this._allKeys.length > 0) {
+        this.gradeSheets(this._scannedSheets);
+      }
+
+      if (statusEl) {
+        statusEl.textContent = t('quickScan.scanComplete', { ok: outcome.succeeded, failed: lastFailures.length });
+      }
+      this._setProgress({
+        processed: outcome.processed + setupFailures.length,
+        total: outcome.processed + setupFailures.length,
+        succeeded: outcome.succeeded,
+        failed: lastFailures.length,
+      });
+    } finally {
+      for (const doc of docs) await doc.destroy();
+    }
+  }
+
+  // Load one image file into a pixel buffer, applying EXIF orientation where the
+  // browser supports it. Keeps the original filename for the summary.
+  async _loadImageData(file) {
+    const strategy = intakeStrategy(file, {
+      supportsImageOrientation: typeof createImageBitmap === 'function',
+    });
+    const bitmap = await createImageBitmap(file, strategy.orientation === 'from-image'
+      ? { imageOrientation: 'from-image' }
+      : undefined);
+    try {
+      if (typeof OffscreenCanvas === 'undefined') throw new Error(t('scan.unsupported'));
       const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
       const ctx = canvas.getContext('2d');
       ctx.drawImage(bitmap, 0, 0);
       const img = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
-      const check = validateIntake({ width: img.width, height: img.height, bytes: file.size });
-      if (!check.ok) {
-        if (statusEl) statusEl.textContent = `${t('scan.rejected')} ${check.reason}`;
-        return;
-      }
-
-      const decoded = await decodeSheet({ data: img.data, width: img.width, height: img.height });
-      if (!decoded.ok || !decoded.result) {
-        const reason = decoded.reviewItems?.[0]?.reason || decoded.outcome || 'decode-error';
-        if (statusEl) statusEl.textContent = `${t('scan.decodeFailed')} ${reason}`;
-        return;
-      }
-
-      const result = decoded.result;
-      if (!this._allKeys || this._allKeys.length === 0) {
-        if (statusEl) statusEl.textContent = `${t('scan.decoded', { count: result.reads.length })} ${t('scan.noKey')}`;
-        return;
-      }
-
-      // Accumulate this sheet into the session, then re-grade the whole batch so
-      // the expected TEST ID (majority) and every score stay consistent.
-      if (!Array.isArray(this._scannedSheets)) this._scannedSheets = [];
-      this._scannedSheets.push({
-        reads: result.reads,
-        setNumber: result.setNumber,
-        testId: result.testId,
-        identity: result.rollNumber || result.testId || null,
-        sheetId: `sheet-${Date.now()}-${this._scannedSheets.length + 1}`,
-      });
-      const graded = this.gradeSheets(this._scannedSheets);
-
-      const last = this.results[this.results.length - 1] || {};
-      const matched = last.matchedSet ? `set ${last.matchedSet}` : t('quickScan.noSetMatch');
-      let msg = t('quickScan.gradedOne', {
-        score: last.total?.score ?? 0,
-        max: last.total?.max ?? 0,
-        set: matched,
-      });
-      if (last.testIdMismatch) {
-        msg += ` ${t('quickScan.testIdWarn', { got: last.readTestId || '?', expected: graded.expectedTestId || '?' })}`;
-      }
-      if (statusEl) statusEl.textContent = msg;
-    } catch (err) {
-      if (statusEl) statusEl.textContent = `${t('scan.decodeError')} ${err.message}`;
+      canvas.width = 0;
+      canvas.height = 0;
+      return { data: img.data, width: img.width, height: img.height, bytes: file.size };
+    } finally {
+      if (typeof bitmap.close === 'function') bitmap.close();
     }
+  }
+
+  // Validate + decode one frame and accumulate the decoded sheet. Returns
+  // { ok:true, value } or { ok:false, reason }; never throws for a bad sheet.
+  async _decodeAndAccumulate(frame, unit) {
+    const check = validateIntake({ width: frame.width, height: frame.height, bytes: frame.bytes });
+    if (!check.ok) return { ok: false, reason: `${t('scan.rejected')} ${check.reason}` };
+
+    const decoded = await decodeSheet({ data: frame.data, width: frame.width, height: frame.height });
+    if (!decoded.ok || !decoded.result) {
+      const reason = decoded.reviewItems?.[0]?.reason || decoded.outcome || 'decode-error';
+      return { ok: false, reason: `${t('scan.decodeFailed')} ${reason}` };
+    }
+    if (!this._allKeys || this._allKeys.length === 0) {
+      return { ok: false, reason: t('scan.noKey') };
+    }
+
+    const result = decoded.result;
+    if (!Array.isArray(this._scannedSheets)) this._scannedSheets = [];
+    const source = scanUnitLabel(unit);
+    const sheet = {
+      reads: result.reads,
+      setNumber: result.setNumber,
+      testId: result.testId,
+      identity: result.rollNumber || result.testId || null,
+      source,
+      sheetId: `sheet-${Date.now()}-${this._scannedSheets.length + 1}`,
+    };
+    this._scannedSheets.push(sheet);
+    return { ok: true, value: sheet };
   }
 
   /**
@@ -642,6 +826,7 @@ export default class QuickScanView extends View {
       rows.push({
         ...scored,
         sheetId: sheet.sheetId ?? null,
+        source: sheet.source ?? null,
         identity: sheet.identity ?? sheet.testId ?? null,
         readTestId: sheet.testId ?? null,
         keySetId: selection.key?.id ?? null,
@@ -667,7 +852,8 @@ export default class QuickScanView extends View {
     const table = this.createElement('table', { class: 'register__table' }, [
       this.createElement('thead', {}, [
         this.createElement('tr', {}, [
-          this.createElement('th', {}, [t('quickScan.sheet')]),
+          this.createElement('th', {}, [t('quickScan.source')]),
+          this.createElement('th', {}, [t('quickScan.identity')]),
           this.createElement('th', {}, [t('quickScan.set')]),
           this.createElement('th', {}, [t('quickScan.testId')]),
           this.createElement('th', {}, [t('quickScan.score')]),
@@ -675,7 +861,8 @@ export default class QuickScanView extends View {
       ]),
       this.createElement('tbody', {}, rows.map((r, i) =>
         this.createElement('tr', {}, [
-          this.createElement('td', {}, [String(r.identity || r.sheetId || i + 1)]),
+          this.createElement('td', {}, [String(r.source || r.sheetId || i + 1)]),
+          this.createElement('td', {}, [String(r.identity || '—')]),
           this.createElement('td', {}, [r.matchedSet || (r.notice ? t('quickScan.noSetMatch') : '—')]),
           this.createElement('td', {}, [r.testIdMismatch
             ? t('quickScan.testIdMismatch', { got: r.readTestId || '?', expected: this._expectedTestId || '?' })

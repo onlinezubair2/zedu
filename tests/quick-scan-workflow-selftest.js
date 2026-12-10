@@ -26,6 +26,7 @@ dom.window.HTMLCanvasElement.prototype.getContext = () => null;
 const { createAnswerKeyEditor } = await import('../src/components/answer-key-editor.js');
 const QuickScanView = (await import('../src/views/quick-scan-view.js')).default;
 const { t } = await import('../src/utils/i18n.js');
+const { runScanUnits, scanUnitLabel } = await import('../src/services/scan-batch.js');
 
 // ─── Editor grid ─────────────────────────────────────────────────────────────
 
@@ -42,19 +43,24 @@ function sampleSets() {
   }];
 }
 
-test('editor renders a row per question with editable controls', () => {
+test('editor renders a compact multi-column grid with one cell per question', () => {
   const ed = createAnswerKeyEditor({ sets: sampleSets(), t });
-  const rows = ed.el.querySelectorAll('.key-table-row');
-  check('two rows for first set', rows.length === 2);
-  check('each row has an input', ed.el.querySelectorAll('.key-table-row input').length >= 2);
+  check('grid container present', !!ed.el.querySelector('.ak-grid'));
+  const cells = ed.el.querySelectorAll('.ak-cell');
+  check('two cells for first set', cells.length === 2);
+  check('each cell has an answer selector', cells.length > 0 && [...cells].every((c) => !!c.querySelector('.ak-cell__answer')));
+  check('answer selector offers A-D', (() => {
+    const opts = [...cells[0].querySelectorAll('.ak-cell__answer option')].map((o) => o.value);
+    return ['A', 'B', 'C', 'D'].every((l) => opts.includes(l));
+  })());
 });
 
 test('editor edit + add + remove mutates the working copy', () => {
   const ed = createAnswerKeyEditor({ sets: sampleSets(), t });
-  const firstRow = ed.el.querySelector('.key-table-row');
-  const answerInput = firstRow.querySelectorAll('input')[1]; // answer input
-  answerInput.value = 'D';
-  answerInput.dispatchEvent(new dom.window.Event('input'));
+  const firstCell = ed.el.querySelector('.ak-cell');
+  const answerSelect = firstCell.querySelector('.ak-cell__answer');
+  answerSelect.value = 'D';
+  answerSelect.dispatchEvent(new dom.window.Event('change'));
   check('edited answer reflected in getSets', ed.getSets()[0].questions[0].answer === 'D');
 
   const addBtn = [...ed.el.querySelectorAll('button')].find((b) => b.textContent === t('quickScan.addQuestion'));
@@ -62,17 +68,17 @@ test('editor edit + add + remove mutates the working copy', () => {
   addBtn.click();
   check('question added', ed.getSets()[0].questions.length === 3);
 
-  const removeBtn = [...ed.el.querySelectorAll('button')].find((b) => b.textContent === t('quickScan.remove'));
+  const removeBtn = [...ed.el.querySelectorAll('.ak-cell__remove')][0];
+  check('remove control exists', !!removeBtn);
   removeBtn.click();
   check('question removed', ed.getSets()[0].questions.length === 2);
 });
 
 test('editor set switching preserves unsaved edits', () => {
   const ed = createAnswerKeyEditor({ sets: sampleSets(), t });
-  const firstRow = ed.el.querySelector('.key-table-row');
-  const answerInput = firstRow.querySelectorAll('input')[1];
-  answerInput.value = 'Z';
-  answerInput.dispatchEvent(new dom.window.Event('input'));
+  const answerSelect = ed.el.querySelector('.ak-cell__answer');
+  answerSelect.value = 'C';
+  answerSelect.dispatchEvent(new dom.window.Event('change'));
 
   const setSelect = ed.el.querySelector('select');
   setSelect.value = '1';
@@ -80,7 +86,7 @@ test('editor set switching preserves unsaved edits', () => {
 
   const sets = ed.getSets();
   check('set 02 now the first active set data intact', sets[1].set === '02');
-  check('unsaved edit to set 01 preserved', sets[0].questions[0].answer === 'Z');
+  check('unsaved edit to set 01 preserved', sets[0].questions[0].answer === 'C');
   check('still dirty', ed.isDirty() === true);
 });
 
@@ -224,6 +230,142 @@ test('an unsupported document type preview shows an error and blocks saving', ()
   check('save disabled', saveBtn.disabled === true);
   check('error shown', root.querySelector('#ak-preview-mount').textContent.includes('Unsupported'));
   root.remove();
+});
+
+test('editor is collapsible without losing unsaved edits', async () => {
+  const keys = [{
+    id: 'k1', set: '01', testId: null,
+    questions: [{ id: 1, type: 'MCQ_4', answerSheetColumn: 1, answer: 'A' }],
+  }];
+  const app = makeApp();
+  app.store = {
+    getKeySetsByExam: async () => keys.map((k) => ({ ...k, questions: k.questions.map((q) => ({ ...q })) })),
+    createKeySet: async (k) => k,
+  };
+  const view = new QuickScanView(app, { query: {} });
+  const root = view.render();
+  document.getElementById('host').appendChild(root);
+  view._openEditor();
+  await new Promise((r) => setTimeout(r, 10));
+
+  const card = root.querySelector('.ak-editor-card');
+  check('editor card mounted', !!card);
+  const toggle = root.querySelector('#ak-editor-toggle');
+  const body = card && card.querySelector('.ak-editor__body');
+  check('toggle present', !!toggle);
+  check('starts expanded', body && !body.classList.contains('hidden'));
+
+  const answer = card.querySelector('.ak-cell__answer');
+  answer.value = 'B';
+  answer.dispatchEvent(new dom.window.Event('change'));
+  check('dirty after edit', view._editor.isDirty() === true);
+
+  toggle.click();
+  check('collapsed', body.classList.contains('hidden'));
+  check('edits kept while collapsed', view._editor.getSets()[0].questions[0].answer === 'B');
+  check('toggle shows Expand', toggle.textContent === t('quickScan.expand'));
+  check('aria-expanded false', toggle.getAttribute('aria-expanded') === 'false');
+
+  toggle.click();
+  check('expanded again', !body.classList.contains('hidden'));
+  check('edits still kept', view._editor.getSets()[0].questions[0].answer === 'B');
+
+  root.remove();
+});
+
+// ─── Multi-file / multi-page scanning ───────────────────────────────────────
+test('scanUnitLabel appends the PDF page number', () => {
+  check('pdf page label', scanUnitLabel({ fileName: 'Class_A.pdf', pageNumber: 2 }) === 'Class_A.pdf (Page 2)');
+  check('image label', scanUnitLabel({ fileName: 'Sheet_01.jpg' }) === 'Sheet_01.jpg');
+});
+
+test('runScanUnits processes in order, continues past failures, counts accurately', async () => {
+  const order = [];
+  const progress = [];
+  const units = [{ name: 'u1' }, { name: 'u2' }, { name: 'u3' }];
+  const r = await runScanUnits(units, async (u) => {
+    order.push(u.name);
+    if (u.name === 'u2') return { ok: false, reason: 'boom' };
+    return { ok: true, value: u.name };
+  }, { onProgress: (p) => progress.push(p) });
+
+  check('sequential order', order.join(',') === 'u1,u2,u3');
+  check('total 3', r.total === 3);
+  check('processed 3', r.processed === 3);
+  check('succeeded 2', r.succeeded === 2);
+  check('failed 1', r.failed === 1);
+  check('failure reason retained', r.failures[0].reason === 'boom');
+  check('progress fired per unit', progress.length === 3 && progress[2].processed === 3);
+});
+
+test('runScanUnits catches thrown errors and continues the batch', async () => {
+  const r = await runScanUnits([{ n: 1 }, { n: 2 }], async (u) => {
+    if (u.n === 1) throw new Error('render failed');
+    return { ok: true, value: u.n };
+  });
+  check('continued after throw', r.processed === 2);
+  check('one failed', r.failed === 1);
+  check('one succeeded', r.succeeded === 1);
+  check('error reason captured', r.failures[0].reason === 'render failed');
+});
+
+test('intake expands every PDF page and keeps images, in deterministic order', async () => {
+  const view = new QuickScanView(makeApp(), { query: {} });
+  view.render();
+  const pageCounts = [5, 1];
+  let call = 0;
+  const openPdfFn = async () => {
+    const pageCount = pageCounts[call++];
+    return { pageCount, renderPage: async () => null, destroy: async () => {} };
+  };
+  const files = [
+    { name: 'Class_A.pdf', size: 10, arrayBuffer: async () => new ArrayBuffer(4) },
+    { name: 'Student_06.pdf', size: 10, arrayBuffer: async () => new ArrayBuffer(4) },
+    { name: 'Sheet_01.jpg', size: 10, type: 'image/jpeg' },
+    { name: 'Sheet_02.png', size: 10, type: 'image/png' },
+  ];
+  const { units, setupFailures } = await view._buildScanUnits(files, openPdfFn);
+  check('all units total 8', units.length === 8);
+  check('no setup failures', setupFailures.length === 0);
+  check('first five are Class_A pages 1-5', units.slice(0, 5).every((u, i) => u.fileName === 'Class_A.pdf' && u.pageNumber === i + 1));
+  check('sixth is Student_06 page 1', units[5].fileName === 'Student_06.pdf' && units[5].pageNumber === 1);
+  check('then the images in selection order', units[6].fileName === 'Sheet_01.jpg' && units[7].fileName === 'Sheet_02.png');
+  check('page label metadata', scanUnitLabel(units[2]) === 'Class_A.pdf (Page 3)');
+});
+
+test('a corrupt PDF is reported without dropping other files', async () => {
+  const view = new QuickScanView(makeApp(), { query: {} });
+  view.render();
+  const openPdfFn = async () => { throw new Error('corrupt'); };
+  const files = [
+    { name: 'broken.pdf', size: 10, arrayBuffer: async () => new ArrayBuffer(4) },
+    { name: 'Sheet_01.jpg', size: 10, type: 'image/jpeg' },
+    { name: 'notes.txt', size: 10, type: 'text/plain' },
+  ];
+  const { units, setupFailures } = await view._buildScanUnits(files, openPdfFn);
+  check('image still queued', units.length === 1 && units[0].fileName === 'Sheet_01.jpg');
+  check('two setup failures (pdf + unsupported)', setupFailures.length === 2);
+  check('pdf failure named', setupFailures.some((f) => f.unit.fileName === 'broken.pdf'));
+  check('unsupported failure named', setupFailures.some((f) => f.unit.fileName === 'notes.txt'));
+});
+
+test('grading keeps TEST ID majority detection and SET-based key selection', () => {
+  const view = new QuickScanView(makeApp(), { query: {} });
+  view.render();
+  view._allKeys = [
+    { id: 'k1', set: '01', questions: [{ id: 1, type: 'MCQ_4', answerSheetColumn: 1, answer: 'A' }] },
+    { id: 'k2', set: '02', questions: [{ id: 1, type: 'MCQ_4', answerSheetColumn: 1, answer: 'B' }] },
+  ];
+  const out = view.gradeSheets([
+    { reads: [], setNumber: '01', testId: '001', source: 'Class_A.pdf (Page 1)' },
+    { reads: [], setNumber: '02', testId: '001', source: 'Class_A.pdf (Page 2)' },
+    { reads: [], setNumber: '02', testId: '001', source: 'Sheet_01.jpg' },
+  ]);
+  check('all three graded in one session', out.rows.length === 3 && view.results.length === 3);
+  check('expected TEST ID is the majority', out.expectedTestId === '001');
+  check('sheet 1 matched SET 01', out.rows[0].matchedSet === '01');
+  check('sheet 2 matched SET 02', out.rows[1].matchedSet === '02');
+  check('source retained per row', out.rows[0].source === 'Class_A.pdf (Page 1)');
 });
 
 await summaryAsync();

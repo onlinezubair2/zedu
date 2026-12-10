@@ -178,9 +178,12 @@ route-family active navigation, an exam workflow bar, consistent screen styling,
 light/dark refinement, responsive layout and keyboard focus. The answer key is
 simplified to `set,QNo,answer,testId` (MCQ_4 only; D-075) and negative marking is
 an exam-level setting. The Sheets tab is a blank-sheet catalogue (ADM only, D-074).
-Question-paper generation is deferred ("Soon available"). All gates green:
-**65 self-test suites / 2764 assertions**, lint clean, 109 modules, build green,
-659 licences — see `docs/CHECKS.md`. Q1.3 (AI) deferred (needs a backend).
+Quick Scan (D-077) has a compact, collapsible answer-key grid and accepts multiple
+images and multi-page PDFs (pdfjs-dist, Apache-2.0) in one session with progress and
+per-page failure reporting. Question-paper generation is deferred ("Soon available").
+All gates green:
+**65 self-test suites / 2812 assertions**, lint clean, 111 modules, build green,
+662 licences — see `docs/CHECKS.md`. Q1.3 (AI) deferred (needs a backend).
 
 **Known issues / gaps.** Physical print→photo corpus (P2.10) and the real-device
 spike (P0.8) are owner tasks. Baseline/final UI screenshots (360/1440 px, both

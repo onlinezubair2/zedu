@@ -44,6 +44,7 @@
     "js-aruco2": "^2.0.0",
     "jspdf": "^4.2.1",
     "jsqr": "^1.4.0",
+    "pdfjs-dist": "^4.10.38",
     "qrcode-generator": "^2.0.4"
   }
 }

@@ -621,3 +621,15 @@ extExamNumber(type) returns the smallest unused 0-99 **including cancelled exams
 - **Scope guard:** question-paper generation stays disabled ("Soon available"); Quick Scan stays separate; `/exams/review` (Review Questions) stays distinct from `/scan/review` (Review Scans). Known issues (review `_export()` toast stub) are documented, not changed.
 - **Verification:** 65 suites / 2764 assertions, lint 0, 109 modules, build green. Baseline/final screenshots at 360/1440 px in both themes remain an owner-run task (Playwright lives in devDependencies).
 - **Source:** Owner request (UI/UX plan); this session.
+
+### D-077 - Quick Scan multi-file / multi-page intake + compact answer-key editor
+
+- **Status:** Accepted.
+- **Decision:**
+  - Quick Scan file intake accepts **multiple images and multiple PDFs** in one selection (plus a mixture). PDFs are treated as collections of pages: every page is rendered independently and graded in the same session. Processing is **sequential** (files in selection order, PDF pages ascending, images in selection order) with per-unit progress and per-page failure reporting; one failed page never stops the batch.
+  - PDF page rendering uses **pdfjs-dist (Apache-2.0)**, loaded dynamically in `src/services/pdf-intake.js` and rendered to an OffscreenCanvas at ~200 DPI. Rendering is fully local (no server/CDN) and separate from OMR recognition. Pages are released after each render and documents destroyed at the end of the batch.
+  - The answer-key editor is now a **compact, responsive multi-column grid** (QNo + A–D selector + remove per cell) inside a **collapsible** section. Collapsing only hides presentation and never resets the working copy, active set or dirty state.
+  - Existing TEST ID majority detection, SET-based key selection and scoring are unchanged; the summary gains a Source column (filename / PDF page) and Identity.
+- **Dependency:** `pdfjs-dist@^4.10.38` (Apache-2.0, allowed by the licence policy). Licence audit: 662 components within the allowed set (verified by `npm run check-licenses`).
+- **Consequences:** Quick Scan accepts `.pdf` plus images; unsupported files and unreadable PDFs are reported per file without aborting. Memory stays bounded by sequential processing and prompt canvas/page cleanup.
+- **Source:** Owner request (Quick Scan improvements); this session.

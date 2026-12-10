@@ -21,7 +21,7 @@ This file is the **single source of truth for project state**. The implementatio
 | Field | Value |
 | --- | --- |
 | Last updated | 2026-12-10 |
-| Program status | **Answer key simplified (D-075: `set,QNo,answer,testId`, MCQ_4 only) + negative marking moved to exam metadata + question-paper generation deferred as "Soon available".** All gates green: 65 suites / 2764 assertions, lint 0, check 109 modules, build green. UI/UX redesign applied (D-076). Q1.3 (AI) deferred (D-070). Genuine Phase-1 gaps remain (P1.5 analysis view, P1.6 export tests/wiring). |
+| Program status | **Answer key simplified (D-075: `set,QNo,answer,testId`, MCQ_4 only) + negative marking moved to exam metadata + question-paper generation deferred as "Soon available".** All gates green: 65 suites / 2812 assertions, lint 0, check 111 modules, build green. UI/UX redesign (D-076) + Quick Scan multi-file/multi-page intake and compact editor (D-077). Q1.3 (AI) deferred (D-070). Genuine Phase-1 gaps remain (P1.5 analysis view, P1.6 export tests/wiring). |
 | Current sprint | Rev4 Phases I0/S1/Q1/G1/B1 (complete; Q1.3 deferred; generation UI now gated) |
 | Current work item | Answer-key/template overhaul (D-075); generation deferred pending its redesign. |
 | Next action | Optional/future: Q1.3 (AI) when a backend is approved (D-070); redesign question-paper generation (MCQ + True/False); P2.10 physical corpus + P0.8 spike (owner); wire P1.5 analysis view + P1.6 export UI if desired. |
@@ -147,6 +147,7 @@ Status values: `not started` / `in progress` / `blocked` / `done`. Milestones: `
 | ID | Work item | Phase | Depends on | Status | Done on | Spec |
 | --- | --- | --- | --- | --- | --- | --- |
 | U-1 | UI/UX redesign: design tokens, shell, route-family active nav, exam workflow bar, screen restyle, light/dark, responsive, focus/a11y (Results-row keyboard exception) | U | - | done | 2026-12-10 | UI/UX plan; D-076 |
+| U-2 | Quick Scan improvements: compact/collapsible answer-key grid; multi-file + multi-page PDF intake with progress and per-page failure handling | U | - | done | 2026-12-10 | Quick Scan prompt; D-077 |
 
 **Also landed (pre-redesign):** D-074 (Sheets blank-sheet catalogue; EVB "Set A-D" family retired), D-075 (answer-key schema `set,QNo,answer,testId` + MCQ_4 only; negative marking moved to exam metadata; question-paper generation deferred as "Soon available"), and the Quick Scan Excel-default template.
 
@@ -563,12 +564,12 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **65 suites / 2764 assertions, 0 failures** | 2026-12-10 |
-| `npm run check` (import graph) | n/a (no modules) | **109 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
+| `npm test` (self-test suites) | 0 suites | **65 suites / 2812 assertions, 0 failures** | 2026-12-10 |
+| `npm run check` (import graph) | n/a (no modules) | **111 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
 | `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-09 |
 | `npm run validate-adm` | activates with ADM family | **PASS on all 4 templates** (GEOMETRY, PDF, QR, MARKERS, MAP, SCANNER_RENDER_ROUNDTRIP, SCORING_ROUNDTRIP, **SET_NUMBER_ROUNDTRIP**); real-test grade report 15/15 match | 2026-12-03 |
 | `npm run check-sheet-print` | activates with P2.2 | 200/200 checks green (all presets + ADM family) | 2026-12-09 |
-| `npm run check-licenses` (transitive) | activates with P0.7 | 659 components within allowed set | 2026-12-09 |
+| `npm run check-licenses` (transitive) | activates with P0.7 | 662 components within allowed set | 2026-12-10 |
 | OMR fixture regression (10/10) | activates with P2.3 | factory 264 assertions green; SHA-256 determinism verified | 2026-11-30 |
 | Real-world workflow (key + 15 filled sheets -> grade) | activates with ADM family | **S200: 15/15 sheets PASS** (SET 01/TEST ID 001, -0.25 negative; scores 200..165/200 match expected). S150/S200 raw sample scans 15/15 PASS. | 2026-12-03 |
 | Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** (digital PDF -> reader proven only) | - |
@@ -1048,3 +1049,13 @@ Entry template:
 - **Tests:** new `tests/ui-redesign-selftest.js` (38 assertions: nav families, workflow bar states, results-row keyboard). Full gate: **65 suites / 2764 assertions, 0 failures**; `check` 109 modules; `lint` 0/0; `build` green (52 SW files); licences 659.
 - **No logic changed:** no OMR, grading, data, persistence, route or export behaviour touched. Screenshot capture (360/1440, both themes) remains an owner-run Playwright task; known `_export()` toast stub documented, not changed.
 - **Decision:** D-076.
+
+### Session 51 - 2026-12-10 (Quick Scan: compact/collapsible key editor + multi-file/multi-page PDF intake; D-077)
+
+- **Answer-key editor:** `src/components/answer-key-editor.js` now renders a compact responsive multi-column grid (`Q` + QNo input + A–D answer selector + remove). CSS grid auto-fills 4–6 columns on desktop, fewer on tablet/mobile. The Quick Scan `View/Edit` mount is collapsible: a header toggle hides/shows the body only, preserving the working copy, active set and dirty state; Save/Discard/Close stay in the expanded body. Legacy set switching, add/remove, duplicate/answer validation and persistence are unchanged.
+- **Multi-file scanning:** Quick Scan file input now accepts multiple images and PDFs (`multiple`, `image/*,application/pdf`); camera scanning is preserved. New `src/services/scan-batch.js` runs scan units sequentially with progress + per-unit failure capture. New `src/services/pdf-intake.js` renders PDF pages via **pdfjs-dist** (Apache-2.0) at ~200 DPI into OffscreenCanvas frames, separate from OMR; documents are destroyed and canvases/pages released after use.
+- **Unified pipeline:** every image file and every PDF page becomes one scan unit (files in selection order, pages ascending). Each unit is validated (`validateIntake`), decoded with `decodeSheet`, and accumulated into the same session; grading runs once after the batch, preserving TEST ID majority detection and SET-based key selection. Per-file/page failures are reported in a "Failed scans" list without aborting the batch. Progress shows current file/page, processed/successful/failed counts and a bar. Summary table now shows Source (filename / PDF page) + Identity + Set + TEST ID + Score.
+- **Dependency:** added `pdfjs-dist@^4.10.38` (Apache-2.0). `npm run check-licenses` 662 components within the allowed set.
+- **Tests:** extended `tests/quick-scan-workflow-selftest.js` (compact grid, edit/add/remove, set switching, collapse/expand preserving edits, scan-unit labels, sequential runner order/failure/counters, multi-file expansion to 8 units, corrupt-PDF handling, TEST ID/SET grading). Browser-level check (Playwright + real jsPDF-generated PDFs) confirmed single-page (1654×2339 @200 DPI) and 3-page rendering with no page errors.
+- **Validation:** **65 suites / 2812 assertions, 0 failures**; `check` 111 modules; `lint` 0/0; `build` green (54 SW files); `check-licenses` 662.
+- **Decision:** D-077.

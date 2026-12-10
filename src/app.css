@@ -2030,3 +2030,88 @@ td, th { vertical-align: middle; }
 @media (max-width: 480px) {
   .sheet-specs-panel__grid { grid-template-columns: 1fr; }
 }
+
+/* Quick Scan: compact answer-key grid + collapsible editor */
+.ak-editor__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.ak-editor__header h3 { margin: 0; }
+.ak-editor__toggle { white-space: nowrap; }
+.ak-editor__body { display: flex; flex-direction: column; gap: var(--space-3); }
+
+.ak-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-2);
+}
+
+.ak-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-subtle);
+  min-width: 0;
+}
+
+.ak-cell__prefix {
+  color: var(--color-muted);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+.ak-cell__qno {
+  width: 52px;
+  flex: 0 0 auto;
+  padding: 4px 6px;
+  min-height: 30px;
+}
+.ak-cell__answer {
+  flex: 1 1 auto;
+  min-width: 56px;
+  padding: 4px 6px;
+  min-height: 30px;
+}
+.ak-cell__remove {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  font-size: 1rem;
+  line-height: 1;
+}
+.ak-add-row { justify-content: flex-start; }
+
+@media (max-width: 640px) {
+  .ak-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+}
+@media (max-width: 420px) {
+  .ak-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* Quick Scan: multi-file progress + failure report */
+.scan-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: var(--space-2);
+}
+.scan-progress__line { margin: 0; font-size: 0.85rem; color: var(--color-muted); }
+.scan-progress__track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+  overflow: hidden;
+}
+.scan-progress__fill {
+  height: 100%;
+  width: 0;
+  background: var(--color-primary);
+  transition: width 0.15s ease;
+}
+.scan-failures { margin-top: var(--space-2); }
+.scan-failures__title { margin: 0 0 4px; font-size: 0.9rem; color: var(--color-danger); }
+.scan-failures__list { margin: 0; padding-inline-start: 18px; color: var(--color-muted); font-size: 0.85rem; }

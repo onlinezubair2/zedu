@@ -68,6 +68,20 @@ verification.
   `negativeMarks` per wrong answer), configured on the exam form — not on the
   answer key.
 
+## Quick Scan scanning (D-077)
+
+- Accepts multiple image files and multiple PDFs (including mixed selection) in
+  one session. Each PDF page is rendered locally via **pdfjs-dist** (Apache-2.0)
+  at ~200 DPI and processed as an independent scan unit; the original filename and
+  page number are retained.
+- Units are processed sequentially (files in selection order, PDF pages
+  ascending) with visible progress and a per-file/page failure list; a failed
+  page never aborts the batch.
+- The answer-key editor is a compact, collapsible multi-column grid.
+- PDF rendering is local-only; there is no server or network conversion. Very
+  large PDFs are processed page-by-page to bound memory; a page that cannot be
+  rendered is reported and skipped.
+
 ## Outputs
 
 - **Question paper:** `.docx` (OOXML via `fflate`). Contains institution
