@@ -7,6 +7,7 @@ import { gateResults, buildClassResultsPDF } from '../../services/reports.js';
 import { buildReportModels } from '../../services/report-model.js';
 import { buildAnalysisModel } from './analysis-view.js';
 import { downloadBlob } from '../../services/download.js';
+import { loadLogoPngDataUrl } from '../../services/branding-image.js';
 import { createWorkflowBar } from '../../ui/workflow-bar.js';
 
 export default class ResultsListView extends View {
@@ -107,10 +108,12 @@ this.createElement('header', {}, [
         };
       };
       if (button) button.textContent = t('result.classPdfPreparing');
+      const logoDataUrl = await loadLogoPngDataUrl();
       const pdf = await buildClassResultsPDF({
         models,
         exam,
         imageProvider,
+        logoDataUrl,
         itemStats: analysis,
         onProgress: (progress) => {
           if (button) {

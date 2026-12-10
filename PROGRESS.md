@@ -3,18 +3,16 @@
 This file is the **single source of truth for project state**. The implementation AI reads it at the start of every session and updates it before ending every session. If this file and any other document disagree, this file wins for status, and `plan/` (the programme) wins for specification.
 
 > **Start here (new session):** §1 Status Snapshot below is current. Latest work =
-> **P1.5 Analysis Dashboard**: a new `/results/analysis` screen now uses the
-> existing item-analytics service for difficulty, discrimination, flags, score
-> distribution, ranking, per-set filtering, CSV export and a wrong-key banner.
-> The analyses adapt the persisted result shape without changing scoring.
-> Gate: 69 self-test suites / 3371 assertions, lint 0, 116 modules, build green,
-> 662 licences, 25 Playwright UI checks. The demonstration dataset (U-4, D-079)
-> remains available. Only **Q1.3 (AI)** is deferred (needs a backend);
-> question-paper generation is "Soon available"; P1.6 export wiring and the
-> physical print/photo corpus (P2.10) / spike (P0.8) remain. Read
-> `docs/DEMO_SCHOOL_DATA.md` for the demo dataset,
-> `14-exam-platform-v3-integration-plan.md` for the Rev4 spec and
-> `docs/limitations.md` for supported/unsupported scope.
+> **Demonstration dataset completion + verification (R-4, D-081)**: staged and
+> fingerprinted seed manifest, Settings Verify action, edited-record removal
+> confirmation, source inventory/reconciliation, ZSC logo in PDFs, and the
+> review-to-live-Scan-preview refresh fix. The worked exam is reconciled 15/15
+> students and 750/750 positions (702 answered, 48 blank) with 0 differences.
+> Gate: 74 self-test suites / 3490 assertions, lint 0, 120 modules, build green,
+> 662 licences, 43 Playwright checks. Q1.3 (AI) is deferred; P1.6 Excel/JSON UI
+> and physical print/photo corpus (P2.10) remain. Read
+> `docs/DEMO_SCHOOL_DATA.md`, `docs/generated/worked-exam-reconciliation.md` and
+> `docs/limitations.md` for scope.
 
 ---
 
@@ -25,15 +23,15 @@ This file is the **single source of truth for project state**. The implementatio
 | Field | Value |
 | --- | --- |
 | Last updated | 2026-12-10 |
-| Program status | **P1.5 Analysis Dashboard complete**: `/results/analysis` uses `computeItemStats` for difficulty, point-biserial discrimination and flags, with score distribution, ranking, per-set filter, sortable item table, CSV export and wrong-key banner. Persisted results are adapted (`totalScore`/`questionScores`) in the view; scoring and analytics formulas are unchanged. All gates green: 69 suites / 3371 assertions, lint 0, check 116 modules, build green, 662 licences, 25 demo/analysis UI Playwright checks. The Zedu demonstration dataset (U-4, D-079) and original 750/750 worked-exam reconciliation remain in place. Q1.3 (AI) deferred (D-070); P1.6 export UI remains. |
+| Program status | **Demonstration dataset completion + verification (R-4, D-081) complete.** Settings now loads, verifies and safely removes the fictional Zedu School and College dataset. The seed manifest records stages + per-record fingerprints; edited demo records require explicit confirmation before removal. The original worked exam is reconciled 15/15 students and 750/750 positions (702 answered, 48 blank) with 0 differences. ZSC monogram is used in the class/student PDFs, and review resolution refreshes an already-open Scan preview through `result:updated`. All gates green: 74 suites / 3490 assertions, lint 0, check 120 modules, build green, 662 licences, 43 Playwright checks. Q1.3 (AI) deferred; P1.6 Excel/JSON UI remains. |
 | Current sprint | Phase 1 completion (P1.5 done; P1.6 in progress). Rev4 I0/S1/Q1/G1/B1 complete (Q1.3 deferred; generation UI gated). Operational demo dataset U-4 complete. |
-| Current work item | P1.5 Analysis Dashboard — done. |
-| Next action | Wire the existing P1.6 report/export builders (CSV/Excel/JSON/PDF/ZIP) into the results UI with tests; optional Q1.3 (AI) only with an approved backend; P2.10 physical corpus + P0.8 spike (owner). |
-| Work items done | Programme: P1.5 done; P3.5/P1.6 in progress. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1, U-2, U-3, U-4 done. |
+| Current work item | Phase R demo completion + verification (R-4) — done. |
+| Next action | Optional Excel/JSON export buttons; physical print/photo corpus (P2.10); P0.8 spike. |
+| Work items done | Programme: P1.5 done; P3.5/P1.6 in progress. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1..U-4 done. Phase R: R-1..R-4 done. |
 | Milestone gates passed | none yet (M0 due end of Sprint 2) |
 | Releases shipped | none (v1.0 due at M3) |
 | Open blockers | P2.10 physical corpus (owner); P0.8 real-device spike (owner). Q1.3 AI needs a backend (owner/unapproved). |
-| Pending decisions | D-065 (deferred TEST ID/guide); D-070/D-071/D-072/D-073 accepted (Rev4 architecture, contracts, implementation, generation defaults); D-079 accepted (demo dataset + original fixture); D-080 accepted (live annotation + report model/topic/report architecture). Q1.3 AI deferred. |
+| Pending decisions | D-065 (deferred TEST ID/guide); D-070/D-071/D-072/D-073 accepted (Rev4 architecture, contracts, implementation, generation defaults); D-079 accepted (demo dataset + original fixture); D-080 accepted (live annotation + report model/topic/report architecture); D-081 accepted (staged demo manifest, verification, safe removal, review refresh). Q1.3 AI deferred. |
 
 **Where the latest work lives (quick orientation for a new session):**
 
@@ -177,6 +175,7 @@ Status values: `not started` / `in progress` / `blocked` / `done`. Milestones: `
 | R-1 | Original-sheet retention, live provisional annotation in Scan, REPORT-model adapter, sheet-image DB/App APIs | R | P2.8/P1.2 | done | 2026-12-10 | Live OMR brief; D-080 |
 | R-2 | Topic metadata resolution + pure topic analytics (class and student), topic section in Analysis | R | P1.5 | done | 2026-12-10 | Live OMR brief; D-080 |
 | R-3 | Individual result-card PDF + single class-results PDF with summary, result table, topics, item flags, annotated sheets and pending appendix | R | R-1/R-2 | done | 2026-12-10 | Live OMR brief; D-080 |
+| R-4 | Demonstration completion: staged/fingerprinted manifest, Verify UI, edited-record removal confirmation, source inventory/reconciliation table, ZSC logo in PDFs, review-to-live-preview refresh | R | R-1/R-2/R-3, U-4 | done | 2026-12-10 | D-081 |
 
 **Also landed (pre-redesign):** D-074 (Sheets blank-sheet catalogue; EVB "Set A-D" family retired), D-075 (answer-key schema `set,QNo,answer,testId` + MCQ_4 only; negative marking moved to exam metadata; question-paper generation deferred as "Soon available"), and the Quick Scan Excel-default template.
 
@@ -593,8 +592,10 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **74 suites / 3477 assertions, 0 failures** | 2026-12-10 |
-| `npm run check` (import graph) | n/a (no modules) | **119 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
+| `npm test` (self-test suites) | 0 suites | **74 suites / 3490 assertions, 0 failures** | 2026-12-10 |
+| `npm run check` (import graph) | n/a (no modules) | **120 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
+| `npm run test:unit` (Vitest) | n/a | **No test files found** — the repository uses `npm test` self-tests; Vitest exits 1 with no files (pre-existing, not introduced) | 2026-12-10 |
+| `npm run verify` | n/a | **PASS** — build + all views render (0 errors); create-exam/theme/sheets interactions pass | 2026-12-10 |
 | `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-10 |
 | `npm run validate-adm` | activates with ADM family | **PASS on all 4 templates** (GEOMETRY, PDF, QR, MARKERS, MAP, SCANNER_RENDER_ROUNDTRIP, SCORING_ROUNDTRIP, **SET_NUMBER_ROUNDTRIP**); real-test grade report 15/15 match | 2026-12-03 |
 | `npm run check-sheet-print` | activates with P2.2 | 200/200 checks green (all presets + ADM family) | 2026-12-09 |
@@ -608,7 +609,7 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 | Analysis dashboard (P1.5) | n/a | **63 assertions + 6 real-UI checks PASS** — difficulty/discrimination, degenerate cases, wrong-key heuristic, multi-set, exclusions, persisted-result adaptation, distribution/sort/filter/CSV; real exam renders 50 item rows | 2026-12-10 |
 | Live annotated Scan (R-1) | n/a | **11 assertions + real UI PASS** — original PNG+registration saved; one decoded sheet provisionally graded and annotated before Grade all; 48/50 shown with Grade pending; no invention without a key | 2026-12-10 |
 | Topic analytics + report model (R-2) | n/a | **32 assertions PASS** — per-student percentages, class averages, top/tie, max marks, partial marks, multi-topic, Unclassified and pending exclusions; analysis view topic table/bars | 2026-12-10 |
-| Class/individual PDF reports (R-3) | n/a | **14 PDF assertions + 15 real-UI checks PASS** — valid single class PDF (16 pages for 15 results), result card (2 pages), page images rendered via pdf.js (non-blank), missing-sheet disclosure; 40 Playwright checks total | 2026-12-10 |
+| Class/individual PDF reports (R-3) | n/a | **14 PDF assertions + 15 real-UI checks PASS** — valid single class PDF (16 pages for 15 results), result card (2 pages), page images rendered via pdf.js (non-blank), missing-sheet disclosure; 43 Playwright checks total | 2026-12-10 |
 | Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** (digital PDF -> reader proven only) | - |
 | Installability checks (D-031) | n/a | 13/13 passing (prior session) | 2026-11-30 |
 | Real-device spike (P0.8) | activates in S1 | done (prior sessions) | - |
@@ -1162,7 +1163,19 @@ Entry template:
 - **Live annotation:** new `src/services/sheet-annotation.js` maps authoritative ADM geometry through the recognition homography and draws green ticks, red crosses, amber omitted marks, a distinct review mark and a red obtained/total + grade stamp (pending/provisional wording when applicable). `scan-view.js` now provisionally grades each decoded sheet and renders the annotated original immediately; `Grade all` still performs TEST ID consensus, persists the final result and refreshes the annotation.
 - **Report model/topics:** new `src/services/report-model.js` normalises `totalScore/total`, `percentage/totalPercent`, `questionScores/outcomes`, compact/expanded reads and key metadata; new `src/services/topic-analytics.js` computes class/student topic percentages, top scorer/ties, partial marks, Unclassified questions and pending exclusions. Analysis view gained a topic table + bars.
 - **PDFs:** `reports.js` gained `buildResultCardPDF` and `buildClassResultsPDF` using the existing jsPDF + report_charts stack (no autotable). Class PDF: cover/summary, ranked result table, topic analytics, flagged-item summary, ascending-roll annotated original sheets, pending appendix. Individual card: identity/marks/grade/rank, class/top comparison, topic comparison, annotated original sheet. Result detail and Results expose the download actions.
-- **Tests:** new `topic-analytics-selftest` (32), `sheet-annotation-selftest` (24), `report-export-selftest` (14), `scan-live-annotation-selftest` (11), `sheet-image-db-selftest` (19). Full gate: **74 suites / 3477 assertions, 0 failures**; check 119 modules; lint 0/0; build green (65 SW files); 662 licences.
+- **Tests:** new `topic-analytics-selftest` (32), `sheet-annotation-selftest` (24), `report-export-selftest` (14), `scan-live-annotation-selftest` (11), `sheet-image-db-selftest` (19). Full gate: **74 suites / 3490 assertions, 0 failures**; check 120 modules; lint 0/0; build green (65 SW files); 662 licences.
 - **Real UI verification:** `scripts/verify-omr-reports-ui.mjs` loaded the demo dataset, scanned the original 92361 sheet, showed an immediate provisional 48/50 annotated PNG, exported a 16-page class PDF and a 2-page result card, and rendered PDF pages to non-blank PNGs via pdf.js. Total Playwright checks: 40 (25 demo + 15 report).
 - **Scope/limitations:** review resolution now persists the resolved review trail; re-annotation after a resolved review is not yet wired back into an open Scan session. Historical comparison is not implemented. Missing original images are disclosed in PDFs; no synthetic substitution. No OMR/scoring/ranking/answer-key changes.
 - **Next action:** optional Excel/JSON export buttons; wire review-resolution refresh into an open scan session; P2.10 physical corpus + P0.8 spike remain owner tasks.
+
+### Session 60 - 2026-12-10 (Demonstration completion, verification, source inventory and review-preview refresh; R-4/D-081)
+
+- **Staff/profile update:** fictional staff now match the requested hierarchy: Dr. Hamid Khan (Principal), Mr. Salman Ahmad (Vice Principal), Ms. Ayesha Rahman (HOD Science), specialist teachers for Mathematics/Physics/Chemistry/Biology/English/Urdu and Islamiat/Pakistan Studies. Teacher assignments and class teacher were re-mapped.
+- **Seed safety:** the seeder writes a resumable manifest after every stage (`status: in-progress`, `completedStages`, ids, source-pack status), then a final `status: complete` manifest with per-record fingerprints. Re-running is idempotent.
+- **Verify UI:** Settings gained **Verify demonstration data**. It reads actual IndexedDB counts (institution, staff, memberships, classes, 15+15 students, subjects, 20 syllabi, 22 assignments, 8 exams, 15 original results) and reports the source-fixture status; it does not hardcode counts in the UI.
+- **Safe removal:** removal refuses silent deletion when a demo record has changed since seeding (fingerprint comparison), reports the edited-record count, and requires a second explicit confirmation before deleting only demo records.
+- **Source inventory:** `scripts/inventory-worked-exam.mjs` generated `docs/generated/worked-exam-source-inventory.json` and `docs/generated/worked-exam-reconciliation.md`: 37 files, 15 PDF sheets, 16 PNG images (including blank), 15 students, 50 key questions, 750 positions (702 answered / 48 blank), 0 mark differences.
+- **Branding:** ZSC monogram is rasterised through `src/services/branding-image.js` and embedded in class/result-card PDF headers.
+- **Review refresh defect fixed:** `scan-review-view` persists the resolved result; `App.updateResult` emits `result:updated`; `scan-view` listens, updates the matching sheet, clears pending state and re-renders the final annotation without modifying the original image. Added `SHEET_STATES.GRADED` (was referenced but missing).
+- **Tests/verification:** `npm test` **74 suites / 3490 assertions, 0 failures** (demo 397, scan-live 16); `check` 120 modules; `lint` 0/0; `build` green; 662 licences; `demo:verify-ui` 27/27; `omr:verify-reports` 16/16; class PDF 16 pages, card 2 pages, both with the ZSC monogram, rendered page images non-blank.
+- **Next action:** optional Excel/JSON export buttons; physical print/photo corpus (P2.10) and P0.8 spike remain owner tasks.

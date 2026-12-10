@@ -351,8 +351,10 @@ export class App {
     return this.store.getResult(id);
   }
 
-  updateResult(result) {
-    return this.store.updateResult(result);
+  async updateResult(result) {
+    const saved = await this.store.updateResult(result);
+    this.bus.emit('result:updated', { result: saved });
+    return saved;
   }
 
   deleteResult(id) {

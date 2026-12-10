@@ -183,9 +183,16 @@ See `docs/DEMO_SCHOOL_DATA.md` and `docs/demo-zedu-manifest.json`.
   The individual card includes identity/marks/rank, class/top and topic
   comparisons, and the annotated sheet. Missing original images are disclosed in
   the PDF rather than replaced with a synthetic sheet.
-- Review-item resolution persists the review trail through `updateResult`.
-  Re-annotating an already-open Scan session after a later review resolution is
-  **not** wired in this release.
+- Review-item resolution persists the review trail through `updateResult` and
+  emits `result:updated`; an already-open Scan session re-renders the matching
+  sheet's annotation and status from that event (the original image is not
+  modified).
+- Demonstrations are loaded/verified/removed through Settings. The seed
+  manifest records stages and per-record fingerprints; edited demo records
+  require a second explicit confirmation before removal. Unrelated records are
+  preserved.
+- The original source pack is not committed; the committed inventory records
+  SHA-256 provenance and the verified reads are stored as a fixture.
 - Historical (previous-examination) comparison is **not implemented**.
 - Topic averages use eligible complete results only; pending/provisional results
   are excluded. Questions without topic metadata are grouped as `Unclassified`

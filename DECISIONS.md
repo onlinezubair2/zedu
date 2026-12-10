@@ -672,3 +672,16 @@ extExamNumber(type) returns the smallest unused 0-99 **including cancelled exams
 - **Consequences:** Original evidence is retained and traceable; report exports disclose missing images rather than substituting synthetic sheets. Historical comparison and live re-annotation after an already-open review session are not implemented in this phase. No OMR/scoring/ranking/answer-key rules changed.
 - **Verification:** 74 suites / 3477 assertions, lint 0, 119 modules, build green, 662 licences; Playwright verified the real provisional annotation (48/50), a 16-page class PDF, a 2-page result card and rendered PDF pages.
 - **Source:** Owner brief (live annotated OMR + class/individual PDF reports); this session.
+
+### D-081 - Staged demonstration manifest, verification, edit-aware removal and review-to-preview refresh
+
+- **Status:** Accepted.
+- **Decision:**
+  - The demonstration seeder persists a resumable manifest after every stage (`status: in-progress`, `completedStages`, ids, source-pack status), then a final `status: complete` manifest with per-record fingerprints. A re-run reconciles the same logical dataset.
+  - Settings exposes **Verify demonstration data**, which reads actual database counts and compares them with the expected demonstration contract. Counts are never hardcoded in the UI.
+  - Removal uses the manifest and per-record fingerprints. If a demo record was edited after seeding, removal refuses silent deletion and the UI requires a second explicit confirmation before deleting only the demo-owned records. Unrelated records are never touched.
+  - The original source pack is inventoried with SHA-256 hashes and stored as `docs/generated/worked-exam-source-inventory.json`; the 15-student comparison is published as `docs/generated/worked-exam-reconciliation.md` (750 positions, 702 answered, 48 blank, 0 differences).
+  - Review resolution updates the persisted result and emits `result:updated`; an open Scan view updates the matching sheet, clears provisional/pending state, and re-renders the final annotation from the original image. The original image is never overwritten.
+- **Consequences:** Demonstration data can be loaded, verified and removed through the UI without touching code or the database. Edited demonstration records are protected from silent destruction. Source images stay outside the repository; the committed fixture and inventory retain provenance.
+- **Verification:** 74 suites / 3490 assertions, lint 0, 120 modules, build green, 662 licences; demo UI 27/27; OMR/report UI 16/16; class PDF 16 pages, result card 2 pages.
+- **Source:** Owner completion brief; this session.

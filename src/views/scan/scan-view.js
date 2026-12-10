@@ -59,6 +59,11 @@ export default class ScanView extends View {
     ]);
 
     if (this.examId) void this._loadExamInfo(this.examId);
+    if (typeof this.app.bus?.on === 'function') {
+      this._resultUpdatedOff = this.app.bus.on('result:updated', (payload) => {
+        void this._onResultUpdated(payload);
+      });
+    }
     return this.root;
   }
 
@@ -380,6 +385,26 @@ export default class ScanView extends View {
     sheet.annotatedDataUrl = canvas.toDataURL('image/png');
   }
 
+  async _onResultUpdated(payload) {
+    const result = payload?.result;
+    if (!result?.id) return;
+    const sheet = (this.session.sheets || []).find((candidate) => (
+      candidate.result?.id === result.id
+      || candidate.provisionalResult?.id === result.id
+      || candidate.sheetId === result.sheetId
+    ));
+    if (!sheet) return;
+    sheet.result = result;
+    sheet.provisionalResult = null;
+    sheet.reviewItems = result.reviewItems || sheet.reviewItems || [];
+    sheet.reviewCount = sheet.reviewItems.filter((item) => item && item.state !== 'resolved').length;
+    sheet.state = sheet.reviewCount > 0 ? SHEET_STATES.REVIEW : SHEET_STATES.GRADED;
+    await this._refreshFinalAnnotation(sheet, result);
+    const statusEl = this.root.querySelector('#scan-status');
+    if (statusEl) statusEl.textContent = t('scan.annotationRefreshed');
+    this._rerender();
+  }
+
   async _refreshFinalAnnotation(sheet, result) {
     if (typeof createImageBitmap !== 'function') return;
     try {
@@ -652,6 +677,10 @@ export default class ScanView extends View {
   }
 
   destroy() {
+    if (this._resultUpdatedOff) {
+      this._resultUpdatedOff();
+      this._resultUpdatedOff = null;
+    }
     if (this._stream) {
       for (const track of this._stream.getTracks()) track.stop();
       this._stream = null;

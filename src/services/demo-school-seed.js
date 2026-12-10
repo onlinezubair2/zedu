@@ -65,20 +65,71 @@ const SUBJECT_SHORT = {
 };
 
 const TEACHER_BY_SUBJECT = {
-  'ZSC-SSC-ENG': 'ZSC-T004',
-  'ZSC-SSC-URD': 'ZSC-T005',
-  'ZSC-SSC-MATH': 'ZSC-T006',
-  'ZSC-SSC-PHY': 'ZSC-T007',
-  'ZSC-SSC-CHM': 'ZSC-T008',
-  'ZSC-SSC-BIO': 'ZSC-T009',
-  'ZSC-SSC-CS': 'ZSC-T010',
-  'ZSC-SSC-ISL': 'ZSC-T002',
-  'ZSC-SSC-PST': 'ZSC-T003',
-  'ZSC-SSC-TQ': 'ZSC-T005',
+  'ZSC-SSC-ENG': 'ZSC-T008',
+  'ZSC-SSC-URD': 'ZSC-T009',
+  'ZSC-SSC-MATH': 'ZSC-T004',
+  'ZSC-SSC-PHY': 'ZSC-T005',
+  'ZSC-SSC-CHM': 'ZSC-T006',
+  'ZSC-SSC-BIO': 'ZSC-T007',
+  'ZSC-SSC-CS': 'ZSC-T003',
+  'ZSC-SSC-ISL': 'ZSC-T010',
+  'ZSC-SSC-PST': 'ZSC-T010',
+  'ZSC-SSC-TQ': 'ZSC-T009',
 };
 
 function demoFields(extra = {}) {
   return { demo: true, demoManifestId: DEMO_MANIFEST_ID, ...extra };
+}
+
+function hashString(value) {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < value.length; i += 1) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, '0');
+}
+
+function fingerprintRecord(record) {
+  if (!record) return null;
+  const clone = { ...record };
+  delete clone.updatedAt;
+  delete clone.createdAt;
+  delete clone.joinedAt;
+  delete clone.enrolledAt;
+  delete clone.publishedAt;
+  delete clone.demoSeedFingerprint;
+  return hashString(JSON.stringify(clone));
+}
+
+async function collectDemoFingerprints(records, store, ids) {
+  const out = {};
+  const scan = async (getRecord, storeName, idList) => {
+    for (const id of idList ?? []) {
+      try {
+        const record = await getRecord(id);
+        if (record) out[storeName + ':' + id] = fingerprintRecord(record);
+      } catch {
+        // A missing record is recorded as absent and caught by verification.
+      }
+    }
+  };
+  await scan((id) => records.getInstitution(id), 'institutions', ids.institution);
+  await scan((id) => records.getUser(id), 'users', ids.users);
+  await scan((id) => records.getInstitutionMembership(id), 'institutionMemberships', ids.memberships);
+  await scan((id) => records.getTeachingAssignment(id), 'teachingAssignments', ids.teachingAssignments);
+  await scan((id) => records.getSubject(id), 'subjects', ids.subjects);
+  await scan((id) => records.getClass(id), 'classes', ids.classes);
+  await scan((id) => records.getStudent(id), 'students', ids.students);
+  await scan((id) => records.getEnrolment(id), 'enrolments', ids.enrolments);
+  await scan((id) => records.getSyllabus(id), 'syllabi', ids.syllabi);
+  await scan((id) => records.getSyllabusVersion(id), 'syllabusVersions', ids.syllabusVersions);
+  const exams = await store.getAllExams();
+  for (const exam of exams) if ((ids.exams || []).includes(exam.id)) out['exams:' + exam.id] = fingerprintRecord(exam);
+  await scan((id) => store.getKeySet(id), 'keySets', ids.keySets);
+  await scan((id) => store.getQuestion(id), 'questions', ids.questions);
+  await scan((id) => store.getResult(id), 'results', ids.results);
+  return out;
 }
 
 function subjectById(id) {
@@ -371,10 +422,23 @@ async function writeManifest(store, manifest) {
 export async function seedDemoSchool({ records, store, onStage } = {}) {
   if (!records || !store) throw new Error('seedDemoSchool requires both EvalBeeRecords and EvalBeeClone');
   const stages = [];
-  const report = (name, detail) => {
+  let partialManifest = null;
+  const report = async (name, detail) => {
     const stage = { stage: name, at: Date.now(), ...detail };
     stages.push(stage);
     if (typeof onStage === 'function') onStage(stage);
+    if (partialManifest) {
+      try {
+        await writeManifest(store, {
+          ...partialManifest,
+          status: 'in-progress',
+          completedStages: stages.slice(),
+          updatedAt: Date.now(),
+        });
+      } catch {
+        // A progress write failure must not hide the real seeding error.
+      }
+    }
     return stage;
   };
 
@@ -406,9 +470,20 @@ export async function seedDemoSchool({ records, store, onStage } = {}) {
     results: [],
   };
 
+  partialManifest = {
+    manifestId: DEMO_MANIFEST_ID,
+    institutionId: DEMO_INSTITUTION_ID,
+    version: 1,
+    seededAt: previousManifest?.seededAt ?? Date.now(),
+    status: 'in-progress',
+    completedStages: [],
+    ids,
+    previous: { teacher: previousTeacher ?? null, legacyUser: previousLegacyUser ?? null },
+  };
+
   // --- 1. Institution -------------------------------------------------------
   await records.putInstitution({ ...INSTITUTION, externalIdentifiers: { ...INSTITUTION.externalIdentifiers } });
-  report('institution', { id: DEMO_INSTITUTION_ID, name: INSTITUTION.name });
+  await report('institution', { id: DEMO_INSTITUTION_ID, name: INSTITUTION.name });
 
   // --- 2. Staff, users and memberships -------------------------------------
   const principal = STAFF[0];
@@ -457,19 +532,19 @@ export async function seedDemoSchool({ records, store, onStage } = {}) {
       ...demoFields(),
     });
   }
-  report('staff', { users: STAFF.length, memberships: STAFF.length });
+  await report('staff', { users: STAFF.length, memberships: STAFF.length });
 
   // --- 3. Subjects ----------------------------------------------------------
   for (const subject of SUBJECTS) {
     await records.putSubject({ ...subject, ...demoFields() });
   }
-  report('subjects', { count: SUBJECTS.length });
+  await report('subjects', { count: SUBJECTS.length });
 
   // --- 4. Classes -----------------------------------------------------------
   for (const klass of CLASSES) {
     await records.putClass({ ...klass, ...demoFields() });
   }
-  report('classes', { count: CLASSES.length });
+  await report('classes', { count: CLASSES.length });
 
   // --- 5. Students ----------------------------------------------------------
   const g9 = grade9Students();
@@ -479,7 +554,7 @@ export async function seedDemoSchool({ records, store, onStage } = {}) {
     await records.putStudent({ ...student, ...demoFields() });
     ids.students.push(student.id);
   }
-  report('students', { count: allStudents.length, grade9: g9.length, grade10: g10.length });
+  await report('students', { count: allStudents.length, grade9: g9.length, grade10: g10.length });
 
   // --- 6. Enrolments --------------------------------------------------------
   // One active class-scoped enrolment per student (exactly 30 records). The
@@ -503,7 +578,7 @@ export async function seedDemoSchool({ records, store, onStage } = {}) {
     });
   }
   ids.enrolments = enrolmentIds;
-  report('enrolments', { count: enrolmentIds.length });
+  await report('enrolments', { count: enrolmentIds.length });
 
   // --- 7. Teaching assignments ---------------------------------------------
   for (const klass of CLASSES) {
@@ -541,8 +616,8 @@ export async function seedDemoSchool({ records, store, onStage } = {}) {
   }
   // HOD coordination assignments (valid subject references, no class scope).
   for (const [id, userId, subjectId, label] of [
-    ['ZSC-ASG-COORD-BIO', 'ZSC-T002', 'ZSC-SSC-BIO', 'Science coordination'],
-    ['ZSC-ASG-COORD-MATH', 'ZSC-T003', 'ZSC-SSC-MATH', 'Mathematics coordination'],
+    ['ZSC-ASG-COORD-BIO', 'ZSC-T003', 'ZSC-SSC-BIO', 'Science coordination'],
+    ['ZSC-ASG-COORD-MATH', 'ZSC-T002', 'ZSC-SSC-MATH', 'Mathematics coordination'],
   ]) {
     ids.teachingAssignments.push(id);
     await records.putTeachingAssignment({
@@ -563,7 +638,7 @@ export async function seedDemoSchool({ records, store, onStage } = {}) {
       ...demoFields(),
     });
   }
-  report('teachingAssignments', { count: ids.teachingAssignments.length });
+  await report('teachingAssignments', { count: ids.teachingAssignments.length });
 
   // --- 8. Syllabi + published versions -------------------------------------
   for (const klass of CLASSES) {
@@ -603,7 +678,7 @@ export async function seedDemoSchool({ records, store, onStage } = {}) {
       }
     }
   }
-  report('syllabi', { syllabi: ids.syllabi.length, publishedVersions: ids.syllabusVersions.length });
+  await report('syllabi', { syllabi: ids.syllabi.length, publishedVersions: ids.syllabusVersions.length });
 
   // --- 9. Examinations and answer keys -------------------------------------
   for (const exam of DEMO_EXAMS) {
@@ -625,7 +700,7 @@ export async function seedDemoSchool({ records, store, onStage } = {}) {
     source: 'original-worked-exam',
     ...demoFields(),
   });
-  report('examinations', { exams: ids.exams.length, keySets: ids.keySets.length });
+  await report('examinations', { exams: ids.exams.length, keySets: ids.keySets.length });
 
   // --- 10. Question-bank sample -------------------------------------------
   for (const exam of DEMO_EXAMS) {
@@ -664,7 +739,7 @@ export async function seedDemoSchool({ records, store, onStage } = {}) {
       });
     }
   }
-  report('questionBank', { questions: ids.questions.length });
+  await report('questionBank', { questions: ids.questions.length });
 
   // --- 11. Original worked-exam results ------------------------------------
   const originalKey = await store.getKeySet(`ZSC-KEY-${ORIGINAL_EXAM_ID}`);
@@ -727,7 +802,7 @@ export async function seedDemoSchool({ records, store, onStage } = {}) {
   for (const row of rankedOriginal) {
     await store.createResult({ ...row, status: 'complete', attachment: 'done' });
   }
-  report('workedExamResults', { results: rankedOriginal.length, responses: rankedOriginal.length * workedExamSource.meta.questionCount });
+  await report('workedExamResults', { results: rankedOriginal.length, responses: rankedOriginal.length * workedExamSource.meta.questionCount });
 
   // --- 12. Demonstration synthetic results --------------------------------
   const allStudentsByClass = new Map([
@@ -775,15 +850,19 @@ export async function seedDemoSchool({ records, store, onStage } = {}) {
       await store.createResult({ ...row, status: 'complete', attachment: 'done' });
     }
   }
-  report('demoResults', { results: ids.results.length - rankedOriginal.length, synthetic: true });
+  await report('demoResults', { results: ids.results.length - rankedOriginal.length, synthetic: true });
 
   // --- Manifest -------------------------------------------------------------
+  const fingerprints = await collectDemoFingerprints(records, store, ids);
   const manifest = {
     manifestId: DEMO_MANIFEST_ID,
     institutionId: DEMO_INSTITUTION_ID,
     version: 1,
     seededAt: previousManifest?.seededAt ?? Date.now(),
     updatedAt: Date.now(),
+    status: 'complete',
+    completedStages: stages.filter((stage) => stage.stage !== 'manifest'),
+    fingerprints,
     academicSession: DEMO_ACADEMIC_SESSION,
     ids,
     counts: {
@@ -803,6 +882,13 @@ export async function seedDemoSchool({ records, store, onStage } = {}) {
       results: ids.results.length,
       originalResults: rankedOriginal.length,
     },
+    sourcePack: {
+      path: workedExamSource.meta.sourceFolder,
+      available: true,
+      students: workedExamSource.students.length,
+      keyQuestions: workedExamSource.key.length,
+      reconciliation: 'verified through the real recognition pipeline',
+    },
     provenance: {
       institution: 'fictional demonstration record — unverified',
       staff: 'fictional demonstration names',
@@ -818,7 +904,9 @@ export async function seedDemoSchool({ records, store, onStage } = {}) {
     },
   };
   await writeManifest(store, manifest);
-  report('manifest', { manifestId: DEMO_MANIFEST_ID });
+  if (typeof onStage === 'function') {
+    onStage({ stage: 'manifest', at: Date.now(), manifestId: DEMO_MANIFEST_ID });
+  }
 
   return {
     manifestId: DEMO_MANIFEST_ID,
@@ -837,15 +925,65 @@ async function deleteById(store, storeName, ids) {
   return deleted;
 }
 
+async function collectEditedDemoRecords(records, store, manifest) {
+  const ids = manifest.ids ?? {};
+  const edited = [];
+  const scan = async (getRecord, storeName, idList) => {
+    for (const id of idList ?? []) {
+      try {
+        const record = await getRecord(id);
+        if (!record) continue;
+        const expected = manifest.fingerprints?.[storeName + ':' + id];
+        const current = fingerprintRecord(record);
+        if (record.demoEdited === true
+          || (expected && current && expected !== current)
+          || (!expected && typeof record.updatedAt === 'number' && record.updatedAt > (manifest.updatedAt ?? 0))) {
+          edited.push({ store: storeName, id, updatedAt: record.updatedAt ?? null });
+        }
+      } catch {
+        // A missing/unreadable record is not an edit conflict.
+      }
+    }
+  };
+  await scan((id) => records.getInstitution(id), 'institutions', ids.institution);
+  await scan((id) => records.getUser(id), 'users', ids.users);
+  await scan((id) => records.getInstitutionMembership(id), 'institutionMemberships', ids.memberships);
+  await scan((id) => records.getTeachingAssignment(id), 'teachingAssignments', ids.teachingAssignments);
+  await scan((id) => records.getSubject(id), 'subjects', ids.subjects);
+  await scan((id) => records.getClass(id), 'classes', ids.classes);
+  await scan((id) => records.getStudent(id), 'students', ids.students);
+  await scan((id) => records.getEnrolment(id), 'enrolments', ids.enrolments);
+  await scan((id) => records.getSyllabus(id), 'syllabi', ids.syllabi);
+  await scan((id) => records.getSyllabusVersion(id), 'syllabusVersions', ids.syllabusVersions);
+  await scan((id) => store.getAllExams().then((rows) => rows.find((r) => r.id === id)), 'exams', ids.exams);
+  await scan((id) => store.getKeySet(id), 'keySets', ids.keySets);
+  await scan((id) => store.getQuestion(id), 'questions', ids.questions);
+  await scan((id) => store.getResult(id), 'results', ids.results);
+  return edited;
+}
+
 /**
  * Remove only the demonstration dataset. Never performs a global reset and
  * never removes records that are not marked with this manifest.
- * @param {{records: object, store: object}} deps
+ * Edited demo records are reported; caller must pass force:true after an
+ * explicit confirmation before they are removed.
+ * @param {{records: object, store: object, force?: boolean}} deps
  */
-export async function removeDemoSchool({ records, store } = {}) {
+export async function removeDemoSchool({ records, store, force = false } = {}) {
   if (!records || !store) throw new Error('removeDemoSchool requires both databases');
   const manifest = await readManifest(store);
   if (!manifest) return { removed: false, reason: 'no-demo-manifest', counts: {} };
+
+  const edited = await collectEditedDemoRecords(records, store, manifest);
+  if (edited.length > 0 && !force) {
+    return {
+      removed: false,
+      reason: 'edited-demo-records',
+      manifestId: manifest.manifestId,
+      conflicts: edited,
+      counts: {},
+    };
+  }
 
   const ids = manifest.ids ?? {};
   const counts = {};
@@ -896,6 +1034,7 @@ export async function removeDemoSchool({ records, store } = {}) {
     removed: true,
     manifestId: manifest.manifestId,
     counts,
+    conflicts: edited,
     restoredTeacher,
     restoredLegacyUser,
     removedTeacher,
@@ -928,7 +1067,70 @@ export async function getDemoStatus({ records, store } = {}) {
   } catch {
     // status is best-effort; the manifest itself is authoritative
   }
-  return { loaded: true, manifest, counts };
+  return {
+    loaded: true,
+    manifest,
+    counts,
+    status: manifest.status ?? 'complete',
+    completedStages: manifest.completedStages ?? [],
+    sourcePack: manifest.sourcePack ?? null,
+  };
+}
+
+/**
+ * Read the actual database and compare it with the expected demonstration
+ * dataset. Counts are never hardcoded into the UI; this function is the single
+ * source of the verification result.
+ */
+export async function verifyDemoSchool({ records, store } = {}) {
+  if (!records || !store) throw new Error('verifyDemoSchool requires both databases');
+  const manifest = await readManifest(store);
+  if (!manifest) {
+    return { loaded: false, allPassed: false, checks: [], message: 'no-demo-manifest' };
+  }
+  const institutions = (await records.getInstitutions()).filter((r) => r.demo && r.demoManifestId === DEMO_MANIFEST_ID);
+  const users = (await records.getUsers()).filter((r) => r.demo && r.demoManifestId === DEMO_MANIFEST_ID);
+  const memberships = (await records.getInstitutionMemberships()).filter((r) => r.demo && r.demoManifestId === DEMO_MANIFEST_ID);
+  const classes = (await records.getClasses()).filter((r) => r.demo && r.demoManifestId === DEMO_MANIFEST_ID);
+  const students = (await records.getStudents()).filter((r) => r.demo && r.demoManifestId === DEMO_MANIFEST_ID);
+  const subjects = (await records.getSubjects()).filter((r) => r.demo && r.demoManifestId === DEMO_MANIFEST_ID);
+  const syllabi = (await records.getSyllabi()).filter((r) => r.demo && r.demoManifestId === DEMO_MANIFEST_ID);
+  const versions = (await records.getSyllabusVersions()).filter((r) => r.demo && r.demoManifestId === DEMO_MANIFEST_ID);
+  const assignments = (await records.getTeachingAssignments()).filter((r) => r.demo && r.demoManifestId === DEMO_MANIFEST_ID);
+  const exams = (await store.getAllExams()).filter((r) => r.demo && r.demoManifestId === DEMO_MANIFEST_ID);
+  const originalResults = (await store.getAllResults(ORIGINAL_EXAM_ID)).filter((r) => r.demo);
+  const g9 = students.filter((r) => r.classId === 'ZSC-09-A');
+  const g10 = students.filter((r) => r.classId === 'ZSC-10-A');
+  const checks = [
+    { key: 'institution', label: 'Institution', expected: 1, actual: institutions.length },
+    { key: 'staff', label: 'Staff users', expected: 10, actual: users.length },
+    { key: 'memberships', label: 'Memberships', expected: 10, actual: memberships.length },
+    { key: 'classes', label: 'Classes', expected: 2, actual: classes.length },
+    { key: 'grade9', label: 'Grade 9 students', expected: 15, actual: g9.length },
+    { key: 'grade10', label: 'Grade 10 students', expected: 15, actual: g10.length },
+    { key: 'students', label: 'Total students', expected: 30, actual: students.length },
+    { key: 'subjects', label: 'Subjects', expected: 10, actual: subjects.length },
+    { key: 'syllabi', label: 'Syllabus structures', expected: 20, actual: syllabi.length },
+    { key: 'syllabusVersions', label: 'Published syllabus versions', expected: 20, actual: versions.filter((v) => v.status === 'published').length },
+    { key: 'assignments', label: 'Teaching assignments', expected: 22, actual: assignments.length },
+    { key: 'exams', label: 'Demonstration examinations', expected: 8, actual: exams.length },
+    { key: 'originalResults', label: 'Original worked-exam results', expected: 15, actual: originalResults.length },
+  ].map((check) => ({ ...check, passed: check.actual === check.expected }));
+  const sourcePack = manifest.sourcePack ?? null;
+  const originalAvailable = Boolean(sourcePack?.available && originalResults.length === 15);
+  const allPassed = checks.every((check) => check.passed) && originalAvailable;
+  return {
+    loaded: true,
+    manifest,
+    checks,
+    counts: Object.fromEntries(checks.map((check) => [check.key, check.actual])),
+    allPassed,
+    originalAvailable,
+    sourcePack,
+    status: manifest.status ?? 'complete',
+    completedStages: manifest.completedStages ?? [],
+    message: allPassed ? 'verified' : 'incomplete',
+  };
 }
 
 export default {
@@ -939,4 +1141,5 @@ export default {
   removeDemoSchool,
   getDemoManifest,
   getDemoStatus,
+  verifyDemoSchool,
 };

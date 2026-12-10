@@ -5,12 +5,15 @@
 // Usage: node scripts/verify-demo-school-ui.mjs
 import { spawn } from 'node:child_process';
 import path from 'node:path';
+import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const PORT = 8822;
+const outDir = path.join(process.env.TEMP || root, 'opencode', 'demo-school-verification');
+fs.mkdirSync(outDir, { recursive: true });
 
 function waitForServer(url, timeoutMs = 45000) {
   return new Promise((resolve, reject) => {
@@ -46,9 +49,15 @@ async function main() {
     const base = `http://localhost:${PORT}`;
 
     await page.goto(`${base}/settings`, { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: /Load \/ update Zedu demonstration data/ }).click();
+    await page.getByRole('button', { name: /Load Zedu School and College/ }).click();
     await page.getByText(/Loaded: 30 students/).waitFor({ timeout: 60000 });
     check('Settings loads demo data and reports 30 students', true);
+    await page.getByRole('button', { name: /Verify demonstration data/ }).click();
+    await page.getByText(/Demonstration data verified from the actual database/).waitFor({ timeout: 30000 });
+    check('Settings verification reads actual database counts', true);
+    const verifyText = await page.locator('.settings__demo-verify').textContent();
+    check('Settings verification exposes original fixture', verifyText.includes('15 students'));
+    await page.locator('.settings__demo-verify').screenshot({ path: path.join(outDir, 'demo-verification.png') });
 
     await page.goto(`${base}/register/classes`, { waitUntil: 'networkidle' });
     await page.getByText('Grade 9 / SSC-I').first().waitFor();
@@ -71,7 +80,7 @@ async function main() {
     await page.locator('#teacher-profile input').first().waitFor({ timeout: 30000 });
     const teacherName = await page.locator('#teacher-profile input').first().inputValue();
     const teacherText = await page.locator('body').textContent();
-    check('Teacher profile shows principal', teacherName === 'Muhammad Haris');
+    check('Teacher profile shows principal', teacherName === 'Dr. Hamid Khan');
     check('Teacher profile shows demo institution', teacherText.includes('Zedu School and College'));
 
     await page.goto(`${base}/exams`, { waitUntil: 'networkidle' });

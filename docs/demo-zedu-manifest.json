@@ -1,7 +1,7 @@
 {
   "manifestId": "DEMO-ZEDU-001",
   "version": 1,
-  "generatedAt": "2026-12-10T02:36:18.790Z",
+  "generatedAt": "2026-12-10T04:18:26.900Z",
   "institution": {
     "id": "DEMO-ZEDU-001",
     "name": "Zedu School and College",
@@ -220,5 +220,109 @@
     "examId": "__quick_scan_library__",
     "questions": 50,
     "source": "original_worked_exam_fixture"
+  },
+  "staff": [
+    {
+      "staffId": "ZSC-T001",
+      "role": "principal",
+      "name": "Dr. Hamid Khan",
+      "designation": "Principal"
+    },
+    {
+      "staffId": "ZSC-T002",
+      "role": "hod",
+      "name": "Mr. Salman Ahmad",
+      "designation": "Vice Principal"
+    },
+    {
+      "staffId": "ZSC-T003",
+      "role": "hod",
+      "name": "Ms. Ayesha Rahman",
+      "designation": "HOD Science"
+    },
+    {
+      "staffId": "ZSC-T004",
+      "role": "teacher",
+      "name": "Mr. Bilal Hussain",
+      "designation": "Mathematics Teacher"
+    },
+    {
+      "staffId": "ZSC-T005",
+      "role": "teacher",
+      "name": "Mr. Usman Ali",
+      "designation": "Physics Teacher"
+    },
+    {
+      "staffId": "ZSC-T006",
+      "role": "teacher",
+      "name": "Ms. Sana Iqbal",
+      "designation": "Chemistry Teacher"
+    },
+    {
+      "staffId": "ZSC-T007",
+      "role": "teacher",
+      "name": "Ms. Hira Shah",
+      "designation": "Biology Teacher"
+    },
+    {
+      "staffId": "ZSC-T008",
+      "role": "teacher",
+      "name": "Mr. Fahad Khan",
+      "designation": "English Teacher"
+    },
+    {
+      "staffId": "ZSC-T009",
+      "role": "teacher",
+      "name": "Ms. Nadia Bibi",
+      "designation": "Urdu Teacher"
+    },
+    {
+      "staffId": "ZSC-T010",
+      "role": "teacher",
+      "name": "Mr. Imran Shah",
+      "designation": "Islamiat / Pakistan Studies Teacher"
+    }
+  ],
+  "seedStages": [
+    "institution",
+    "staff",
+    "subjects",
+    "classes",
+    "students",
+    "enrolments",
+    "teachingAssignments",
+    "syllabi",
+    "examinations",
+    "questionBank",
+    "workedExamResults",
+    "demoResults",
+    "manifest"
+  ],
+  "sourceFixture": {
+    "path": "Worked exam files/50 MCQs test pack",
+    "inventory": "docs/generated/worked-exam-source-inventory.json",
+    "reconciliation": "docs/generated/worked-exam-reconciliation.md",
+    "students": 15,
+    "keyQuestions": 50,
+    "questionPositions": 750,
+    "answered": 702,
+    "blank": 48,
+    "status": "source available and reconciled through the real pipeline"
+  },
+  "verification": {
+    "expected": {
+      "institution": 1,
+      "staff": 10,
+      "classes": 2,
+      "grade9": 15,
+      "grade10": 15,
+      "students": 30,
+      "subjects": 10,
+      "syllabi": 20,
+      "assignments": 22,
+      "exams": 8,
+      "originalResults": 15
+    },
+    "method": "Read actual IndexedDB counts through verifyDemoSchool; never hardcoded in the UI."
   }
 }

@@ -1,0 +1,455 @@
+{
+  "generatedAt": "2026-12-10T04:14:56.368Z",
+  "sourceFolder": "Worked exam files/50 MCQs test pack",
+  "answerKey": {
+    "file": "answer_key.xlsx",
+    "set": "01",
+    "testId": "001",
+    "questionCount": 50,
+    "sha256": "8470c73095479311182af8a4f6a2b611a46abeab1bada70055dd985b0d634480"
+  },
+  "groundTruth": {
+    "file": "expected_marks_ground_truth.csv",
+    "students": 15,
+    "expectedQuestionResponses": 750,
+    "answeredQuestionResponses": 702,
+    "blankQuestionResponses": 48,
+    "sha256": "339dc135fb0726cad9b4795558d886985d09ea1558562444093db08a99b03480"
+  },
+  "files": [
+    {
+      "path": "answer_key.xlsx",
+      "extension": ".xlsx",
+      "bytes": 10342,
+      "sha256": "8470c73095479311182af8a4f6a2b611a46abeab1bada70055dd985b0d634480"
+    },
+    {
+      "path": "blank_300dpi.png",
+      "extension": ".png",
+      "bytes": 726069,
+      "sha256": "23be1491f85218b1bdd31723d353bf0b0f4e58b2a1b77af2f7459bed29751b3c"
+    },
+    {
+      "path": "build_workbooks_zedu.py",
+      "extension": ".py",
+      "bytes": 2587,
+      "sha256": "889440dd2cf9a22fa36e5e42c4239af74881711dd635f8905c831a1eacae333d"
+    },
+    {
+      "path": "expected_marks_ground_truth.csv",
+      "extension": ".csv",
+      "bytes": 2590,
+      "sha256": "339dc135fb0726cad9b4795558d886985d09ea1558562444093db08a99b03480"
+    },
+    {
+      "path": "generate_sheets_zedu.py",
+      "extension": ".py",
+      "bytes": 8183,
+      "sha256": "6d0231f8e4377117f44618edff8860cd065e359019e3ce8efff9d4114c5101b4"
+    },
+    {
+      "path": "pdf/Student_01_92361.pdf",
+      "extension": ".pdf",
+      "bytes": 179410,
+      "sha256": "ff04531ee1a09154d77ff0bea6166846fb95b97d2db6e400a8236b195df04261"
+    },
+    {
+      "path": "pdf/Student_02_68579.pdf",
+      "extension": ".pdf",
+      "bytes": 179599,
+      "sha256": "36736e990ed4eb0a3e59f5b4f27ffaf5a6ed7981db08e1ac9d0d22a70221ffdb"
+    },
+    {
+      "path": "pdf/Student_03_87881.pdf",
+      "extension": ".pdf",
+      "bytes": 175842,
+      "sha256": "37dc072dc776d1bbb7bbbd1f6262484ce84a012f316145d8c08e6409991c5c5e"
+    },
+    {
+      "path": "pdf/Student_04_13444.pdf",
+      "extension": ".pdf",
+      "bytes": 177494,
+      "sha256": "3fa8e81d35d6cff27519d956a25b251a1de915b9fcb1b3d2d8ece5cff2492946"
+    },
+    {
+      "path": "pdf/Student_05_94018.pdf",
+      "extension": ".pdf",
+      "bytes": 177765,
+      "sha256": "1b68a27de3b27d8ce041616845c2d36caeecbaa1c893dcd5b3d1a9f5d1139152"
+    },
+    {
+      "path": "pdf/Student_06_81567.pdf",
+      "extension": ".pdf",
+      "bytes": 178096,
+      "sha256": "0ddf929ac941fe8ef473e27ebd6112ebdcf14bdc1e39a6a996f28504e109da00"
+    },
+    {
+      "path": "pdf/Student_07_56283.pdf",
+      "extension": ".pdf",
+      "bytes": 180241,
+      "sha256": "bcbc13ca7c2f14ab5c9ea0625e20dd1773be78a3cb8a2fdc6f12aa7f7b33ab54"
+    },
+    {
+      "path": "pdf/Student_08_61609.pdf",
+      "extension": ".pdf",
+      "bytes": 177468,
+      "sha256": "07603b72942116312cf313af563dcfa9f3af94fc9a931128c507152f276be7d3"
+    },
+    {
+      "path": "pdf/Student_09_18666.pdf",
+      "extension": ".pdf",
+      "bytes": 176775,
+      "sha256": "46990623e6bdc8b6b98aaf8a28b289f061f84d19d54477fee8d2b269afb30bf4"
+    },
+    {
+      "path": "pdf/Student_10_63191.pdf",
+      "extension": ".pdf",
+      "bytes": 176455,
+      "sha256": "ac87f0b1e90934410a23961318fda54cb3f7c6d2f4cc99c5084066b12f4fa55f"
+    },
+    {
+      "path": "pdf/Student_11_30005.pdf",
+      "extension": ".pdf",
+      "bytes": 175736,
+      "sha256": "9d0c6aabac9f43f3126869f638cfd77ed958c4164ce77c32ad04521147158f0b"
+    },
+    {
+      "path": "pdf/Student_12_15992.pdf",
+      "extension": ".pdf",
+      "bytes": 177459,
+      "sha256": "472717cd937c66ca967eb25b5121222a5bc3d83967f10b9c44048b1cee4f50f6"
+    },
+    {
+      "path": "pdf/Student_13_82138.pdf",
+      "extension": ".pdf",
+      "bytes": 177346,
+      "sha256": "84af85aa3ea39586ff7e9fc2475c564f8ba114d14045ce6e8041f397c04000de"
+    },
+    {
+      "path": "pdf/Student_14_91843.pdf",
+      "extension": ".pdf",
+      "bytes": 178896,
+      "sha256": "e8450f3d2389fe5fda946c483f950574862616d11af7b97065a3d9fe52af8f5b"
+    },
+    {
+      "path": "pdf/Student_15_07395.pdf",
+      "extension": ".pdf",
+      "bytes": 177874,
+      "sha256": "dddbb2502e7bfda17a77c4bc4b5b880bd573074755290ddf8b7d7469806a099d"
+    },
+    {
+      "path": "png/Student_01_92361_300dpi.png",
+      "extension": ".png",
+      "bytes": 786642,
+      "sha256": "6b4d0f136e237995cbab1d68fb9a1bbe0d9dd8dc3f7ad1fc213c7b31d43d9ddf"
+    },
+    {
+      "path": "png/Student_02_68579_300dpi.png",
+      "extension": ".png",
+      "bytes": 787471,
+      "sha256": "a4ee16caab360a518b31d421cf1ff0afc01805181737c4c330dbd9419143997c"
+    },
+    {
+      "path": "png/Student_03_87881_300dpi.png",
+      "extension": ".png",
+      "bytes": 786451,
+      "sha256": "b55b5cfbb85c194df491b48e452496239174a5ef664dc007f8b69674664c82b2"
+    },
+    {
+      "path": "png/Student_04_13444_300dpi.png",
+      "extension": ".png",
+      "bytes": 789229,
+      "sha256": "e9710b75da62b36d4100c0618fcf444289134cedaa1c294872263971affa0e8e"
+    },
+    {
+      "path": "png/Student_05_94018_300dpi.png",
+      "extension": ".png",
+      "bytes": 786307,
+      "sha256": "63b8d294adc157e235bfeeca40be072e5ba939bc5099cf05d2d0e1ebe6d10fab"
+    },
+    {
+      "path": "png/Student_06_81567_300dpi.png",
+      "extension": ".png",
+      "bytes": 785394,
+      "sha256": "6d1d03afec40118599bfd33c59a6d6f1e594a88ac15040fe6932d587987168de"
+    },
+    {
+      "path": "png/Student_07_56283_300dpi.png",
+      "extension": ".png",
+      "bytes": 786627,
+      "sha256": "dba08421832b9e03179aa2d48b1661fb197eeba2d2404fb1e818ae6ec61ab2a1"
+    },
+    {
+      "path": "png/Student_08_61609_300dpi.png",
+      "extension": ".png",
+      "bytes": 788254,
+      "sha256": "9ffeb1b677739f3f121746c41dd5ec328b61c388557ba4175151402638581900"
+    },
+    {
+      "path": "png/Student_09_18666_300dpi.png",
+      "extension": ".png",
+      "bytes": 787860,
+      "sha256": "96d2d70f86ea2410b7fe851457eb80d7f4258a78d4b3890e9403ae290cd3ae52"
+    },
+    {
+      "path": "png/Student_10_63191_300dpi.png",
+      "extension": ".png",
+      "bytes": 784767,
+      "sha256": "050db9ac4b4eab05eecc72379fa6ae13c3409ecab36116c04d23632106899e1b"
+    },
+    {
+      "path": "png/Student_11_30005_300dpi.png",
+      "extension": ".png",
+      "bytes": 785145,
+      "sha256": "566a95a95adb30c907ebdf622f25c9585e70a61494f51372ac4bd2ffdb02cfab"
+    },
+    {
+      "path": "png/Student_12_15992_300dpi.png",
+      "extension": ".png",
+      "bytes": 785439,
+      "sha256": "a0f67f4a179a8f2c566369a9979875961c89fb0a80da6cc792a2a70fcca029fe"
+    },
+    {
+      "path": "png/Student_13_82138_300dpi.png",
+      "extension": ".png",
+      "bytes": 784401,
+      "sha256": "acd7ba503d3c97debd7c90f3fe9ab803a026cdafda2ca60149b3f36ae330f306"
+    },
+    {
+      "path": "png/Student_14_91843_300dpi.png",
+      "extension": ".png",
+      "bytes": 786659,
+      "sha256": "e3197781bd54d17a5f6147c2cd6421ae082555311067938c95f057d308138951"
+    },
+    {
+      "path": "png/Student_15_07395_300dpi.png",
+      "extension": ".png",
+      "bytes": 785742,
+      "sha256": "5f179024a46ace8a251f04395beb08967e166f1652080781463d66826bdb97e3"
+    },
+    {
+      "path": "student_results.xlsx",
+      "extension": ".xlsx",
+      "bytes": 12480,
+      "sha256": "a187bcca4f97249102dbab207775302d093bdf64f6a14015166c6d03ef61e96f"
+    },
+    {
+      "path": "verification_report.txt",
+      "extension": ".txt",
+      "bytes": 1578,
+      "sha256": "4dac359e922c8022394ad9afba6267264f3b9476d0b068c22494269eca883134"
+    }
+  ],
+  "counts": {
+    "files": 37,
+    "pngSheets": 16,
+    "pdfSheets": 15,
+    "students": 15,
+    "keyQuestions": 50,
+    "uniqueRolls": 15,
+    "uniqueNames": 15
+  },
+  "duplicateRolls": [],
+  "students": [
+    {
+      "studentNumber": 1,
+      "roll": "92361",
+      "name": "Ahmed Raza",
+      "sheetPath": "png/Student_01_92361_300dpi.png",
+      "sheetBytes": 786642,
+      "sheetSha256": "6b4d0f136e237995cbab1d68fb9a1bbe0d9dd8dc3f7ad1fc213c7b31d43d9ddf",
+      "dimensions": {
+        "width": 2480,
+        "height": 3508
+      },
+      "groundTruthAnswers": 50
+    },
+    {
+      "studentNumber": 2,
+      "roll": "68579",
+      "name": "Fatima Noor",
+      "sheetPath": "png/Student_02_68579_300dpi.png",
+      "sheetBytes": 787471,
+      "sheetSha256": "a4ee16caab360a518b31d421cf1ff0afc01805181737c4c330dbd9419143997c",
+      "dimensions": {
+        "width": 2480,
+        "height": 3508
+      },
+      "groundTruthAnswers": 50
+    },
+    {
+      "studentNumber": 3,
+      "roll": "87881",
+      "name": "Hamza Khan",
+      "sheetPath": "png/Student_03_87881_300dpi.png",
+      "sheetBytes": 786451,
+      "sheetSha256": "b55b5cfbb85c194df491b48e452496239174a5ef664dc007f8b69674664c82b2",
+      "dimensions": {
+        "width": 2480,
+        "height": 3508
+      },
+      "groundTruthAnswers": 50
+    },
+    {
+      "studentNumber": 4,
+      "roll": "13444",
+      "name": "Ayesha Siddiqui",
+      "sheetPath": "png/Student_04_13444_300dpi.png",
+      "sheetBytes": 789229,
+      "sheetSha256": "e9710b75da62b36d4100c0618fcf444289134cedaa1c294872263971affa0e8e",
+      "dimensions": {
+        "width": 2480,
+        "height": 3508
+      },
+      "groundTruthAnswers": 50
+    },
+    {
+      "studentNumber": 5,
+      "roll": "94018",
+      "name": "Bilal Ahmad",
+      "sheetPath": "png/Student_05_94018_300dpi.png",
+      "sheetBytes": 786307,
+      "sheetSha256": "63b8d294adc157e235bfeeca40be072e5ba939bc5099cf05d2d0e1ebe6d10fab",
+      "dimensions": {
+        "width": 2480,
+        "height": 3508
+      },
+      "groundTruthAnswers": 47
+    },
+    {
+      "studentNumber": 6,
+      "roll": "81567",
+      "name": "Sana Malik",
+      "sheetPath": "png/Student_06_81567_300dpi.png",
+      "sheetBytes": 785394,
+      "sheetSha256": "6d1d03afec40118599bfd33c59a6d6f1e594a88ac15040fe6932d587987168de",
+      "dimensions": {
+        "width": 2480,
+        "height": 3508
+      },
+      "groundTruthAnswers": 46
+    },
+    {
+      "studentNumber": 7,
+      "roll": "56283",
+      "name": "Usman Tariq",
+      "sheetPath": "png/Student_07_56283_300dpi.png",
+      "sheetBytes": 786627,
+      "sheetSha256": "dba08421832b9e03179aa2d48b1661fb197eeba2d2404fb1e818ae6ec61ab2a1",
+      "dimensions": {
+        "width": 2480,
+        "height": 3508
+      },
+      "groundTruthAnswers": 47
+    },
+    {
+      "studentNumber": 8,
+      "roll": "61609",
+      "name": "Maryam Iqbal",
+      "sheetPath": "png/Student_08_61609_300dpi.png",
+      "sheetBytes": 788254,
+      "sheetSha256": "9ffeb1b677739f3f121746c41dd5ec328b61c388557ba4175151402638581900",
+      "dimensions": {
+        "width": 2480,
+        "height": 3508
+      },
+      "groundTruthAnswers": 48
+    },
+    {
+      "studentNumber": 9,
+      "roll": "18666",
+      "name": "Zainab Hussain",
+      "sheetPath": "png/Student_09_18666_300dpi.png",
+      "sheetBytes": 787860,
+      "sheetSha256": "96d2d70f86ea2410b7fe851457eb80d7f4258a78d4b3890e9403ae290cd3ae52",
+      "dimensions": {
+        "width": 2480,
+        "height": 3508
+      },
+      "groundTruthAnswers": 47
+    },
+    {
+      "studentNumber": 10,
+      "roll": "63191",
+      "name": "Ali Hassan",
+      "sheetPath": "png/Student_10_63191_300dpi.png",
+      "sheetBytes": 784767,
+      "sheetSha256": "050db9ac4b4eab05eecc72379fa6ae13c3409ecab36116c04d23632106899e1b",
+      "dimensions": {
+        "width": 2480,
+        "height": 3508
+      },
+      "groundTruthAnswers": 46
+    },
+    {
+      "studentNumber": 11,
+      "roll": "30005",
+      "name": "Hira Aslam",
+      "sheetPath": "png/Student_11_30005_300dpi.png",
+      "sheetBytes": 785145,
+      "sheetSha256": "566a95a95adb30c907ebdf622f25c9585e70a61494f51372ac4bd2ffdb02cfab",
+      "dimensions": {
+        "width": 2480,
+        "height": 3508
+      },
+      "groundTruthAnswers": 48
+    },
+    {
+      "studentNumber": 12,
+      "roll": "15992",
+      "name": "Omar Farooq",
+      "sheetPath": "png/Student_12_15992_300dpi.png",
+      "sheetBytes": 785439,
+      "sheetSha256": "a0f67f4a179a8f2c566369a9979875961c89fb0a80da6cc792a2a70fcca029fe",
+      "dimensions": {
+        "width": 2480,
+        "height": 3508
+      },
+      "groundTruthAnswers": 45
+    },
+    {
+      "studentNumber": 13,
+      "roll": "82138",
+      "name": "Noor ul Ain",
+      "sheetPath": "png/Student_13_82138_300dpi.png",
+      "sheetBytes": 784401,
+      "sheetSha256": "acd7ba503d3c97debd7c90f3fe9ab803a026cdafda2ca60149b3f36ae330f306",
+      "dimensions": {
+        "width": 2480,
+        "height": 3508
+      },
+      "groundTruthAnswers": 44
+    },
+    {
+      "studentNumber": 14,
+      "roll": "91843",
+      "name": "Saad Mehmood",
+      "sheetPath": "png/Student_14_91843_300dpi.png",
+      "sheetBytes": 786659,
+      "sheetSha256": "e3197781bd54d17a5f6147c2cd6421ae082555311067938c95f057d308138951",
+      "dimensions": {
+        "width": 2480,
+        "height": 3508
+      },
+      "groundTruthAnswers": 40
+    },
+    {
+      "studentNumber": 15,
+      "roll": "07395",
+      "name": "Areeba Shah",
+      "sheetPath": "png/Student_15_07395_300dpi.png",
+      "sheetBytes": 785742,
+      "sheetSha256": "5f179024a46ace8a251f04395beb08967e166f1652080781463d66826bdb97e3",
+      "dimensions": {
+        "width": 2480,
+        "height": 3508
+      },
+      "groundTruthAnswers": 44
+    }
+  ],
+  "verifiedReads": {
+    "generatedAt": "2026-12-10T02:31:51.252Z",
+    "students": 15,
+    "pipeline": "decodeSheet (QR -> ADM reader) over the original 300-dpi PNG sheets"
+  }
+}

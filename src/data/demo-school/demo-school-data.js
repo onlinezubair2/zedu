@@ -44,44 +44,44 @@ export const INSTITUTION = {
 // that stable identity so existing application code keeps working.
 export const STAFF = [
   {
-    staffId: 'ZSC-T001', userId: 'teacher-primary', displayName: 'Muhammad Haris',
+    staffId: 'ZSC-T001', userId: 'teacher-primary', displayName: 'Dr. Hamid Khan',
     designation: 'Principal', role: 'principal', subjectIds: [], classIds: [],
   },
   {
-    staffId: 'ZSC-T002', userId: 'ZSC-T002', displayName: 'Ayesha Khan',
-    designation: 'HOD – Science', role: 'hod', subjectIds: ['ZSC-SSC-BIO'], classIds: [],
+    staffId: 'ZSC-T002', userId: 'ZSC-T002', displayName: 'Mr. Salman Ahmad',
+    designation: 'Vice Principal', role: 'hod', subjectIds: ['ZSC-SSC-MATH'], classIds: [],
   },
   {
-    staffId: 'ZSC-T003', userId: 'ZSC-T003', displayName: 'Salman Ahmad',
-    designation: 'HOD – Mathematics', role: 'hod', subjectIds: ['ZSC-SSC-MATH'], classIds: [],
+    staffId: 'ZSC-T003', userId: 'ZSC-T003', displayName: 'Ms. Ayesha Rahman',
+    designation: 'HOD – Science', role: 'hod', subjectIds: ['ZSC-SSC-BIO', 'ZSC-SSC-CS'], classIds: [],
   },
   {
-    staffId: 'ZSC-T004', userId: 'ZSC-T004', displayName: 'Fatima Noor',
-    designation: 'English Teacher', role: 'teacher', subjectIds: ['ZSC-SSC-ENG'], classIds: ['ZSC-09-A', 'ZSC-10-A'],
-  },
-  {
-    staffId: 'ZSC-T005', userId: 'ZSC-T005', displayName: 'Usman Ali',
-    designation: 'Urdu Teacher', role: 'teacher', subjectIds: ['ZSC-SSC-URD', 'ZSC-SSC-TQ'], classIds: ['ZSC-09-A', 'ZSC-10-A'],
-  },
-  {
-    staffId: 'ZSC-T006', userId: 'ZSC-T006', displayName: 'Bilal Hussain',
+    staffId: 'ZSC-T004', userId: 'ZSC-T004', displayName: 'Mr. Bilal Hussain',
     designation: 'Mathematics Teacher', role: 'teacher', subjectIds: ['ZSC-SSC-MATH'], classIds: ['ZSC-09-A', 'ZSC-10-A'],
   },
   {
-    staffId: 'ZSC-T007', userId: 'ZSC-T007', displayName: 'Sana Malik',
+    staffId: 'ZSC-T005', userId: 'ZSC-T005', displayName: 'Mr. Usman Ali',
     designation: 'Physics Teacher', role: 'teacher', subjectIds: ['ZSC-SSC-PHY'], classIds: ['ZSC-09-A', 'ZSC-10-A'],
   },
   {
-    staffId: 'ZSC-T008', userId: 'ZSC-T008', displayName: 'Hamza Iqbal',
+    staffId: 'ZSC-T006', userId: 'ZSC-T006', displayName: 'Ms. Sana Iqbal',
     designation: 'Chemistry Teacher', role: 'teacher', subjectIds: ['ZSC-SSC-CHM'], classIds: ['ZSC-09-A', 'ZSC-10-A'],
   },
   {
-    staffId: 'ZSC-T009', userId: 'ZSC-T009', displayName: 'Maryam Shah',
+    staffId: 'ZSC-T007', userId: 'ZSC-T007', displayName: 'Ms. Hira Shah',
     designation: 'Biology Teacher', role: 'teacher', subjectIds: ['ZSC-SSC-BIO'], classIds: ['ZSC-09-A', 'ZSC-10-A'],
   },
   {
-    staffId: 'ZSC-T010', userId: 'ZSC-T010', displayName: 'Imran Khan',
-    designation: 'Computer Science Teacher', role: 'teacher', subjectIds: ['ZSC-SSC-CS'], classIds: ['ZSC-09-A', 'ZSC-10-A'],
+    staffId: 'ZSC-T008', userId: 'ZSC-T008', displayName: 'Mr. Fahad Khan',
+    designation: 'English Teacher', role: 'teacher', subjectIds: ['ZSC-SSC-ENG'], classIds: ['ZSC-09-A', 'ZSC-10-A'],
+  },
+  {
+    staffId: 'ZSC-T009', userId: 'ZSC-T009', displayName: 'Ms. Nadia Bibi',
+    designation: 'Urdu Teacher', role: 'teacher', subjectIds: ['ZSC-SSC-URD', 'ZSC-SSC-TQ'], classIds: ['ZSC-09-A', 'ZSC-10-A'],
+  },
+  {
+    staffId: 'ZSC-T010', userId: 'ZSC-T010', displayName: 'Mr. Imran Shah',
+    designation: 'Islamiat / Pakistan Studies Teacher', role: 'teacher', subjectIds: ['ZSC-SSC-ISL', 'ZSC-SSC-PST'], classIds: ['ZSC-09-A', 'ZSC-10-A'],
   },
 ];
 
@@ -95,7 +95,7 @@ export const CLASSES = [
     academicLevel: 'SSC-I',
     gradeLevel: 9,
     institutionId: DEMO_INSTITUTION_ID,
-    classTeacherUserId: 'ZSC-T006',
+    classTeacherUserId: 'ZSC-T004',
     status: 'active',
     active: true,
   },
@@ -108,7 +108,7 @@ export const CLASSES = [
     academicLevel: 'SSC-II',
     gradeLevel: 10,
     institutionId: DEMO_INSTITUTION_ID,
-    classTeacherUserId: 'ZSC-T006',
+    classTeacherUserId: 'ZSC-T004',
     status: 'active',
     active: true,
   },

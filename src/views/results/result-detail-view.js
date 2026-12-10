@@ -8,6 +8,7 @@ import { buildResultCardPDF } from '../../services/reports.js';
 import { buildReportModel, buildReportModels } from '../../services/report-model.js';
 import { downloadBlob } from '../../services/download.js';
 import { studentCardFilename } from '../../services/result-card.js';
+import { loadLogoPngDataUrl } from '../../services/branding-image.js';
 
 export default class ResultDetailView extends View {
   render() {
@@ -124,7 +125,8 @@ export default class ResultDetailView extends View {
           release: () => bitmap.close?.(),
         };
       };
-      const pdf = await buildResultCardPDF({ model, models, imageProvider });
+      const logoDataUrl = await loadLogoPngDataUrl();
+      const pdf = await buildResultCardPDF({ model, models, imageProvider, logoDataUrl });
       downloadBlob(new Blob([pdf], { type: 'application/pdf' }), studentCardFilename(result));
       this.app.toast?.(t('result.cardDownloaded'));
     } catch (err) {

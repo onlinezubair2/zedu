@@ -29,8 +29,9 @@ IDs are deterministic. Every demo record carries `demo: true` and
 
 1. Open **Settings**.
 2. Find **Demonstration data**.
-3. Choose **Load / update Zedu demonstration data**.
-4. Confirm the prompt. The seeder reports each stage and finishes with a toast.
+3. Choose **Load Zedu School and College**.
+4. Confirm the prompt. The seeder reports each stage, writes a resumable manifest after every stage, then finishes with a toast.
+5. Choose **Verify demonstration data** to read the actual database counts and confirm the original worked-exam fixture.
 
 The seeder is idempotent. Running it again reconciles the existing demo records;
 it does not create a second institution, class set, student set, exam set or
@@ -44,8 +45,11 @@ The seeder is **not** run at application startup.
 - **Register → Students / Register grid**: 30 students and 30 active enrolments.
 - **Register → Subjects**: the ten `ZSC-SSC-*` demo subjects alongside any
   existing Pharm.D. catalogue records.
-- **Teacher profile**: principal `Muhammad Haris` plus institutions and teaching
+- **Teacher profile**: principal `Dr. Hamid Khan` plus institutions and teaching
   assignments.
+- **Settings → Demonstrate data → Verify demonstration data**: actual counts for
+  institution, staff, classes, 15+15 students, subjects, syllabi, assignments,
+  exams and original results, plus the source-fixture status.
 - **Exams**: eight demo examinations, each with a complete answer key.
 - **Results**: select an exam to see its persisted results, grades and ranks.
 - **Quick Scan / Scan**: the original exam key (`ZSC-KEY-ZSC-9-ORIG-50`) is
@@ -60,12 +64,32 @@ npm run demo:verify-ui
 ```
 
 - The self-test checks counts, relationships, published/immutable syllabi, key
-  validity, idempotency and scoped removal.
+  validity, idempotency, staged manifest, verification and scoped/edited-record
+  removal.
 - `demo:build-fixture` re-runs the real recognition pipeline over the original
   300-dpi PNG sheets and rewrites the committed verification fixture.
-- `demo:verify-ui` loads the dataset from the real Settings UI, visits the
-  register, subjects, teacher, exam, answer-key, results and Quick Scan screens,
-  then removes the dataset and confirms the demo records are gone.
+- `demo:verify-ui` loads the dataset from the real Settings UI, runs the Verify
+  action, visits the register, subjects, teacher, exam, answer-key, results,
+  analysis and Quick Scan screens, then removes the dataset and confirms the demo
+  records are gone.
+- `node scripts/inventory-worked-exam.mjs` writes
+  `docs/generated/worked-exam-source-inventory.json` and
+  `docs/generated/worked-exam-reconciliation.md`.
+
+## Staff (fictional)
+
+| Staff ID | Role | Name |
+|---|---|---|
+| ZSC-T001 | Principal | Dr. Hamid Khan |
+| ZSC-T002 | Vice Principal | Mr. Salman Ahmad |
+| ZSC-T003 | HOD Science | Ms. Ayesha Rahman |
+| ZSC-T004 | Mathematics Teacher | Mr. Bilal Hussain |
+| ZSC-T005 | Physics Teacher | Mr. Usman Ali |
+| ZSC-T006 | Chemistry Teacher | Ms. Sana Iqbal |
+| ZSC-T007 | Biology Teacher | Ms. Hira Shah |
+| ZSC-T008 | English Teacher | Mr. Fahad Khan |
+| ZSC-T009 | Urdu Teacher | Ms. Nadia Bibi |
+| ZSC-T010 | Islamiat / Pakistan Studies Teacher | Mr. Imran Shah |
 
 ## How to identify demo records
 
@@ -87,9 +111,14 @@ Choose **Settings → Demonstration data → Remove demonstration data**. Remova
 - restores the previous `teacher-primary` profile and legacy user row captured
   before seeding;
 - does **not** perform a global IndexedDB reset;
-- preserves unrelated students, classes, exams, scans and results.
+- preserves unrelated students, classes, exams, scans and results;
+- refuses silent removal when a demonstration record has been edited since
+  seeding: the UI reports the edited-record count and asks for a second explicit
+  confirmation before deleting only those demo records.
 
-If the manifest is missing, removal does nothing rather than guessing.
+If the manifest is missing, removal does nothing rather than guessing. The
+manifest records completed seed stages and a per-record fingerprint so removal
+can distinguish an untouched demo row from a teacher-edited demo row.
 
 ## What is fictional
 
@@ -109,7 +138,7 @@ The **original 50-MCQ worked examination** comes from:
 `Worked exam files/50 MCQs test pack`
 
 - Answer key: `answer_key.xlsx` (50 questions, set `01`, TEST ID `001`).
-- Ground truth: `expected_marks_ground_truth.csv` (15 students, 750 responses).
+- Ground truth: `expected_marks_ground_truth.csv` (15 students, 750 question positions: 702 answered and 48 blank).
 - Sheets: the 300-dpi PNG/PDF renderings of the supplied bubble sheets.
 
 The source pack records a microbiology paper (`BS Micro / Sem 3`). For the
@@ -131,10 +160,12 @@ application pipeline:
 The committed evidence is `docs/generated/worked-exam-reconciliation.json`:
 
 - 15/15 students decoded.
-- 750/750 question responses compared.
+- 750/750 question positions compared, including blanks.
 - 0 response mismatches.
 - All rolls, marks and percentages match the supplied ground truth.
 - All decoded sheets had zero review items.
+- Source inventory: `docs/generated/worked-exam-source-inventory.json`.
+- Student-by-student table: `docs/generated/worked-exam-reconciliation.md`.
 
 The seeder uses those verified reads, not a reconstruction from the ground
 truth. The fixture's source and ground-truth hashes are recorded in

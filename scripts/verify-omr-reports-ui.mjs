@@ -32,7 +32,7 @@ function waitForServer(url, timeoutMs = 45000) {
 }
 
 function pageCount(bytes) {
-  const text = String.fromCharCode(...bytes);
+  const text = Buffer.from(bytes).toString('latin1');
   const matches = text.match(/\/Type\s*\/Page\b/g);
   return matches ? matches.length : 0;
 }
@@ -76,8 +76,13 @@ async function main() {
     const base = `http://localhost:${PORT}`;
 
     await page.goto(`${base}/settings`, { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: /Load \/ update Zedu demonstration data/ }).click();
+    await page.getByRole('button', { name: /Load Zedu School and College/ }).click();
     await page.getByText(/Loaded: 30 students/).waitFor({ timeout: 60000 });
+    const logoLoaded = await page.evaluate(async () => {
+      const { loadLogoPngDataUrl } = await import('/src/services/branding-image.js');
+      return Boolean(await loadLogoPngDataUrl());
+    });
+    check('ZSC monogram loads as a PDF-safe image', logoLoaded);
 
     // --- Live scan annotation (provisional, before batch grade) ------------
     await page.goto(`${base}/scan?examId=ZSC-9-ORIG-50`, { waitUntil: 'networkidle' });

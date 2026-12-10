@@ -24,6 +24,7 @@ dom.window.HTMLCanvasElement.prototype.getContext = () => ctx;
 dom.window.HTMLCanvasElement.prototype.toDataURL = () => 'data:image/png;base64,AAAA';
 
 const { default: ScanView } = await import('../src/views/scan/scan-view.js');
+const { EventEmitter } = await import('../src/utils/event-emitter.js');
 
 const keySet = {
   id: 'k1', examId: 'e1', set: '01', testId: '201',
@@ -36,7 +37,7 @@ const exam = { id: 'e1', name: 'Live Annotation Exam', classId: 'c1', maxMarks: 
 
 function app() {
   return {
-    store: {}, records: null, settings: {}, bus: { emit() {} }, toast() {}, routeTo: () => Promise.resolve(),
+    store: {}, records: null, settings: {}, bus: new EventEmitter(), toast() {}, routeTo: () => Promise.resolve(),
     getAllExams: async () => [exam],
     listAnswerKeys: async () => [keySet],
     getSheetImage: async () => null,
@@ -88,6 +89,32 @@ test('a sheet with no answer key does not fabricate a provisional grade', async 
   };
   const provisional = await view._provisionalGrade(sheet);
   check('no provisional without key', provisional === null);
+});
+
+test('a resolved review updates an already-open scan preview', async () => {
+  const view = new ScanView(app(), { query: { examId: 'e1' } });
+  const root = view.render();
+  document.getElementById('host').appendChild(root);
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  const sheet = {
+    sheetId: 'sheet-3', state: 'graded', identity: '92361',
+    templateId: 'tpl-ADM-S50-v1', homography: [1, 0, 0, 0, 1, 0, 0, 0, 1],
+    result: { id: 'r-final', examId: 'e1', sheetId: 'sheet-3', rollNumber: '92361', totalScore: 1, maxMarks: 2, grade: 'D', status: 'pending-review', reviewItems: [{ id: 'rv1', questionId: 1, state: 'open' }], questionScores: [], reads: [] },
+  };
+  view.session.sheets = [sheet];
+  view._renderSessions();
+  const resolved = {
+    ...sheet.result,
+    status: 'complete',
+    reviewItems: [{ id: 'rv1', questionId: 1, state: 'resolved' }],
+  };
+  view.app.bus.emit('result:updated', { result: resolved });
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  check('sheet result updated from event', sheet.result.status === 'complete' && sheet.result.id === 'r-final');
+  check('review count cleared', sheet.reviewCount === 0);
+  check('sheet state becomes graded', sheet.state === 'graded');
+  view._renderSessions();
+  check('preview shows refreshed final state', !root.textContent.includes('Grade pending review') && root.textContent.includes('Graded'));
 });
 
 await summaryAsync();

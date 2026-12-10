@@ -11,6 +11,7 @@ export const SHEET_STATES = {
   READING: 'reading',
   READ: 'read',
   REVIEW: 'review',
+  GRADED: 'graded',
   FAILED: 'failed',
 };
 

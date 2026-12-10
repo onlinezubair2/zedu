@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import { openEvalBeeRecords } from '../src/db/evalbee-records.js';
 import { openEvalBeeClone } from '../src/db/evalbee-clone.js';
 import {
-  seedDemoSchool, removeDemoSchool, getDemoStatus, DEMO_MANIFEST_SETTING, ORIGINAL_EXAM_ID,
+  seedDemoSchool, removeDemoSchool, getDemoStatus, verifyDemoSchool, getDemoManifest, DEMO_MANIFEST_SETTING, ORIGINAL_EXAM_ID,
 } from '../src/services/demo-school-seed.js';
 import {
   DEMO_MANIFEST_ID, INSTITUTION, STAFF, CLASSES, SUBJECTS, CURRICULUM,
@@ -55,7 +55,14 @@ test('Zedu demonstration dataset (sequential)', async () => {
 
   const first = await seedDemoSchool({ records, store });
   check('manifest id', first.manifestId === DEMO_MANIFEST_ID);
-  check('15 original students', first.counts.students === 30);
+  check('30 total students', first.counts.students === 30);
+  const manifest = await getDemoManifest(store);
+  check('seed manifest complete', manifest.status === 'complete');
+  check('seed stages recorded', Array.isArray(manifest.completedStages) && manifest.completedStages.length >= 10);
+  const verification = await verifyDemoSchool({ records, store });
+  check('verification all passed', verification.allPassed === true);
+  check('verification original fixture available', verification.originalAvailable === true);
+  check('verification counts 30 students', verification.counts.students === 30);
 
   // --- institution + staff + relationships ---
   const institutions = await records.getInstitutions();
@@ -86,7 +93,7 @@ test('Zedu demonstration dataset (sequential)', async () => {
     if (a.classId) check(`assignment class ${a.id}`, Boolean(await records.getClass(a.classId)));
     if (a.subjectId) check(`assignment subject ${a.id}`, Boolean(await records.getSubject(a.subjectId)));
   }
-  check('legacy teacher primary populated', (await records.getTeacher('teacher-primary')).displayName === 'Muhammad Haris');
+  check('legacy teacher primary populated', (await records.getTeacher('teacher-primary')).displayName === 'Dr. Hamid Khan');
 
   // --- classes, students, enrolments ---
   const classes = (await records.getClasses()).filter((c) => c.demo);
@@ -210,8 +217,16 @@ test('Zedu demonstration dataset (sequential)', async () => {
   check('one demo class set after re-seed', (await records.getClasses()).filter((c) => c.demo).length === 2);
   check('no duplicate results after re-seed', (await store.getAllResults(ORIGINAL_EXAM_ID)).length === 15);
 
-  // --- scoped removal ---
-  const removal = await removeDemoSchool({ records, store });
+  // --- edited-record conflict policy ---
+  const editedClass = await records.getClass('ZSC-09-A');
+  await records.putClass({ ...editedClass, name: 'Edited demonstration class' });
+  const blocked = await removeDemoSchool({ records, store });
+  check('edited demo records block silent removal', blocked.removed === false && blocked.reason === 'edited-demo-records');
+  check('conflict list names the edited record', blocked.conflicts.some((c) => c.store === 'classes' && c.id === 'ZSC-09-A'));
+  check('blocked removal preserves data', (await records.getClasses()).filter((c) => c.demo).length === 2);
+
+  // --- scoped removal (force after explicit confirmation) ---
+  const removal = await removeDemoSchool({ records, store, force: true });
   check('removal succeeded', removal.removed === true);
   check('manifest cleared', (await store.getSetting(DEMO_MANIFEST_SETTING)) === null);
   check('demo institution removed', (await records.getInstitutions()).filter((x) => x.demo).length === 0);

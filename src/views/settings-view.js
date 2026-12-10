@@ -179,11 +179,20 @@ export default class SettingsView extends View {
     const load = this.button(t('settings.demo.load'), 'btn btn--primary', () => {
       void this._loadDemoData();
     });
+    const verify = this.button(t('settings.demo.verify'), 'btn', () => {
+      void this._verifyDemoData();
+    });
     const remove = this.button(t('settings.demo.remove'), 'btn btn--ghost', () => {
       void this._removeDemoData();
     });
+    const verifyPanel = document.createElement('div');
+    verifyPanel.className = 'settings__demo-verify';
+    this._demoVerifyEl = verifyPanel;
+    const intro = document.createElement('p');
+    intro.className = 'help-text';
+    intro.textContent = t('settings.demo.loadIntro');
     void this.refreshDemoStatus();
-    return this._section('settings.demo', [status, load, remove]);
+    return this._section('settings.demo', [intro, status, load, verify, remove, verifyPanel]);
   }
 
   async _confirmDemo(message) {
@@ -213,6 +222,7 @@ export default class SettingsView extends View {
       });
       this.app.toast?.(t('settings.demo.loaded', { students: report.counts.students, exams: report.counts.exams }));
       await this.refreshDemoStatus();
+      await this._verifyDemoData();
       this.app.bus?.emit?.('demo:loaded', { manifestId: report.manifestId });
     } catch (err) {
       if (status) status.textContent = `${t('settings.demo.failed')} ${err.message}`;
@@ -231,7 +241,15 @@ export default class SettingsView extends View {
     if (status) status.textContent = t('settings.demo.working');
     try {
       const { removeDemoSchool } = await import('../services/demo-school-seed.js');
-      const report = await removeDemoSchool({ records: this.app.records, store: this.app.store });
+      let report = await removeDemoSchool({ records: this.app.records, store: this.app.store });
+      if (!report.removed && report.reason === 'edited-demo-records') {
+        const force = await this._confirmDemo(t('settings.demo.editedConfirm', { count: report.conflicts.length }));
+        if (!force) {
+          if (status) status.textContent = t('settings.demo.removeCancelled');
+          return;
+        }
+        report = await removeDemoSchool({ records: this.app.records, store: this.app.store, force: true });
+      }
       if (!report.removed) {
         this.app.toast?.(t('settings.demo.notLoaded'));
       } else {
@@ -239,9 +257,61 @@ export default class SettingsView extends View {
         this.app.bus?.emit?.('demo:removed', { manifestId: report.manifestId });
       }
       await this.refreshDemoStatus();
+      if (this._demoVerifyEl) this._demoVerifyEl.textContent = '';
     } catch (err) {
       if (status) status.textContent = `${t('settings.demo.removeFailed')} ${err.message}`;
       this.app.toast?.(`${t('settings.demo.removeFailed')} ${err.message}`);
+    }
+  }
+
+  async _verifyDemoData() {
+    const panel = this._demoVerifyEl;
+    if (!panel) return;
+    try {
+      const { verifyDemoSchool } = await import('../services/demo-school-seed.js');
+      const result = await verifyDemoSchool({ records: this.app.records, store: this.app.store });
+      panel.textContent = '';
+      if (!result.loaded) {
+        panel.appendChild(this.createElement('p', { class: 'help-text' }, [t('settings.demo.notLoaded')]));
+        return;
+      }
+      const table = this.createElement('table', { class: 'settings__demo-table' });
+      table.appendChild(this.createElement('thead', {}, [
+        this.createElement('tr', {}, [
+          this.createElement('th', {}, [t('settings.demo.check')]),
+          this.createElement('th', {}, [t('settings.demo.expected')]),
+          this.createElement('th', {}, [t('settings.demo.actual')]),
+        ]),
+      ]));
+      const rows = result.checks.map((check) => this.createElement('tr', { class: check.passed ? 'is-pass' : 'is-fail' }, [
+        this.createElement('td', {}, [check.label]),
+        this.createElement('td', {}, [String(check.expected)]),
+        this.createElement('td', {}, [String(check.actual)]),
+      ]));
+      table.appendChild(this.createElement('tbody', {}, rows));
+      panel.appendChild(table);
+      panel.appendChild(this.createElement('p', { class: result.allPassed ? 'help-text' : 'help-text settings__warn' }, [
+        result.allPassed ? t('settings.demo.verified') : t('settings.demo.incomplete'),
+      ]));
+      if (!result.sourcePack?.available) {
+        panel.appendChild(this.createElement('p', { class: 'help-text settings__warn' }, [
+          t('settings.demo.sourceMissing'),
+        ]));
+      } else if (result.sourcePack) {
+        panel.appendChild(this.createElement('p', { class: 'help-text' }, [
+          t('settings.demo.sourceVerified', {
+            students: result.sourcePack.students,
+            questions: result.sourcePack.keyQuestions,
+          }),
+        ]));
+      }
+      if (result.status !== 'complete') {
+        panel.appendChild(this.createElement('p', { class: 'help-text settings__warn' }, [
+          t('settings.demo.partial', { stages: (result.completedStages || []).length }),
+        ]));
+      }
+    } catch (err) {
+      panel.textContent = `${t('settings.demo.statusError')} ${err.message}`;
     }
   }
 

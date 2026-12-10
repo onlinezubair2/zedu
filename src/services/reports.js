@@ -381,8 +381,13 @@ function classMetrics(models) {
   };
 }
 
-function resultCardHeader(doc, model, title) {
+function resultCardHeader(doc, model, title, logoDataUrl = null) {
   const { w } = pageSize(doc);
+  if (logoDataUrl) {
+    try {
+      doc.addImage(logoDataUrl, 'PNG', 14, 7, 18, 18);
+    } catch { /* branding is best-effort */ }
+  }
   doc.setFontSize(16);
   doc.setFont('helvetica', 'bold');
   doc.text(model.exam.institutionName || BRAND.FULL_NAME, w / 2, 18, { align: 'center' });
@@ -401,10 +406,10 @@ function resultStatusLabel(model) {
   return 'COMPLETE';
 }
 
-async function addModelSheet(doc, model, imageProvider, { title = 'Annotated original bubble sheet' } = {}) {
+async function addModelSheet(doc, model, imageProvider, { title = 'Annotated original bubble sheet', logoDataUrl = null } = {}) {
   doc.addPage();
   addFooter(doc);
-  resultCardHeader(doc, model, title);
+  resultCardHeader(doc, model, title, logoDataUrl);
   doc.setFontSize(9);
   doc.text(`Student: ${model.student.studentName || '—'}   Roll: ${model.student.rollNumber || '—'}`, 18, 41);
   doc.text(`Obtained: ${model.result.obtainedMarks ?? '—'} / ${model.result.maximumMarks ?? '—'}   Grade: ${model.result.provisional || model.result.status !== 'complete' ? 'PENDING' : (model.result.grade || '—')}`, 18, 47);
@@ -472,11 +477,11 @@ async function addModelSheet(doc, model, imageProvider, { title = 'Annotated ori
  * @param {{model:object, models:object[], imageProvider?:Function}} input
  * @returns {Promise<ArrayBuffer>}
  */
-export async function buildResultCardPDF({ model, models = [], imageProvider = null } = {}) {
+export async function buildResultCardPDF({ model, models = [], imageProvider = null, logoDataUrl = null } = {}) {
   if (!model) throw new Error('buildResultCardPDF requires a report model');
   const doc = new jsPDF();
   addFooter(doc);
-  resultCardHeader(doc, model, 'Student Result Card');
+  resultCardHeader(doc, model, 'Student Result Card', logoDataUrl);
 
   doc.setFontSize(11);
   doc.setFont('helvetica', 'bold');
@@ -526,7 +531,7 @@ export async function buildResultCardPDF({ model, models = [], imageProvider = n
     fontSize: 8,
   });
 
-  await addModelSheet(doc, model, imageProvider, { title: 'Annotated original bubble sheet' });
+  await addModelSheet(doc, model, imageProvider, { title: 'Annotated original bubble sheet', logoDataUrl });
   return doc.output('arraybuffer');
 }
 
@@ -536,13 +541,13 @@ export async function buildResultCardPDF({ model, models = [], imageProvider = n
  * @returns {Promise<ArrayBuffer>}
  */
 export async function buildClassResultsPDF({
-  models = [], exam = {}, imageProvider = null, itemStats = null, onProgress = null,
+  models = [], exam = {}, imageProvider = null, itemStats = null, onProgress = null, logoDataUrl = null,
 } = {}) {
   const doc = new jsPDF();
   addFooter(doc);
   const first = models[0] || { exam: { institutionName: '', name: '', academicYear: '', classId: '', subjectLabel: '', maximumMarks: null } };
   const headerModel = { ...first, exam: { ...first.exam, ...exam } };
-  resultCardHeader(doc, headerModel, 'Class Results Report');
+  resultCardHeader(doc, headerModel, 'Class Results Report', logoDataUrl);
   const metrics = classMetrics(models);
   const topicAnalytics = computeTopicAnalytics(models);
 
@@ -625,13 +630,13 @@ export async function buildClassResultsPDF({
   for (const model of sheets) {
     index += 1;
     if (typeof onProgress === 'function') onProgress({ phase: 'sheets', index, total: sheets.length, rollNumber: model.student.rollNumber });
-    await addModelSheet(doc, model, imageProvider, { title: 'Annotated original bubble sheet' });
+    await addModelSheet(doc, model, imageProvider, { title: 'Annotated original bubble sheet', logoDataUrl });
   }
 
   if (metrics.pending.length > 0) {
     doc.addPage();
     addFooter(doc);
-    resultCardHeader(doc, headerModel, 'Pending / provisional appendix');
+    resultCardHeader(doc, headerModel, 'Pending / provisional appendix', logoDataUrl);
     drawTable(doc, {
       x: 18, y: 46,
       headers: ['Roll', 'Student', 'Status', 'Review items'],

@@ -252,10 +252,15 @@ pm run check-sheet-print (100/100 checks green across 8 presets), ESLint clean (
 - Worked on: audit remediation (AUD-SEC-001/002/003, AUD-ARC-001, AUD-FE-001/002, AUD-DB-001/002, AUD-OMR-001) and display-layer rebrand (AUD-BRAND-001 / D-048 / WP-BRAND-001).
 - AUD-SEC-001: CSV formula injection neutralized via _escapeCsvCell() in results-list-view.js (leading = + - @ ! \$ % ^ & ( prefixed with ' and quoted); test added.
 - AUD-SEC-002: CSV export now gated through gateResults() (pending-review excluded).
-- AUD-ARC-001: anking.js percentile uses oundMarks() (convention 7) instead of Math.round.
-- AUD-FE-001: homography.js ecoverFromOcclusion computes real held-out error (refit on observed corners; priors excluded); no more heldOutError: 0.
-- AUD-FE-002: corner-search.js true 4-connectivity connected-components; rejects region-filling blobs; returns absolute centroid; dead egionStart removed.
-- AUD-DB-001: ackup.js estoreWithRollback() snapshots each DB before import and rolls back all on failure.
+- AUD-ARC-001: 
+anking.js percentile uses 
+oundMarks() (convention 7) instead of Math.round.
+- AUD-FE-001: homography.js 
+ecoverFromOcclusion computes real held-out error (refit on observed corners; priors excluded); no more heldOutError: 0.
+- AUD-FE-002: corner-search.js true 4-connectivity connected-components; rejects region-filling blobs; returns absolute centroid; dead 
+egionStart removed.
+- AUD-DB-001: ackup.js 
+estoreWithRollback() snapshots each DB before import and rolls back all on failure.
 - AUD-DB-002: idb.js withTransaction single-store contract fixed (	x.objectStore(storeArray[0])); idb-selftest.js added (14 assertions).
 - AUD-SEC-003: restrictive CSP meta added to index.html.
 - AUD-OMR-001: vendored js-aruco2 2.0.0 (MIT); aruco-fiducials.js real AR.Detector backend; isVendorReady() async probe; runtime-verified status: ready.
@@ -529,3 +534,14 @@ pm run check-sheet-print (100/100 checks green across 8 presets), ESLint clean (
 - **PDFs:** `buildResultCardPDF` and `buildClassResultsPDF` in reports.js (existing jsPDF + charts; no new dependency). Class PDF includes summary, ranked table, topics, item flags, ascending-roll annotated original sheets and pending appendix; individual card includes identity, marks/grade/rank, class/top and topic comparisons, plus the annotated sheet.
 - **Tests/tools:** new topic-analytics (32), sheet-annotation (24), report-export (14), scan-live-annotation (11), sheet-image-db (19) self-tests; `scripts/verify-omr-reports-ui.mjs` drives the real UI and renders generated PDF pages through pdf.js. Gate: 74 suites / 3477 assertions, lint 0, 119 modules, build green (65 SW files), 662 licences; 40 Playwright checks.
 - **Limitations:** review resolution persists the review trail but does not live-refresh an already-open scan preview; historical comparison is not implemented; PDFs disclose missing original images rather than substituting. No OMR/scoring/ranking/answer-key changes.
+
+### Session 60 - 2026-12-10 (Demo completion: staged manifest, Verify, safe removal, inventory, review refresh; R-4/D-081)
+
+- **Staff:** updated the fictional Zedu staff hierarchy and subject/class assignments to the requested names and roles.
+- **Seeder:** resumable manifest after every stage; final manifest with completed stages, source-pack status and per-record fingerprints. Idempotent re-seed remains.
+- **Settings:** added **Verify demonstration data** (actual DB counts + source-fixture status) and edited-record confirmation on removal.
+- **Removal safety:** fingerprint mismatch (or `demoEdited`) blocks silent removal; the UI reports conflicts and requires explicit force confirmation.
+- **Worked exam:** added source inventory + reconciliation table generator (`scripts/inventory-worked-exam.mjs`). Inventory: 37 files, 15 PDFs, 16 PNGs (incl. blank), 15 students, 50 key questions, 750 positions (702 answered / 48 blank), 0 mark differences.
+- **Branding:** ZSC monogram is embedded in class/individual PDF headers via a PDF-safe raster helper.
+- **Scan defect:** review resolution now emits `result:updated`; an open Scan view updates the matching sheet result/status and re-renders the annotation. Added the missing `GRADED` sheet state.
+- **Verification:** 74 suites / 3490 assertions; 120 modules; lint 0; build green; 662 licences; demo UI 27/27; OMR/report UI 16/16; class PDF 16 pages, card 2 pages, ZSC logo present, page images rendered.
