@@ -88,6 +88,13 @@ verification.
   needing review rather than treated as a failure.
 - `Verify-QuickScan-Decoder.ps1` runs the full gate plus optional real-sheet PDF
   decoding and writes `QuickScan_Decoder_Verification_Report.txt`.
+- **Final S50 acceptance (2026-12-10):** the original 15-student S50 PDF pack was
+  decoded 15/15 (correct template/rolls/TEST ID 001/SET 01, 0 ambiguous) with
+  **750/750 answers matching the supplied ground truth**, and the actual Quick
+  Scan UI graded the two required sheets (92361 -> 48/50, 68579 -> 47/50, 0
+  failures). A blank sheet was retained for review (not failed); a non-sheet image
+  reported `template-unidentified`. These are **digital PDFs**, not physical
+  print→photo captures.
 
 ## Outputs
 
@@ -122,8 +129,10 @@ verification.
 
 - All behavior above is verified by the repository self-test suites
   (`npm test`) and the browser smoke path in the session log.
-- **DOCX/paper rendering and OMR correctness are verified synthetically.**
-  Synthetic OMR bridge tests are **not** physical print→photo proof.
+- **DOCX/paper rendering and OMR correctness are verified synthetically and, for
+  Quick Scan, against the original digital S50 PDFs** (2026-12-10: 15/15 PDFs,
+  750/750 answers, UI 2/2). Digital PDF rendering is **not** physical print→photo
+  proof.
 - Physical print→photo validation is governed separately by the existing P2.10
   `npm run corpus-gate` (owner task; requires printed, filled, photographed
   sheets).

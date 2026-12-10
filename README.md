@@ -180,8 +180,12 @@ simplified to `set,QNo,answer,testId` (MCQ_4 only; D-075) and negative marking i
 an exam-level setting. The Sheets tab is a blank-sheet catalogue (ADM only, D-074).
 Quick Scan (D-077) has a compact, collapsible answer-key grid and accepts multiple
 images and multi-page PDFs (pdfjs-dist, Apache-2.0) in one session with progress and
-per-page failure reporting. Question-paper generation is deferred ("Soon available").
-All gates green:
+per-page failure reporting. The S50 `decode-error` report is closed: the D-078 fix
+was re-verified on the original 15 S50 PDFs (15/15 decoded, 750/750 answers against
+ground truth) and through the actual Quick Scan UI (2/2 sheets: roll 92361 -> 48/50,
+roll 68579 -> 47/50, 0 failures). These are digital PDFs; physical print→photo
+validation (P2.10) remains an owner task. Question-paper generation is deferred
+("Soon available"). All gates green:
 **66 self-test suites / 2883 assertions**, lint clean, 111 modules, build green,
 662 licences — see `docs/CHECKS.md`. Q1.3 (AI) deferred (needs a backend).
 

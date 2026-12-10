@@ -54,7 +54,13 @@ if (files.length === 0) {
 
 const server = await createServer({
   root: process.cwd(),
-  server: { port: 5291, strictPort: false },
+  server: {
+    port: 5291,
+    strictPort: false,
+    // Vite's dev server only serves the workspace root by default; the input
+    // folder may live outside it, so explicitly allow it for the /@fs fetch.
+    fs: { allow: [process.cwd(), inputDir] },
+  },
   logLevel: 'silent',
 });
 await server.listen();

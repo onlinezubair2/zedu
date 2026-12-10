@@ -3,14 +3,14 @@
 This file is the **single source of truth for project state**. The implementation AI reads it at the start of every session and updates it before ending every session. If this file and any other document disagree, this file wins for status, and `plan/` (the programme) wins for specification.
 
 > **Start here (new session):** §1 Status Snapshot below is current. Latest work =
-> the **UI/UX redesign** (D-076, presentation-only) on top of the **answer-key
-> simplification / exam-level negative marking / deferred generation** (D-075) and
-> the **blank-sheet catalogue + EVB retirement** (D-074). Last commit `e624456` on
-> `main` (pushed to `origin/main`). Gate: 65 self-test suites / 2764 assertions,
-> lint 0, 109 modules, build green, 659 licences. Only **Q1.3 (AI)** is deferred
-> (needs a backend); question-paper generation is "Soon available"; physical corpus
-> (P2.10) / spike (P0.8) remain owner tasks. Read `14-exam-platform-v3-integration-plan.md`
-> for the Rev4 spec and `docs/limitations.md` for supported/unsupported scope.
+> **final Quick Scan acceptance verification on the original S50 PDFs** (D-078
+> decoder fix confirmed end-to-end), on top of the UI/UX redesign (D-076),
+> answer-key simplification (D-075) and sheet catalogue work (D-074). Gate: 66
+> self-test suites / 2883 assertions, lint 0, 111 modules, build green, 662
+> licences. Only **Q1.3 (AI)** is deferred (needs a backend); question-paper
+> generation is "Soon available"; physical print/photo corpus (P2.10) / spike
+> (P0.8) remain owner tasks. Read `14-exam-platform-v3-integration-plan.md` for
+> the Rev4 spec and `docs/limitations.md` for supported/unsupported scope.
 
 ---
 
@@ -21,7 +21,7 @@ This file is the **single source of truth for project state**. The implementatio
 | Field | Value |
 | --- | --- |
 | Last updated | 2026-12-10 |
-| Program status | **Answer key simplified (D-075: `set,QNo,answer,testId`, MCQ_4 only) + negative marking moved to exam metadata + question-paper generation deferred as "Soon available".** All gates green: 66 suites / 2883 assertions, lint 0, check 111 modules, build green. UI/UX redesign (D-076), Quick Scan multi-file/multi-page intake + compact editor (D-077), and the ADM decoder DPI fix (D-078). Q1.3 (AI) deferred (D-070). Genuine Phase-1 gaps remain (P1.5 analysis view, P1.6 export tests/wiring). |
+| Program status | **Answer key simplified (D-075: `set,QNo,answer,testId`, MCQ_4 only) + negative marking moved to exam metadata + question-paper generation deferred as "Soon available".** All gates green: 66 suites / 2883 assertions, lint 0, check 111 modules, build green, 662 licences. UI/UX redesign (D-076), Quick Scan multi-file/multi-page intake + compact editor (D-077), ADM decoder DPI fix (D-078) and **final original-S50 acceptance verification**: 15/15 PDFs decoded, 750/750 answers vs ground truth, actual Quick Scan UI 2/2 sheets (92361 48/50, 68579 47/50, 0 failures). Q1.3 (AI) deferred (D-070). Genuine Phase-1 gaps remain (P1.5 analysis view, P1.6 export tests/wiring). |
 | Current sprint | Rev4 Phases I0/S1/Q1/G1/B1 (complete; Q1.3 deferred; generation UI now gated) |
 | Current work item | Answer-key/template overhaul (D-075); generation deferred pending its redesign. |
 | Next action | Optional/future: Q1.3 (AI) when a backend is approved (D-070); redesign question-paper generation (MCQ + True/False); P2.10 physical corpus + P0.8 spike (owner); wire P1.5 analysis view + P1.6 export UI if desired. |
@@ -567,12 +567,12 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 | --- | --- | --- | --- |
 | `npm test` (self-test suites) | 0 suites | **66 suites / 2883 assertions, 0 failures** | 2026-12-10 |
 | `npm run check` (import graph) | n/a (no modules) | **111 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
-| `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-09 |
+| `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-10 |
 | `npm run validate-adm` | activates with ADM family | **PASS on all 4 templates** (GEOMETRY, PDF, QR, MARKERS, MAP, SCANNER_RENDER_ROUNDTRIP, SCORING_ROUNDTRIP, **SET_NUMBER_ROUNDTRIP**); real-test grade report 15/15 match | 2026-12-03 |
 | `npm run check-sheet-print` | activates with P2.2 | 200/200 checks green (all presets + ADM family) | 2026-12-09 |
 | `npm run check-licenses` (transitive) | activates with P0.7 | 662 components within allowed set | 2026-12-10 |
 | OMR fixture regression (10/10) | activates with P2.3 | factory 264 assertions green; SHA-256 determinism verified | 2026-11-30 |
-| Real-world workflow (key + 15 filled sheets -> grade) | activates with ADM family | **S200: 15/15 sheets PASS** (SET 01/TEST ID 001, -0.25 negative; scores 200..165/200 match expected). S150/S200 raw sample scans 15/15 PASS. | 2026-12-03 |
+| Real-world workflow (key + 15 filled sheets -> grade) | activates with ADM family | **S200: 15/15 sheets PASS** (SET 01/TEST ID 001, -0.25 negative; scores 200..165/200 match expected). S150/S200 raw sample scans 15/15 PASS. **S50 original PDFs (D-078 re-check): 15/15 decoded, 750/750 answers vs `expected_marks_ground_truth.csv`; actual Quick Scan UI 2/2 (roll 92361 -> 48/50, roll 68579 -> 47/50; SET 01 / TEST ID 001; 0 failures, 0 review).** | 2026-12-10 |
 | Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** (digital PDF -> reader proven only) | - |
 | Installability checks (D-031) | n/a | 13/13 passing (prior session) | 2026-11-30 |
 | Real-device spike (P0.8) | activates in S1 | done (prior sessions) | - |
@@ -1071,3 +1071,14 @@ Entry template:
 - **Tests/tools:** new `tests/adm-reader-scale-selftest.js` (71 assertions: scaling, all four ADM templates, identity, every answer, blanks, multi-mark review, error propagation); `scripts/verify-quickscan-decoder.mjs` (headless browser real-file decode) and `Verify-QuickScan-Decoder.ps1` (full gate + report).
 - **Validation:** **66 suites / 2883 assertions, 0 failures**; lint 0/0; check 111 modules; build green (54 SW files); licences 662. PowerShell script end-to-end: PASS, report `QuickScan_Decoder_Verification_Report.txt`.
 - **No threshold/geometry/scoring/schema changes.** Decision: D-078.
+
+### Session 55 - 2026-12-10 (Final Quick Scan acceptance on the original S50 PDFs; no app-code change)
+
+- **Inputs located:** 15 original S50 PDFs in `D:\Users\muhammadzubair.iuic\Downloads\files\zedu_omr_test_pack\pdf` (incl. `Student_01_92361.pdf`, `Student_02_68579.pdf`), with `answer_key.xlsx` (TEST ID 001 / SET 01) and `expected_marks_ground_truth.csv`. Originals were only read (SHA-256 recorded); nothing moved, renamed or modified.
+- **Standalone decoder:** `pwsh -File .\Verify-QuickScan-Decoder.ps1 -InputFolder <pdf folder> -MaxPages 100` -> **PASS** (source files, 66-suite tests, lint, check, build, ADM regression, real-file decode). All 15 PDFs: 1 page each, `tpl-ADM-S50-v1`, TEST ID 001, SET 01, correct rolls, 0 ambiguous, 0 review. Report: `QuickScan_Decoder_Verification_Report.txt`.
+- **Answer accuracy:** every decoded answer compared with `expected_marks_ground_truth.csv`: **750/750 match** (50/50 per student; blanks and option letters identical).
+- **Verifier tooling fix (not app code):** external input folders were blocked by Vite's dev-server fs allow-list (`fetch 403`); `scripts/verify-quickscan-decoder.mjs` now allows `process.cwd()` + the supplied input folder. Root cause was the harness, not the decoder.
+- **Actual Quick Scan UI:** headless Chromium via Playwright opened `/quick-scan`, imported `answer_key.xlsx` through the answer-key UI (`answer_key.xlsx (01 / 001)`), selected both original PDFs, and ran the real workflow. Status: `Scan complete: 2 succeeded, 0 failed.`; failures list empty; no page errors; rows: `Student_01_92361.pdf` -> 92361 / 01 / 001 / **48/50**; `Student_02_68579.pdf` -> 68579 / 01 / 001 / **47/50**. Scores equal correct-count against the key (48 correct/2 wrong; 47 correct/3 wrong; negative marking off for this key).
+- **Gates re-run:** `npm test` 66 suites / 2883 assertions, 0 failures; `npm run check` 111 modules; `npm run lint` 0/0; `npm run build` green; `npm run check-licenses` 662; targeted suites: sheet-pdf 11, quick-scan-workflow 86, adm-reader-scale 71 (all pass).
+- **Review/failure paths in the UI:** `blank_300dpi.png` -> `Scan complete: 1 succeeded, 0 failed. 1 sheet(s) need review.` with a summary row (0/50) and no failure entry (reviewable, not discarded). A non-sheet image -> `Scan complete: 0 succeeded, 1 failed.` with failure text `Failed scans ... Could not decode sheet: template-unidentified` (meaningful reason, not a silent drop).
+- **No OMR geometry, thresholds, scoring, answer-key schema or persistence changes.** Only the verification harness comment/config above changed; no user data or fixtures touched.

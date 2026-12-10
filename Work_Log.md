@@ -481,3 +481,15 @@ pm run check-sheet-print (100/100 checks green across 8 presets), ESLint clean (
 - Quick Scan accumulates reviewable sheets and reports review counts; failure text uses the decode outcome/QR reason (no generic `decode-error`).
 - Added `tests/adm-reader-scale-selftest.js` (71 assertions), `scripts/verify-quickscan-decoder.mjs`, `Verify-QuickScan-Decoder.ps1`.
 - Verified filled S50 @200 DPI (roll 92361/001/01, 50/50 answers, 0 reviews) and a real filled S200 PDF page (roll 00001, complete, 0 ambiguous). Gate: 66 suites / 2883 assertions, lint 0/0, 111 modules, build green (54 SW files).
+
+### Session 55 - 2026-12-10 (Final Quick Scan acceptance: original S50 PDFs + actual UI)
+
+- **Inputs:** 15 original S50 PDFs at D:\Users\muhammadzubair.iuic\Downloads\files\zedu_omr_test_pack\pdf (including Student_01_92361.pdf and Student_02_68579.pdf), plus nswer_key.xlsx (TEST ID 001 / SET 01) and xpected_marks_ground_truth.csv. Originals read-only; SHA-256 recorded; no files moved or modified.
+- **Standalone verifier:** pwsh -File .\Verify-QuickScan-Decoder.ps1 -InputFolder <pdf folder> -MaxPages 100 returned PASS. All 15 pages decoded as 	pl-ADM-S50-v1, TEST ID 001, SET 01, correct rolls, 0 ambiguous, 0 review. Report: QuickScan_Decoder_Verification_Report.txt.
+- **Answer accuracy:** 750/750 decoded answers match xpected_marks_ground_truth.csv (50/50 per student).
+- **Harness fix:** scripts/verify-quickscan-decoder.mjs now sets Vite server.fs.allow to the project root plus the supplied input folder. Without it, external input folders were rejected with HTTP 403 (/@fs fetch); this was a verifier limitation, not a decoder defect. No app logic changed.
+- **UI:** Playwright/headless Chromium drove /quick-scan: imported the answer key through the UI (nswer_key.xlsx (01 / 001)), selected both original PDFs. Status Scan complete: 2 succeeded, 0 failed.; no failures list entries; no page errors. Rows: roll 92361 / SET 01 / TEST ID 001 -> 48/50; roll 68579 / SET 01 / TEST ID 001 -> 47/50. Scores equal correct counts (negative marking off).
+- **Gates:** 
+pm test 66 suites / 2883 assertions, 0 failures; check 111 modules; lint 0/0; uild green; check-licenses 662; targeted suites sheet-pdf 11, quick-scan-workflow 86, adm-reader-scale 71.
+- **No OMR geometry, thresholds, scoring, answer-key schema or persistence changes.** Only the verifier harness config changed.
+- **Review/failure paths (UI):** blank_300dpi.png -> Scan complete: 1 succeeded, 0 failed. 1 sheet(s) need review. with a 0/50 row and no failure entry (reviewable sheet retained). A non-sheet image -> Scan complete: 0 succeeded, 1 failed. with Could not decode sheet: template-unidentified in Failed scans (meaningful, not silent).
