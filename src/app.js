@@ -29,6 +29,7 @@ import {
   planQuickScanPromotion,
 } from './services/quick-scan-promotion.js';
 import { reconcileResultAttachments } from './services/result-attachments.js';
+import { ensureIqraPharmDSeeded } from './services/iqra-pharmd-seed.js';
 import catalogue from './data/pharmd_courses_by_semester.json';
 
 export const DEFAULT_SETTINGS = {
@@ -556,6 +557,13 @@ export async function createApp({ root, bus, store }) {
       await seedDefaultCatalogue(app.records, catalogue);
     } catch (err) {
       app.toast?.(`Catalogue seed failed: ${err.message}`);
+    }
+    // Register the owner-supplied Iqra University Pharm.D 3rd-semester cohort
+    // once. A deliberate removal is recorded in settings and respected.
+    try {
+      await ensureIqraPharmDSeeded({ records: app.records, store: db });
+    } catch (err) {
+      app.toast?.(`Iqra cohort seed failed: ${err.message}`);
     }
   }
 

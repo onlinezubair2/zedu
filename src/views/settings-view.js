@@ -22,6 +22,7 @@ export default class SettingsView extends View {
       this._markingSection(),
       this._bandsSection(),
       this._demoSection(),
+      this._cohortSection(),
       this._storageSection(),
     ];
     this.root = this.createElement('article', { class: 'view settings' }, [
@@ -193,6 +194,151 @@ export default class SettingsView extends View {
     intro.textContent = t('settings.demo.loadIntro');
     void this.refreshDemoStatus();
     return this._section('settings.demo', [intro, status, load, verify, remove, verifyPanel]);
+  }
+
+  _cohortSection() {
+    const status = document.createElement('div');
+    status.className = 'settings__status';
+    status.textContent = t('settings.cohort.loading');
+    this._cohortStatusEl = status;
+
+    const load = this.button(t('settings.cohort.load'), 'btn btn--primary', () => {
+      void this._loadIqraCohort();
+    });
+    const verify = this.button(t('settings.cohort.verify'), 'btn', () => {
+      void this._verifyIqraCohort();
+    });
+    const remove = this.button(t('settings.cohort.remove'), 'btn btn--ghost', () => {
+      void this._removeIqraCohort();
+    });
+    const verifyPanel = document.createElement('div');
+    verifyPanel.className = 'settings__demo-verify';
+    this._cohortVerifyEl = verifyPanel;
+    const intro = document.createElement('p');
+    intro.className = 'help-text';
+    intro.textContent = t('settings.cohort.intro');
+    void this.refreshIqraCohortStatus();
+    return this._section('settings.cohort', [intro, status, load, verify, remove, verifyPanel]);
+  }
+
+  async _loadIqraCohort() {
+    if (!this.app.records) {
+      this.app.toast?.(t('settings.cohort.unavailable'));
+      return;
+    }
+    const ok = await this._confirmDemo(t('settings.cohort.loadConfirm'));
+    if (!ok) return;
+    const status = this._cohortStatusEl;
+    if (status) status.textContent = t('settings.cohort.working');
+    try {
+      const { seedIqraPharmD } = await import('../services/iqra-pharmd-seed.js');
+      const report = await seedIqraPharmD({
+        records: this.app.records,
+        store: this.app.store,
+        onStage: (stage) => {
+          if (status) status.textContent = t('settings.cohort.stage', { stage: stage.stage });
+        },
+      });
+      this.app.toast?.(t('settings.cohort.loaded', {
+        students: report.counts.students,
+        sectionA: report.counts.sectionA,
+        sectionB: report.counts.sectionB,
+        enrolments: report.counts.enrolments,
+      }));
+      await this.refreshIqraCohortStatus();
+      await this._verifyIqraCohort();
+      this.app.bus?.emit?.('cohort:loaded', { cohortId: 'iqra-pharmd-s3' });
+    } catch (err) {
+      if (status) status.textContent = `${t('settings.cohort.failed')} ${err.message}`;
+      this.app.toast?.(`${t('settings.cohort.failed')} ${err.message}`);
+    }
+  }
+
+  async _removeIqraCohort() {
+    if (!this.app.records) {
+      this.app.toast?.(t('settings.cohort.unavailable'));
+      return;
+    }
+    const ok = await this._confirmDemo(t('settings.cohort.removeConfirm'));
+    if (!ok) return;
+    const status = this._cohortStatusEl;
+    if (status) status.textContent = t('settings.cohort.working');
+    try {
+      const { removeIqraPharmD } = await import('../services/iqra-pharmd-seed.js');
+      const report = await removeIqraPharmD({ records: this.app.records, store: this.app.store });
+      if (!report.removed) {
+        this.app.toast?.(t('settings.cohort.notLoaded'));
+      } else {
+        this.app.toast?.(t('settings.cohort.removed', { students: report.counts.students ?? 0 }));
+        this.app.bus?.emit?.('cohort:removed', { cohortId: 'iqra-pharmd-s3' });
+      }
+      await this.refreshIqraCohortStatus();
+      if (this._cohortVerifyEl) this._cohortVerifyEl.textContent = '';
+    } catch (err) {
+      if (status) status.textContent = `${t('settings.cohort.removeFailed')} ${err.message}`;
+      this.app.toast?.(`${t('settings.cohort.removeFailed')} ${err.message}`);
+    }
+  }
+
+  async _verifyIqraCohort() {
+    const panel = this._cohortVerifyEl;
+    if (!panel) return;
+    try {
+      const { verifyIqraPharmD } = await import('../services/iqra-pharmd-seed.js');
+      const result = await verifyIqraPharmD({ records: this.app.records, store: this.app.store });
+      panel.textContent = '';
+      if (!result.loaded) {
+        panel.appendChild(this.createElement('p', { class: 'help-text' }, [t('settings.cohort.notLoaded')]));
+        return;
+      }
+      const table = this.createElement('table', { class: 'settings__demo-table' });
+      table.appendChild(this.createElement('thead', {}, [
+        this.createElement('tr', {}, [
+          this.createElement('th', {}, [t('settings.demo.check')]),
+          this.createElement('th', {}, [t('settings.demo.expected')]),
+          this.createElement('th', {}, [t('settings.demo.actual')]),
+        ]),
+      ]));
+      const rows = result.checks.map((check) => this.createElement('tr', { class: check.passed ? 'is-pass' : 'is-fail' }, [
+        this.createElement('td', {}, [check.label]),
+        this.createElement('td', {}, [String(check.expected)]),
+        this.createElement('td', {}, [String(check.actual)]),
+      ]));
+      table.appendChild(this.createElement('tbody', {}, rows));
+      panel.appendChild(table);
+      panel.appendChild(this.createElement('p', { class: result.allPassed ? 'help-text' : 'help-text settings__warn' }, [
+        result.allPassed ? t('settings.cohort.verified') : t('settings.cohort.incomplete'),
+      ]));
+      if (result.missingSubjects?.length) {
+        panel.appendChild(this.createElement('p', { class: 'help-text settings__warn' }, [
+          t('settings.cohort.missingSubjects', { subjects: result.missingSubjects.join(', ') }),
+        ]));
+      }
+    } catch (err) {
+      panel.textContent = `${t('settings.cohort.statusError')} ${err.message}`;
+    }
+  }
+
+  async refreshIqraCohortStatus() {
+    const el = this._cohortStatusEl;
+    if (!el) return;
+    try {
+      const { getIqraPharmDStatus } = await import('../services/iqra-pharmd-seed.js');
+      const info = await getIqraPharmDStatus({ records: this.app.records, store: this.app.store });
+      if (!info.loaded) {
+        el.textContent = t('settings.cohort.notLoaded');
+        return;
+      }
+      el.textContent = t('settings.cohort.summary', {
+        students: info.counts.students ?? 0,
+        sectionA: info.counts.sectionA ?? 0,
+        sectionB: info.counts.sectionB ?? 0,
+        classes: info.counts.classes ?? 0,
+        enrolments: info.counts.enrolments ?? 0,
+      });
+    } catch (err) {
+      el.textContent = `${t('settings.cohort.statusError')} ${err.message}`;
+    }
   }
 
   async _confirmDemo(message) {

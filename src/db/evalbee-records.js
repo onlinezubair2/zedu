@@ -602,6 +602,19 @@ export class EvalBeeRecords extends Database {
     return stored;
   }
 
+  // Bulk-upsert enrolments in one transaction. Idempotent on `id`; callers pass
+  // deterministic ids so a re-run reconciles in place.
+  async putEnrolments(enrolments) {
+    return this._write('enrolments', async (store) => {
+      for (const enrolment of (enrolments ?? [])) {
+        const stored = { ...enrolment };
+        stored.id = stored.id ?? `enrolment-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        stored.status = stored.status ?? ENROLMENT_STATUSES[0];
+        store.put(stored);
+      }
+    });
+  }
+
   getEnrolment(id) {
     return this._read('enrolments', (store) => store.get(id));
   }
