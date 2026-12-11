@@ -10,7 +10,6 @@ import { zipSync } from 'fflate';
 import ExcelJS from 'exceljs';
 import { jsPDF } from 'jspdf';
 import {
-  canvasToJpeg,
   drawAnswerSheetAnnotation,
   drawComparisonChart,
   drawKeyGrid,
@@ -243,12 +242,14 @@ export async function buildCombinedPDF(results, exam = {}, charts = [], _include
   // Charts
   let y = 75;
   for (const chart of charts) {
-    const imgData = await canvasToJpeg(chart.canvas);
-    const imgProps = doc.getImagePropertiesFromBinary(imgData);
+    // jsPDF 4.x addImage accepts an image data URL; the canvas is the source of
+    // both the JPEG payload and its intrinsic dimensions. (The previous
+    // getImagePropertiesFromBinary() call does not exist in this jsPDF version.)
+    const imgData = chart.canvas.toDataURL('image/jpeg', 0.92);
     const pageW = doc.internal.pageSize.getWidth();
     const pageH = doc.internal.pageSize.getHeight();
     const imgW = pageW - 20;
-    const imgH = (imgProps.height / imgProps.width) * imgW;
+    const imgH = (chart.canvas.height / chart.canvas.width) * imgW;
 
     if (y + imgH > pageH - 20) {
       doc.addPage();

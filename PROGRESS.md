@@ -3,15 +3,21 @@
 This file is the **single source of truth for project state**. The implementation AI reads it at the start of every session and updates it before ending every session. If this file and any other document disagree, this file wins for status, and `plan/` (the programme) wins for specification.
 
 > **Start here (new session):** §1 Status Snapshot below is current. Latest work =
-> **P4.5 owner acceptance (connected-stage scope, 11/12/26)**: the connected
-> institutional stages are accepted as validated — key save, Quick Scan
-> scan/review, promote, native results, and P4.4 SIS CSV — including the
-> App/DB save-result contract correction. Exam-bound packs, batch PDF and a
-> distinct delivery action remain outside accepted scope; the full institutional
-> workflow is not fully verified. Gate (recorded 10/12/26, not re-run):
-> 81 self-test suites / 3998 assertions, lint 0, 128 modules, build green,
-> 662 licences, 47 existing Playwright checks + 64 P4.5 connected-stage UI checks. Q1.3 (AI) is deferred; physical print/photo corpus (P2.10) remains. Read
-> `docs/limitations.md` and `08-phase-4-institutional.md` §8.5 for scope.
+> **Project Zedeco historical audit, Stage 0 baseline (11/12/26)**. The read-only
+> repository/evidence baseline is complete; Stage 1 owner answers are pending.
+> **No implementation, status correction, commit, or push is authorized until the
+> audit is complete and the owner approves a next task.** The audit file is
+> `PROJECT_AUDIT_STAGE0.md`; it records the verified baseline, documented
+> conflicts, and Stage 1 questions. TEST-P16-01 is accepted and complete
+> (direct `buildCSV`/`buildCombinedPDF` tests, jsPDF chart fix, 7/7 browser pixel
+> checks). Gate (verified 11/12/26): 84 self-test suites / 4233 assertions, lint 0,
+> 131 modules, build green, 662 licences (not re-run), app verify PASS, 7/7
+> report-chart pixel checks. Review Queue audit JSON export and class-aware exam
+> creation remain in place. Q1.3 (AI) is deferred; physical print/photo corpus
+> (P2.10) remains. Read `docs/limitations.md` and
+> `08-phase-4-institutional.md` §8.5 for scope. Documentation reconciliation
+> (DOC-RECON-01, 11/12/26) preserved historical records; the audit now records
+> remaining conflicts rather than silently editing them.
 
 ---
 
@@ -22,19 +28,35 @@ This file is the **single source of truth for project state**. The implementatio
 | Field | Value |
 | --- | --- |
 | Last updated | 11/12/26 |
-| Program status | **P4.5 ACCEPTED for the approved connected-stage scope (owner, 11/12/26); full institutional workflow PARTIALLY VERIFIED.** The accepted evidence is the real UI/DB path: key save -> five-sheet Quick Scan -> promote -> five attached native results -> P4.4 SIS CSV, including the `saveScanResult()` App/DB contract regression and service-level retry/reconciliation coverage. Exam-bound per-student pack, exam-bound batch PDF, and a distinct user-facing delivery/processing action or delivered state remain OUTSIDE ACCEPTED SCOPE / NOT VERIFIED under owner Option A (P4.2 annual-stock direction retained). Original in-memory Quick Scan sessions do not survive reload (accepted limitation); attachment-only recovery does. `/scan/bulk`, the demo dataset, original 15/750/0 reconciliation, live annotation and PDF reports remain in place. All current gates green (recorded 10/12/26): 81 suites / 3998 assertions, lint 0, check 128 modules, build green, 662 licences, 47 existing Playwright checks + 64 P4.5 connected-stage UI checks. Q1.3 (AI) deferred; owner physical corpus remains. |
-| Current sprint | Phase 1, demo/U-4, Phase R, P4.1, P4.2 and P4.4 complete. Phase 4 P4.5 is accepted for its approved connected-stage scope (11/12/26); the full institutional workflow remains partially verified because exam-bound pack/batch-PDF/delivery are outside accepted scope. Phase 5 (P5.1-P5.6) not started. P3.5 blocked by P2.10. |
-| Current work item | P4.5 accepted (connected-stage scope); no implementation work outstanding for that scope. |
-| Next action | Owner-directed next work item. Remaining independent blockers are unchanged: P2.10 physical corpus (owner) blocks P3.5; P0.8 device spike (owner); Q1.3 needs an approved backend. P5.1-P5.6 and S17 are not started; this status update does not authorize Phase 5. |
-| Work items done | Programme: P0.1-P0.7, P1.1-P1.6, P2.1-P2.9, P3.1-P3.4, P4.1, P4.2, P4.3, P4.4 done; P4.5 done (accepted connected-stage scope); P3.5 in progress; P0.8, P2.10, P5.1-P5.6, S17 not started. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1..U-4 and R-1..R-4 done. |
-| Milestone gates passed | none yet (M0 due end of Sprint 2) |
+| Program status | **P4.5 ACCEPTED for the approved connected-stage scope (owner, 11/12/26); full institutional workflow PARTIALLY VERIFIED.** The accepted evidence is the real UI/DB path: key save -> five-sheet Quick Scan -> promote -> five attached native results -> P4.4 SIS CSV, including the `saveScanResult()` App/DB contract regression and service-level retry/reconciliation coverage. Exam-bound per-student pack, exam-bound batch PDF, and a distinct user-facing delivery/processing action or delivered state remain OUTSIDE ACCEPTED SCOPE / NOT VERIFIED under owner Option A (P4.2 annual-stock direction retained). Original in-memory Quick Scan sessions do not survive reload (accepted limitation); attachment-only recovery does. `/scan/bulk`, the demo dataset, original 15/750/0 reconciliation, live annotation and PDF reports remain in place. All current gates green (verified 11/12/26): 84 suites / 4233 assertions, lint 0, check 131 modules, build green, 662 licences (not re-run), 47 existing Playwright checks + 64 P4.5 connected-stage UI checks + 34 class-picker/correction browser checks + 22 review-export browser checks + 7 report-chart pixel checks. Post-acceptance tasks: class-aware exam creation with assignment-prefill correction, Review Queue audit JSON export, and TEST-P16-01 report-export coverage (11/12/26). Q1.3 (AI) deferred; owner physical corpus remains. |
+| Audit status | **Stage 0 baseline complete (11/12/26); Stage 1 owner answers pending. No implementation or work-item status decision authorized.** Findings recorded in `PROJECT_AUDIT_STAGE0.md`: P4.3 board/checklist conflict; Phase 2/3 checklist staleness; P0.8 evidence conflict; stale sprint tracker; unresolved Zedeco/Zedu naming. Stale README/CHECKS entries were corrected during the context update; conflicts were not silently resolved. |
+| Current sprint | Phase 1, demo/U-4, Phase R, P4.1, P4.2 and P4.4 complete. Phase 4 P4.5 is accepted for its approved connected-stage scope (11/12/26); the full institutional workflow remains partially verified because exam-bound pack/batch-PDF/delivery are outside accepted scope. Post-acceptance class-aware exam creation, Review Queue audit JSON export, and TEST-P16-01 report-export coverage are complete. Phase 5 (P5.1-P5.6) not started. P3.5 blocked by P2.10. A read-only historical audit is at the Stage 0/Stage 1 boundary. |
+| Current work item | Project Zedeco historical audit — Stage 0 baseline complete; Stage 1 owner answers pending. No implementation authorized. |
+| Next action | Owner answers Stage 1 (origin and intended outcome) in `PROJECT_AUDIT_STAGE0.md`; then Stage 2 decision/requirements reconstruction. Do not implement or "fix" status conflicts until the audit is complete and the owner approves a specific change. Independent blockers remain: P2.10 physical corpus (owner) blocks P3.5; P0.8 device spike (owner); Q1.3 needs an approved backend. P5.1-P5.6 and S17 are not started. |
+| Work items done | Programme: P0.1-P0.7, P1.1-P1.6, P2.1-P2.9, P3.1-P3.4, P4.1, P4.2, P4.3, P4.4 done; P4.5 done (accepted connected-stage scope); P3.5 in progress; P0.8, P2.10, P5.1-P5.6, S17 not started. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1..U-4 and R-1..R-4 done. Post-acceptance: class-aware exam creation + assignment-prefill correction, Review Queue audit JSON export, and TEST-P16-01 report-export coverage done (11/12/26). |
+| Milestone gates passed | none yet (M0-M5 checkboxes all unchecked in this tracker); do not infer formal milestone acceptance from board item statuses. |
 | Releases shipped | none (v1.0 due at M3) |
 | Open blockers | P2.10 physical corpus (owner) blocks P3.5; P0.8 real-device spike (owner); Q1.3 AI needs an approved backend. P4.5 connected-stage validation is accepted and is no longer an open blocker. P5.1-P5.6/S17 are not started. |
+| Audit reconciliations | P4.3 board says done vs unticked checklist/no user-facing delivery wiring found; Phase 2/3 checklists largely unticked despite board done; P0.8 board vs older note; sprint tracker stale; Zedeco/Zedu naming. README/CHECKS stale claims were corrected; open conflicts are reported, not silently changed. |
 | Pending decisions | D-065 (deferred TEST ID/guide); D-070/D-071/D-072/D-073 accepted (Rev4 architecture, contracts, implementation, generation defaults); D-079 accepted (demo dataset + original fixture); D-080 accepted (live annotation + report model/topic/report architecture); D-081 accepted (staged demo manifest, verification, safe removal, review refresh); D-082 accepted (bulk intake architecture). Q1.3 AI deferred. |
+
+**Audit reconciliation queue (11/12/26):** the Stage 0 baseline found real
+conflicts between records. The stale README counts and `docs/CHECKS.md`
+`test:unit` row were corrected during the context update. Still open and
+reported, not fixed: P4.3 board status vs unticked checklist and no user-facing
+delivery wiring found; Phase 2/3 checklists largely unticked despite "done"
+board rows; P0.8 board vs an older note; stale sprint tracker; Zedeco/Zedu naming.
+Read `PROJECT_AUDIT_STAGE0.md` before trusting any single status document.
 
 **Where the latest work lives (quick orientation for a new session):**
 
-*P1.5 Analysis Dashboard (newest work - `/results/analysis`):*
+*Current historical audit (Stage 0 complete; Stage 1 pending):*
+- `PROJECT_AUDIT_STAGE0.md` - baseline, conflicts, Stage 1 questions.
+- `PROGRESS.md` §1 Audit status.
+- `Work_Log.md` Session 74.
+- `docs/CHECKS.md` current gate record.
+
+*P1.5 Analysis Dashboard (`/results/analysis`):*
 - **View:** `src/views/results/analysis-view.js` (default `AnalysisView`; exported pure helpers `toAnalyticsResults`, `buildAnalysisModel`, `scoreDistribution`, `filterItemsBySet`, `sortItems`, `analysisCsv`).
 - **Analytics service:** `src/services/item-analytics.js` (`computeItemStats`) — unchanged formulas; the view adapts persisted `totalScore`/`questionScores` into `total.score`/`outcomes[]`.
 - **Route/links:** `/results/analysis?examId=...` in `src/routes/index.js`; buttons on `results-list-view.js` and `exam-detail-view.js`.
@@ -126,6 +148,11 @@ Status values: `not started` / `in progress` / `blocked` / `done`. Milestones: `
 | P5.5 | Handwritten numeric ICR, verify-first | 5 | S16 | P5.4 | not started | | 09 §9.5 |
 | P5.6 | View test sweep and coverage report | 5 | S16 | all views | not started | | 09 §9.6 |
 | S17 | Programme buffer (regression, guide, trigger review) | - | S17 | as needed | not started | | 09 §9.7 |
+
+> **Read-only audit note (11/12/26):** board statuses above are recorded history,
+> not proof of formal acceptance. Stage 0 found P4.3 board/checklist conflict,
+> largely unticked Phase 2/3 checklists, and no formal M0-M5 sign-off. Do not tick
+> or demote anything without owner authorization. See `PROJECT_AUDIT_STAGE0.md`.
 
 ### Phase E - Exam production (Rev4 roadmap, plan file `14`)
 
@@ -300,18 +327,23 @@ One list per work item. Tick only against objective evidence (a green command, a
 - [x] `item-analytics.js` `computeItemStats()`: difficulty, point-biserial discrimination, attempts, omitted, flags, per set
 - [x] Degenerate cases return null discrimination (never NaN, never divide-by-zero)
 - [x] Flags: discrimination below 0.20; difficulty outside 0.05-0.95; wrong-key (rate below 0.15 AND discrimination at or below 0)
-- [ ] Analysis view: distributions, comparisons, ranking, item table (sortable, chips, per-set filter, CSV), wrong-key banner with jump-to-item - **GENUINE GAP (G0 reconciliation): no analysis route/view exists; `computeItemStats` is imported by no view (only its own module). Service is built; the dashboard is not.**
-- [ ] Item-analytics self-test matches ground-truth fixture answers; flipped-key test fires only on the flipped item - **GENUINE GAP: the historical Vitest suite (`tests/unit/item-analytics.test.js`) is not present in the repository, so there is no current executable evidence.**
+- [x] Analysis view: distributions, comparisons, ranking, item table (sortable, chips, per-set filter, CSV), wrong-key banner with jump-to-item - `src/views/results/analysis-view.js`; route `/results/analysis`; `tests/analysis-view-selftest.js` (20 assertions) covers rendering, distribution, item table, wrong-key banner and jump-to-item
+- [x] Item-analytics self-test matches ground-truth fixture answers; flipped-key test fires only on the flipped item - `tests/item-analytics-selftest.js` (43 assertions) covers difficulty/discrimination, degenerate cases, flipped-key heuristic, exclusions, multi-set labels and persisted-result adaptation
 
 **P1.6 - Reports and exports**
 
 - [x] Charts: score bars (mean/median), You/Top/Mean comparison, histogram, Zone B key grid; Canvas-to-JPEG embedding - `report_charts.js` (verified by source read this session)
-- [x] `buildCombinedPDF()` and `buildPerStudentPDFs()` (ZIP) working on typed results - `buildPerStudentPDFs` exercised by `tests/reports-selftest.js`
+- [x] `buildCombinedPDF()` and `buildPerStudentPDFs()` (ZIP) implemented on typed results - `buildPerStudentPDFs` exercised by `tests/reports-selftest.js`; direct `buildCombinedPDF` coverage remains in the export-test gap below
 - [x] `buildCSV()` full columns; xlsx-lite / exceljs workbook; `buildJSON()` backup - functions exist in `reports.js` (verified by source read)
 - [x] Export gating via the single gate helper - `gateResults` used by `results-list-view.js` `_exportCsv`
-- [ ] Exports self-test green incl. pixel-sampling chart check (rounded-cap bar keeps near-constant top-edge width) - **GENUINE GAP: no suite exercises `buildCSV`/`buildExcel`/`buildJSON`/`buildCombinedPDF`; only `buildPerStudentPDFs`/annotation are tested. No pixel-sampling chart test exists. Also: charts/PDF/Excel are not yet wired into any results view (only `gateResults` is imported).**
+- [x] Exports self-test green incl. pixel-sampling chart check (rounded-cap bar keeps near-constant top-edge width) - **DONE (11/12/26): `tests/report-export-selftest.js` (53 assertions) now directly covers `buildCSV()` (BOM, stable header, RFC 4180 quoting, pending gate, formula-like value preserved, no production change) and `buildCombinedPDF()` (no-chart baseline, pending warning, JPEG embedding, one/two-chart pagination by aspect ratio, invalid-chart rejection, empty class, input immutability). The jsPDF 4.2.1 `getImagePropertiesFromBinary` incompatibility is fixed in `src/services/reports.js` using `canvas.toDataURL('image/jpeg', 0.92)` plus canvas dimensions. `scripts/verify-report-charts.mjs` adds a real-browser 7-check pixel test: source chart pixels, embedded PDF image object, surviving blue/green bars, and a blank no-chart control.**
+- [x] Direct `buildCombinedPDF()` and `buildCSV()` coverage is now green; no remaining export-test gap.
 
 ### Phase 2 - Sheet system and base recognition
+
+> **Audit note (11/12/26):** board rows P2.1-P2.9 are marked done, but many
+> acceptance items below remain unticked. This is a recorded status conflict,
+> not proof that the implementation is absent. See `PROJECT_AUDIT_STAGE0.md`.
 
 **P2.1 - Geometry and presets**
 
@@ -414,6 +446,11 @@ One list per work item. Tick only against objective evidence (a green command, a
 
 ### Phase 3 - Robustness
 
+> **Audit note (11/12/26):** board rows P3.1-P3.4 are marked done, but many
+> acceptance items below remain unticked; P3.5 is genuinely open and blocked by
+> P2.10. Do not treat the board alone as formal acceptance. See
+> `PROJECT_AUDIT_STAGE0.md`.
+
 **P3.1 - Adaptive + Sauvola**
 
 - [ ] Adaptive mean-C hand-rolled over integral image; Sauvola in standard form
@@ -476,6 +513,12 @@ One list per work item. Tick only against objective evidence (a green command, a
 - [x] Quantity validation, PDF page counts, 500-sheet performance, QR/identity and legacy compatibility tests
 
 **P4.3 - Delivery**
+
+> **Audit note (11/12/26):** the board marks P4.3 done, but this checklist is
+> entirely unticked. Manifest and HTML-card service modules/tests exist; no
+> user-facing manifest download, Web Share, or institutional-relay wiring was
+> found outside those modules/tests. Status reconciliation is pending; do not
+> treat P4.3 as end-to-end verified. See `PROJECT_AUDIT_STAGE0.md`.
 
 - [ ] `delivery.js` manifest CSV (roll, name, roster email, card filename, exam, date) paired with the PDF ZIP
 - [ ] Per-student Web Share where supported
@@ -595,17 +638,23 @@ One list per work item. Tick only against objective evidence (a green command, a
 - [ ] **M4 - end of S13 (v1.1):** P4.1 bulk intake, P4.2 reusable annual stock, P4.3 delivery, P4.4 SIS export, P4.5 records integration + promote (owner-accepted connected-stage scope) - accepted scope green; the original exam-bound pack/batch-PDF/distinct delivery stages remain outside accepted scope and the full institutional workflow is not fully verified
 - [ ] **M5 - end of S16 + S17 (v1.2):** i18n (en + hi), multi-page presets, barcode, CNN behind 0.92 with kill switch, ICR verify-first, view coverage report
 
+> **Audit note (11/12/26):** no milestone is marked passed. M2/M3 remain blocked
+> by P2.10/P3.5, M4 is partial under the owner-accepted P4.5 scope, and M0/M1/M5
+> have no formal sign-off recorded. Do not infer milestone acceptance from board
+> item statuses alone.
+
 ## 6. Validation Status
 
 Greenfield baseline: nothing exists yet. Update current values after every session that touches code; counts only grow.
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **81 suites / 3998 assertions, 0 failures** | 2026-12-10 |
-| `npm run check` (import graph) | n/a (no modules) | **128 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-10 |
-| `npm run test:unit` (Vitest) | n/a | **1 file / 3 tests PASS** — pure core smoke (canonical roll, exact mark rounding, grade lookup) | 2026-12-10 |
-| `npm run verify` | n/a | **PASS** — build + all views render (0 errors); create-exam/theme/sheets interactions pass | 2026-12-10 |
-| `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-10 |
+| `npm test` (self-test suites) | 0 suites | **84 suites / 4233 assertions, 0 failures** | 2026-12-11 |
+| Report-chart pixel verification | activates with P1.6 | **7/7 PASS** — real Canvas2D chart embedded as JPEG; pdf.js chart-region sampling; blank no-chart control | 2026-12-11 |
+| `npm run check` (import graph) | n/a (no modules) | **131 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-11 |
+| `npm run test:unit` (Vitest) | n/a | **1 file / 3 tests PASS** — pure core smoke (canonical roll, exact mark rounding, grade lookup) | 2026-12-11 |
+| `npm run verify` | n/a | **PASS** — build + all views render (0 errors); create-exam/theme/sheets interactions pass | 2026-12-11 |
+| `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-11 |
 | `npm run validate-adm` | activates with ADM family | **PASS on all 4 templates** (GEOMETRY, PDF, QR, MARKERS, MAP, SCANNER_RENDER_ROUNDTRIP, SCORING_ROUNDTRIP, **SET_NUMBER_ROUNDTRIP**); real-test grade report 15/15 match | 2026-12-03 |
 | `npm run check-sheet-print` | activates with P2.2 | 200/200 checks green (all presets + ADM family) | 2026-12-09 |
 | `npm run check-licenses` (transitive) | activates with P0.7 | 662 components within allowed set | 2026-12-10 |
@@ -624,6 +673,8 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 | Annual OMR stock (P4.2) | n/a | **97 assertions + real UI PASS** — 1-500 sheets, four ADM templates, six-field template-only QR/no `r=`, blank identity, recognition round-trip, 500-page PDF ~1.3 s | 2026-12-10 |
 | SIS gradebook CSV (P4.4) | n/a | **106 assertions + real UI PASS** — six columns, class-scoped roster matching (same-roll/duplicate-external tests), historical names, set suffixes, score/percent/date, strict complete gate, class-name filter, whitespace/control formula protection, CSV round-trip; 15-row demo export | 2026-12-10 |
 | Quick Scan records + promote (P4.5) | n/a | **151 promotion + 140 Quick Scan workflow + 82 connected-pipeline assertions PASS** — exact roll/externalId matching, TEST ID never a roll, malformed/unmatched/ambiguous, manual resolve/exclude/undo, `pending-review` blocking, deterministic ids, repeated-call idempotency, partial-result resume, D-023 pending→link→done, link-failure `pending-attachments` retry, reconciliation recalculation of parent exam status, orphan cleanup. **Connected-stage UI E2E PASS: key -> five-sheet Quick Scan -> promote -> native results -> SIS CSV (5 rows); save-result contract regression PASS; five attachments done; no undefined links. Exam-bound per-student pack, batch PDF, and delivery remain BLOCKED/NOT VERIFIED under owner Option A. Original in-memory session reload recovery remains an accepted limitation. P4.5 is accepted for this connected-stage scope (11/12/26).** | 2026-12-10 |
+| Class-aware exam creation (Playwright) | n/a | **76 assertions + 34/34 browser checks PASS** — register-class load, readable labels, exact-ID save, edit prefill, optional clear, legacy/custom ID, missing optional fields, similar-name disambiguation, class-load failure fallback, assignment prefill/update/clear, explicit-selection precedence, and clear-then-prefill. One combined correction-run locator timed out and was rechecked in isolation PASS. | 2026-12-11 |
+| Review Queue audit export (Playwright) | n/a | **70 assertions + 22/22 browser checks PASS** — real `review-exam-1-92361.json` download, valid JSON, `review-queue-export`/`review-audit` identity, `draft: false`, review summary, result identity, session-only audit disclosure, success toast after download, repeat export, pending/unresolved blocked with no download, no page errors. | 2026-12-11 |
 | Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** — the supplied `50 MCQs test pack` PNG/PDF sheets are digital renders (`renderType: digital-render`, no camera EXIF), not print→photograph captures | - |
 | Installability checks (D-031) | n/a | 13/13 passing (prior session) | 2026-11-30 |
 | Real-device spike (P0.8) | activates in S1 | **board says not started**; an older validation note said "done (prior sessions)" — owner confirmation/evidence needed before marking done | - |
@@ -1263,3 +1314,68 @@ Entry template:
 - **Outside accepted scope:** exam-bound per-student paper packs, exam-bound multi-student batch PDF generation, and a distinct user-facing delivery/processing action or delivered state remain NOT VERIFIED / OUTSIDE ACCEPTED SCOPE. The full institutional workflow is not fully verified.
 - **Unchanged limitations:** the original in-memory Quick Scan session does not survive reload (attachment-only recovery remains supported); physical print-and-photograph validation remains P2.10 owner work.
 - **Documentation-only:** the P4.5 specification was annotated, and the PROGRESS snapshot/board/checklist/sprint/validation wording was reconciled. Work_Log was appended. No application code or tests changed and no application tests were re-run. The owner requested commit/push after this documentation reconciliation.
+
+### Session 69 - 11/12/26 (Class-aware exam creation: register class selector)
+
+- **Worked on:** the owner-authorized post-acceptance task to replace the exam form's free-text class field with an existing register-class selector.
+- **UI:** `src/views/exams/exam-form-view.js` now loads classes and institutions through `app.getClasses()`/`app.getInstitutions()` and reuses `createAcademicAutocomplete`. Labels include class name, institution, programme (when present), semester, section and the exact internal ID. Missing optional fields are omitted rather than invented.
+- **Behaviour:** class selection remains optional; a Clear class control resets the field; editing an exam preselects its registered class; unknown/legacy IDs remain visible and editable; any typed non-label text is saved as a custom ID. The stored contract remains the existing `classId` string.
+- **Assignment precedence:** `_applyAssignment()` prefills a class only when the user has not made an explicit class selection. An explicit class selection is not overwritten by a later assignment change.
+- **Tests:** new `tests/exam-form-class-picker-selftest.js` (47 assertions) covers loading, labels, exact-ID save, optional/clear, edit prefill, legacy/custom IDs, missing optional fields, similar names, class-load failure, assignment prefill and precedence.
+- **Verification:** `npm test` **83 suites / 4104 assertions, 0 failures**; `npm run lint` 0/0; `npm run check` 130 modules; `npm run build` green; `node tests/verify-app.mjs` PASS; targeted Playwright smoke **22/22 PASS** (class select/save/edit/Section B/no-class/legacy plus assignment prefill and precedence).
+- **Scope guard:** no IndexedDB schema/migration, OMR, QR/template identity, scoring, ranking, reports, SIS export, P4.5 acceptance, Phase 5, or question-paper changes.
+- **Git:** implementation was not committed or pushed; owner review is pending.
+
+### Session 70 - 11/12/26 (Class picker final correction: assignment-prefill clear/update)
+
+- **Review finding:** `_applyAssignment()` only assigned a class when the selected assignment had `academicContext.classId`; selecting an assignment without a class left the previously auto-populated class in place. That could associate an exam with the wrong class.
+- **Correction:** when the class is not explicit (`_classExplicit === false`), `_applyAssignment()` now sets `_classId` to the assignment's class ID when present and to `''` when absent, then refreshes the displayed label. An explicit class selection is still never overwritten.
+- **Hardening:** filtered null institution records before building the institution lookup map.
+- **Tests:** `tests/exam-form-class-picker-selftest.js` extended to **76 assertions**; added coverage for assignment update A→B, class-less assignment clearing an auto-populated class, explicit class preservation against class-less assignment, clear-then-prefill eligibility, edit-form saved-class preservation, custom text containing a class ID remaining custom, and unique labels.
+- **Verification:** `npm test` **83 suites / 4133 assertions, 0 failures**; `npm run lint` 0/0; `npm run check` 130 modules; `npm run build` green; `node tests/verify-app.mjs` PASS; browser checks **34/34 PASS** overall (22 initial; 12 correction, with one combined-run locator timeout rechecked in isolation and PASS).
+- **Scope guard:** no IndexedDB schema/migration, OMR, QR/template identity, scoring, ranking, reports, SIS export, P4.5 acceptance, Phase 5, or question-paper changes.
+- **Git:** correction was not committed or pushed; owner review is pending.
+
+### Session 71 - 11/12/26 (Review Queue audit JSON export)
+
+- **Worked on:** Stage 2 implementation of the approved Review Queue audit JSON export.
+- **Service:** new `src/services/review-export.js` builds a review-audit payload from `buildJSON()` plus `exportType: review-queue-export`, `artifactKind: review-audit`, `draft: false`, result identity, review summary from persisted item states, review items, the current-session audit log, `decisionPersistence: session-only`, and a session-only decision notice. It never reconstructs decisions from resolved state.
+- **View:** `src/views/scan/scan-review-view.js` now rechecks completeness, resolves exam metadata through `app.getAllExams()`, builds/serializes the audit JSON, downloads it with the established `downloadBlob()` helper, and shows success only after the download call. Failure and blocked paths show explicit messages. The button label is now `Export review audit (JSON)`; the complete-only gate remains.
+- **Translations:** `src/i18n/en.js` adds the audit label, success/failure/blocked strings, and the session-only decision notice.
+- **Tests:** new `tests/review-export-selftest.js` (**70 assertions**) covers payload identity, preserved `buildJSON` fields, review summary resolved/open counts, review items, audit-log availability/missing, session-only disclosure, empty queue, missing optional data, pending rejection, filename sanitization, immutability, successful/blocked/failed view exports, no-result safety, and existing review behavior.
+- **Verification:** `npm test` **84 suites / 4203 assertions, 0 failures**; `npm run lint` 0/0; `npm run check` 131 modules; `npm run build` green; `node tests/verify-app.mjs` PASS; browser verification **22/22 PASS** including a real `review-exam-1-92361.json` download, valid JSON, repeat export, and blocked pending export with no download.
+- **Limitations:** the audit log is session-only; after reload only persisted review-item state is available. The Review Queue still requires live navigation context; a cold route has no result.
+- **Scope guard:** no IndexedDB schema/migration, OMR, QR/template identity, scoring, ranking, analytics, reports, SIS export, P4.5, or Phase 5 changes.
+- **Git:** implementation was not committed or pushed; owner review is pending.
+
+### Session 72 - 11/12/26 (DOC-RECON-01 documentation consistency reconciliation)
+
+- **Worked on:** documentation-only reconciliation of stale current-status claims and test counts.
+- **Audit:** created `DOC-RECON-01_AUDIT.md` with evidence and classifications for README, `docs/CHECKS.md`, `PROGRESS.md` P1.5/P1.6, `docs/limitations.md`, `DECISIONS.md` D-076, historical planning/source-mapping docs, and older session entries.
+- **Corrections:** README current counts and P1.5/P1.6 claims; `docs/CHECKS.md` summary/detail counts and build/SW size; PROGRESS P1.5 checklist evidence and P1.6 note; `docs/limitations.md` class-aware exam-creation scope note; dated D-076 clarification.
+- **Preserved:** historical session entries, old work-log counts, `10-roadmap-milestones.md` planning language, and `appendix-c-source-mapping.md` historical source mapping.
+- **Verification:** `npm test` **84 suites / 4203 assertions, 0 failures**; `npm run lint` 0/0; `npm run check` 131 modules; `npm run build` green (64 cached SW files, ~3045 KB); `node tests/verify-app.mjs` PASS; `git diff --check` PASS. `npm run check-licenses` was not rerun; no dependency changes.
+- **Scope guard:** documentation only; no application code, tests, configuration, package, or dependency changes.
+- **Git:** documentation changes were not committed or pushed; owner review is pending.
+
+### Session 73 - 11/12/26 (TEST-P16-01 report-export coverage; jsPDF chart embedding fix)
+
+- **Worked on:** closing the P1.6 export-test gap with an owner-authorized narrow production correction and direct coverage for `buildCSV()`/`buildCombinedPDF()`.
+- **Confirmed defect:** jsPDF 4.2.1 exposes `getImageProperties` but not `getImagePropertiesFromBinary`; the chart path failed with `Error: doc.getImagePropertiesFromBinary is not a function`.
+- **Fix:** in `src/services/reports.js`, `buildCombinedPDF()` now obtains the JPEG data URL with `chart.canvas.toDataURL('image/jpeg', 0.92)` (the same format/quality as `canvasToJpeg`) and uses `chart.canvas.width/height` for aspect-ratio layout. `doc.addImage()` receives a supported data URL. No chart drawing, data shape, PDF design, CSV, SIS, scoring, ranking or schema changes.
+- **Tests:** `tests/report-export-selftest.js` grew to **53 assertions**: `buildCSV()` BOM/header/RFC 4180 quoting/pending gate/formula-like value preservation, and `buildCombinedPDF()` no-chart baseline, pending warning, JPEG image object, one/two-chart pagination, invalid-chart rejection, empty class and input immutability.
+- **Browser verification:** new `scripts/verify-report-charts.mjs` starts Vite + Chromium, draws a real comparison chart, samples the blue bar, embeds it through `buildCombinedPDF()`, renders the PDF with pdf.js and samples the chart region. **7/7 PASS**: visible source pixels, expected RGB, `%PDF-`, embedded image object, surviving chart pixels, surviving blue/green bars, and a blank no-chart control. This is the approved fallback because the Node `canvas` native binding cannot load.
+- **Verification:** `npm test` **84 suites / 4233 assertions, 0 failures**; `npm run lint` 0/0; `npm run check` 131 modules (7 bare imports declared, 7 runtime deps used); `npm run build` green (64 SW files, ~3045 KB); `node tests/verify-app.mjs` PASS; `node scripts/verify-report-charts.mjs` 7/7 PASS; `git diff --check` PASS (line-ending warnings only). Licences not rerun; no dependency changes.
+- **Scope guard:** production change is limited to `src/services/reports.js`; tests/scripts and the three specified documentation files are the only other changes. No commit or push.
+- **Git:** implementation and documentation were not committed or pushed; owner review is pending.
+
+### Session 74 - 11/12/26 (Project Zedeco historical audit: Stage 0 baseline, read-only)
+
+- **Worked on:** the owner-requested master historical audit. Stage 0 inspected the repository, plans, phase records, decisions, limitations, tests, gates, and Git state without changing application code or work-item status decisions.
+- **Baseline:** `main` at `4aa2223`; live and local `origin/main` match; 0 staged; 12 modified tracked; 13 untracked; 43 commits; no tags.
+- **Current records:** 84 self-test suites / 4233 assertions, 131 modules, lint 0, build green, 7/7 report-chart pixel checks; 1 Vitest file / 3 tests; P4.5 accepted for connected-stage scope only; P2.10/P3.5 and P0.8 remain open; Phase 5 not started.
+- **Findings reported, not fixed:** P4.3 board says done but checklist is unticked and no user-facing manifest/share/relay wiring was found; Phase 2/3 checklists are largely unticked despite board done; P0.8 has a board-vs-older-note conflict; README/`docs/CHECKS.md` contain stale counts/claims; sprint tracker is stale; M0-M5 have no formal sign-off; "Zedeco" vs EvalBee Clone/Zedu is unresolved.
+- **Context updates:** created `PROJECT_AUDIT_STAGE0.md`; updated the `PROGRESS.md` snapshot/board notes; corrected stale README counts and the `docs/CHECKS.md` `test:unit` row; added a stale-status note to `AUDIT_BRIEF.md`.
+- **Verification:** repository inspection and previously executed gates were reviewed; no application code, tests, package, schema, or status decisions were changed.
+- **Scope guard:** documentation/context only; no implementation, no conflict resolution, no commit, no push.
+- **Next action:** owner answers Stage 1 (origin and intended outcome) in `PROJECT_AUDIT_STAGE0.md`; then Stage 2 decision/requirements reconstruction. No implementation authorized.

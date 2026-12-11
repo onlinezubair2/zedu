@@ -10,6 +10,8 @@ import { View } from '../../utils/router.js';
 import { t } from '../../utils/i18n.js';
 import { resolveReviewItem, resultStatus } from '../../services/results.js';
 import { REVIEW_REASONS } from '../../services/mark-confidence.js';
+import { buildReviewExport, serializeReviewExport, reviewExportFileName } from '../../services/review-export.js';
+import { downloadBlob } from '../../services/download.js';
 import { createWorkflowBar } from '../../ui/workflow-bar.js';
 
 const REASON_KEY = {
@@ -198,18 +200,53 @@ export default class ScanReviewView extends View {
       class: 'btn btn--primary',
       disabled: !complete,
       onClick: () => this._export(),
-    }, [t('review.export')]);
+    }, [t('review.exportAudit')]);
     if (!complete) exportBtn.setAttribute('disabled', 'disabled');
     gate.appendChild(exportBtn);
     panel.appendChild(gate);
   }
 
-  _export() {
+  async _resolveExam() {
+    const examId = this.result?.examId ?? this._navExamId;
+    if (!examId) return { id: null, name: '' };
+    try {
+      const exams = await this.app.getAllExams?.() ?? [];
+      return (exams || []).find((exam) => exam.id === examId) ?? { id: examId, name: '' };
+    } catch {
+      return { id: examId, name: '' };
+    }
+  }
+
+  _downloadReviewExport(text, filename) {
+    downloadBlob(new Blob([text], { type: 'application/json;charset=utf-8;' }), filename);
+  }
+
+  async _export() {
+    if (!this.result) {
+      this.app.toast?.(t('review.noResult'));
+      return;
+    }
     if (resultStatus(this.result) !== 'complete') {
       this.app.toast?.(t('review.exportBlocked'));
       return;
     }
-    this.app.toast?.(t('review.exported'));
+    try {
+      const exam = await this._resolveExam();
+      const payload = buildReviewExport({
+        result: this.result,
+        exam,
+        auditLog: this.auditLog,
+      });
+      const text = serializeReviewExport(payload);
+      const filename = reviewExportFileName({
+        examId: payload.exam?.id ?? this.result.examId,
+        roll: payload.result?.rollNumber ?? this.result.rollNumber,
+      });
+      this._downloadReviewExport(text, filename);
+      this.app.toast?.(t('review.exported', { filename }));
+    } catch (err) {
+      this.app.toast?.(`${t('review.exportFailed')} ${err.message}`);
+    }
   }
 
   _showAudit() {

@@ -622,6 +622,7 @@ extExamNumber(type) returns the smallest unused 0-99 **including cancelled exams
 - **Tokens:** added spacing scale (`--space-1..6`), semantic `--color-success`/`--color-info` (+ soft variants) for both themes, focus token, radius/shadow scales. Replaced hardcoded status colours (`#2f9e44`, `#d64545`, `#d99a1a`, `#3b82f6`) with tokens.
 - **Scope guard:** question-paper generation stays disabled ("Soon available"); Quick Scan stays separate; `/exams/review` (Review Questions) stays distinct from `/scan/review` (Review Scans). Known issues (review `_export()` toast stub) are documented, not changed.
 - **Verification:** 65 suites / 2764 assertions, lint 0, 109 modules, build green. Baseline/final screenshots at 360/1440 px in both themes remain an owner-run task (Playwright lives in devDependencies).
+- **Post-task clarification (11/12/26):** the known review `_export()` toast stub was subsequently replaced by the authorized Review Queue audit JSON export (Session 71). D-076 remains a historical presentation-only UI decision; the export implementation is recorded separately in `PROGRESS.md` and `Work_Log.md`.
 - **Source:** Owner request (UI/UX plan); this session.
 
 ### D-077 - Quick Scan multi-file / multi-page intake + compact answer-key editor

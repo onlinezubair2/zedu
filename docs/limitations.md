@@ -207,6 +207,18 @@ See `docs/DEMO_SCHOOL_DATA.md` and `docs/demo-zedu-manifest.json`.
   emits `result:updated`; an already-open Scan session re-renders the matching
   sheet's annotation and status from that event (the original image is not
   modified).
+- **Class-aware exam creation (11/12/26):** exam create/edit can select an
+  existing register class; selection is optional. Labels include class name,
+  institution, programme when present, semester, section and the internal ID.
+  Legacy/custom class IDs remain editable. Assignment selection may update or
+  clear an automatically populated class, but never overwrites an explicit class
+  selection; clearing the class restores assignment-prefill eligibility.
+- **Review audit export (11/12/26):** the Review Queue can export a complete
+  result as `review-<examId>-<roll>.json` (`exportType: review-queue-export`,
+  `artifactKind: review-audit`). It is **not** a finalized-results export. The
+  artifact includes persisted review-item state and, only for the current
+  session, the in-memory audit log. Accept/reject/mark-empty decisions are not
+  persisted across reloads. Incomplete or unresolved results cannot be exported.
 - Demonstrations are loaded/verified/removed through Settings. The seed
   manifest records stages and per-record fingerprints; edited demo records
   require a second explicit confirmation before removal. Unrelated records are

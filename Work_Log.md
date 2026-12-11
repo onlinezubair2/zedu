@@ -611,3 +611,64 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - **Design authority:** the owner-approved P4.2 reusable generic annual OMR stock remains authoritative; exam-bound pre-filled packs are not part of the accepted direction.
 - **Unchanged limitations:** the original in-memory Quick Scan session does not survive reload (attachment-only recovery remains supported); physical print-and-photograph validation remains P2.10 owner work.
 - **Documentation-only:** the P4.5 specification was annotated and the project records updated. No application code or tests changed and no tests were re-run. The owner requested commit/push after this documentation reconciliation.
+
+### Session 69 - 11/12/26 (Class-aware exam creation: register class selector)
+
+- **Worked on:** the owner-authorized post-acceptance task to replace the exam form's free-text class field with an existing register-class selector.
+- **UI:** `src/views/exams/exam-form-view.js` now loads classes and institutions through `app.getClasses()`/`app.getInstitutions()` and reuses `createAcademicAutocomplete`. Labels include class name, institution, programme (when present), semester, section and the exact internal ID; missing optional fields are omitted.
+- **Behaviour:** class selection remains optional; a Clear class control resets the field; editing an exam preselects its registered class; unknown/legacy IDs remain visible and editable; typed non-label text is saved as a custom ID. The stored contract remains the existing `classId` string.
+- **Assignment precedence:** `_applyAssignment()` prefills a class only when no explicit class selection exists; an explicit class selection is not overwritten by a later assignment change.
+- **Tests:** new `tests/exam-form-class-picker-selftest.js` (47 assertions) covers loading, labels, exact-ID save, optional/clear, edit prefill, legacy/custom IDs, missing optional fields, similar names, class-load failure, assignment prefill and precedence.
+- **Verification:** `npm test` **83 suites / 4104 assertions, 0 failures**; `npm run lint` 0/0; `npm run check` 130 modules; `npm run build` green; `node tests/verify-app.mjs` PASS; targeted Playwright smoke **22/22 PASS** (class select/save/edit/Section B/no-class/legacy plus assignment prefill and precedence).
+- **Scope guard:** no IndexedDB schema/migration, OMR, QR/template identity, scoring, ranking, reports, SIS export, P4.5 acceptance, Phase 5, or question-paper changes.
+- **Git:** implementation was not committed or pushed; owner review is pending.
+
+### Session 70 - 11/12/26 (Class picker final correction: assignment-prefill clear/update)
+
+- **Review finding:** `_applyAssignment()` only assigned a class when the selected assignment had `academicContext.classId`; selecting an assignment without a class left the previously auto-populated class in place, risking a wrong class association.
+- **Correction:** when `_classExplicit === false`, `_applyAssignment()` now sets `_classId` to the assignment's class ID when present and to `''` when absent, then refreshes the displayed class. Explicit class selections remain protected.
+- **Hardening:** filtered null institution records before building the institution lookup map.
+- **Tests:** `tests/exam-form-class-picker-selftest.js` extended to **76 assertions**; added assignment A→B update, class-less assignment clearing, explicit-class preservation, clear-then-prefill, edit-form preservation, custom-text non-resolution, and unique-label checks.
+- **Verification:** `npm test` **83 suites / 4133 assertions, 0 failures**; `npm run lint` 0/0; `npm run check` 130 modules; `npm run build` green; `node tests/verify-app.mjs` PASS; browser checks **34/34 PASS** overall (22 initial; 12 correction, with one combined-run locator timeout rechecked in isolation and PASS).
+- **Scope guard:** no IndexedDB schema/migration, OMR, QR/template identity, scoring, ranking, reports, SIS export, P4.5 acceptance, Phase 5, or question-paper changes.
+- **Git:** correction was not committed or pushed; owner review is pending.
+
+### Session 71 - 11/12/26 (Review Queue audit JSON export)
+
+- **Worked on:** Stage 2 implementation of the approved Review Queue audit JSON export.
+- **Service:** new `src/services/review-export.js` builds a review-audit payload from `buildJSON()` plus `exportType: review-queue-export`, `artifactKind: review-audit`, `draft: false`, result identity, review summary from persisted item states, review items, the current-session audit log, `decisionPersistence: session-only`, and a session-only decision notice. It never reconstructs decisions from resolved state.
+- **View:** `src/views/scan/scan-review-view.js` now rechecks completeness, resolves exam metadata through `app.getAllExams()`, builds/serializes the audit JSON, downloads it with the established `downloadBlob()` helper, and shows success only after the download call. Failure and blocked paths show explicit messages. The button label is now `Export review audit (JSON)`; the complete-only gate remains.
+- **Translations:** `src/i18n/en.js` adds the audit label, success/failure/blocked strings, and the session-only decision notice.
+- **Tests:** new `tests/review-export-selftest.js` (**70 assertions**) covers payload identity, preserved `buildJSON` fields, review summary resolved/open counts, review items, audit-log availability/missing, session-only disclosure, empty queue, missing optional data, pending rejection, filename sanitization, immutability, successful/blocked/failed view exports, no-result safety, and existing review behavior.
+- **Verification:** `npm test` **84 suites / 4203 assertions, 0 failures**; `npm run lint` 0/0; `npm run check` 131 modules; `npm run build` green; `node tests/verify-app.mjs` PASS; browser verification **22/22 PASS** including a real `review-exam-1-92361.json` download, valid JSON, repeat export, and blocked pending export with no download.
+- **Limitations:** the audit log is session-only; after reload only persisted review-item state is available. The Review Queue still requires live navigation context; a cold route has no result.
+- **Scope guard:** no IndexedDB schema/migration, OMR, QR/template identity, scoring, ranking, analytics, reports, SIS export, P4.5, or Phase 5 changes.
+- **Git:** implementation was not committed or pushed; owner review is pending.
+
+### Session 72 - 11/12/26 (DOC-RECON-01 documentation consistency reconciliation)
+
+- **Worked on:** documentation-only reconciliation of stale current-status claims and test counts.
+- **Audit:** created `DOC-RECON-01_AUDIT.md` with evidence and classifications for README, `docs/CHECKS.md`, `PROGRESS.md` P1.5/P1.6, `docs/limitations.md`, `DECISIONS.md` D-076, historical planning/source-mapping docs, and older session entries.
+- **Corrections:** README current counts and P1.5/P1.6 claims; `docs/CHECKS.md` summary/detail counts and build/SW size; PROGRESS P1.5 checklist evidence and P1.6 note; `docs/limitations.md` class-aware exam-creation scope note; dated D-076 clarification.
+- **Preserved:** historical session entries, old work-log counts, `10-roadmap-milestones.md` planning language, and `appendix-c-source-mapping.md` historical source mapping.
+- **Verification:** `npm test` **84 suites / 4203 assertions, 0 failures**; `npm run lint` 0/0; `npm run check` 131 modules; `npm run build` green (64 cached SW files, ~3045 KB); `node tests/verify-app.mjs` PASS; `git diff --check` PASS. `npm run check-licenses` was not rerun; no dependency changes.
+- **Scope guard:** documentation only; no application code, tests, configuration, package, or dependency changes.
+- **Git:** documentation changes were not committed or pushed; owner review is pending.
+
+### Session 73 - 11/12/26 (TEST-P16-01 report-export coverage; jsPDF chart embedding fix)
+
+- **Defect:** jsPDF 4.2.1 has no `getImagePropertiesFromBinary`; `buildCombinedPDF()` threw on every non-empty chart array. The existing `canvasToJpeg()` also returns a Blob, which jsPDF does not accept directly.
+- **Fix:** `src/services/reports.js` now calls `chart.canvas.toDataURL('image/jpeg', 0.92)` and uses `chart.canvas.width/height` for the aspect ratio before `doc.addImage()`. Format, quality, chart algorithms, data shapes and PDF layout are preserved; the unused `canvasToJpeg` import was removed.
+- **Tests:** `tests/report-export-selftest.js` now has **53 assertions**, adding direct `buildCSV()` coverage (BOM, header, RFC 4180 quoting, pending gate, formula-like value preserved) and `buildCombinedPDF()` coverage (baseline, warning, image object, pagination, invalid chart, empty class, immutability).
+- **Browser pixel test:** new `scripts/verify-report-charts.mjs` renders a real chart, samples its blue bar, embeds it, renders the PDF through pdf.js and samples the chart region. **7/7 PASS**, including surviving blue/green bars and a blank control.
+- **Gate:** `npm test` 84 suites / 4233 assertions, lint 0, check 131 modules, build green (64 SW files, ~3045 KB), `verify-app` PASS, `git diff --check` PASS. No dependency or package changes; licences not rerun.
+- **Git:** production fix, tests, script and documentation were not committed or pushed; owner review is pending.
+
+### Session 74 - 11/12/26 (Project Zedeco historical audit: Stage 0 baseline)
+
+- **Read-only audit:** inspected Git state, programme/phase plans, decisions, progress, work log, limitations, tests, gates, and prior audit/remediation records. No application code, tests, work-item status decisions, branches, commits, or pushes changed.
+- **Repository state:** `main` / `4aa2223`; live and local `origin/main` match; 0 staged; 12 modified tracked; 13 untracked; 43 commits; no tags.
+- **Current evidence:** 84 self-test suites / 4233 assertions; 1 Vitest file / 3 tests; 131 modules; lint 0; build green; 7/7 report-chart pixel checks; P4.5 accepted for connected-stage scope only; P2.10/P3.5 and P0.8 remain open; Phase 5 not started.
+- **Findings recorded:** P4.3 board done vs unticked checklist/no user-facing delivery wiring found; Phase 2/3 checklists largely unticked; P0.8 board-vs-older-note conflict; stale sprint tracker; no formal M0-M5 sign-off; Zedeco/EvalBee Clone/Zedu naming unresolved. README and `docs/CHECKS.md` stale entries were corrected; open conflicts were not silently resolved.
+- **Context updates:** new `PROJECT_AUDIT_STAGE0.md`; `PROGRESS.md` snapshot/board/audit notes; README current status; `docs/CHECKS.md` `test:unit` correction; `AUDIT_BRIEF.md` stale-status note.
+- **Next action:** owner answers Stage 1 in `PROJECT_AUDIT_STAGE0.md`; then Stage 2. No implementation or conflict resolution is authorized.

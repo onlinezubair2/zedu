@@ -15,12 +15,13 @@ export default class ExamFormView extends View {
     this._selectedAssignment = null;
     this._contextSnapshot = null;
     this._build();
+    this._classesReady = this._loadClasses();
     if (this.examId) {
-      void this._loadExam(this.examId);
+      this._examReady = this._loadExam(this.examId);
     } else {
       // Profile-assisted creation: prefill from an assignment query param.
       const assignmentId = this.ctx.query?.assignmentId;
-      if (assignmentId) void this._prefillFromAssignment(assignmentId);
+      if (assignmentId) this._prefillReady = this._prefillFromAssignment(assignmentId);
     }
     return this.root;
   }
@@ -41,12 +42,30 @@ export default class ExamFormView extends View {
       'aria-label': t('exam.maxMarks'),
     });
 
-    this._classIdInput = this.createElement('input', {
-      class: 'field__control',
-      type: 'text',
-      placeholder: t('exam.classId.placeholder'),
-      'aria-label': t('exam.classId'),
-    });
+    // Class selection (owner-approved): optional, all register classes,
+    // readable label, explicit selection wins over assignment prefill, and
+    // legacy/custom IDs remain editable.
+    this._classId = '';
+    this._classExplicit = false;
+    this._classCandidates = [];
+    this._classByLabel = new Map();
+    this._institutionsById = new Map();
+    this._classAuto = null;
+    this._classPickerSlot = this.createElement('div', { class: 'class-picker__slot' });
+    this._classStatus = this.createElement('p', {
+      class: 'help-text class-picker__status',
+      'aria-live': 'polite',
+    }, [t('exam.classPicker.loading')]);
+    this._classClear = this.createElement('button', {
+      type: 'button',
+      class: 'btn btn--ghost class-picker__clear',
+      onClick: () => this._clearClass(),
+    }, [t('exam.classPicker.clear')]);
+    this._classField = this.createElement('div', { class: 'class-picker' }, [
+      this._classPickerSlot,
+      this.createElement('div', { class: 'class-picker__actions' }, [this._classClear]),
+      this._classStatus,
+    ]);
 
     // Institution identity — printed on the OMR sheet header (asked here).
     this._instituteNameInput = this.createElement('input', {
@@ -115,7 +134,10 @@ export default class ExamFormView extends View {
     }, [
       this._formField('exam.name', this._nameInput),
       this._formField('exam.maxMarks', this._maxMarksInput),
-      this._formField('exam.classId', this._classIdInput),
+      this.createElement('div', { class: 'field' }, [
+        this.createElement('label', { class: 'field__label' }, [t('exam.classId')]),
+        this._classField,
+      ]),
       this._formField('exam.type', this._examTypeInput),
       this._formField('exam.number', this._examNumberInput),
       this.createElement('p', { class: 'help-text exam-profile-hint' }, [t('exam.profileHint')]),
@@ -146,8 +168,8 @@ export default class ExamFormView extends View {
         this.createElement('div', { class: 'view__body' }, [form]),
     ]);
 
-    void this._loadAssignments();
-    void this._loadProfile();
+    this._assignmentsReady = this._loadAssignments();
+    this._profileReady = this._loadProfile();
   }
 
   _formField(label, control) {
@@ -155,6 +177,124 @@ export default class ExamFormView extends View {
       this.createElement('label', { class: 'field__label' }, [t(label)]),
       this.createElement('div', { class: 'field__control-wrap' }, [control]),
     ]);
+  }
+
+  // Load register classes and institutions through the application layer. The
+  // form never reaches IndexedDB directly. A class-loading failure is non-fatal:
+  // the user can still type a custom/legacy class ID.
+  async _loadClasses() {
+    const slot = this._classPickerSlot;
+    if (!slot) return;
+    slot.textContent = '';
+
+    let classes = [];
+    let institutions = [];
+    let failed = false;
+    try {
+      classes = (await this.app.getClasses?.()) ?? [];
+    } catch {
+      failed = true;
+    }
+    if (!failed) {
+      try {
+        institutions = (await this.app.getInstitutions?.()) ?? [];
+      } catch {
+        institutions = [];
+      }
+    }
+
+    this._classCandidates = failed ? [] : (classes || []).filter(Boolean);
+    this._institutionsById = new Map((institutions || []).filter(Boolean).map((institution) => [institution.id, institution]));
+    this._classByLabel = new Map();
+    for (const klass of this._classCandidates) {
+      const label = this._classLabel(klass);
+      if (label) this._classByLabel.set(label, klass);
+    }
+
+    this._classAuto = createAcademicAutocomplete({
+      candidates: this._classCandidates,
+      labelOf: (klass) => this._classLabel(klass),
+      placeholder: t('exam.classId.placeholder'),
+      allowCustom: true,
+      onSelect: (klass) => this._selectClass(klass),
+      onCustom: (text) => this._selectCustomClass(text),
+    });
+    const input = this._classAuto.el.querySelector('input');
+    if (input) {
+      input.setAttribute('aria-label', t('exam.classId'));
+      input.addEventListener('input', () => {
+        this._classExplicit = input.value.trim() !== '';
+      });
+    }
+    slot.appendChild(this._classAuto.el);
+
+    if (failed) {
+      this._classStatus.textContent = t('exam.classPicker.failed');
+    } else if (this._classCandidates.length === 0) {
+      this._classStatus.textContent = t('exam.classPicker.none');
+    } else {
+      this._classStatus.textContent = t('exam.classPicker.help');
+    }
+    this._syncClassDisplay();
+  }
+
+  // Build a human-readable label from the fields that actually exist. Missing
+  // optional fields are omitted; nothing is invented.
+  _classLabel(klass) {
+    if (!klass) return '';
+    const parts = [];
+    const institution = this._institutionsById.get(klass.institutionId);
+    if (institution?.name) parts.push(String(institution.name));
+    if (typeof klass.programme === 'string' && klass.programme.trim()) {
+      parts.push(klass.programme.trim());
+    }
+    if (klass.semester !== undefined && klass.semester !== null && klass.semester !== '') {
+      parts.push(`${t('register.classes.semester')} ${klass.semester}`);
+    }
+    if (klass.section !== undefined && klass.section !== null && klass.section !== '') {
+      parts.push(`${t('register.classes.section')} ${klass.section}`);
+    }
+    const name = String(klass.name ?? '').trim();
+    if (name) parts.push(name);
+    if (klass.id) parts.push(`(${klass.id})`);
+    return parts.join(' | ');
+  }
+
+  _syncClassDisplay() {
+    if (!this._classAuto) return;
+    if (!this._classId) {
+      this._classAuto.setValue('');
+      return;
+    }
+    const match = this._classCandidates.find((klass) => klass.id === this._classId);
+    this._classAuto.setValue(match ? this._classLabel(match) : String(this._classId));
+  }
+
+  _selectClass(klass) {
+    if (!klass) return;
+    this._classId = String(klass.id);
+    this._classExplicit = true;
+  }
+
+  _selectCustomClass(text) {
+    this._classId = String(text ?? '').trim();
+    this._classExplicit = this._classId !== '';
+  }
+
+  _clearClass() {
+    this._classId = '';
+    this._classExplicit = false;
+    this._classAuto?.setValue('');
+  }
+
+  // Resolve the current input to the exact class ID. A selected class label maps
+  // back to its record ID; any other non-empty text is a custom/legacy ID.
+  _resolvedClassId() {
+    const input = this._classAuto?.el?.querySelector('input');
+    const raw = String(input?.value ?? '').trim();
+    if (!raw) return '';
+    const match = this._classByLabel.get(raw);
+    return match ? String(match.id) : raw;
   }
 
   _populateTypeOptions() {
@@ -205,6 +345,13 @@ export default class ExamFormView extends View {
   }
 
   async _loadExam(id) {
+    if (this._classesReady) {
+      try {
+        await this._classesReady;
+      } catch {
+        // Class loading is non-fatal; editing still works with a custom ID.
+      }
+    }
     try {
       const exams = await this.app.getAllExams();
       const exam = (exams || []).find((e) => e.id === id);
@@ -214,7 +361,9 @@ export default class ExamFormView extends View {
       }
       this._nameInput.value = exam.name ?? '';
       this._maxMarksInput.value = exam.maxMarks ?? '';
-      this._classIdInput.value = exam.classId ?? '';
+      this._classId = exam.classId ? String(exam.classId) : '';
+      this._classExplicit = Boolean(this._classId);
+      this._syncClassDisplay();
       this._negativeMarkingInput.checked = Boolean(exam.negativeMarking);
       this._negativeMarksInput.disabled = !this._negativeMarkingInput.checked;
       this._negativeMarksInput.value = exam.negativeMarks ?? '';
@@ -265,6 +414,13 @@ export default class ExamFormView extends View {
   }
 
   async _prefillFromAssignment(assignmentId) {
+    if (this._classesReady) {
+      try {
+        await this._classesReady;
+      } catch {
+        // Class loading is non-fatal.
+      }
+    }
     try {
       const assignment = await this.app.getTeachingAssignment?.(assignmentId);
       if (assignment) this._applyAssignment(assignment);
@@ -290,10 +446,11 @@ export default class ExamFormView extends View {
       },
     };
     this._contextSnapshot = snapshot;
-    // Prefill classId from the assignment's register class when present and the
-    // field is still empty (defaults never overwrite explicit values).
-    if (ctx.classId && !this._classIdInput.value) {
-      this._classIdInput.value = ctx.classId;
+    // Assignment changes may update or clear an automatically populated class,
+    // but must never overwrite an explicit class selection.
+    if (!this._classExplicit) {
+      this._classId = ctx.classId ? String(ctx.classId) : '';
+      this._syncClassDisplay();
     }
     this._renderContextSummary(snapshot);
   }
@@ -310,7 +467,7 @@ export default class ExamFormView extends View {
   async _save() {
     const name = this._nameInput.value.trim();
     const maxMarks = Number(this._maxMarksInput.value);
-    const classId = this._classIdInput.value.trim();
+    const classId = this._resolvedClassId();
 
     if (!name) {
       this.app.toast?.(t('exam.validation.nameRequired'));

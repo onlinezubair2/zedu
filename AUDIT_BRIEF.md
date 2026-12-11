@@ -2,6 +2,11 @@
 
 > Purpose: give reviewers a concrete, actionable scope so they can assess this
 > build and produce ranked findings. Review the code here, not the predecessor.
+>
+> **Status note (11/12/26): this brief is historical and stale.** Current
+> project state is in `PROGRESS.md`, `docs/CHECKS.md`, and
+> `PROJECT_AUDIT_STAGE0.md`. Do not use the counts or test-tooling claims below
+> as current status.
 
 ## 1. The app being reviewed
 

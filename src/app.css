@@ -2201,3 +2201,21 @@ td, th { vertical-align: middle; }
 .annual-stock__canvas { width: 100%; height: auto; border: 1px solid var(--color-border); background: #fff; }
 .annual-stock__instructions { margin-top: var(--space-3); }
 .annual-stock__steps { margin: 0; padding-inline-start: 20px; color: var(--color-muted); font-size: 0.9rem; }
+
+/* Exam class picker (class-aware exam creation) */
+.class-picker { display: flex; flex-direction: column; gap: var(--space-1, 6px); }
+.class-picker__slot .autocomplete { display: flex; flex-direction: column; gap: 4px; }
+.class-picker__slot .autocomplete__list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--color-surface);
+}
+.class-picker__slot .autocomplete__option { padding: 6px 10px; cursor: pointer; }
+.class-picker__slot .autocomplete__option.is-active { background: var(--color-surface-2); }
+.class-picker__actions { display: flex; gap: var(--space-1, 6px); align-items: center; }
+.class-picker__status { margin: 0; }

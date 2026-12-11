@@ -169,6 +169,7 @@ public/         static assets + manifest.json
 package/        vendored js-aruco2 (scan LICENSE.txt)
 docs/           CHECKS.md, limitations.md, screenshots/, omr-maps/, notes
 14-exam-platform-v3-integration-plan.md   Rev4 programme spec (plan file 14)
+PROJECT_AUDIT_STAGE0.md                    current historical-audit baseline
 ```
 
 **Current status.** v0.0.0. ADM bubble-sheet family complete and verified;
@@ -177,7 +178,10 @@ G1.1–G1.6, B1, G1.7). The **UI/UX redesign** (D-076) is applied: design tokens
 route-family active navigation, an exam workflow bar, consistent screen styling,
 light/dark refinement, responsive layout and keyboard focus. The answer key is
 simplified to `set,QNo,answer,testId` (MCQ_4 only; D-075) and negative marking is
-an exam-level setting. The Sheets tab is a blank-sheet catalogue (ADM only, D-074).
+an exam-level setting. Exam creation can optionally select an existing register
+class; legacy/custom class IDs remain editable. The Review Queue exports a
+complete-only, session-only review audit JSON (`review-queue-export`). The Sheets
+tab is a blank-sheet catalogue (ADM only, D-074).
 Quick Scan (D-077) has a compact, collapsible answer-key grid and accepts multiple
 images and multi-page PDFs (pdfjs-dist, Apache-2.0) in one session with progress and
 per-page failure reporting. The S50 `decode-error` report is closed: the D-078 fix
@@ -189,12 +193,19 @@ cards (Prepare / Upload), automatic import on file selection, no redundant key
 export/filename/view-edit controls, and explicit session-summary loading/empty/ready/
 error states; Scan Sheets no longer stays on `Loading…`. Question-paper generation
 is deferred ("Soon available"). All gates green:
-**66 self-test suites / 2916 assertions**, lint clean, 111 modules, build green,
-662 licences — see `docs/CHECKS.md`. Q1.3 (AI) deferred (needs a backend).
+**84 self-test suites / 4233 assertions**, lint clean, 131 modules, build green,
+662 licences (last recorded) — see `docs/CHECKS.md`. Q1.3 (AI) deferred (needs a backend).
+
+**Current audit.** A read-only historical audit is in progress. Stage 0
+(repository and evidence baseline) is complete; Stage 1 owner answers are
+pending. No implementation, status correction, commit, or push is authorized by
+the audit. See `PROJECT_AUDIT_STAGE0.md`; it records the current baseline,
+documented conflicts, and the Stage 1 questions.
 
 **Known issues / gaps.** Physical print→photo corpus (P2.10) and the real-device
 spike (P0.8) are owner tasks. Baseline/final UI screenshots (360/1440 px, both
 themes) are an owner-run Playwright task. Question-paper generation (MCQ+True/False)
-is deferred. Pre-existing >500 kB chunk warning; the P1.5 analysis view and P1.6
-export UI are not yet wired (services exist). See `docs/limitations.md` and
-`AUDIT_BRIEF.md`.
+is deferred. Pre-existing >500 kB chunk warning. TEST-P16-01 added direct
+`buildCSV`/`buildCombinedPDF` coverage and a browser pixel test. Documentation
+and acceptance-status reconciliation is pending for the audit findings recorded
+in `PROJECT_AUDIT_STAGE0.md` and `PROGRESS.md`. See `docs/limitations.md`.
