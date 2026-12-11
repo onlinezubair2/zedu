@@ -193,14 +193,26 @@ cards (Prepare / Upload), automatic import on file selection, no redundant key
 export/filename/view-edit controls, and explicit session-summary loading/empty/ready/
 error states; Scan Sheets no longer stays on `Loading…`. Question-paper generation
 is deferred ("Soon available"). All gates green:
-**84 self-test suites / 4233 assertions**, lint clean, 131 modules, build green,
+**85 self-test suites / 4277 assertions**, lint clean, 131 modules, build green,
 662 licences (last recorded) — see `docs/CHECKS.md`. Q1.3 (AI) deferred (needs a backend).
 
-**Current audit.** A read-only historical audit is in progress. Stage 0
-(repository and evidence baseline) is complete; Stage 1 owner answers are
-pending. No implementation, status correction, commit, or push is authorized by
-the audit. See `PROJECT_AUDIT_STAGE0.md`; it records the current baseline,
-documented conflicts, and the Stage 1 questions.
+**P2.10 corpus status.** Stage B2 corrected the physical-corpus procedure,
+storage/privacy safeguards, and automated gate: 40 core + 20 degraded
+photographs, external storage outside the repository, independent double
+labelling, third-person adjudication, a SHA-256 manifest, and one copier for all
+ten degraded photocopies. **No physical corpus has been collected or accepted.**
+See `tests/corpus/P2.10_PROCEDURE.md`,
+`STAGE_B2_IMPLEMENTATION_REPORT.md`, and
+`STAGE_B2_1_IMPLEMENTATION_REPORT.md`.
+
+**Current audit and maturity work.** Stage 0 baseline, Stage 1.2 owner answers and
+historical reconstruction, and Stage A requirements reconciliation are complete.
+Stage B2 corrected the P2.10 procedure, storage/privacy safeguards, and automated
+corpus gate; physical P2.10 collection has not started. Reports:
+`PROJECT_AUDIT_STAGE0.md`,
+`STAGE_1_2_OWNER_ANSWERS_AND_HISTORICAL_RECONSTRUCTION.md`,
+`STAGE_A_REQUIREMENTS_EVIDENCE_RECONCILIATION.md`, and
+`STAGE_B2_IMPLEMENTATION_REPORT.md`. Master Mind review is pending before Stage B3.
 
 **Known issues / gaps.** Physical print→photo corpus (P2.10) and the real-device
 spike (P0.8) are owner tasks. Baseline/final UI screenshots (360/1440 px, both

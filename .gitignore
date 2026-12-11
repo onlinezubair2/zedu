@@ -45,6 +45,15 @@ Tempgit-cred-store.txt
 # Audit-tool output / snapshots (not part of the app)
 .audit-output/
 
+# P2.10 private corpus - real captures must live outside the repository.
+# These rules are secondary protection only; the gate fails closed on an
+# in-repository corpus path.
+tests/corpus/images/
+tests/corpus/private/
+tests/corpus/manifest.csv
+tests/corpus/*.jpg
+tests/corpus/*.jpeg
+
 # Generated artifacts, temp folders & throwaway debug scripts
 tmp-adm/
 tmp-adm-latest/

@@ -7,16 +7,17 @@ using PowerShell (`pwsh`) on Windows (Node, Vite 5).
 > (run through `node tests/run-tests.mjs`), NOT the Vitest `*.test.js` matcher.
 > `test:unit` intentionally matches no files (see below).
 
-## Summary (last verified 2026-12-11, post TEST-P16-01 report-export coverage)
+## Summary (last verified 2026-12-11, post TEST-P16-01 and Stage B2 corpus-gate correction)
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Self-test suites | `npm test` | **Green — 84 suites / 4233 assertions, 0 failed** |
+| Self-test suites | `npm test` | **Green — 85 suites / 4277 assertions, 0 failed** |
 | Static checks (imports/exports) | `npm run check` | **Green — 131 modules resolve, 7 bare imports declared, 7 runtime deps used** |
 | ESLint | `npm run lint` | **Green — 0 errors, 0 warnings** |
 | Production build | `npm run build` | **Green** (pre-existing >500 kB chunk warning; SW caches 64 files, ~3045 KB) |
 | License audit | `npm run check-licenses` | **Green — 662 components within the allowed set** (last recorded; not rerun by TEST-P16-01) |
 | Combined-report chart pixels | `node scripts/verify-report-charts.mjs` | **Green — 7/7 checks** (real Canvas2D chart, embedded JPEG, pdf.js region sampling, blank control) |
+| P2.10 corpus contract | `node tests/corpus-gate-selftest.js` | **Green — 44 assertions** (synthetic manifests; one-image, coverage, labels, adjudication, checksum, inside-repo and single-copier enforcement; valid synthetic pass) |
 | Quick Scan real-sheet acceptance | `pwsh -File .\Verify-QuickScan-Decoder.ps1 -InputFolder <pdf folder>` | **Green — 15/15 original S50 PDFs decoded, 750/750 answers, UI 2/2 (48/50, 47/50)** |
 | Quick Scan UI redesign (Playwright) | `/quick-scan`, `/scan?examId=` | **Green — Prepare/Upload split, auto-import + validation, save/edit/duplicate, empty/ready/error summary, 360/768 no overflow, dark theme** |
 | Class-aware exam creation (Playwright) | `/exams/create`, `/exams/edit` | **Green — 34/34 checks** (optional class selection, readable labels, edit prefill, clear, legacy/custom ID, assignment prefill/clear/precedence) |
@@ -25,13 +26,13 @@ using PowerShell (`pwsh`) on Windows (Node, Vite 5).
 | ADM template validation | `npm run validate-adm` | PASS on all 4 templates (geometry, PDF, QR, markers, map, render→scan→score round-trips) |
 | PWA installability | `npm run test:installability` | Green (13 passed; offline-reload sub-test skipped — Playwright limitation) |
 | Vitest unit matcher | `npm run test:unit` | **Green — 1 file / 3 tests PASS** (pure core smoke; main suites are under `tests/`) |
-| Physical corpus (P2.10) | `npm run corpus-gate` | **Not run** — owner task (needs printed/filled/photographed sheets) |
+| Physical corpus (P2.10) | `npm run corpus-gate` | **Not run with a real corpus** — Stage B2 corrected the procedure/gate; physical collection remains the owner task |
 
 ## Detail
 
 ### `npm test`
 `node tests/run-tests.mjs` — runs every `*-selftest.js` child process.
-**Green — 84 suites / 4233 assertions, 0 failed.**
+**Green — 85 suites / 4277 assertions, 0 failed.**
 
 Rev4 exam-production suites (added this tranche):
 - `user-membership-selftest.js` (61), `authorization-selftest.js` (54),
@@ -51,9 +52,12 @@ Results-row keyboard access), `exam-form-class-picker-selftest.js` (76: optional
 registered-class selection, labels, edit prefill, legacy/custom IDs, assignment
 prefill/clear/precedence), `review-export-selftest.js` (70: review audit
 payload, summary, audit availability, filename, complete-only export, view
-success/failure/blocked paths), and `report-export-selftest.js` (53: direct
+success/failure/blocked paths), `report-export-selftest.js` (53: direct
 `buildCSV` RFC 4180/BOM/pending coverage plus `buildCombinedPDF` chart
-embedding, pagination, invalid-chart, empty-class and immutability coverage).
+embedding, pagination, invalid-chart, empty-class and immutability coverage), and
+`corpus-gate-selftest.js` (44: synthetic P2.10 manifest/corpus contract tests;
+one-image, size, category, coverage, metadata, labelling, adjudication, checksum,
+inside-repo and single-copier enforcement; valid synthetic pass).
 
 ### `npm run check`
 Imports / exports / dependency resolution: **Green (131 modules)** — 0 unresolved,

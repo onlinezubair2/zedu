@@ -672,3 +672,23 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - **Findings recorded:** P4.3 board done vs unticked checklist/no user-facing delivery wiring found; Phase 2/3 checklists largely unticked; P0.8 board-vs-older-note conflict; stale sprint tracker; no formal M0-M5 sign-off; Zedeco/EvalBee Clone/Zedu naming unresolved. README and `docs/CHECKS.md` stale entries were corrected; open conflicts were not silently resolved.
 - **Context updates:** new `PROJECT_AUDIT_STAGE0.md`; `PROGRESS.md` snapshot/board/audit notes; README current status; `docs/CHECKS.md` `test:unit` correction; `AUDIT_BRIEF.md` stale-status note.
 - **Next action:** owner answers Stage 1 in `PROJECT_AUDIT_STAGE0.md`; then Stage 2. No implementation or conflict resolution is authorized.
+
+### Session 75 - 11/12/26 (Stage B2 - P2.10 procedure, storage/privacy and corpus-gate correction)
+
+- **Scope:** corrected P2.10 before any real physical-sheet photographs are collected. No OMR algorithm/threshold, application feature, schema, P0.8, P2.10 collection, P3.5, P4.3, multi-institution, Zedeco integration, or release work.
+- **Procedure:** `tests/corpus/P2.10_PROCEDURE.md` now requires 40 core + 20 degraded photographs, five anonymised students × two phones × two lighting × two instruments, two printers, two paper stocks, independent double labelling, third-person adjudication, a SHA-256 manifest, external storage, and owner approval before collection. The old 10+5 minimum and `tests/corpus/images/` instruction are withdrawn.
+- **Storage/privacy:** real photographs and manifest must be outside the repository via `ZEDU_CORPUS_DIR` or `--corpus`; inside-repo paths fail closed. Added secondary `.gitignore` protection for corpus folders, manifest, and root JPEGs. `PHYSICAL_VALIDATION_STEPS.md` is marked superseded.
+- **Gate:** new `tests/corpus/corpus-manifest.mjs` enforces 60-image counts, category/coverage, required metadata, independent labels, adjudication, SHA-256, duplicate/path safety, and external storage. `corpus-gate.mjs` validates the contract before starting Chrome/OMR, then reports overall and per-category accuracy/silent/review rates.
+- **Tests:** new `tests/corpus-gate-selftest.js` (34 assertions) with synthetic temporary fixtures. `node tests/corpus-gate-selftest.js` PASS; `npm test` 85 suites / 4267 assertions, 0 failures; lint 0/0; check 131 modules; build green (64 SW files, ~3045 KB); `npm run corpus-gate` without configuration fails closed with `CORPUS_DIR_REQUIRED` (exit 1).
+- **Status:** maximum conclusion reached: P2.10 procedure, storage safeguards, and automated corpus gate corrected and synthetically verified. Physical P2.10 validation is not complete; P3.5/M3 remain open.
+- **Git:** no commit, push, or destructive Git operation. Report: `STAGE_B2_IMPLEMENTATION_REPORT.md`.
+
+### Session 76 - 11/12/26 (Stage B2.1 - single-copier enforcement)
+
+- **Scope:** one narrow correction to Stage B2: enforce that all ten degraded-photocopy records use one copier, without changing OMR, other corpus rules, or application features.
+- **Manifest:** `MANIFEST_COLUMNS` now includes dedicated `copier`; photocopy rows require a non-empty value; core/tilted rows are not required to carry one.
+- **Gate:** `corpus-manifest.mjs` rejects missing copier identifiers (`CORPUS_COPIER_MISSING`) and multiple copier identifiers (`CORPUS_COPIER_MULTIPLE`); exactly 10 photocopies and 10 tilted captures remain enforced.
+- **Procedure:** `tests/corpus/P2.10_PROCEDURE.md` explains how to identify and record the copier and states that all ten photocopies must share it.
+- **Tests:** `tests/corpus-gate-selftest.js` extended from 34 to **44 assertions** with missing-copier, multiple-copier, one-copier-success and explicit single-copier-valid cases.
+- **Verification:** focused 44 assertions PASS; `npm test` 85 suites / 4277 assertions, 0 failures; lint 0/0; check 131 modules; build green (64 SW files, ~3045 KB). No real corpus measurement.
+- **Git:** no commit or push. Report: `STAGE_B2_1_IMPLEMENTATION_REPORT.md`.

@@ -3,21 +3,23 @@
 This file is the **single source of truth for project state**. The implementation AI reads it at the start of every session and updates it before ending every session. If this file and any other document disagree, this file wins for status, and `plan/` (the programme) wins for specification.
 
 > **Start here (new session):** §1 Status Snapshot below is current. Latest work =
-> **Project Zedeco historical audit, Stage 0 baseline (11/12/26)**. The read-only
-> repository/evidence baseline is complete; Stage 1 owner answers are pending.
-> **No implementation, status correction, commit, or push is authorized until the
-> audit is complete and the owner approves a next task.** The audit file is
-> `PROJECT_AUDIT_STAGE0.md`; it records the verified baseline, documented
-> conflicts, and Stage 1 questions. TEST-P16-01 is accepted and complete
-> (direct `buildCSV`/`buildCombinedPDF` tests, jsPDF chart fix, 7/7 browser pixel
-> checks). Gate (verified 11/12/26): 84 self-test suites / 4233 assertions, lint 0,
-> 131 modules, build green, 662 licences (not re-run), app verify PASS, 7/7
-> report-chart pixel checks. Review Queue audit JSON export and class-aware exam
-> creation remain in place. Q1.3 (AI) is deferred; physical print/photo corpus
-> (P2.10) remains. Read `docs/limitations.md` and
-> `08-phase-4-institutional.md` §8.5 for scope. Documentation reconciliation
-> (DOC-RECON-01, 11/12/26) preserved historical records; the audit now records
-> remaining conflicts rather than silently editing them.
+> **Stage B2 - P2.10 procedure, storage/privacy and corpus-gate correction
+> (11/12/26)**. The corrected procedure now requires 40 core + 20 degraded
+> physical photographs, complete coverage, independent double labelling,
+> third-person adjudication, a SHA-256 manifest, and an external corpus
+> directory outside the repository. The gate validates the full contract before
+> measurement and fails closed. Stage B2.1 added and enforced the single-copier
+> requirement. Focused corpus validation: 44 assertions; full gate: 85 suites /
+> 4277 assertions, lint 0, 131 modules, build green. **P2.10 physical collection
+> has not started; P3.5/M3 remain open.** Gate (verified 11/12/26): 85 self-test
+> suites / 4277 assertions, lint 0, 131 modules, build
+> green, 662 licences (not re-run), app verify PASS, 7/7 report-chart pixel
+> checks. Stage 1.2 owner report and Stage A reconciliation are in
+> `STAGE_1_2_OWNER_ANSWERS_AND_HISTORICAL_RECONSTRUCTION.md` and
+> `STAGE_A_REQUIREMENTS_EVIDENCE_RECONCILIATION.md`; Stage B2 report is
+> `STAGE_B2_IMPLEMENTATION_REPORT.md`. Q1.3 (AI) is deferred; physical print/photo
+> corpus (P2.10) remains. Read `docs/limitations.md` and
+> `08-phase-4-institutional.md` §8.5 for scope.
 
 ---
 
@@ -28,33 +30,43 @@ This file is the **single source of truth for project state**. The implementatio
 | Field | Value |
 | --- | --- |
 | Last updated | 11/12/26 |
-| Program status | **P4.5 ACCEPTED for the approved connected-stage scope (owner, 11/12/26); full institutional workflow PARTIALLY VERIFIED.** The accepted evidence is the real UI/DB path: key save -> five-sheet Quick Scan -> promote -> five attached native results -> P4.4 SIS CSV, including the `saveScanResult()` App/DB contract regression and service-level retry/reconciliation coverage. Exam-bound per-student pack, exam-bound batch PDF, and a distinct user-facing delivery/processing action or delivered state remain OUTSIDE ACCEPTED SCOPE / NOT VERIFIED under owner Option A (P4.2 annual-stock direction retained). Original in-memory Quick Scan sessions do not survive reload (accepted limitation); attachment-only recovery does. `/scan/bulk`, the demo dataset, original 15/750/0 reconciliation, live annotation and PDF reports remain in place. All current gates green (verified 11/12/26): 84 suites / 4233 assertions, lint 0, check 131 modules, build green, 662 licences (not re-run), 47 existing Playwright checks + 64 P4.5 connected-stage UI checks + 34 class-picker/correction browser checks + 22 review-export browser checks + 7 report-chart pixel checks. Post-acceptance tasks: class-aware exam creation with assignment-prefill correction, Review Queue audit JSON export, and TEST-P16-01 report-export coverage (11/12/26). Q1.3 (AI) deferred; owner physical corpus remains. |
-| Audit status | **Stage 0 baseline complete (11/12/26); Stage 1 owner answers pending. No implementation or work-item status decision authorized.** Findings recorded in `PROJECT_AUDIT_STAGE0.md`: P4.3 board/checklist conflict; Phase 2/3 checklist staleness; P0.8 evidence conflict; stale sprint tracker; unresolved Zedeco/Zedu naming. Stale README/CHECKS entries were corrected during the context update; conflicts were not silently resolved. |
-| Current sprint | Phase 1, demo/U-4, Phase R, P4.1, P4.2 and P4.4 complete. Phase 4 P4.5 is accepted for its approved connected-stage scope (11/12/26); the full institutional workflow remains partially verified because exam-bound pack/batch-PDF/delivery are outside accepted scope. Post-acceptance class-aware exam creation, Review Queue audit JSON export, and TEST-P16-01 report-export coverage are complete. Phase 5 (P5.1-P5.6) not started. P3.5 blocked by P2.10. A read-only historical audit is at the Stage 0/Stage 1 boundary. |
-| Current work item | Project Zedeco historical audit — Stage 0 baseline complete; Stage 1 owner answers pending. No implementation authorized. |
-| Next action | Owner answers Stage 1 (origin and intended outcome) in `PROJECT_AUDIT_STAGE0.md`; then Stage 2 decision/requirements reconstruction. Do not implement or "fix" status conflicts until the audit is complete and the owner approves a specific change. Independent blockers remain: P2.10 physical corpus (owner) blocks P3.5; P0.8 device spike (owner); Q1.3 needs an approved backend. P5.1-P5.6 and S17 are not started. |
+| Program status | **P4.5 ACCEPTED for the approved connected-stage scope (owner, 11/12/26); full institutional workflow PARTIALLY VERIFIED.** The accepted evidence is the real UI/DB path: key save -> five-sheet Quick Scan -> promote -> five attached native results -> P4.4 SIS CSV, including the `saveScanResult()` App/DB contract regression and service-level retry/reconciliation coverage. Exam-bound per-student pack, exam-bound batch PDF, and a distinct user-facing delivery/processing action or delivered state remain OUTSIDE ACCEPTED SCOPE / NOT VERIFIED under owner Option A (P4.2 annual-stock direction retained). Original in-memory Quick Scan sessions do not survive reload (accepted limitation); attachment-only recovery does. `/scan/bulk`, the demo dataset, original 15/750/0 reconciliation, live annotation and PDF reports remain in place. All current gates green (verified 11/12/26): 85 suites / 4277 assertions, lint 0, check 131 modules, build green, 662 licences (not re-run), 47 existing Playwright checks + 64 P4.5 connected-stage UI checks + 34 class-picker/correction browser checks + 22 review-export browser checks + 7 report-chart pixel checks + 44 corpus-gate validation checks. Post-acceptance tasks: class-aware exam creation with assignment-prefill correction, Review Queue audit JSON export, TEST-P16-01 report-export coverage, Stage B2 P2.10 procedure/gate correction, and Stage B2.1 single-copier enforcement (11/12/26). Q1.3 (AI) deferred; owner physical corpus remains. |
+| Audit status | **Stage 1.2 owner answers and Stage A reconciliation complete. Stage B2 and B2.1 P2.10 procedure/storage/privacy/gate/single-copier corrections implemented and synthetically verified. P2.10 physical collection not started; Master Mind review pending.** Open audit items remain: P4.3 board/checklist conflict; Phase 2/3 checklist staleness; P0.8 evidence conflict; M0-M5 unchecked; stale sprint tracker; Zedeco/Zedu relationship recorded in the Stage 1.2 report but not yet reconciled into historical status records. |
+| Current sprint | Phase 1, demo/U-4, Phase R, P4.1, P4.2 and P4.4 complete. Phase 4 P4.5 is accepted for its approved connected-stage scope (11/12/26); the full institutional workflow remains partially verified because exam-bound pack/batch-PDF/delivery are outside accepted scope. Post-acceptance class-aware exam creation, Review Queue audit JSON export, TEST-P16-01 report-export coverage, and Stage B2 P2.10 procedure/gate correction are complete. Phase 5 (P5.1-P5.6) not started. P3.5 blocked by P2.10 physical collection. |
+| Current work item | Stage B2.1 - single-copier enforcement — implemented and synthetically verified; physical corpus not collected. |
+| Next action | Master Mind review of `STAGE_B2_1_IMPLEMENTATION_REPORT.md`. After explicit approval, proceed to Stage B3/P2.10 physical collection using the corrected external-storage procedure. Do not collect real photographs or start P0.8/P3.5/P4.3 until authorized. Independent blockers remain: P2.10 physical corpus (owner) blocks P3.5; P0.8 device spike (owner); Q1.3 needs an approved backend. P5.1-P5.6 and S17 are not started. |
 | Work items done | Programme: P0.1-P0.7, P1.1-P1.6, P2.1-P2.9, P3.1-P3.4, P4.1, P4.2, P4.3, P4.4 done; P4.5 done (accepted connected-stage scope); P3.5 in progress; P0.8, P2.10, P5.1-P5.6, S17 not started. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1..U-4 and R-1..R-4 done. Post-acceptance: class-aware exam creation + assignment-prefill correction, Review Queue audit JSON export, and TEST-P16-01 report-export coverage done (11/12/26). |
 | Milestone gates passed | none yet (M0-M5 checkboxes all unchecked in this tracker); do not infer formal milestone acceptance from board item statuses. |
 | Releases shipped | none (v1.0 due at M3) |
 | Open blockers | P2.10 physical corpus (owner) blocks P3.5; P0.8 real-device spike (owner); Q1.3 AI needs an approved backend. P4.5 connected-stage validation is accepted and is no longer an open blocker. P5.1-P5.6/S17 are not started. |
-| Audit reconciliations | P4.3 board says done vs unticked checklist/no user-facing delivery wiring found; Phase 2/3 checklists largely unticked despite board done; P0.8 board vs older note; sprint tracker stale; Zedeco/Zedu naming. README/CHECKS stale claims were corrected; open conflicts are reported, not silently changed. |
+| Audit reconciliations | P4.3 board says done vs unticked checklist/no user-facing delivery wiring found; Phase 2/3 checklists largely unticked despite board done; P0.8 board vs older note; sprint tracker stale; Zedeco/Zedu relationship needs a dated record. P2.10 procedure/storage/gate mismatch was corrected in Stage B2, and Stage B2.1 added single-copier enforcement, but physical evidence is still absent. README/CHECKS stale claims were corrected; open conflicts are reported, not silently changed. |
 | Pending decisions | D-065 (deferred TEST ID/guide); D-070/D-071/D-072/D-073 accepted (Rev4 architecture, contracts, implementation, generation defaults); D-079 accepted (demo dataset + original fixture); D-080 accepted (live annotation + report model/topic/report architecture); D-081 accepted (staged demo manifest, verification, safe removal, review refresh); D-082 accepted (bulk intake architecture). Q1.3 AI deferred. |
 
 **Audit reconciliation queue (11/12/26):** the Stage 0 baseline found real
 conflicts between records. The stale README counts and `docs/CHECKS.md`
-`test:unit` row were corrected during the context update. Still open and
-reported, not fixed: P4.3 board status vs unticked checklist and no user-facing
-delivery wiring found; Phase 2/3 checklists largely unticked despite "done"
-board rows; P0.8 board vs an older note; stale sprint tracker; Zedeco/Zedu naming.
-Read `PROJECT_AUDIT_STAGE0.md` before trusting any single status document.
+`test:unit` row were corrected. Stage B2 corrected the P2.10 procedure,
+storage/privacy and gate enforcement, but did not create physical evidence.
+Still open and reported, not fixed: P4.3 board status vs unticked checklist and
+no user-facing delivery wiring found; Phase 2/3 checklists largely unticked
+despite "done" board rows; P0.8 board vs an older note; M0-M5 formal acceptance;
+stale sprint tracker; Zedeco/Zedu relationship record. Read
+`PROJECT_AUDIT_STAGE0.md` before trusting any single status document.
 
 **Where the latest work lives (quick orientation for a new session):**
 
-*Current historical audit (Stage 0 complete; Stage 1 pending):*
-- `PROJECT_AUDIT_STAGE0.md` - baseline, conflicts, Stage 1 questions.
-- `PROGRESS.md` §1 Audit status.
-- `Work_Log.md` Session 74.
-- `docs/CHECKS.md` current gate record.
+*Stage B2/B2.1 - P2.10 corpus procedure/storage/gate/single-copier correction (complete, synthetic):*
+- `STAGE_B2_IMPLEMENTATION_REPORT.md` - Stage B2 implementation and verification report.
+- `STAGE_B2_1_IMPLEMENTATION_REPORT.md` - single-copier enforcement report.
+- `tests/corpus/P2.10_PROCEDURE.md` - corrected collection procedure.
+- `tests/corpus/corpus-manifest.mjs` - manifest/corpus contract validation.
+- `tests/corpus/corpus-gate.mjs` - validated external corpus measurement gate.
+- `tests/corpus-gate-selftest.js` - 44 synthetic validation assertions.
+
+*Historical audit and Stage A:*
+- `PROJECT_AUDIT_STAGE0.md` - Stage 0 baseline.
+- `STAGE_1_2_OWNER_ANSWERS_AND_HISTORICAL_RECONSTRUCTION.md` - owner answers and reconstruction.
+- `STAGE_A_REQUIREMENTS_EVIDENCE_RECONCILIATION.md` - requirements/evidence reconciliation.
+- `PROGRESS.md` §1 Audit status; `Work_Log.md` Sessions 74-75.
 
 *P1.5 Analysis Dashboard (`/results/analysis`):*
 - **View:** `src/views/results/analysis-view.js` (default `AnalysisView`; exported pure helpers `toAnalyticsResults`, `buildAnalysisModel`, `scoreDistribution`, `filterItemsBySet`, `sortItems`, `analysisCsv`).
@@ -649,7 +661,8 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **84 suites / 4233 assertions, 0 failures** | 2026-12-11 |
+| `npm test` (self-test suites) | 0 suites | **85 suites / 4277 assertions, 0 failures** | 2026-12-11 |
+| P2.10 corpus contract validation | `node tests/corpus-gate-selftest.js` | **44 assertions PASS** — synthetic manifest/corpus contract tests, including single-copier enforcement; no real photographs | 2026-12-11 |
 | Report-chart pixel verification | activates with P1.6 | **7/7 PASS** — real Canvas2D chart embedded as JPEG; pdf.js chart-region sampling; blank no-chart control | 2026-12-11 |
 | `npm run check` (import graph) | n/a (no modules) | **131 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-11 |
 | `npm run test:unit` (Vitest) | n/a | **1 file / 3 tests PASS** — pure core smoke (canonical roll, exact mark rounding, grade lookup) | 2026-12-11 |
@@ -1379,3 +1392,27 @@ Entry template:
 - **Verification:** repository inspection and previously executed gates were reviewed; no application code, tests, package, schema, or status decisions were changed.
 - **Scope guard:** documentation/context only; no implementation, no conflict resolution, no commit, no push.
 - **Next action:** owner answers Stage 1 (origin and intended outcome) in `PROJECT_AUDIT_STAGE0.md`; then Stage 2 decision/requirements reconstruction. No implementation authorized.
+
+### Session 75 - 11/12/26 (Stage B2 - P2.10 procedure, storage/privacy and corpus-gate correction)
+
+- **Worked on:** the Master Mind-authorized Stage B2 correction before any real P2.10 photographs are collected.
+- **Procedure:** rewrote `tests/corpus/P2.10_PROCEDURE.md` to require 40 core + 20 degraded photographs, five anonymised students × two phones × two lighting × two instruments, two printers, two paper stocks, independent double labelling, third-person adjudication, a SHA-256 manifest, external storage, and a fail-closed validation sequence.
+- **Storage/privacy:** real corpus must be outside the repository via `ZEDU_CORPUS_DIR` or `--corpus`; inside-repo paths fail closed. Added secondary `.gitignore` protection for `tests/corpus/images/`, `tests/corpus/private/`, `tests/corpus/manifest.csv`, and root corpus JPEGs. Superseded the old `PHYSICAL_VALIDATION_STEPS.md` weak instructions.
+- **Gate:** `tests/corpus/corpus-gate.mjs` now validates the complete corpus contract (60 images, coverage, metadata, labels, adjudication, SHA-256, path safety) before starting recognition; accuracy/silent-rate cannot override missing corpus requirements. Per-category reporting added.
+- **Tests:** new `tests/corpus-gate-selftest.js` (34 assertions) uses synthetic temporary fixtures and covers one-image rejection, size/category/coverage/metadata/labelling/adjudication failures, missing/incomplete manifest, checksum mismatch, inside-repo rejection, valid synthetic pass, and no real photographs.
+- **Verification:** `node tests/corpus-gate-selftest.js` 34 assertions PASS; `npm test` **85 suites / 4267 assertions, 0 failures**; `npm run lint` 0/0; `npm run check` 131 modules; `npm run build` green (64 SW files, ~3045 KB); `npm run corpus-gate` without configuration fails closed (`CORPUS_DIR_REQUIRED`, exit 1); `git diff --check` PASS (line endings only). No real physical corpus or recognition measurement was run.
+- **Status:** Stage B2 maximum conclusion reached: P2.10 procedure, storage safeguards, and automated corpus gate corrected and synthetically verified. **P2.10 physical validation is not complete; P3.5/M3 remain open.**
+- **Scope guard:** no OMR algorithm/threshold, application feature, schema, P0.8, P2.10 collection, P3.5, P4.3, multi-institution, Zedeco integration, or release work. No commit or push.
+- **Next action:** Master Mind review of `STAGE_B2_IMPLEMENTATION_REPORT.md`; then approve Stage B3/P2.10 physical collection using the corrected external-storage procedure.
+
+### Session 76 - 11/12/26 (Stage B2.1 - single-copier enforcement)
+
+- **Worked on:** the Stage B2.1 corrective requirement that all ten degraded photocopies must come from one copier.
+- **Manifest:** added a dedicated `copier` column; photocopy rows require a non-empty identifier; core/tilted rows are not required to carry one.
+- **Gate:** `corpus-manifest.mjs` now rejects missing copier identifiers (`CORPUS_COPIER_MISSING`) and multiple copier identifiers (`CORPUS_COPIER_MULTIPLE`) while preserving the 40-core, 10-photocopy, 10-tilted and other corpus rules.
+- **Procedure:** `tests/corpus/P2.10_PROCEDURE.md` explains copier identification, recording and the one-copier rule.
+- **Tests:** `tests/corpus-gate-selftest.js` extended from 34 to **44 assertions** with missing-copier, multiple-copier, one-copier-success and explicit single-copier-valid cases.
+- **Verification:** focused 44 assertions PASS; `npm test` **85 suites / 4277 assertions, 0 failures**; lint 0/0; check 131 modules; build green (64 SW files, ~3045 KB); `npm run corpus-gate` still fails closed without external configuration. No real corpus or recognition measurement was run.
+- **Status:** Stage B2.1 maximum conclusion: single-copier requirement enforced and synthetically verified; P2.10 physical validation remains not complete; P3.5/M3 remain open.
+- **Scope guard:** no OMR algorithm/threshold, other corpus requirements, real collection, P0.8, P3.5, P4.3, multi-institution, Zedeco integration, or release work. No commit or push.
+- **Next action:** Master Mind review of `STAGE_B2_1_IMPLEMENTATION_REPORT.md`; then Stage B3/P2.10 physical collection after approval.
