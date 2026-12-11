@@ -221,7 +221,7 @@ function hashFile(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
 }
 
-function resolveImagePath(corpusDir, fileName) {
+export function resolveImagePath(corpusDir, fileName) {
   if (!fileName || path.isAbsolute(fileName)) return null;
   const lexical = path.resolve(corpusDir, fileName);
   if (!isPathInside(corpusDir, lexical)) return null;

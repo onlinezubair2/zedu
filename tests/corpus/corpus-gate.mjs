@@ -19,12 +19,11 @@
 // A missing, incomplete, internal, or unverifiable corpus fails closed. It
 // never reports PASS from a single image or from an incomplete manifest.
 
-import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
-import { validateCorpus } from './corpus-manifest.mjs';
+import { resolveImagePath, validateCorpus } from './corpus-manifest.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
@@ -32,6 +31,15 @@ const ACCURACY_TARGET = 0.98;
 const SILENT_TARGET = 0.005;
 // The P2.10 corpus uses EVB-S25 sheets: four option bubbles per question.
 const SCORING_OPTIONS = ['A', 'B', 'C', 'D'];
+const VALID_READ_STATES = new Set(['marked', 'empty', 'review']);
+
+export class ScoringValidationError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.name = 'ScoringValidationError';
+    this.code = code;
+  }
+}
 
 function fail(msg) {
   console.error(`[corpus-gate] ${msg}`);
@@ -92,6 +100,7 @@ async function main() {
     rows.map((row) => [row.file, row.adjudicatedTruth.split(',').map((answer) => answer.trim())]),
   );
 
+  const { chromium } = await import('playwright');
   const vite = await startVite();
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
@@ -114,7 +123,15 @@ async function main() {
 
     for (const file of images) {
       const row = rowByFile.get(file);
-      const filePath = path.join(corpusDir, file);
+      // Re-resolve immediately before reading. Validation happened earlier and
+      // the corpus directory is writable by its owner, so do not read a path
+      // that may have been replaced by a symlink since validation.
+      const filePath = resolveImagePath(corpusDir, file);
+      if (!filePath || !fs.existsSync(filePath)) {
+        const error = new Error(`[CORPUS_FILE_PATH] ${file} no longer resolves inside the corpus at measurement time.`);
+        error.code = 'CORPUS_FILE_PATH';
+        throw error;
+      }
       const b64 = fs.readFileSync(filePath).toString('base64');
       const ext = path.extname(file).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg';
       const res = await page.evaluate(async ({ dataUrl }) => {
@@ -159,7 +176,15 @@ async function main() {
         };
       }, { dataUrl: `data:${ext};base64,${b64}` });
 
-      const stats = scoreImage(file, res, { perImageAnswers });
+      let stats;
+      try {
+        stats = scoreImage(file, res, { perImageAnswers });
+      } catch (error) {
+        if (error instanceof ScoringValidationError) {
+          console.error(`[corpus-gate] MEASUREMENT ERROR ${file}: [${error.code}] ${error.message}`);
+        }
+        throw error;
+      }
       markTotal += stats.total;
       markCorrect += stats.correct;
       autoAccepted += stats.auto;
@@ -221,12 +246,87 @@ async function main() {
   process.exit(pass ? 0 : 2);
 }
 
-// Compare detected reads to the adjudicated truth for one image.
-//
-// The denominator is every question for which adjudicated ground truth exists,
-// and every option bubble of every such question. A question with no detected
-// reads therefore contributes four missing marks instead of disappearing. This
-// prevents partial recognition from inflating per-mark accuracy.
+// Scoring contract for one image:
+//   - Refuse to score without adjudicated truth for the image.
+//   - `reads` is an array of one record per detected option:
+//       { questionId: integer in 1..N, option: 'A'|'B'|'C'|'D',
+//         state: 'marked'|'empty'|'review' }.
+//   - Duplicate question+option records, out-of-range questions, unknown
+//     options, invalid states and a review-state read without a review item
+//     are measurement errors, not records to discard silently.
+//   - A missing question or missing option read is allowed and contributes
+//     missing marks to the denominator. It can never count as correct.
+//   - The denominator is every question for which adjudicated truth exists and
+//     every option mark of every such question. A question with no detected
+//     reads contributes four missing marks instead of disappearing.
+// This prevents partial recognition from inflating per-mark accuracy.
+function validateScoringInput(file, res, truth) {
+  if (!res || typeof res !== 'object') {
+    throw new ScoringValidationError('SCORING_RESULT_INVALID', `Image ${file}: recognition result must be an object.`);
+  }
+  if (!truth || typeof truth !== 'object' || !(truth.perImageAnswers instanceof Map)) {
+    throw new ScoringValidationError('SCORING_TRUTH_INVALID', `Image ${file}: truth.perImageAnswers must be a Map.`);
+  }
+  const answers = truth.perImageAnswers.get(file);
+  if (!Array.isArray(answers)) {
+    throw new ScoringValidationError('SCORING_TRUTH_MISSING', `Image ${file}: no adjudicated truth is available.`);
+  }
+
+  const reads = res.reads ?? [];
+  if (!Array.isArray(reads)) {
+    throw new ScoringValidationError('SCORING_READS_INVALID', `Image ${file}: reads must be an array.`);
+  }
+  const reviewItems = res.reviewItems ?? [];
+  if (!Array.isArray(reviewItems)) {
+    throw new ScoringValidationError('SCORING_REVIEWS_INVALID', `Image ${file}: reviewItems must be an array.`);
+  }
+  const openQ = new Set(reviewItems.map((item) => item?.questionId));
+
+  const seen = new Set();
+  for (let index = 0; index < reads.length; index += 1) {
+    const read = reads[index];
+    if (!read || typeof read !== 'object') {
+      throw new ScoringValidationError('SCORING_READ_INVALID', `Image ${file}: read ${index} is not an object.`);
+    }
+    const question = read.questionId;
+    if (!Number.isInteger(question) || question < 1 || question > answers.length) {
+      throw new ScoringValidationError(
+        'SCORING_UNKNOWN_QUESTION',
+        `Image ${file}: read ${index} questionId ${JSON.stringify(question)} is outside 1..${answers.length}.`,
+      );
+    }
+    const option = String(read.option ?? '').toUpperCase();
+    if (!SCORING_OPTIONS.includes(option)) {
+      throw new ScoringValidationError(
+        'SCORING_UNKNOWN_OPTION',
+        `Image ${file}: read ${index} option ${JSON.stringify(read.option)} is not one of ${SCORING_OPTIONS.join(', ')}.`,
+      );
+    }
+    if (!VALID_READ_STATES.has(read.state)) {
+      throw new ScoringValidationError(
+        'SCORING_INVALID_STATE',
+        `Image ${file}: read ${index} state ${JSON.stringify(read.state)} is not marked, empty or review.`,
+      );
+    }
+    const key = `${question}:${option}`;
+    if (seen.has(key)) {
+      throw new ScoringValidationError(
+        'SCORING_DUPLICATE_READ',
+        `Image ${file}: duplicate read for question ${question} option ${option}.`,
+      );
+    }
+    seen.add(key);
+    if (read.state === 'review' && !openQ.has(question)) {
+      throw new ScoringValidationError(
+        'SCORING_REVIEW_STATE_MISMATCH',
+        `Image ${file}: question ${question} has a review read but no matching review item.`,
+      );
+    }
+  }
+
+  return { answers, reads, openQ };
+}
+
 export function scoreImage(file, res, truth) {
   let total = 0;
   let correct = 0;
@@ -238,10 +338,9 @@ export function scoreImage(file, res, truth) {
   let questionsIncorrect = 0;
   let questionsMissing = 0;
   let questionsReview = 0;
-  const openQ = new Set((res.reviewItems || []).map((item) => item.questionId));
-  const answers = truth.perImageAnswers.get(file) || [];
+  const { answers, reads, openQ } = validateScoringInput(file, res, truth);
   const byQ = new Map();
-  for (const read of res.reads || []) {
+  for (const read of reads) {
     const question = read.questionId;
     if (!byQ.has(question)) byQ.set(question, new Map());
     byQ.get(question).set(String(read.option).toUpperCase(), read);

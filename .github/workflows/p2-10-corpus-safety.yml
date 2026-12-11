@@ -1,0 +1,70 @@
+name: P2.10 Corpus Safety
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/p2-10-corpus-safety.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'src/services/**'
+      - 'tests/corpus/**'
+      - 'tests/corpus-gate-selftest.js'
+      - 'tests/_testkit.mjs'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/p2-10-corpus-safety.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'src/services/**'
+      - 'tests/corpus/**'
+      - 'tests/corpus-gate-selftest.js'
+      - 'tests/_testkit.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  corpus-safety:
+    name: Corpus safety and regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ZEDU_REQUIRE_SYMLINK_TESTS: '1'
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies from lockfile
+        run: npm ci
+
+      - name: Run required corpus safety self-test
+        run: |
+          set -o pipefail
+          node tests/corpus-gate-selftest.js | tee corpus-selftest.log
+
+      - name: Confirm all five symlink tests executed
+        run: |
+          count="$(grep -c '^SYMLINK PASS:' corpus-selftest.log || true)"
+          echo "symlink tests passed: $count"
+          test "$count" -eq 5
+
+      - name: Run complete self-test suite
+        run: npm test
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Module checks
+        run: npm run check
+
+      - name: Build
+        run: npm run build

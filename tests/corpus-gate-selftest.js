@@ -13,9 +13,14 @@ import {
   MANIFEST_COLUMNS,
   normaliseIdentifier,
   resolveCorpusDir,
+  resolveImagePath,
   validateCorpus,
 } from './corpus/corpus-manifest.mjs';
-import { scoreImage } from './corpus/corpus-gate.mjs';
+import { scoreImage, ScoringValidationError } from './corpus/corpus-gate.mjs';
+import sheetGeometry from '../src/services/sheet-geometry.js';
+import metadataGeometry from '../src/services/metadata-geometry.js';
+import { getPresetById } from '../src/services/standard-sheets.js';
+import { sampleQuestionsFromImage, readSheet } from '../src/services/omr-reader.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '..');
@@ -183,7 +188,12 @@ function runGate(args, envOverrides = null) {
   return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
 }
 
-function buildReads(answerTokens, { missing = new Set(), misread = new Map(), review = new Set() } = {}) {
+function buildReads(answerTokens, {
+  missing = new Set(),
+  misread = new Map(),
+  review = new Set(),
+  omitOptions = new Map(),
+} = {}) {
   const reads = [];
   const reviewItems = [];
   for (let i = 0; i < answerTokens.length; i += 1) {
@@ -191,7 +201,9 @@ function buildReads(answerTokens, { missing = new Set(), misread = new Map(), re
     if (missing.has(question)) continue;
     const expected = String(answerTokens[i]).toUpperCase();
     const wrong = misread.get(question);
+    const omitted = omitOptions.get(question) ?? new Set();
     for (const letter of OPTION_LETTERS) {
+      if (omitted.has(letter)) continue;
       const marked = wrong ? wrong === letter : expected === letter;
       reads.push({ questionId: question, option: letter, state: marked ? 'marked' : 'empty' });
     }
@@ -210,6 +222,61 @@ function score(answers, scanned) {
   );
 }
 
+function scoringError(answers, scanned) {
+  try {
+    score(answers, scanned);
+    return null;
+  } catch (error) {
+    return error;
+  }
+}
+
+function expectScoringError(answers, scanned, code) {
+  const error = scoringError(answers, scanned);
+  return error instanceof ScoringValidationError && error.code === code ? error : null;
+}
+
+function drawDisc(data, width, height, cx, cy, radius, value) {
+  const r2 = radius * radius;
+  const x0 = Math.max(0, Math.floor(cx - radius));
+  const x1 = Math.min(width - 1, Math.ceil(cx + radius));
+  const y0 = Math.max(0, Math.floor(cy - radius));
+  const y1 = Math.min(height - 1, Math.ceil(cy + radius));
+  for (let y = y0; y <= y1; y += 1) {
+    for (let x = x0; x <= x1; x += 1) {
+      const dx = x - cx;
+      const dy = y - cy;
+      if (dx * dx + dy * dy <= r2) data[y * width + x] = value;
+    }
+  }
+}
+
+// Build a synthetic EVB-S25 page directly from the shared geometry, draw the
+// adjudicated marks, then run the real sampling and routing modules.
+function recogniseSyntheticSheet(answerTokens) {
+  const preset = getPresetById('EVB-S25');
+  const { width, height } = sheetGeometry.getPageDimensions();
+  const data = new Uint8Array(width * height).fill(235);
+  const layout = sheetGeometry.getOmrBubbleLayout({
+    zoneLeft: sheetGeometry.CONTENT_LEFT_PX,
+    zoneTop: metadataGeometry.getAnswerGridTopPx(preset),
+    questionCount: preset.questionCount,
+    optionsPerQuestion: OPTION_LETTERS.length,
+    questionsPerBand: sheetGeometry.OMR_QUESTIONS_PER_BAND,
+  });
+  const radius = sheetGeometry.BUBBLE_DIAMETER_PX / 2;
+  for (const bubble of layout) {
+    const expected = String(answerTokens[bubble.question - 1] ?? '').toUpperCase();
+    if (expected === bubble.option) {
+      drawDisc(data, width, height, bubble.x, bubble.y, radius * 0.8, 25);
+    }
+  }
+  const imageData = { data, width, height };
+  const questions = sampleQuestionsFromImage(imageData, preset, OPTION_LETTERS);
+  const sheet = readSheet({ questions, imageData });
+  return { reads: sheet.reads, reviewItems: sheet.reviewItems };
+}
+
 function probeSymlinks() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zedu-symlink-probe-'));
   try {
@@ -225,6 +292,28 @@ function probeSymlinks() {
 }
 
 const SYMLINKS_SUPPORTED = probeSymlinks();
+const REQUIRE_SYMLINK_TESTS = process.env.ZEDU_REQUIRE_SYMLINK_TESTS === '1';
+const SYMLINK_TEST_NAMES = [
+  'symlink inside corpus pointing outside is rejected',
+  'symlink inside corpus pointing into the repository is rejected',
+  'symlink inside corpus pointing inside the corpus is allowed',
+  'dangling symlink is rejected safely',
+  'manifest symlink pointing outside is rejected',
+];
+const symlinkExecuted = [];
+
+function symlinkTest(name, fn) {
+  test(name, () => {
+    symlinkExecuted.push(name);
+    const result = { ok: true };
+    const expect = (label, condition) => {
+      check(label, condition);
+      if (!condition) result.ok = false;
+    };
+    fn(expect);
+    console.log(`${result.ok ? 'SYMLINK PASS' : 'SYMLINK FAIL'}: ${name}`);
+  });
+}
 
 test('one photograph is rejected', () => withCorpus(({ dir, rows }) => {
   const result = validateRows(dir, [rows[0]]);
@@ -513,6 +602,156 @@ test('review-routed questions are reported separately', () => {
   check('review marks are reported', stats.review === 4);
 });
 
+test('one option read leaves the other three marks in the denominator', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const stats = score(truth, buildReads(truth, { omitOptions: new Map([[1, new Set(['B', 'C', 'D'])]]) }));
+  check('one-read question contributes four marks', stats.total === 100);
+  check('one-read question contributes one correct mark', stats.correct === 97);
+  check('one-read question is incomplete', stats.questionsIncorrect === 1);
+  check('twenty-four complete questions are correct', stats.questionsCorrect === 24);
+  check('missing option reads are not auto-accepted', stats.auto === 97);
+});
+
+test('two option reads leave the other two marks in the denominator', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const stats = score(truth, buildReads(truth, { omitOptions: new Map([[1, new Set(['C', 'D'])]]) }));
+  check('two-read question contributes four marks', stats.total === 100);
+  check('two-read question contributes two correct marks', stats.correct === 98);
+  check('two-read question is incomplete', stats.questionsIncorrect === 1);
+  check('missing option reads are not counted correct', stats.correct < 100);
+});
+
+test('three option reads leave the final mark in the denominator', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const stats = score(truth, buildReads(truth, { omitOptions: new Map([[1, new Set(['D'])]]) }));
+  check('three-read question contributes four marks', stats.total === 100);
+  check('three-read question contributes three correct marks', stats.correct === 99);
+  check('three-read question is incomplete', stats.questionsIncorrect === 1);
+});
+
+test('all four option reads score a complete question', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const stats = score(truth, buildReads(truth));
+  check('four-read question contributes four correct marks', stats.correct === 100);
+  check('four-read question is complete', stats.questionsCorrect === 25);
+  check('four-read denominator is 100', stats.total === 100);
+});
+
+test('a mixture of complete and partial questions is scored honestly', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const stats = score(truth, buildReads(truth, {
+    missing: new Set([3]),
+    omitOptions: new Map([[1, new Set(['B', 'C', 'D'])]]),
+  }));
+  check('partial and missing questions stay in the denominator', stats.total === 100);
+  check('mixed numerator is 93', stats.correct === 93);
+  check('twenty-three questions are complete', stats.questionsCorrect === 23);
+  check('one question is incomplete', stats.questionsIncorrect === 1);
+  check('one question is missing', stats.questionsMissing === 1);
+  check('mixed question categories sum to 25', stats.questionsCorrect + stats.questionsIncorrect + stats.questionsMissing + stats.questionsReview === 25);
+});
+
+test('review routing with partial reads keeps all four marks in review', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const stats = score(truth, buildReads(truth, {
+    review: new Set([1]),
+    omitOptions: new Map([[1, new Set(['B', 'C', 'D'])]]) ,
+  }));
+  check('partial review question is counted once', stats.questionsReview === 1);
+  check('partial review marks stay in the denominator', stats.total === 100);
+  check('partial review marks are all review', stats.review === 4);
+  check('partial review question is not correct', stats.questionsCorrect === 24);
+});
+
+test('duplicate reads are a measurement error', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const scanned = buildReads(truth);
+  scanned.reads.push({ ...scanned.reads[0], state: 'empty' });
+  check('duplicate question+option read is rejected', expectScoringError(truth, scanned, 'SCORING_DUPLICATE_READ') !== null);
+});
+
+test('unexpected option identifiers are a measurement error', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const scanned = buildReads(truth);
+  scanned.reads.push({ questionId: 1, option: 'E', state: 'empty' });
+  check('option outside A-D is rejected', expectScoringError(truth, scanned, 'SCORING_UNKNOWN_OPTION') !== null);
+});
+
+test('unexpected question identifiers are a measurement error', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const scanned = buildReads(truth);
+  scanned.reads.push({ questionId: CORPUS_QUESTION_COUNT + 1, option: 'A', state: 'empty' });
+  check('out-of-range question is rejected', expectScoringError(truth, scanned, 'SCORING_UNKNOWN_QUESTION') !== null);
+});
+
+test('invalid read states are a measurement error', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const scanned = buildReads(truth);
+  scanned.reads[0] = { ...scanned.reads[0], state: 'guessed' };
+  check('unknown read state is rejected', expectScoringError(truth, scanned, 'SCORING_INVALID_STATE') !== null);
+});
+
+test('missing read states are a measurement error', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const scanned = buildReads(truth);
+  delete scanned.reads[0].state;
+  check('missing read state is rejected', expectScoringError(truth, scanned, 'SCORING_INVALID_STATE') !== null);
+});
+
+test('review reads without a review item are a measurement error', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const scanned = buildReads(truth);
+  scanned.reads[0] = { ...scanned.reads[0], state: 'review' };
+  check('review state mismatch is rejected', expectScoringError(truth, scanned, 'SCORING_REVIEW_STATE_MISMATCH') !== null);
+});
+
+test('non-array reads are a measurement error', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  check('non-array reads are rejected', expectScoringError(truth, { reads: 'not-an-array', reviewItems: [] }, 'SCORING_READS_INVALID') !== null);
+});
+
+test('missing adjudicated truth is a measurement error', () => {
+  let error = null;
+  try {
+    scoreImage(
+      'missing.jpg',
+      { reads: [], reviewItems: [] },
+      { perImageAnswers: new Map([['synthetic.jpg', tokensOf(CORPUS_QUESTION_COUNT)]]) },
+    );
+  } catch (caught) {
+    error = caught;
+  }
+  check('missing truth is rejected', error instanceof ScoringValidationError && error.code === 'SCORING_TRUTH_MISSING');
+});
+
+// --- Synthetic recognition-to-scoring integration -------------------------
+
+test('synthetic EVB-S25 sheet is recognised and scored end-to-end', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const scanned = recogniseSyntheticSheet(truth);
+  const stats = score(truth, scanned);
+  check('synthetic sheet produces reads', scanned.reads.length > 0);
+  check('synthetic sheet has all questions in the denominator', stats.questionsTotal === CORPUS_QUESTION_COUNT);
+  check('synthetic sheet has all marks in the denominator', stats.total === 100);
+  check('clean synthetic sheet is fully correct', stats.correct === 100);
+  check('clean synthetic sheet has no missing questions', stats.questionsMissing === 0);
+});
+
+test('incomplete synthetic recognition cannot inflate accuracy', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const complete = recogniseSyntheticSheet(truth);
+  const incomplete = {
+    reads: complete.reads.filter((read) => read.questionId <= 20),
+    reviewItems: complete.reviewItems,
+  };
+  const stats = score(truth, incomplete);
+  check('incomplete synthetic recognition keeps 100 marks', stats.total === 100);
+  check('incomplete synthetic recognition scores 80 marks', stats.correct === 80);
+  check('incomplete synthetic recognition reports five missing questions', stats.questionsMissing === 5);
+  check('incomplete synthetic accuracy is 80 percent', stats.correct / stats.total === 0.8);
+  check('incomplete synthetic accuracy is not inflated to 100 percent', stats.correct / stats.total < 1);
+});
+
 // --- F-04: identifier normalisation ---------------------------------------
 
 test('case-only phone variation cannot create extra phones', () => withCorpus(({ dir, rows }) => {
@@ -628,9 +867,15 @@ test('absolute image path outside the corpus is rejected', () => {
 });
 
 if (!SYMLINKS_SUPPORTED) {
-  console.log('SKIP symlink containment tests: this environment cannot create file symlinks (Windows permissions).');
+  if (REQUIRE_SYMLINK_TESTS) {
+    test('symlink support is required', () => {
+      check('ZEDU_REQUIRE_SYMLINK_TESTS=1 requires file symlink support', false);
+    });
+  } else {
+    console.log('SKIP symlink containment tests: this environment cannot create file symlinks (Windows permissions).');
+  }
 } else {
-  test('symlink inside corpus pointing outside is rejected', () => {
+  symlinkTest(SYMLINK_TEST_NAMES[0], (expect) => {
     const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zedu-symlink-outside-'));
     try {
       const target = path.join(outsideDir, 'escape.jpg');
@@ -642,14 +887,14 @@ if (!SYMLINKS_SUPPORTED) {
         fs.symlinkSync(target, linkPath, 'file');
         const broken = rows.map((row, index) => index === 0 ? { ...row, sha256: sha256(content) } : row);
         const result = validateRows(dir, broken);
-        check('symlink to external target is rejected', result.ok === false && hasError(result, 'CORPUS_FILE_PATH'));
+        expect('symlink to external target is rejected', result.ok === false && hasError(result, 'CORPUS_FILE_PATH'));
       });
     } finally {
       fs.rmSync(outsideDir, { recursive: true, force: true });
     }
   });
 
-  test('symlink inside corpus pointing into the repository is rejected', () => withCorpus(({ dir, rows }) => {
+  symlinkTest(SYMLINK_TEST_NAMES[1], (expect) => withCorpus(({ dir, rows }) => {
     const target = path.join(repoRoot, 'package.json');
     const content = fs.readFileSync(target);
     const linkPath = path.join(dir, rows[0].file);
@@ -657,10 +902,10 @@ if (!SYMLINKS_SUPPORTED) {
     fs.symlinkSync(target, linkPath, 'file');
     const broken = rows.map((row, index) => index === 0 ? { ...row, sha256: sha256(content) } : row);
     const result = validateRows(dir, broken);
-    check('symlink into repository is rejected', result.ok === false && hasError(result, 'CORPUS_FILE_PATH'));
+    expect('symlink into repository is rejected', result.ok === false && hasError(result, 'CORPUS_FILE_PATH'));
   }));
 
-  test('symlink inside corpus pointing inside the corpus is allowed', () => withCorpus(({ dir, rows }) => {
+  symlinkTest(SYMLINK_TEST_NAMES[2], (expect) => withCorpus(({ dir, rows }) => {
     const target = path.join(dir, 'inside-symlink-target.jpg');
     const content = Buffer.from('synthetic internal symlink target');
     fs.writeFileSync(target, content);
@@ -669,18 +914,18 @@ if (!SYMLINKS_SUPPORTED) {
     fs.symlinkSync(target, linkPath, 'file');
     const broken = rows.map((row, index) => index === 0 ? { ...row, sha256: sha256(content) } : row);
     const result = validateRows(dir, broken);
-    check('internal symlink target is accepted', result.ok === true);
+    expect('internal symlink target is accepted', result.ok === true);
   }));
 
-  test('dangling symlink is rejected safely', () => withCorpus(({ dir, rows }) => {
+  symlinkTest(SYMLINK_TEST_NAMES[3], (expect) => withCorpus(({ dir, rows }) => {
     const linkPath = path.join(dir, rows[0].file);
     fs.rmSync(linkPath, { force: true });
     fs.symlinkSync(path.join(dir, 'missing-target.jpg'), linkPath, 'file');
     const result = validateCorpus({ corpusDir: dir, repoRoot });
-    check('dangling symlink fails safely', result.ok === false && hasError(result, 'CORPUS_FILE_MISSING'));
+    expect('dangling symlink fails safely', result.ok === false && hasError(result, 'CORPUS_FILE_MISSING'));
   }));
 
-  test('manifest symlink pointing outside is rejected', () => {
+  symlinkTest(SYMLINK_TEST_NAMES[4], (expect) => {
     const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zedu-symlink-manifest-'));
     try {
       withCorpus(({ dir }) => {
@@ -690,12 +935,34 @@ if (!SYMLINKS_SUPPORTED) {
         fs.rmSync(manifestPath, { force: true });
         fs.symlinkSync(outsideManifest, manifestPath, 'file');
         const result = validateCorpus({ corpusDir: dir, repoRoot });
-        check('manifest symlink outside is rejected', result.ok === false && hasError(result, 'MANIFEST_PATH'));
+        expect('manifest symlink outside is rejected', result.ok === false && hasError(result, 'MANIFEST_PATH'));
       });
     } finally {
       fs.rmSync(outsideDir, { recursive: true, force: true });
     }
   });
+
+  test('swapped image symlink is rejected on re-resolution before measurement', () => {
+    const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zedu-symlink-toctou-'));
+    try {
+      const target = path.join(outsideDir, 'escape.jpg');
+      fs.writeFileSync(target, Buffer.from('synthetic TOCTOU fixture'));
+      withCorpus(({ dir, rows }) => {
+        const validated = validateCorpus({ corpusDir: dir, repoRoot });
+        check('corpus validates before the swap', validated.ok === true);
+        const linkPath = path.join(dir, rows[0].file);
+        fs.rmSync(linkPath, { force: true });
+        fs.symlinkSync(target, linkPath, 'file');
+        check('re-resolution rejects the swapped symlink', resolveImagePath(dir, rows[0].file) === null);
+      });
+    } finally {
+      fs.rmSync(outsideDir, { recursive: true, force: true });
+    }
+  });
+}
+
+if (SYMLINKS_SUPPORTED && REQUIRE_SYMLINK_TESTS) {
+  check('all five symlink tests executed', symlinkExecuted.length === SYMLINK_TEST_NAMES.length);
 }
 
 // --- F-05: CLI behaviour --------------------------------------------------
