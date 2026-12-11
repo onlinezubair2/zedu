@@ -5,17 +5,23 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { test, check, summary } from './_testkit.mjs';
 import {
+  CORPUS_QUESTION_COUNT,
   MANIFEST_COLUMNS,
+  normaliseIdentifier,
   resolveCorpusDir,
   validateCorpus,
 } from './corpus/corpus-manifest.mjs';
+import { scoreImage } from './corpus/corpus-gate.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '..');
-const answers = Array.from({ length: 25 }, () => 'A').join(',');
+const gatePath = path.join(here, 'corpus', 'corpus-gate.mjs');
+const ANSWERS = Array.from({ length: CORPUS_QUESTION_COUNT }, () => 'A').join(',');
+const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 
 function csv(value) {
   const text = String(value ?? '');
@@ -34,6 +40,19 @@ function sha256(buffer) {
 
 function pad(value) {
   return String(value).padStart(2, '0');
+}
+
+function tokensOf(length, fill = 'A') {
+  return Array.from({ length }, () => fill);
+}
+
+function withTruths(row, truth) {
+  return {
+    ...row,
+    labellerATruth: truth,
+    labellerBTruth: truth,
+    adjudicatedTruth: truth,
+  };
 }
 
 function makeCorpus() {
@@ -63,10 +82,10 @@ function makeCorpus() {
             capturePath: 'ImageCapture',
             labellerA: 'L1',
             labellerB: 'L2',
-            labellerATruth: answers,
-            labellerBTruth: answers,
+            labellerATruth: ANSWERS,
+            labellerBTruth: ANSWERS,
             adjudicator: '',
-            adjudicatedTruth: answers,
+            adjudicatedTruth: ANSWERS,
           });
           index += 1;
         }
@@ -93,10 +112,10 @@ function makeCorpus() {
       capturePath: 'ImageCapture',
       labellerA: 'L1',
       labellerB: 'L2',
-      labellerATruth: answers,
-      labellerBTruth: answers,
+      labellerATruth: ANSWERS,
+      labellerBTruth: ANSWERS,
       adjudicator: '',
-      adjudicatedTruth: answers,
+      adjudicatedTruth: ANSWERS,
     });
   }
 
@@ -119,10 +138,10 @@ function makeCorpus() {
       capturePath: 'input-capture',
       labellerA: 'L1',
       labellerB: 'L2',
-      labellerATruth: answers,
-      labellerBTruth: answers,
+      labellerATruth: ANSWERS,
+      labellerBTruth: ANSWERS,
       adjudicator: '',
-      adjudicatedTruth: answers,
+      adjudicatedTruth: ANSWERS,
     });
   }
 
@@ -147,6 +166,65 @@ function validateRows(dir, rows, columns = MANIFEST_COLUMNS) {
 function hasError(result, code) {
   return result.errors.some((item) => item.code === code);
 }
+
+function runGate(args, envOverrides = null) {
+  const env = { ...process.env };
+  if (envOverrides) {
+    for (const [key, value] of Object.entries(envOverrides)) {
+      if (value === undefined) delete env[key];
+      else env[key] = value;
+    }
+  }
+  const result = spawnSync(process.execPath, [gatePath, ...args], {
+    encoding: 'utf8',
+    env,
+    timeout: 60000,
+  });
+  return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
+}
+
+function buildReads(answerTokens, { missing = new Set(), misread = new Map(), review = new Set() } = {}) {
+  const reads = [];
+  const reviewItems = [];
+  for (let i = 0; i < answerTokens.length; i += 1) {
+    const question = i + 1;
+    if (missing.has(question)) continue;
+    const expected = String(answerTokens[i]).toUpperCase();
+    const wrong = misread.get(question);
+    for (const letter of OPTION_LETTERS) {
+      const marked = wrong ? wrong === letter : expected === letter;
+      reads.push({ questionId: question, option: letter, state: marked ? 'marked' : 'empty' });
+    }
+    if (review.has(question)) {
+      reviewItems.push({ questionId: question, reason: 'ambiguous-margin', state: 'open' });
+    }
+  }
+  return { reads, reviewItems };
+}
+
+function score(answers, scanned) {
+  return scoreImage(
+    'synthetic.jpg',
+    scanned,
+    { perImageAnswers: new Map([['synthetic.jpg', answers]]) },
+  );
+}
+
+function probeSymlinks() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zedu-symlink-probe-'));
+  try {
+    const target = path.join(dir, 'target.txt');
+    fs.writeFileSync(target, 'probe');
+    fs.symlinkSync(target, path.join(dir, 'link.txt'), 'file');
+    return true;
+  } catch {
+    return false;
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const SYMLINKS_SUPPORTED = probeSymlinks();
 
 test('one photograph is rejected', () => withCorpus(({ dir, rows }) => {
   const result = validateRows(dir, [rows[0]]);
@@ -192,7 +270,7 @@ test('single labelling is rejected', () => withCorpus(({ dir, rows }) => {
 
 test('unadjudicated disagreement is rejected', () => withCorpus(({ dir, rows }) => {
   const firstCore = rows.find((row) => row.category === 'core');
-  const disagreement = Array.from({ length: 25 }, () => 'B').join(',');
+  const disagreement = Array.from({ length: CORPUS_QUESTION_COUNT }, () => 'B').join(',');
   const broken = rows.map((row) => row === firstCore
     ? { ...row, labellerBTruth: disagreement, adjudicator: '' }
     : row);
@@ -281,5 +359,388 @@ test('missing corpus configuration is rejected', () => {
   }
   check('no configured corpus path is rejected', error?.code === 'CORPUS_DIR_REQUIRED');
 });
+
+// --- F-01: adjudicated truth integrity ------------------------------------
+
+test('one-answer truth for a multi-question exam is rejected', () => withCorpus(({ dir, rows }) => {
+  const broken = rows.map((row, index) => index === 0 ? withTruths(row, 'A') : row);
+  const result = validateRows(dir, broken);
+  check('truncated truth fails', result.ok === false);
+  check('truncated truth reports CORPUS_TRUTH_LENGTH', hasError(result, 'CORPUS_TRUTH_LENGTH'));
+}));
+
+test('empty truth is rejected', () => withCorpus(({ dir, rows }) => {
+  const broken = rows.map((row, index) => index === 0 ? withTruths(row, '') : row);
+  const result = validateRows(dir, broken);
+  check('empty truth fails', result.ok === false);
+  check('empty truth reports CORPUS_TRUTH_MISSING', hasError(result, 'CORPUS_TRUTH_MISSING'));
+}));
+
+test('too-short truth is rejected', () => withCorpus(({ dir, rows }) => {
+  const short = tokensOf(CORPUS_QUESTION_COUNT - 1).join(',');
+  const broken = rows.map((row, index) => index === 0 ? withTruths(row, short) : row);
+  const result = validateRows(dir, broken);
+  check('24 answers are rejected', result.ok === false && hasError(result, 'CORPUS_TRUTH_LENGTH'));
+}));
+
+test('too-long truth is rejected', () => withCorpus(({ dir, rows }) => {
+  const long = tokensOf(CORPUS_QUESTION_COUNT + 1).join(',');
+  const broken = rows.map((row, index) => index === 0 ? withTruths(row, long) : row);
+  const result = validateRows(dir, broken);
+  check('26 answers are rejected', result.ok === false && hasError(result, 'CORPUS_TRUTH_LENGTH'));
+}));
+
+test('invalid answer token is rejected', () => withCorpus(({ dir, rows }) => {
+  const bad = tokensOf(CORPUS_QUESTION_COUNT);
+  bad[3] = 'Z';
+  const broken = rows.map((row, index) => index === 0 ? withTruths(row, bad.join(',')) : row);
+  const result = validateRows(dir, broken);
+  check('token Z is rejected', result.ok === false);
+  check('token Z reports CORPUS_TRUTH_TOKEN', hasError(result, 'CORPUS_TRUTH_TOKEN'));
+}));
+
+test('malformed answer representation is rejected', () => withCorpus(({ dir, rows }) => {
+  const malformed = tokensOf(CORPUS_QUESTION_COUNT);
+  malformed[0] = '';
+  const broken = rows.map((row, index) => index === 0 ? withTruths(row, malformed.join(',')) : row);
+  const result = validateRows(dir, broken);
+  check('empty answer token is rejected', result.ok === false);
+  check('empty answer token reports CORPUS_TRUTH_FORMAT', hasError(result, 'CORPUS_TRUTH_FORMAT'));
+}));
+
+test('truncated labeller truth is rejected', () => withCorpus(({ dir, rows }) => {
+  const broken = rows.map((row, index) => index === 0
+    ? { ...row, labellerATruth: 'A' }
+    : row);
+  const result = validateRows(dir, broken);
+  check('labeller truth length is validated', result.ok === false && hasError(result, 'CORPUS_TRUTH_LENGTH'));
+}));
+
+test('a complete valid truth is accepted', () => withCorpus(({ dir }) => {
+  const result = validateCorpus({ corpusDir: dir, repoRoot });
+  check('complete 25-answer truth passes', result.ok === true);
+  check('valid corpus reports no truth errors', result.errors.every((item) => !item.code.startsWith('CORPUS_TRUTH')));
+}));
+
+test('the unattempted marker is accepted in a complete truth', () => withCorpus(({ dir, rows }) => {
+  const withUnattempted = tokensOf(CORPUS_QUESTION_COUNT);
+  withUnattempted[0] = '-';
+  const broken = rows.map((row, index) => index === 0 ? withTruths(row, withUnattempted.join(',')) : row);
+  const result = validateRows(dir, broken);
+  check('unattempted marker passes validation', result.ok === true);
+}));
+
+// --- F-02: recognition-accuracy denominator integrity ---------------------
+
+test('all questions recognised correctly', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const stats = score(truth, buildReads(truth));
+  check('all option marks are in the denominator', stats.total === 100);
+  check('all option marks are correct', stats.correct === 100);
+  check('all questions are in the denominator', stats.questionsTotal === CORPUS_QUESTION_COUNT);
+  check('all questions are correct', stats.questionsCorrect === CORPUS_QUESTION_COUNT);
+  check('no questions are missing', stats.questionsMissing === 0);
+});
+
+test('one incorrect answer is counted as incorrect', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const stats = score(truth, buildReads(truth, { misread: new Map([[1, 'B']]) }));
+  check('one wrong question leaves 24 correct', stats.questionsCorrect === 24);
+  check('one wrong question is counted', stats.questionsIncorrect === 1);
+  check('the two affected option marks are incorrect', stats.correct === 98);
+  check('denominator stays at 100', stats.total === 100);
+});
+
+test('one question with no detected reads stays in the denominator', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const stats = score(truth, buildReads(truth, { missing: new Set([1]) }));
+  check('missing question is counted', stats.questionsMissing === 1);
+  check('missing question is not counted correct', stats.questionsCorrect === 24);
+  check('missing question contributes four marks', stats.total === 100);
+  check('missing recognition lowers the numerator', stats.correct === 96);
+  check('accuracy cannot be 100 percent with a missing question', stats.correct / stats.total === 0.96);
+});
+
+test('several questions with no detected reads stay in the denominator', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const stats = score(truth, buildReads(truth, { missing: new Set([1, 2, 3]) }));
+  check('three missing questions are counted', stats.questionsMissing === 3);
+  check('twenty-two questions remain correct', stats.questionsCorrect === 22);
+  check('denominator remains 100 marks', stats.total === 100);
+  check('numerator drops to 88', stats.correct === 88);
+});
+
+test('partially recognised image uses the full denominator', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const missing = new Set(Array.from({ length: 15 }, (_, index) => index + 11));
+  const stats = score(truth, buildReads(truth, { missing }));
+  check('ten questions are correct', stats.questionsCorrect === 10);
+  check('fifteen questions are missing', stats.questionsMissing === 15);
+  check('all 25 questions are counted', stats.questionsTotal === 25);
+  check('per-mark denominator is 100', stats.total === 100);
+  check('per-mark numerator is 40', stats.correct === 40);
+});
+
+test('completely unreadable image scores zero accuracy', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const stats = score(truth, { reads: [], reviewItems: [] });
+  check('zero-read image keeps 100 marks in the denominator', stats.total === 100);
+  check('zero-read image has zero correct marks', stats.correct === 0);
+  check('zero-read image counts every question as missing', stats.questionsMissing === 25);
+  check('zero-read image accuracy is zero', stats.total > 0 && stats.correct / stats.total === 0);
+});
+
+test('mixed correct, incorrect and missing questions are separated', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const missing = new Set([23, 24, 25]);
+  const misread = new Map([[21, 'B'], [22, 'C']]);
+  const stats = score(truth, buildReads(truth, { missing, misread }));
+  check('twenty questions are correct', stats.questionsCorrect === 20);
+  check('two questions are incorrect', stats.questionsIncorrect === 2);
+  check('three questions are missing', stats.questionsMissing === 3);
+  check('question categories do not double count', stats.questionsCorrect + stats.questionsIncorrect + stats.questionsMissing + stats.questionsReview === 25);
+  check('per-mark denominator is 100', stats.total === 100);
+  check('per-mark numerator is 84', stats.correct === 84);
+});
+
+test('review-routed questions are reported separately', () => {
+  const truth = tokensOf(CORPUS_QUESTION_COUNT);
+  const stats = score(truth, buildReads(truth, { review: new Set([1]) }));
+  check('review question is counted once', stats.questionsReview === 1);
+  check('review question is not counted correct', stats.questionsCorrect === 24);
+  check('review marks stay in the denominator', stats.total === 100);
+  check('review marks are not auto-accepted', stats.auto === 96);
+  check('review marks are reported', stats.review === 4);
+});
+
+// --- F-04: identifier normalisation ---------------------------------------
+
+test('case-only phone variation cannot create extra phones', () => withCorpus(({ dir, rows }) => {
+  const broken = rows.map((row) => row.category === 'core' && row.phone === 'PhoneB'
+    ? { ...row, phone: 'phoneA' }
+    : row);
+  const result = validateRows(dir, broken);
+  check('case-only phone variation is rejected', result.ok === false && hasError(result, 'CORPUS_COVERAGE'));
+}));
+
+test('case-only printer variation cannot create extra printers', () => withCorpus(({ dir, rows }) => {
+  const broken = rows.map((row) => row.category === 'core' && row.printer === 'PrinterB'
+    ? { ...row, printer: 'printera' }
+    : row);
+  const result = validateRows(dir, broken);
+  check('case-only printer variation is rejected', result.ok === false && hasError(result, 'CORPUS_COVERAGE'));
+}));
+
+test('case-only paper variation cannot create extra paper stocks', () => withCorpus(({ dir, rows }) => {
+  const broken = rows.map((row) => row.category === 'core' && row.paper === 'PaperB'
+    ? { ...row, paper: 'papera' }
+    : row);
+  const result = validateRows(dir, broken);
+  check('case-only paper variation is rejected', result.ok === false && hasError(result, 'CORPUS_COVERAGE'));
+}));
+
+test('case-only copier variation cannot create multiple copiers', () => withCorpus(({ dir, rows }) => {
+  let changed = false;
+  const broken = rows.map((row) => {
+    if (!changed && row.category === 'degraded-photocopy') {
+      changed = true;
+      return { ...row, copier: 'copiera' };
+    }
+    return row;
+  });
+  const result = validateRows(dir, broken);
+  check('case-only copier variation is not multiple copiers', !hasError(result, 'CORPUS_COPIER_MULTIPLE'));
+  check('case-only copier variation resolves to one copier', result.stats.copiers === 1);
+  check('otherwise-valid case-only copier variant passes', result.ok === true);
+}));
+
+test('leading and trailing whitespace cannot bypass comparisons', () => withCorpus(({ dir, rows }) => {
+  const broken = rows.map((row) => row.category === 'core' && row.phone === 'PhoneB'
+    ? { ...row, phone: ' PhoneA ' }
+    : row);
+  const result = validateRows(dir, broken);
+  check('whitespace-only phone variant is rejected', result.ok === false && hasError(result, 'CORPUS_COVERAGE'));
+}));
+
+test('properly distinct identifiers remain distinct', () => withCorpus(({ dir }) => {
+  const result = validateCorpus({ corpusDir: dir, repoRoot });
+  check('two phones remain distinct', result.ok === true && result.stats.phones === 2);
+  check('two printers remain distinct', result.stats.printers === 2);
+  check('two paper stocks remain distinct', result.stats.papers === 2);
+  check('one copier remains distinct', result.stats.copiers === 1);
+  check('normalisation is case-insensitive', normaliseIdentifier('  PhoneA  ') === normaliseIdentifier('phonea'));
+}));
+
+// --- F-03 and F-05: filesystem safety -------------------------------------
+
+test('missing image file is rejected', () => withCorpus(({ dir, rows }) => {
+  fs.rmSync(path.join(dir, rows[0].file));
+  const result = validateCorpus({ corpusDir: dir, repoRoot });
+  check('missing image fails safely', result.ok === false && hasError(result, 'CORPUS_FILE_MISSING'));
+}));
+
+test('duplicate filename is rejected', () => withCorpus(({ dir, rows }) => {
+  const broken = rows.map((row, index) => index === 1 ? { ...row, file: rows[0].file } : row);
+  const result = validateRows(dir, broken);
+  check('duplicate filename is rejected', result.ok === false && hasError(result, 'CORPUS_DUPLICATE'));
+}));
+
+test('duplicate sha256 is rejected', () => withCorpus(({ dir, rows }) => {
+  const broken = rows.map((row, index) => index === 1 ? { ...row, sha256: rows[0].sha256 } : row);
+  const result = validateRows(dir, broken);
+  check('duplicate checksum is rejected', result.ok === false && hasError(result, 'CORPUS_DUPLICATE'));
+}));
+
+test('relative path traversal is rejected', () => {
+  const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zedu-traversal-'));
+  try {
+    const escape = path.join(outsideDir, 'escape.jpg');
+    const content = Buffer.from('synthetic traversal fixture');
+    fs.writeFileSync(escape, content);
+    withCorpus(({ dir, rows }) => {
+      const broken = rows.map((row, index) => index === 0
+        ? { ...row, file: `../${path.basename(outsideDir)}/${path.basename(escape)}`, sha256: sha256(content) }
+        : row);
+      const result = validateRows(dir, broken);
+      check('relative traversal is rejected', result.ok === false && hasError(result, 'CORPUS_FILE_PATH'));
+    });
+  } finally {
+    fs.rmSync(outsideDir, { recursive: true, force: true });
+  }
+});
+
+test('absolute image path outside the corpus is rejected', () => {
+  const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zedu-absolute-'));
+  try {
+    const escape = path.join(outsideDir, 'escape.jpg');
+    const content = Buffer.from('synthetic absolute-path fixture');
+    fs.writeFileSync(escape, content);
+    withCorpus(({ dir, rows }) => {
+      const broken = rows.map((row, index) => index === 0
+        ? { ...row, file: escape, sha256: sha256(content) }
+        : row);
+      const result = validateRows(dir, broken);
+      check('absolute image path is rejected', result.ok === false && hasError(result, 'CORPUS_FILE_PATH'));
+    });
+  } finally {
+    fs.rmSync(outsideDir, { recursive: true, force: true });
+  }
+});
+
+if (!SYMLINKS_SUPPORTED) {
+  console.log('SKIP symlink containment tests: this environment cannot create file symlinks (Windows permissions).');
+} else {
+  test('symlink inside corpus pointing outside is rejected', () => {
+    const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zedu-symlink-outside-'));
+    try {
+      const target = path.join(outsideDir, 'escape.jpg');
+      const content = Buffer.from('synthetic symlink escape fixture');
+      fs.writeFileSync(target, content);
+      withCorpus(({ dir, rows }) => {
+        const linkPath = path.join(dir, rows[0].file);
+        fs.rmSync(linkPath, { force: true });
+        fs.symlinkSync(target, linkPath, 'file');
+        const broken = rows.map((row, index) => index === 0 ? { ...row, sha256: sha256(content) } : row);
+        const result = validateRows(dir, broken);
+        check('symlink to external target is rejected', result.ok === false && hasError(result, 'CORPUS_FILE_PATH'));
+      });
+    } finally {
+      fs.rmSync(outsideDir, { recursive: true, force: true });
+    }
+  });
+
+  test('symlink inside corpus pointing into the repository is rejected', () => withCorpus(({ dir, rows }) => {
+    const target = path.join(repoRoot, 'package.json');
+    const content = fs.readFileSync(target);
+    const linkPath = path.join(dir, rows[0].file);
+    fs.rmSync(linkPath, { force: true });
+    fs.symlinkSync(target, linkPath, 'file');
+    const broken = rows.map((row, index) => index === 0 ? { ...row, sha256: sha256(content) } : row);
+    const result = validateRows(dir, broken);
+    check('symlink into repository is rejected', result.ok === false && hasError(result, 'CORPUS_FILE_PATH'));
+  }));
+
+  test('symlink inside corpus pointing inside the corpus is allowed', () => withCorpus(({ dir, rows }) => {
+    const target = path.join(dir, 'inside-symlink-target.jpg');
+    const content = Buffer.from('synthetic internal symlink target');
+    fs.writeFileSync(target, content);
+    const linkPath = path.join(dir, rows[0].file);
+    fs.rmSync(linkPath, { force: true });
+    fs.symlinkSync(target, linkPath, 'file');
+    const broken = rows.map((row, index) => index === 0 ? { ...row, sha256: sha256(content) } : row);
+    const result = validateRows(dir, broken);
+    check('internal symlink target is accepted', result.ok === true);
+  }));
+
+  test('dangling symlink is rejected safely', () => withCorpus(({ dir, rows }) => {
+    const linkPath = path.join(dir, rows[0].file);
+    fs.rmSync(linkPath, { force: true });
+    fs.symlinkSync(path.join(dir, 'missing-target.jpg'), linkPath, 'file');
+    const result = validateCorpus({ corpusDir: dir, repoRoot });
+    check('dangling symlink fails safely', result.ok === false && hasError(result, 'CORPUS_FILE_MISSING'));
+  }));
+
+  test('manifest symlink pointing outside is rejected', () => {
+    const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zedu-symlink-manifest-'));
+    try {
+      withCorpus(({ dir }) => {
+        const manifestPath = path.join(dir, 'manifest.csv');
+        const outsideManifest = path.join(outsideDir, 'manifest.csv');
+        fs.writeFileSync(outsideManifest, fs.readFileSync(manifestPath));
+        fs.rmSync(manifestPath, { force: true });
+        fs.symlinkSync(outsideManifest, manifestPath, 'file');
+        const result = validateCorpus({ corpusDir: dir, repoRoot });
+        check('manifest symlink outside is rejected', result.ok === false && hasError(result, 'MANIFEST_PATH'));
+      });
+    } finally {
+      fs.rmSync(outsideDir, { recursive: true, force: true });
+    }
+  });
+}
+
+// --- F-05: CLI behaviour --------------------------------------------------
+
+function envWithoutCorpus() {
+  return { ZEDU_CORPUS_DIR: undefined };
+}
+
+test('CLI fails without corpus configuration', () => {
+  const result = runGate([], envWithoutCorpus());
+  check('missing configuration exits 1', result.status === 1);
+  check('missing configuration reports CORPUS_DIR_REQUIRED', /CORPUS_DIR_REQUIRED/.test(result.stderr));
+});
+
+test('CLI fails when the manifest is missing', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zedu-cli-empty-'));
+  try {
+    const result = runGate(['--corpus', dir]);
+    check('missing manifest exits 1', result.status === 1);
+    check('missing manifest reports MANIFEST_MISSING', /MANIFEST_MISSING/.test(result.stderr));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('CLI rejects an inside-repository corpus', () => {
+  const result = runGate(['--corpus', path.join(repoRoot, 'tests', 'corpus')]);
+  check('inside-repository corpus exits 1', result.status === 1);
+  check('inside-repository corpus reports CORPUS_DIR_INSIDE_REPO', /CORPUS_DIR_INSIDE_REPO/.test(result.stderr));
+});
+
+test('CLI rejects an invalid correlation truth', () => withCorpus(({ dir, rows }) => {
+  const broken = rows.map((row, index) => index === 0 ? withTruths(row, 'A') : row);
+  writeManifest(dir, broken);
+  const result = runGate(['--corpus', dir, '--validate-only']);
+  check('invalid truth exits 1', result.status === 1);
+  check('invalid truth reports CORPUS_TRUTH_LENGTH', /CORPUS_TRUTH_LENGTH/.test(result.stderr));
+  check('invalid truth runs no measurement', /No recognition measurement was run/.test(result.stderr));
+}));
+
+test('CLI accepts a valid synthetic corpus in validate-only mode', () => withCorpus(({ dir }) => {
+  const result = runGate(['--corpus', dir, '--validate-only']);
+  check('valid corpus exits 0', result.status === 0);
+  check('valid corpus reports VALID', /\[corpus-gate\] VALID/.test(result.stdout));
+  check('valid corpus reports 60 records', /60 total/.test(result.stdout));
+}));
 
 summary();

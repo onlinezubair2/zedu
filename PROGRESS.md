@@ -3,22 +3,23 @@
 This file is the **single source of truth for project state**. The implementation AI reads it at the start of every session and updates it before ending every session. If this file and any other document disagree, this file wins for status, and `plan/` (the programme) wins for specification.
 
 > **Start here (new session):** §1 Status Snapshot below is current. Latest work =
-> **Stage B2 - P2.10 procedure, storage/privacy and corpus-gate correction
-> (11/12/26)**. The corrected procedure now requires 40 core + 20 degraded
-> physical photographs, complete coverage, independent double labelling,
-> third-person adjudication, a SHA-256 manifest, and an external corpus
-> directory outside the repository. The gate validates the full contract before
-> measurement and fails closed. Stage B2.1 added and enforced the single-copier
-> requirement. Focused corpus validation: 44 assertions; full gate: 85 suites /
-> 4277 assertions, lint 0, 131 modules, build green. **P2.10 physical collection
-> has not started; P3.5/M3 remain open.** Gate (verified 11/12/26): 85 self-test
-> suites / 4277 assertions, lint 0, 131 modules, build
-> green, 662 licences (not re-run), app verify PASS, 7/7 report-chart pixel
-> checks. Stage 1.2 owner report and Stage A reconciliation are in
-> `STAGE_1_2_OWNER_ANSWERS_AND_HISTORICAL_RECONSTRUCTION.md` and
-> `STAGE_A_REQUIREMENTS_EVIDENCE_RECONCILIATION.md`; Stage B2 report is
-> `STAGE_B2_IMPLEMENTATION_REPORT.md`. Q1.3 (AI) is deferred; physical print/photo
-> corpus (P2.10) remains. Read `docs/limitations.md` and
+> **Stage B3.2 - corpus measurement-integrity, filesystem-safety and regression
+> corrections (11/12/26)**, following the Stage B3.1 independent corpus-control
+> audit. Stage B3.2 corrects truth completeness/token validation, recognition
+> accuracy denominator integrity, real-path containment, identifier normalisation
+> and executable regression coverage. The corrected procedure still requires 40
+> core + 20 degraded physical photographs, complete coverage, independent double
+> labelling, third-person adjudication, a SHA-256 manifest, an external corpus
+> directory outside the repository, and the single-copier rule. Focused corpus
+> validation: 158 assertions; full gate: 85 suites / 4391 assertions, lint 0,
+> 131 modules, build green. **P2.10 physical collection has not started; P3.5/M3
+> remain open.** Gate (verified 11/12/26): 85 self-test suites / 4391 assertions,
+> lint 0, 131 modules, build green, 662 licences (not re-run), app verify PASS,
+> 7/7 report-chart pixel checks. Stage 1.2 owner report and Stage A
+> reconciliation are in `STAGE_1_2_OWNER_ANSWERS_AND_HISTORICAL_RECONSTRUCTION.md`
+> and `STAGE_A_REQUIREMENTS_EVIDENCE_RECONCILIATION.md`; Stage B2, B2.1, B3.0,
+> B3.1 and B3.2 reports are in the repository root. Q1.3 (AI) is deferred;
+> physical print/photo corpus (P2.10) remains. Read `docs/limitations.md` and
 > `08-phase-4-institutional.md` §8.5 for scope.
 
 ---
@@ -30,16 +31,16 @@ This file is the **single source of truth for project state**. The implementatio
 | Field | Value |
 | --- | --- |
 | Last updated | 11/12/26 |
-| Program status | **P4.5 ACCEPTED for the approved connected-stage scope (owner, 11/12/26); full institutional workflow PARTIALLY VERIFIED.** The accepted evidence is the real UI/DB path: key save -> five-sheet Quick Scan -> promote -> five attached native results -> P4.4 SIS CSV, including the `saveScanResult()` App/DB contract regression and service-level retry/reconciliation coverage. Exam-bound per-student pack, exam-bound batch PDF, and a distinct user-facing delivery/processing action or delivered state remain OUTSIDE ACCEPTED SCOPE / NOT VERIFIED under owner Option A (P4.2 annual-stock direction retained). Original in-memory Quick Scan sessions do not survive reload (accepted limitation); attachment-only recovery does. `/scan/bulk`, the demo dataset, original 15/750/0 reconciliation, live annotation and PDF reports remain in place. All current gates green (verified 11/12/26): 85 suites / 4277 assertions, lint 0, check 131 modules, build green, 662 licences (not re-run), 47 existing Playwright checks + 64 P4.5 connected-stage UI checks + 34 class-picker/correction browser checks + 22 review-export browser checks + 7 report-chart pixel checks + 44 corpus-gate validation checks. Post-acceptance tasks: class-aware exam creation with assignment-prefill correction, Review Queue audit JSON export, TEST-P16-01 report-export coverage, Stage B2 P2.10 procedure/gate correction, and Stage B2.1 single-copier enforcement (11/12/26). Q1.3 (AI) deferred; owner physical corpus remains. |
-| Audit status | **Stage 1.2 owner answers and Stage A reconciliation complete. Stage B2 and B2.1 P2.10 procedure/storage/privacy/gate/single-copier corrections implemented and synthetically verified. P2.10 physical collection not started; Master Mind review pending.** Open audit items remain: P4.3 board/checklist conflict; Phase 2/3 checklist staleness; P0.8 evidence conflict; M0-M5 unchecked; stale sprint tracker; Zedeco/Zedu relationship recorded in the Stage 1.2 report but not yet reconciled into historical status records. |
+| Program status | **P4.5 ACCEPTED for the approved connected-stage scope (owner, 11/12/26); full institutional workflow PARTIALLY VERIFIED.** The accepted evidence is the real UI/DB path: key save -> five-sheet Quick Scan -> promote -> five attached native results -> P4.4 SIS CSV, including the `saveScanResult()` App/DB contract regression and service-level retry/reconciliation coverage. Exam-bound per-student pack, exam-bound batch PDF, and a distinct user-facing delivery/processing action or delivered state remain OUTSIDE ACCEPTED SCOPE / NOT VERIFIED under owner Option A (P4.2 annual-stock direction retained). Original in-memory Quick Scan sessions do not survive reload (accepted limitation); attachment-only recovery does. `/scan/bulk`, the demo dataset, original 15/750/0 reconciliation, live annotation and PDF reports remain in place. All current gates green (verified 11/12/26): 85 suites / 4391 assertions, lint 0, check 131 modules, build green, 662 licences (not re-run), 47 existing Playwright checks + 64 P4.5 connected-stage UI checks + 34 class-picker/correction browser checks + 22 review-export browser checks + 7 report-chart pixel checks + 158 corpus-gate validation checks. Post-acceptance tasks: class-aware exam creation with assignment-prefill correction, Review Queue audit JSON export, TEST-P16-01 report-export coverage, Stage B2 P2.10 procedure/gate correction, Stage B2.1 single-copier enforcement, the Stage B3.1 independent corpus-control audit, and Stage B3.2 measurement-integrity corrections (11/12/26). Q1.3 (AI) deferred; owner physical corpus remains. |
+| Audit status | **Stage 1.2 owner answers and Stage A reconciliation complete. Stage B2 and B2.1 P2.10 procedure/storage/privacy/gate/single-copier corrections were implemented and synthetically verified. Stage B3.1 found critical/high measurement-control defects; Stage B3.2 corrected them in source and synthetic tests. P2.10 physical collection not started; independent strategic review and re-audit pending.** Open audit items remain: P4.3 board/checklist conflict; Phase 2/3 checklist staleness; P0.8 evidence conflict; M0-M5 unchecked; stale sprint tracker; Zedeco/Zedu relationship recorded in the Stage 1.2 report but not yet reconciled into historical status records. |
 | Current sprint | Phase 1, demo/U-4, Phase R, P4.1, P4.2 and P4.4 complete. Phase 4 P4.5 is accepted for its approved connected-stage scope (11/12/26); the full institutional workflow remains partially verified because exam-bound pack/batch-PDF/delivery are outside accepted scope. Post-acceptance class-aware exam creation, Review Queue audit JSON export, TEST-P16-01 report-export coverage, and Stage B2 P2.10 procedure/gate correction are complete. Phase 5 (P5.1-P5.6) not started. P3.5 blocked by P2.10 physical collection. |
-| Current work item | Stage B2.1 - single-copier enforcement — implemented and synthetically verified; physical corpus not collected. |
-| Next action | Master Mind review of `STAGE_B2_1_IMPLEMENTATION_REPORT.md`. After explicit approval, proceed to Stage B3/P2.10 physical collection using the corrected external-storage procedure. Do not collect real photographs or start P0.8/P3.5/P4.3 until authorized. Independent blockers remain: P2.10 physical corpus (owner) blocks P3.5; P0.8 device spike (owner); Q1.3 needs an approved backend. P5.1-P5.6 and S17 are not started. |
-| Work items done | Programme: P0.1-P0.7, P1.1-P1.6, P2.1-P2.9, P3.1-P3.4, P4.1, P4.2, P4.3, P4.4 done; P4.5 done (accepted connected-stage scope); P3.5 in progress; P0.8, P2.10, P5.1-P5.6, S17 not started. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1..U-4 and R-1..R-4 done. Post-acceptance: class-aware exam creation + assignment-prefill correction, Review Queue audit JSON export, and TEST-P16-01 report-export coverage done (11/12/26). |
+| Current work item | Stage B3.2 - corpus measurement integrity, filesystem safety and regression coverage — implemented and synthetically verified; physical corpus not collected. |
+| Next action | Independent strategic review of `STAGE_B3_2_IMPLEMENTATION_REPORT.md`, then re-audit. Do not collect real photographs or start P0.8/P3.5/P4.3 until authorized. Independent blockers remain: P2.10 physical corpus (owner) blocks P3.5; P0.8 device spike (owner); Q1.3 needs an approved backend. P5.1-P5.6 and S17 are not started. |
+| Work items done | Programme: P0.1-P0.7, P1.1-P1.6, P2.1-P2.9, P3.1-P3.4, P4.1, P4.2, P4.3, P4.4 done; P4.5 done (accepted connected-stage scope); P3.5 in progress; P0.8, P2.10, P5.1-P5.6, S17 not started. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1..U-4 and R-1..R-4 done. Post-acceptance: class-aware exam creation + assignment-prefill correction, Review Queue audit JSON export, and TEST-P16-01 report-export coverage done (11/12/26); Stage B2, B2.1 and B3.0 P2.10 procedure/storage/copier corrections done; Stage B3.1 independent corpus-control audit done; Stage B3.2 source-level measurement-integrity corrections done and synthetically verified (11/12/26; no physical collection). |
 | Milestone gates passed | none yet (M0-M5 checkboxes all unchecked in this tracker); do not infer formal milestone acceptance from board item statuses. |
 | Releases shipped | none (v1.0 due at M3) |
 | Open blockers | P2.10 physical corpus (owner) blocks P3.5; P0.8 real-device spike (owner); Q1.3 AI needs an approved backend. P4.5 connected-stage validation is accepted and is no longer an open blocker. P5.1-P5.6/S17 are not started. |
-| Audit reconciliations | P4.3 board says done vs unticked checklist/no user-facing delivery wiring found; Phase 2/3 checklists largely unticked despite board done; P0.8 board vs older note; sprint tracker stale; Zedeco/Zedu relationship needs a dated record. P2.10 procedure/storage/gate mismatch was corrected in Stage B2, and Stage B2.1 added single-copier enforcement, but physical evidence is still absent. README/CHECKS stale claims were corrected; open conflicts are reported, not silently changed. |
+| Audit reconciliations | P4.3 board says done vs unticked checklist/no user-facing delivery wiring found; Phase 2/3 checklists largely unticked despite board done; P0.8 board vs older note; sprint tracker stale; Zedeco/Zedu relationship needs a dated record. P2.10 procedure/storage/gate mismatch was corrected in Stage B2, Stage B2.1 added single-copier enforcement, and Stage B3.2 corrected the B3.1 truth/denominator/filesystem/normalisation defects in source and synthetic tests, but physical evidence is still absent. README/CHECKS stale claims were corrected; open conflicts are reported, not silently changed. |
 | Pending decisions | D-065 (deferred TEST ID/guide); D-070/D-071/D-072/D-073 accepted (Rev4 architecture, contracts, implementation, generation defaults); D-079 accepted (demo dataset + original fixture); D-080 accepted (live annotation + report model/topic/report architecture); D-081 accepted (staged demo manifest, verification, safe removal, review refresh); D-082 accepted (bulk intake architecture). Q1.3 AI deferred. |
 
 **Audit reconciliation queue (11/12/26):** the Stage 0 baseline found real

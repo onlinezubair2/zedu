@@ -713,3 +713,16 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - **Verification:** focused 44 assertions PASS; `npm test` 85 suites / 4277 assertions, 0 failures; lint 0/0; check 131 modules; build green (64 SW files, ~3045 KB); `git diff --check` PASS (line endings only).
 - **Status:** audit complete; corrective stage required before any collection authorization. P2.10 physical validation and P3.5/M3 remain open.
 - **Git:** no commit or push. Report: `STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`.
+
+### Session 79 - 11/12/26 (Stage B3.2 - measurement integrity, filesystem safety and regression coverage)
+
+- **Scope:** bounded corrective stage for the B3.1 findings. Synthetic fixtures only; no real photographs or personal data were collected or processed; physical P2.10 collection was not started.
+- **F-01 (truth):** `validateCorpus` now requires all three truth fields to contain exactly 25 EVB-S25 tokens, with allowed tokens `A`-`D` and `-`; adds `CORPUS_TRUTH_MISSING`, `CORPUS_TRUTH_LENGTH`, `CORPUS_TRUTH_TOKEN` and `CORPUS_TRUTH_FORMAT`.
+- **F-02 (scoring):** `scoreImage` now iterates all four option marks of every adjudicated question, counts missing/unreadable questions in the denominator, and reports separate question totals for correct, incorrect, missing and review-routed. Zero detected reads can no longer inflate accuracy.
+- **F-03 (filesystem):** manifest and image paths are validated against `fs.realpathSync` targets inside the resolved external corpus directory; absolute paths, traversal, symlink escape and dangling links fail closed.
+- **F-04 (identifiers):** participant, phone, printer, paper-stock and copier comparisons use a trimmed, case-insensitive key while preserving original manifest values; case/whitespace variants cannot create extra devices, stocks or copiers.
+- **F-05 (tests):** `tests/corpus-gate-selftest.js` now executes `validateCorpus` and the exported `scoreImage` and covers truth integrity, denominator integrity, filesystem containment, diversity, normalisation and CLI exit codes.
+- **F-06 (docs):** corrected the malformed nested inline-code in `P2.10_COLLECTION_READINESS.md`; documented the truth shape and identifier comparison rule in `P2.10_PROCEDURE.md`.
+- **Verification:** focused corpus suite **158 assertions PASS**; `npm test` 85 suites / **4391 assertions**, 0 failures; lint 0/0; check 131 modules; build green (64 SW files, ~3045 KB); `git diff --check` PASS (line-ending warnings only). Symlink-specific tests were **SKIPPED** because the Windows environment could not create file symlinks (`EPERM`); they are not reported as passed.
+- **Status:** source-level corrections implemented and synthetically verified. This is not physical validation and does not authorize collection. P2.10 physical validation and P3.5/M3 remain open.
+- **Git:** no commit or push. Report: `STAGE_B3_2_IMPLEMENTATION_REPORT.md`.

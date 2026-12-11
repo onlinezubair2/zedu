@@ -13,6 +13,9 @@
 // or:
 //   npm run corpus-gate -- --corpus <outside-repo-path>
 //
+// To validate the corpus contract without starting recognition:
+//   npm run corpus-gate -- --corpus <outside-repo-path> --validate-only
+//
 // A missing, incomplete, internal, or unverifiable corpus fails closed. It
 // never reports PASS from a single image or from an incomplete manifest.
 
@@ -27,6 +30,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
 const ACCURACY_TARGET = 0.98;
 const SILENT_TARGET = 0.005;
+// The P2.10 corpus uses EVB-S25 sheets: four option bubbles per question.
+const SCORING_OPTIONS = ['A', 'B', 'C', 'D'];
 
 function fail(msg) {
   console.error(`[corpus-gate] ${msg}`);
@@ -40,29 +45,6 @@ function corpusArg(argv) {
   if (!value || value.startsWith('--')) fail('--corpus requires a directory path outside the repository.');
   return value;
 }
-
-const validation = validateCorpus({ corpusDir: corpusArg(process.argv), repoRoot: root });
-if (!validation.ok) {
-  console.error('[corpus-gate] UNVERIFIED - corpus contract failed before measurement.');
-  for (const item of validation.errors) {
-    const row = item.rowNumber ? ` (row ${item.rowNumber})` : '';
-    console.error(`- [${item.code}]${row} ${item.message}`);
-  }
-  console.error('See tests/corpus/P2.10_PROCEDURE.md. No recognition measurement was run.');
-  process.exit(1);
-}
-
-const corpusDir = path.dirname(validation.manifestPath);
-const rows = validation.rows;
-const images = rows.map((row) => row.file);
-const rowByFile = new Map(rows.map((row) => [row.file, row]));
-const perImageAnswers = new Map(
-  rows.map((row) => [row.file, row.adjudicatedTruth.split(',').map((answer) => answer.trim())]),
-);
-
-console.log(`[corpus-gate] manifest: ${validation.manifestHash}`);
-console.log(`[corpus-gate] corpus: ${corpusDir}`);
-console.log(`[corpus-gate] counts: ${validation.stats.total} total, ${validation.stats.core} core, ${validation.stats.degradedPhotocopy} photocopy, ${validation.stats.degradedTilted} tilted`);
 
 function sleep(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
 
@@ -82,6 +64,34 @@ async function startVite() {
 }
 
 async function main() {
+  const validation = validateCorpus({ corpusDir: corpusArg(process.argv), repoRoot: root });
+  if (!validation.ok) {
+    console.error('[corpus-gate] UNVERIFIED - corpus contract failed before measurement.');
+    for (const item of validation.errors) {
+      const row = item.rowNumber ? ` (row ${item.rowNumber})` : '';
+      console.error(`- [${item.code}]${row} ${item.message}`);
+    }
+    console.error('See tests/corpus/P2.10_PROCEDURE.md. No recognition measurement was run.');
+    process.exit(1);
+  }
+
+  console.log(`[corpus-gate] manifest: ${validation.manifestHash}`);
+  console.log(`[corpus-gate] corpus: ${validation.corpusDir}`);
+  console.log(`[corpus-gate] counts: ${validation.stats.total} total, ${validation.stats.core} core, ${validation.stats.degradedPhotocopy} photocopy, ${validation.stats.degradedTilted} tilted`);
+
+  if (process.argv.includes('--validate-only')) {
+    console.log('[corpus-gate] VALID - corpus contract passed before measurement.');
+    process.exit(0);
+  }
+
+  const corpusDir = validation.corpusDir ?? path.dirname(validation.manifestPath);
+  const rows = validation.rows;
+  const images = rows.map((row) => row.file);
+  const rowByFile = new Map(rows.map((row) => [row.file, row]));
+  const perImageAnswers = new Map(
+    rows.map((row) => [row.file, row.adjudicatedTruth.split(',').map((answer) => answer.trim())]),
+  );
+
   const vite = await startVite();
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
@@ -91,6 +101,11 @@ async function main() {
   let autoAccepted = 0;
   let autoSilent = 0;
   let reviewed = 0;
+  let questionsTotal = 0;
+  let questionsCorrect = 0;
+  let questionsIncorrect = 0;
+  let questionsMissing = 0;
+  let questionsReview = 0;
   const categoryTotals = new Map();
 
   try {
@@ -150,16 +165,29 @@ async function main() {
       autoAccepted += stats.auto;
       autoSilent += stats.silent;
       reviewed += stats.review;
+      questionsTotal += stats.questionsTotal;
+      questionsCorrect += stats.questionsCorrect;
+      questionsIncorrect += stats.questionsIncorrect;
+      questionsMissing += stats.questionsMissing;
+      questionsReview += stats.questionsReview;
 
-      const category = categoryTotals.get(row.category) ?? { total: 0, correct: 0, auto: 0, silent: 0, review: 0 };
+      const category = categoryTotals.get(row.category) ?? {
+        total: 0, correct: 0, auto: 0, silent: 0, review: 0,
+        questionsTotal: 0, questionsCorrect: 0, questionsIncorrect: 0, questionsMissing: 0, questionsReview: 0,
+      };
       category.total += stats.total;
       category.correct += stats.correct;
       category.auto += stats.auto;
       category.silent += stats.silent;
       category.review += stats.review;
+      category.questionsTotal += stats.questionsTotal;
+      category.questionsCorrect += stats.questionsCorrect;
+      category.questionsIncorrect += stats.questionsIncorrect;
+      category.questionsMissing += stats.questionsMissing;
+      category.questionsReview += stats.questionsReview;
       categoryTotals.set(row.category, category);
 
-      console.log(`  ${file} [${row.category}/${res.templateId || '?'}]: marks ${stats.total}, correct ${stats.correct}, auto ${stats.auto}, silent ${stats.silent}, review ${stats.review}`);
+      console.log(`  ${file} [${row.category}/${res.templateId || '?'}]: marks ${stats.total}, correct ${stats.correct}, auto ${stats.auto}, silent ${stats.silent}, review ${stats.review}, questions ${stats.questionsTotal} (correct ${stats.questionsCorrect}, incorrect ${stats.questionsIncorrect}, missing ${stats.questionsMissing}, review ${stats.questionsReview})`);
     }
   } finally {
     await browser.close();
@@ -176,11 +204,12 @@ async function main() {
   console.log(`per-mark accuracy:   ${(accuracy * 100).toFixed(2)}%   (target >= ${(ACCURACY_TARGET * 100).toFixed(0)}%)`);
   console.log(`silent-error rate:   ${(silentRate * 100).toFixed(3)}% (target <= ${(SILENT_TARGET * 100).toFixed(1)}%)`);
   console.log(`review-route rate:   ${(reviewRate * 100).toFixed(2)}%`);
+  console.log(`questions:           ${questionsTotal} expected, ${questionsCorrect} correct, ${questionsIncorrect} incorrect, ${questionsMissing} missing/unreadable, ${questionsReview} review-routed`);
   for (const [category, stats] of categoryTotals) {
     const categoryAccuracy = stats.total ? stats.correct / stats.total : 0;
     const categorySilent = stats.auto ? stats.silent / stats.auto : 0;
     const categoryReview = stats.total ? stats.review / stats.total : 0;
-    console.log(`${category}: marks ${stats.total}, accuracy ${(categoryAccuracy * 100).toFixed(2)}%, silent ${(categorySilent * 100).toFixed(3)}%, review ${(categoryReview * 100).toFixed(2)}%`);
+    console.log(`${category}: marks ${stats.total}, accuracy ${(categoryAccuracy * 100).toFixed(2)}%, silent ${(categorySilent * 100).toFixed(3)}%, review ${(categoryReview * 100).toFixed(2)}%, questions ${stats.questionsTotal} (correct ${stats.questionsCorrect}, incorrect ${stats.questionsIncorrect}, missing ${stats.questionsMissing}, review ${stats.questionsReview})`);
   }
 
   const pass = accuracy >= ACCURACY_TARGET && silentRate <= SILENT_TARGET;
@@ -193,41 +222,101 @@ async function main() {
 }
 
 // Compare detected reads to the adjudicated truth for one image.
-function scoreImage(file, res, truth) {
+//
+// The denominator is every question for which adjudicated ground truth exists,
+// and every option bubble of every such question. A question with no detected
+// reads therefore contributes four missing marks instead of disappearing. This
+// prevents partial recognition from inflating per-mark accuracy.
+export function scoreImage(file, res, truth) {
   let total = 0;
   let correct = 0;
   let auto = 0;
   let silent = 0;
   let review = 0;
+  let questionsTotal = 0;
+  let questionsCorrect = 0;
+  let questionsIncorrect = 0;
+  let questionsMissing = 0;
+  let questionsReview = 0;
   const openQ = new Set((res.reviewItems || []).map((item) => item.questionId));
   const answers = truth.perImageAnswers.get(file) || [];
   const byQ = new Map();
   for (const read of res.reads || []) {
-    if (!byQ.has(read.questionId)) byQ.set(read.questionId, []);
-    byQ.get(read.questionId).push(read);
+    const question = read.questionId;
+    if (!byQ.has(question)) byQ.set(question, new Map());
+    byQ.get(question).set(String(read.option).toUpperCase(), read);
   }
 
   for (let i = 0; i < answers.length; i += 1) {
     const question = i + 1;
     const expectedAnswer = (answers[i] || '').trim().toUpperCase();
-    const options = byQ.get(question) || [];
-    if (options.length === 0) continue;
+    const optionReads = byQ.get(question);
     const inReview = openQ.has(question);
-    for (const option of options) {
+    questionsTotal += 1;
+
+    if (!optionReads || optionReads.size === 0) {
+      total += SCORING_OPTIONS.length;
+      if (inReview) {
+        review += SCORING_OPTIONS.length;
+        questionsReview += 1;
+      } else {
+        questionsMissing += 1;
+      }
+      continue;
+    }
+
+    let questionMarksCorrect = 0;
+    let questionMarksTotal = 0;
+    for (const letter of SCORING_OPTIONS) {
       total += 1;
+      questionMarksTotal += 1;
       if (inReview) {
         review += 1;
         continue;
       }
+      const option = optionReads.get(letter);
+      if (!option) continue;
       auto += 1;
-      const decided = option.state === 'marked' ? option.option : null;
-      const expectedMarked = expectedAnswer === option.option;
-      if ((decided === option.option) === expectedMarked) correct += 1;
-      else silent += 1;
+      const optionLetter = String(option.option).toUpperCase();
+      const decided = option.state === 'marked' ? optionLetter : null;
+      const expectedMarked = expectedAnswer === optionLetter;
+      if ((decided === optionLetter) === expectedMarked) {
+        correct += 1;
+        questionMarksCorrect += 1;
+      } else {
+        silent += 1;
+      }
+    }
+
+    if (inReview) {
+      questionsReview += 1;
+    } else if (questionMarksCorrect === questionMarksTotal) {
+      questionsCorrect += 1;
+    } else {
+      questionsIncorrect += 1;
     }
   }
 
-  return { total, correct, auto, silent, review };
+  return {
+    total,
+    correct,
+    auto,
+    silent,
+    review,
+    questionsTotal,
+    questionsCorrect,
+    questionsIncorrect,
+    questionsMissing,
+    questionsReview,
+  };
 }
 
-main().catch((error) => fail(error.stack || error.message));
+const entryPath = process.argv[1] ? path.resolve(process.argv[1]) : '';
+const selfPath = path.resolve(fileURLToPath(import.meta.url));
+const invokedDirectly = entryPath !== '' && (process.platform === 'win32'
+  ? entryPath.toLowerCase() === selfPath.toLowerCase()
+  : entryPath === selfPath);
+
+if (invokedDirectly) {
+  main().catch((error) => fail(error.stack || error.message));
+}

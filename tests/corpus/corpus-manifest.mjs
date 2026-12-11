@@ -22,6 +22,15 @@ export const CORE_INSTRUMENTS = 2;
 export const CORE_PRINTERS = 2;
 export const CORE_PAPERS = 2;
 
+// P2.10 sheets use the EVB-S25 preset: 25 multiple-choice questions with four
+// options each (A-D). A '-' token means the question was left unattempted.
+// The truth validator must use the same question structure the gate measures.
+export const CORPUS_QUESTION_COUNT = 25;
+export const CORPUS_OPTIONS = ['A', 'B', 'C', 'D'];
+export const CORPUS_UNATTEMPTED = '-';
+
+const TRUTH_TOKENS = new Set([...CORPUS_OPTIONS, CORPUS_UNATTEMPTED]);
+
 export const CATEGORY_CORE = 'core';
 export const CATEGORY_DEGRADED_PHOTOCOPY = 'degraded-photocopy';
 export const CATEGORY_DEGRADED_TILTED = 'degraded-tilted';
@@ -83,11 +92,41 @@ export class CorpusValidationError extends Error {
   }
 }
 
-export function isInsideRepository(repoRoot, target) {
-  const root = path.resolve(repoRoot);
+// Containment is always computed from resolved paths. path.relative uses the
+// host platform's separator and case rules (case-insensitive on Windows), so a
+// drive-letter change, a different separator or a '..' segment cannot pass.
+export function isPathInside(parent, target) {
+  const root = path.resolve(parent);
   const candidate = path.resolve(target);
   const relative = path.relative(root, candidate);
-  return relative === '' || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative));
+  if (relative === '') return true;
+  if (path.isAbsolute(relative)) return false;
+  return relative !== '..' && !relative.startsWith(`..${path.sep}`);
+}
+
+export function isInsideRepository(repoRoot, target) {
+  return isPathInside(repoRoot, target);
+}
+
+// Identifiers whose meaning is case-insensitive are compared by this key.
+// The original manifest value is preserved; only comparisons and distinct
+// counts use the normalised key.
+export function normaliseIdentifier(value) {
+  return String(value ?? '').trim().toLowerCase();
+}
+
+function distinctIdentifiers(values) {
+  const keys = new Set();
+  const collisions = new Map();
+  for (const value of values) {
+    const key = normaliseIdentifier(value);
+    if (!key) continue;
+    keys.add(key);
+    if (!collisions.has(key)) collisions.set(key, new Set());
+    collisions.get(key).add(String(value).trim());
+  }
+  const collided = [...collisions.entries()].filter(([, originals]) => originals.size > 1);
+  return { keys, collided };
 }
 
 export function resolveCorpusDir({ repoRoot, corpusDir, env = process.env } = {}) {
@@ -184,13 +223,58 @@ function hashFile(filePath) {
 
 function resolveImagePath(corpusDir, fileName) {
   if (!fileName || path.isAbsolute(fileName)) return null;
-  const resolved = path.resolve(corpusDir, fileName);
-  if (!isInsideRepository(corpusDir, resolved)) return null;
-  return resolved;
+  const lexical = path.resolve(corpusDir, fileName);
+  if (!isPathInside(corpusDir, lexical)) return null;
+  // A missing path is returned as-is so the caller can report CORPUS_FILE_MISSING.
+  if (!fs.existsSync(lexical)) return lexical;
+  let real;
+  try {
+    real = fs.realpathSync(lexical);
+  } catch {
+    return null;
+  }
+  if (!isPathInside(corpusDir, real)) return null;
+  if (!fs.statSync(real).isFile()) return null;
+  return real;
 }
 
 function sameTruth(a, b) {
   return a.trim() === b.trim();
+}
+
+function validateTruthField(record, field, rowNumber, errors) {
+  const raw = record[field];
+  if (!raw) {
+    errors.push(error('CORPUS_TRUTH_MISSING', `Row ${rowNumber} is missing ${field}.`, rowNumber));
+    return;
+  }
+
+  const tokens = raw.split(',').map((token) => token.trim());
+  if (tokens.some((token) => token === '' || /\s/.test(token))) {
+    errors.push(error(
+      'CORPUS_TRUTH_FORMAT',
+      `Row ${rowNumber} ${field} must be comma-separated answers with no empty or whitespace-containing tokens.`,
+      rowNumber,
+    ));
+    return;
+  }
+
+  if (tokens.length !== CORPUS_QUESTION_COUNT) {
+    errors.push(error(
+      'CORPUS_TRUTH_LENGTH',
+      `Row ${rowNumber} ${field} must contain exactly ${CORPUS_QUESTION_COUNT} answers; found ${tokens.length}.`,
+      rowNumber,
+    ));
+  }
+
+  const invalid = tokens.filter((token) => token.length !== 1 || !TRUTH_TOKENS.has(token.toUpperCase()));
+  if (invalid.length > 0) {
+    errors.push(error(
+      'CORPUS_TRUTH_TOKEN',
+      `Row ${rowNumber} ${field} contains invalid answer token(s): ${[...new Set(invalid)].join(', ')}. Allowed tokens are ${CORPUS_OPTIONS.join(', ')} or ${CORPUS_UNATTEMPTED}.`,
+      rowNumber,
+    ));
+  }
 }
 
 export function validateCorpus({ corpusDir, repoRoot } = {}) {
@@ -201,7 +285,15 @@ export function validateCorpus({ corpusDir, repoRoot } = {}) {
     resolvedDir = resolveCorpusDir({ repoRoot, corpusDir });
   } catch (e) {
     if (e instanceof CorpusValidationError) {
-      return { ok: false, errors: [error(e.code, e.message)], stats: null, rows: [], manifestPath: null, manifestHash: null };
+      return {
+        ok: false,
+        errors: [error(e.code, e.message)],
+        stats: null,
+        rows: [],
+        corpusDir: null,
+        manifestPath: null,
+        manifestHash: null,
+      };
     }
     throw e;
   }
@@ -213,12 +305,39 @@ export function validateCorpus({ corpusDir, repoRoot } = {}) {
       errors: [error('MANIFEST_MISSING', `Missing ${MANIFEST_FILENAME} in the configured corpus directory.`)],
       stats: null,
       rows: [],
+      corpusDir: resolvedDir,
       manifestPath,
       manifestHash: null,
     };
   }
 
-  const manifestBytes = fs.readFileSync(manifestPath);
+  let manifestRealPath;
+  try {
+    manifestRealPath = fs.realpathSync(manifestPath);
+  } catch {
+    return {
+      ok: false,
+      errors: [error('MANIFEST_MISSING', `${MANIFEST_FILENAME} cannot be resolved to a readable file.`)],
+      stats: null,
+      rows: [],
+      corpusDir: resolvedDir,
+      manifestPath,
+      manifestHash: null,
+    };
+  }
+  if (!isPathInside(resolvedDir, manifestRealPath) || !fs.statSync(manifestRealPath).isFile()) {
+    return {
+      ok: false,
+      errors: [error('MANIFEST_PATH', `${MANIFEST_FILENAME} resolves outside the configured corpus directory or is not a file.`)],
+      stats: null,
+      rows: [],
+      corpusDir: resolvedDir,
+      manifestPath,
+      manifestHash: null,
+    };
+  }
+
+  const manifestBytes = fs.readFileSync(manifestRealPath);
   const manifestHash = crypto.createHash('sha256').update(manifestBytes).digest('hex');
   const parsed = parseCsv(manifestBytes.toString('utf8'));
   const header = parsed.shift() ?? [];
@@ -229,6 +348,7 @@ export function validateCorpus({ corpusDir, repoRoot } = {}) {
       errors: [error('MANIFEST_COLUMNS', `Manifest is missing required column(s): ${missingColumns.join(', ')}.`)],
       stats: null,
       rows: [],
+      corpusDir: resolvedDir,
       manifestPath,
       manifestHash,
     };
@@ -266,6 +386,10 @@ export function validateCorpus({ corpusDir, repoRoot } = {}) {
     }
     if (record.capturePath && !CAPTURE_PATHS.has(record.capturePath.toLowerCase())) {
       errors.push(error('CORPUS_METADATA', `Row ${rowNumber} capturePath must be ImageCapture or an input-capture path.`, rowNumber));
+    }
+
+    for (const field of ['labellerATruth', 'labellerBTruth', 'adjudicatedTruth']) {
+      validateTruthField(record, field, rowNumber, errors);
     }
 
     if (record.file && !IMAGE_FILE.test(record.file)) {
@@ -335,29 +459,41 @@ export function validateCorpus({ corpusDir, repoRoot } = {}) {
     errors.push(error('CORPUS_COUNT', `Degraded tilted set must contain exactly ${DEGRADED_TILTED_TOTAL} photographs; found ${degradedTilted.length}.`));
   }
 
-  const copiers = new Set(degradedPhotocopy.map((row) => row.copier).filter(Boolean));
-  if (degradedPhotocopy.some((row) => !row.copier)) {
+  // All identifier comparisons use the normalised key. The original manifest
+  // value stays in each row for traceability. A case-only or whitespace-only
+  // variation therefore cannot create an extra phone, printer, paper stock,
+  // student or copier, and cannot add a distinct coverage combination.
+  const copiers = distinctIdentifiers(degradedPhotocopy.map((row) => row.copier));
+  if (degradedPhotocopy.some((row) => !normaliseIdentifier(row.copier))) {
     errors.push(error('CORPUS_COPIER_MISSING', 'Every degraded-photocopy record requires a non-empty copier identifier.'));
   }
-  if (copiers.size > 1) {
-    errors.push(error('CORPUS_COPIER_MULTIPLE', `All degraded-photocopy records must use one copier; found ${copiers.size}.`));
+  if (copiers.keys.size > 1) {
+    errors.push(error('CORPUS_COPIER_MULTIPLE', `All degraded-photocopy records must use one copier; found ${copiers.keys.size}.`));
   }
 
-  const students = new Set(core.map((row) => row.studentId).filter(Boolean));
-  const phones = new Set(core.map((row) => row.phone).filter(Boolean));
-  const lighting = new Set(core.map((row) => row.lighting).filter(Boolean));
-  const instruments = new Set(core.map((row) => row.instrument).filter(Boolean));
-  const printers = new Set(core.map((row) => row.printer).filter(Boolean));
-  const papers = new Set(core.map((row) => row.paper).filter(Boolean));
-  const combinations = new Set(core.map((row) => `${row.studentId}|${row.phone}|${row.lighting}|${row.instrument}`));
+  const students = distinctIdentifiers(core.map((row) => row.studentId));
+  const phones = distinctIdentifiers(core.map((row) => row.phone));
+  const lighting = distinctIdentifiers(core.map((row) => row.lighting));
+  const instruments = distinctIdentifiers(core.map((row) => row.instrument));
+  const printers = distinctIdentifiers(core.map((row) => row.printer));
+  const papers = distinctIdentifiers(core.map((row) => row.paper));
+  const combinations = new Set(core.map((row) => [
+    normaliseIdentifier(row.studentId),
+    normaliseIdentifier(row.phone),
+    normaliseIdentifier(row.lighting),
+    normaliseIdentifier(row.instrument),
+  ].join('|')));
 
-  if (students.size !== CORE_STUDENTS) errors.push(error('CORPUS_COVERAGE', `Core corpus requires ${CORE_STUDENTS} anonymised students; found ${students.size}.`));
-  if (phones.size !== CORE_PHONES) errors.push(error('CORPUS_COVERAGE', `Core corpus requires ${CORE_PHONES} phones; found ${phones.size}.`));
-  if (lighting.size !== CORE_LIGHTING) errors.push(error('CORPUS_COVERAGE', `Core corpus requires ${CORE_LIGHTING} lighting conditions; found ${lighting.size}.`));
-  if (instruments.size !== CORE_INSTRUMENTS) errors.push(error('CORPUS_COVERAGE', `Core corpus requires ${CORE_INSTRUMENTS} instruments; found ${instruments.size}.`));
-  if (printers.size < CORE_PRINTERS) errors.push(error('CORPUS_COVERAGE', `Core corpus requires at least ${CORE_PRINTERS} printers; found ${printers.size}.`));
-  if (papers.size < CORE_PAPERS) errors.push(error('CORPUS_COVERAGE', `Core corpus requires at least ${CORE_PAPERS} paper stocks; found ${papers.size}.`));
+  if (students.keys.size !== CORE_STUDENTS) errors.push(error('CORPUS_COVERAGE', `Core corpus requires ${CORE_STUDENTS} anonymised students; found ${students.keys.size}.`));
+  if (phones.keys.size !== CORE_PHONES) errors.push(error('CORPUS_COVERAGE', `Core corpus requires ${CORE_PHONES} phones; found ${phones.keys.size}.`));
+  if (lighting.keys.size !== CORE_LIGHTING) errors.push(error('CORPUS_COVERAGE', `Core corpus requires ${CORE_LIGHTING} lighting conditions; found ${lighting.keys.size}.`));
+  if (instruments.keys.size !== CORE_INSTRUMENTS) errors.push(error('CORPUS_COVERAGE', `Core corpus requires ${CORE_INSTRUMENTS} instruments; found ${instruments.keys.size}.`));
+  if (printers.keys.size < CORE_PRINTERS) errors.push(error('CORPUS_COVERAGE', `Core corpus requires at least ${CORE_PRINTERS} printers; found ${printers.keys.size}.`));
+  if (papers.keys.size < CORE_PAPERS) errors.push(error('CORPUS_COVERAGE', `Core corpus requires at least ${CORE_PAPERS} paper stocks; found ${papers.keys.size}.`));
   if (combinations.size !== CORE_TOTAL) errors.push(error('CORPUS_COVERAGE', `Core corpus must cover every student x phone x lighting x instrument combination; found ${combinations.size} of ${CORE_TOTAL}.`));
+
+  const identifierCollisions = [students, phones, lighting, instruments, printers, papers, copiers]
+    .reduce((count, info) => count + info.collided.length, 0);
 
   return {
     ok: errors.length === 0,
@@ -367,16 +503,18 @@ export function validateCorpus({ corpusDir, repoRoot } = {}) {
       core: core.length,
       degradedPhotocopy: degradedPhotocopy.length,
       degradedTilted: degradedTilted.length,
-      copiers: copiers.size,
-      students: students.size,
-      phones: phones.size,
-      lighting: lighting.size,
-      instruments: instruments.size,
-      printers: printers.size,
-      papers: papers.size,
+      copiers: copiers.keys.size,
+      students: students.keys.size,
+      phones: phones.keys.size,
+      lighting: lighting.keys.size,
+      instruments: instruments.keys.size,
+      printers: printers.keys.size,
+      papers: papers.keys.size,
       combinations: combinations.size,
+      identifierCollisions,
     },
     rows,
+    corpusDir: resolvedDir,
     manifestPath,
     manifestHash,
   };
