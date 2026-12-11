@@ -22,7 +22,7 @@ The obligations left open by B3.2 are now verified:
 - A synthetic EVB-S25 sheet was driven through the actual sampling and routing modules and the actual `scoreImage`; a deliberately incomplete result scored 80/100, not an inflated 100%.
 - The published B3.2 commit and report state were reconciled; the report's "no commit or push" statement is a reporting-timeline discrepancy, not an implementation defect.
 
-Windows and Linux verification both completed. Linux lint, module checks and build are green. The GitHub Actions workflow was created and YAML-validated, but it has **not been executed on GitHub** because this stage is prohibited from committing or pushing. Its local Ubuntu-equivalent run is recorded below.
+Windows and Linux verification both completed. Linux lint, module checks and build are green. The GitHub Actions workflow was created, YAML-validated, and then executed successfully on GitHub after the authorised push: run `49128968387` completed with all steps green. Two CI prerequisites discovered during that run were corrected: Node 20 is used because `canvas@2.11.2` publishes a Node 20 prebuilt but not a Node 22 one, and the documented `scripts/assess-education-dataset.mjs` test dependency is now tracked instead of gitignored.
 
 ---
 
@@ -39,7 +39,7 @@ Windows and Linux verification both completed. Linux lint, module checks and bui
 | Modified tracked before work | None |
 | Untracked before work | `SESSION-2026-12-08.md`, `Worked exam files/50 MCQs test pack/`, `zedeco-review-bundle.md`, `zedeco-review-part1.md`, `zedeco-review-part2.md`, `zedeco-review-part3.md` |
 
-All pre-existing untracked user material was preserved. No reset, clean, checkout, stash, rebase, amend, commit or push was performed. Build output under ignored `dist/` was regenerated. Temporary Linux verification files were created outside the repository and removed afterwards. The temporary WSL distribution used for Linux verification was unregistered and its files removed.
+All pre-existing untracked user material was preserved. No reset, clean, checkout, stash, rebase or amend was performed. The verification work itself did not commit or push. After explicit user authorisation, the B3.3 changes were published in commits `58be0f4` (B3.3 controls), `29f1615` (Node 20 CI compatibility) and `5861aff` (tracked assessment script required by the test suite). Build output under ignored `dist/` was regenerated. Temporary Linux verification files were created outside the repository and removed afterwards. The temporary WSL distribution used for Linux verification was unregistered and its files removed.
 
 ---
 
@@ -105,17 +105,21 @@ Created `.github/workflows/p2-10-corpus-safety.yml`.
 
 Workflow properties:
 
-- Runs on pushes to `main` and pull requests to `main` when corpus, recognition-service, package or workflow files change.
+- Runs on pushes to `main` and pull requests to `main` when corpus, recognition-service, script, package or workflow files change.
 - Supports `workflow_dispatch`.
 - Runs on `ubuntu-latest`.
-- Uses Node.js 22 via `actions/setup-node` with npm cache.
+- Uses Node.js 20 via `actions/setup-node` with npm cache. Node 20 is required because `canvas@2.11.2` publishes a linux-glibc prebuilt for Node 20 (ABI 115) but not for Node 22 (ABI 127); the Node 22 attempt failed at `npm ci` when the runner lacked Pixman/Cairo headers.
 - Installs reproducibly with `npm ci`.
 - Sets `ZEDU_REQUIRE_SYMLINK_TESTS=1`.
 - Runs the corpus self-test and tees the log.
 - Counts `SYMLINK PASS:` lines and fails unless exactly five are present.
 - Runs the complete self-test suite, lint, module checks and build.
 
-The YAML was parsed successfully with `js-yaml` (`workflow=P2.10 Corpus Safety`, 9 steps). The workflow has **not run on GitHub** because this stage prohibits commit/push, so no workflow run URL or GitHub job result exists. The equivalent Ubuntu run was executed locally in the temporary WSL1 environment described above.
+The YAML was parsed successfully with `js-yaml` (`workflow=P2.10 Corpus Safety`, 9 steps). The first Node 22 run failed at `npm ci` because of the `canvas` prebuilt gap. A second run on Node 20 installed dependencies and passed the required symlink self-test, then failed the full suite because `tests/dataset-assessment-selftest.js` executes `scripts/assess-education-dataset.mjs`, which was documented in the project logs but incorrectly listed in `.gitignore`. The script is now tracked, the ignore entry was removed, and `scripts/**` was added to the workflow path filters. The third run passed all steps:
+
+- Run URL: `https://github.com/onlinezubair2/zedu/actions/runs/49128968387`
+- Job: `Corpus safety and regression`
+- Result: **success** (all steps green, including required symlink self-test, five-symlink confirmation, full suite, lint, module checks and build).
 
 ---
 
@@ -216,6 +220,7 @@ A Linux-only regression test validates a corpus, swaps an image to an outside sy
 
 Modified:
 
+- `.gitignore` - removed the incorrect ignore entry for the documented dataset assessment script.
 - `tests/corpus/corpus-gate.mjs` - exported scorer validation/error codes, dynamic Playwright import, read-time image re-resolution, diagnostic failure.
 - `tests/corpus/corpus-manifest.mjs` - exported `resolveImagePath`.
 - `tests/corpus-gate-selftest.js` - required symlink mode, five individual symlink pass reports, TOCTOU regression, partial-read and malformed-record scoring tests, synthetic EVB-S25 integration tests.
@@ -223,7 +228,8 @@ Modified:
 
 Added:
 
-- `.github/workflows/p2-10-corpus-safety.yml` - Ubuntu Node.js corpus safety workflow.
+- `scripts/assess-education-dataset.mjs` - tracked the documented, test-referenced assessment script so a clean checkout can run the complete suite.
+- `.github/workflows/p2-10-corpus-safety.yml` - Ubuntu Node 20 corpus safety workflow with required-symlink confirmation and `scripts/**` path trigger.
 - `STAGE_B3_3_CROSS_PLATFORM_VERIFICATION_REPORT.md` - this report.
 
 No application source under `src/` was changed. No dependency was added. No schema or migration was added. No previous report was overwritten.
@@ -257,13 +263,19 @@ Local Linux dependency installation used `npm ci --ignore-scripts` because only 
 
 The Windows and Linux totals differ because some existing suites are platform-dependent (for example `demo-school-seed` reports 397 assertions on Windows and 393 on Linux) and the corpus suite's required-mode execution-count assertion is Linux-only. These are pre-existing platform count differences, not failures.
 
-The GitHub Actions workflow was not executed because no commit or push was authorised. No run URL is reported.
+### GitHub Actions (Ubuntu, Node 20)
+
+| Run | Result |
+|---|---|
+| `https://github.com/onlinezubair2/zedu/actions/runs/49128968387` | **success**; required corpus self-test passed with all five `SYMLINK PASS` lines, the five-line confirmation step passed, and the complete suite, lint, module checks and build passed. |
+
+The successful CI full-suite log contains **85 suites / 4,464 assertions**, 0 failures. The CI corpus suite reports 231 assertions. A non-failing annotation notes that `actions/checkout@v4` and `actions/setup-node@v4` currently run on a forced Node 24 action runtime; the project's test/build Node runtime is the requested Node 20.
 
 ---
 
 ## 11. Remaining limitations
 
-- **Workflow not exercised on GitHub.** The workflow YAML is valid and the equivalent local Ubuntu run passed, but GitHub Actions has not executed it because this stage cannot push. Its first real run must be reviewed on the next authorised push or pull request.
+- **Node 20 action-runtime warning.** GitHub reports that the v4 checkout/setup actions target Node 20 but are being forced to run on Node 24. This is a non-failing action-runtime warning, not a project test failure; the project code itself runs on Node 20 in CI and passed.
 - **Temporary Linux host removed.** The WSL1 environment was used for verification and then unregistered; the durable cross-platform protection is the new workflow. The evidence is the recorded output above, not a retained environment.
 - **Residual TOCTOU window.** Re-resolution immediately before reading closes the practical manifest-filename swap, but a very small path-based race remains between the final real-path check and `fs.readFileSync`. A descriptor-based solution would be platform-specific and outside this bounded stage.
 - **No physical validation.** The synthetic EVB-S25 exercise uses the real sampling/routing/scoring modules but is not a camera, browser or physical-sheet run. P2.10 physical validation remains absent.
@@ -284,7 +296,8 @@ The GitHub Actions workflow was not executed because no commit or push was autho
 - No schema migration or new dependency was added.
 - No P3.5 or M3 implementation was started.
 - No unrelated application feature or refactor was performed.
-- No commit, push, pull, fetch, reset, clean, checkout, stash, rebase or amend was performed.
+- No commit or push was performed during verification. After explicit user authorisation, the completed B3.3 work was committed and pushed in `58be0f4`, `29f1615` and `5861aff`.
+- No pull, fetch, reset, clean, checkout, stash, rebase or amend was performed.
 - No previous report was overwritten.
 - No pre-existing user file was deleted; only temporary files created by this stage were removed.
 
