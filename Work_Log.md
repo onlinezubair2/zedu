@@ -602,3 +602,12 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - Added `scripts/verify-p45-institutional-ui.mjs`: isolated five-student class, saved key, five PDFs, promote, five `done` attachments, five valid links, native results, SIS CSV; no undefined link IDs/targets.
 - State: connected stages pass; exam-bound pack, batch PDF and delivery remain BLOCKED/NOT VERIFIED under owner Option A. Full institutional workflow remains PARTIALLY VERIFIED.
 - Gate: 81 suites / 3998 assertions, 128 modules, lint 0, build/verify green, 662 licences.
+
+### Session 68 - 11/12/26 (P4.5 owner acceptance recorded; documentation only)
+
+- **Owner decision:** P4.5 is accepted for the approved connected-stage scope validated and recorded in Session 67: answer-key save, Quick Scan scan/review, promotion to native exam, student attachment, native results, and P4.4 SIS CSV export, including the App/DB `saveScanResult()` contract correction and service-level retry/reconciliation coverage.
+- **Accepted scope:** connected stages only. The full institutional workflow remains partially verified.
+- **Outside accepted scope / not verified:** exam-bound per-student paper packs, exam-bound multi-student batch PDF generation, and a distinct user-facing delivery/processing action or delivered state.
+- **Design authority:** the owner-approved P4.2 reusable generic annual OMR stock remains authoritative; exam-bound pre-filled packs are not part of the accepted direction.
+- **Unchanged limitations:** the original in-memory Quick Scan session does not survive reload (attachment-only recovery remains supported); physical print-and-photograph validation remains P2.10 owner work.
+- **Documentation-only:** the P4.5 specification was annotated and the project records updated. No application code or tests changed and no tests were re-run. The owner requested commit/push after this documentation reconciliation.

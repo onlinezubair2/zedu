@@ -3,15 +3,15 @@
 This file is the **single source of truth for project state**. The implementation AI reads it at the start of every session and updates it before ending every session. If this file and any other document disagree, this file wins for status, and `plan/` (the programme) wins for specification.
 
 > **Start here (new session):** §1 Status Snapshot below is current. Latest work =
-> **Demonstration dataset completion + verification (R-4, D-081)**: staged and
-> fingerprinted seed manifest, Settings Verify action, edited-record removal
-> confirmation, source inventory/reconciliation, ZSC logo in PDFs, and the
-> review-to-live-Scan-preview refresh fix. The worked exam is reconciled 15/15
-> students and 750/750 positions (702 answered, 48 blank) with 0 differences.
-> Gate: 79 self-test suites / 3731 assertions, lint 0, 124 modules, build green,
+> **P4.5 owner acceptance (connected-stage scope, 11/12/26)**: the connected
+> institutional stages are accepted as validated — key save, Quick Scan
+> scan/review, promote, native results, and P4.4 SIS CSV — including the
+> App/DB save-result contract correction. Exam-bound packs, batch PDF and a
+> distinct delivery action remain outside accepted scope; the full institutional
+> workflow is not fully verified. Gate (recorded 10/12/26, not re-run):
+> 81 self-test suites / 3998 assertions, lint 0, 128 modules, build green,
 > 662 licences, 47 existing Playwright checks + 64 P4.5 connected-stage UI checks. Q1.3 (AI) is deferred; physical print/photo corpus (P2.10) remains. Read
-> `docs/DEMO_SCHOOL_DATA.md`, `docs/generated/worked-exam-reconciliation.md` and
-> `docs/limitations.md` for scope.
+> `docs/limitations.md` and `08-phase-4-institutional.md` §8.5 for scope.
 
 ---
 
@@ -21,15 +21,15 @@ This file is the **single source of truth for project state**. The implementatio
 
 | Field | Value |
 | --- | --- |
-| Last updated | 2026-12-10 |
-| Program status | **P4.5 connected-stage institutional validation PASSED; full institutional workflow PARTIALLY VERIFIED.** The real UI/DB path now proves key save -> five-sheet Quick Scan -> promote -> five attached native results -> P4.4 SIS CSV, including the `saveScanResult()` App/DB contract regression. Exam-bound per-student pack, exam-bound batch PDF, and delivery remain BLOCKED/NOT VERIFIED under owner Option A (P4.2 annual-stock direction retained). Original in-memory Quick Scan sessions do not survive reload (accepted limitation); attachment-only recovery does. `/scan/bulk`, the demo dataset, original 15/750/0 reconciliation, live annotation and PDF reports remain in place. All current gates green: 81 suites / 3998 assertions, lint 0, check 128 modules, build green, 662 licences, 47 existing Playwright checks + 64 P4.5 connected-stage UI checks. Q1.3 (AI) deferred; owner physical corpus remains. |
-| Current sprint | Phase 1, demo/U-4, Phase R, P4.1, P4.2 and P4.4 complete. Phase 4 P4.5 connected stages are validated; the full institutional workflow remains in progress because pack/batch-PDF/delivery are outside the approved scope. Phase 5 (P5.1-P5.6) not started. P3.5 blocked by P2.10. |
-| Current work item | P4.5 Quick Scan records integration + promote-to-exam — connected stages validated; full institutional E2E partially verified. |
-| Next action | AI-buildable: P5.1-P5.6 after owner resolves whether to add exam-bound pack/batch-PDF/delivery. Owner/human: P2.10 physical corpus, P0.8 device spike, Q1.3 backend approval. P3.5 final calibration is blocked by P2.10. |
-| Work items done | Programme: P0.1-P0.7, P1.1-P1.6, P2.1-P2.9, P3.1-P3.4, P4.1, P4.2, P4.3, P4.4 done; P3.5 and P4.5 in progress; P0.8, P2.10, P5.1-P5.6, S17 not started. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1..U-4 and R-1..R-4 done. |
+| Last updated | 11/12/26 |
+| Program status | **P4.5 ACCEPTED for the approved connected-stage scope (owner, 11/12/26); full institutional workflow PARTIALLY VERIFIED.** The accepted evidence is the real UI/DB path: key save -> five-sheet Quick Scan -> promote -> five attached native results -> P4.4 SIS CSV, including the `saveScanResult()` App/DB contract regression and service-level retry/reconciliation coverage. Exam-bound per-student pack, exam-bound batch PDF, and a distinct user-facing delivery/processing action or delivered state remain OUTSIDE ACCEPTED SCOPE / NOT VERIFIED under owner Option A (P4.2 annual-stock direction retained). Original in-memory Quick Scan sessions do not survive reload (accepted limitation); attachment-only recovery does. `/scan/bulk`, the demo dataset, original 15/750/0 reconciliation, live annotation and PDF reports remain in place. All current gates green (recorded 10/12/26): 81 suites / 3998 assertions, lint 0, check 128 modules, build green, 662 licences, 47 existing Playwright checks + 64 P4.5 connected-stage UI checks. Q1.3 (AI) deferred; owner physical corpus remains. |
+| Current sprint | Phase 1, demo/U-4, Phase R, P4.1, P4.2 and P4.4 complete. Phase 4 P4.5 is accepted for its approved connected-stage scope (11/12/26); the full institutional workflow remains partially verified because exam-bound pack/batch-PDF/delivery are outside accepted scope. Phase 5 (P5.1-P5.6) not started. P3.5 blocked by P2.10. |
+| Current work item | P4.5 accepted (connected-stage scope); no implementation work outstanding for that scope. |
+| Next action | Owner-directed next work item. Remaining independent blockers are unchanged: P2.10 physical corpus (owner) blocks P3.5; P0.8 device spike (owner); Q1.3 needs an approved backend. P5.1-P5.6 and S17 are not started; this status update does not authorize Phase 5. |
+| Work items done | Programme: P0.1-P0.7, P1.1-P1.6, P2.1-P2.9, P3.1-P3.4, P4.1, P4.2, P4.3, P4.4 done; P4.5 done (accepted connected-stage scope); P3.5 in progress; P0.8, P2.10, P5.1-P5.6, S17 not started. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1..U-4 and R-1..R-4 done. |
 | Milestone gates passed | none yet (M0 due end of Sprint 2) |
 | Releases shipped | none (v1.0 due at M3) |
-| Open blockers | P2.10 physical corpus (owner) blocks P3.5; P0.8 real-device spike (owner); Q1.3 AI needs an approved backend. P4.5 institutional end-to-end evidence is the remaining AI-buildable gate; P5.1-P5.6/S17 are not started. |
+| Open blockers | P2.10 physical corpus (owner) blocks P3.5; P0.8 real-device spike (owner); Q1.3 AI needs an approved backend. P4.5 connected-stage validation is accepted and is no longer an open blocker. P5.1-P5.6/S17 are not started. |
 | Pending decisions | D-065 (deferred TEST ID/guide); D-070/D-071/D-072/D-073 accepted (Rev4 architecture, contracts, implementation, generation defaults); D-079 accepted (demo dataset + original fixture); D-080 accepted (live annotation + report model/topic/report architecture); D-081 accepted (staged demo manifest, verification, safe removal, review refresh); D-082 accepted (bulk intake architecture). Q1.3 AI deferred. |
 
 **Where the latest work lives (quick orientation for a new session):**
@@ -118,7 +118,7 @@ Status values: `not started` / `in progress` / `blocked` / `done`. Milestones: `
 | P4.2 | Reusable annual OMR sheet stock (owner-approved revision; supersedes pre-filled packs) | 4 | S12 | P2.2 | done | 2026-12-10 | 08 §8.2; D-083 |
 | P4.3 | Student result delivery | 4 | S13 | P1.6 | done | 2026-12-07 | 08 §8.3 |
 | P4.4 | SIS gradebook CSV export | 4 | S13 | P1.6, P2.7 | done | 2026-12-10 | 08 §8.4; D-084 |
-| P4.5 | Quick-scan records integration + promote-to-exam | 4 | S13 | P2.9, P0.5 | in progress | 2026-12-10 | 08 §8.5; commits db54793, 94d4445 |
+| P4.5 | Quick-scan records integration + promote-to-exam | 4 | S13 | P2.9, P0.5 | done (accepted scope) | 11/12/26 | 08 §8.5; owner accepted connected-stage scope; commits db54793, 94d4445 |
 | P5.1 | i18n full pass (English + Hindi) | 5 | S14 | P0.3 | not started | | 09 §9.1 |
 | P5.2 | Extended multi-page sheets beyond 200 questions | 5 | S14 | P2.2, P4.1 | not started | | 09 §9.2 |
 | P5.3 | 1D barcode sheet IDs (quagga2) | 5 | S15 | P2.4 | not started | | 09 §9.3 |
@@ -504,7 +504,7 @@ One list per work item. Tick only against objective evidence (a green command, a
 - [x] Completion invariant centralised in `promotion-state.js`: `pending` -> `pending-review` -> `pending-attachments` -> `complete`; unresolved identities block completion, explicit exclusions are retained, reconciliation recalculates parent exam status without creating/destroying results
 - [x] Accepted limitation: original in-memory Quick Scan session (sheets, keys, manual decisions) does not survive browser reload; attachment-only recovery uses persisted exams/results/links
 - [x] Connected-stage institutional validation green (10/12/26): save 5-question key -> Quick Scan five original fixture PDFs -> promote -> five attached native results -> P4.4 SIS CSV (5 rows); real App/DB `saveScanResult` contract regression PASS; exam-bound pack, batch PDF and delivery remain outside approved scope
-- [ ] Full institutional end-to-end self-test green: save key -> print pack -> batch PDF -> review -> deliver -> promote -> SIS export -> **M4 / v1.1** (pack/PDF/delivery stages BLOCKED/NOT VERIFIED under owner Option A)
+- [ ] **Outside accepted P4.5 scope / not verified (not an acceptance blocker):** full institutional line including an exam-bound per-student print pack, exam-bound batch PDF, and a distinct delivery/processing action -> **M4 / v1.1**. These stages are not implemented under the owner-approved P4.2 reusable annual-stock direction; the owner accepted P4.5 for the connected-stage scope (11/12/26). Do not mark the full institutional workflow done.
 
 ### Phase 5 - Reach and ML
 
@@ -578,7 +578,7 @@ One list per work item. Tick only against objective evidence (a green command, a
 | S11 (two weeks) | P3.4, P3.5 | not started | | synthetic gates |
 | S11B | Buffer (no scheduled features) | not started | | v1.0 (M3) gate: real-sheet gate, release checklist |
 | S12 | P4.1, P4.2 | done | both done | |
-| S13 | P4.3, P4.4, P4.5 | in progress | P4.3/P4.4 done; P4.5 implementation done, institutional E2E pending | v1.1 (M4) |
+| S13 | P4.3, P4.4, P4.5 | done (P4.5 accepted scope) | P4.3/P4.4 done; P4.5 accepted for connected-stage scope (11/12/26) | v1.1 (M4); full institutional workflow partially verified |
 | S14 | P5.1, P5.2 | not started | | |
 | S15 | P5.3, P5.4 | not started | | |
 | S16 | P5.5, P5.6 | not started | | v1.2 (M5) |
@@ -592,7 +592,7 @@ One list per work item. Tick only against objective evidence (a green command, a
 - [ ] **M1 - end of S5 (grading core):** keys -> scores -> ranking -> analytics -> exports green on typed results and fixtures
 - [ ] **M2 - end of S9 (recognition):** print -> scan -> grade -> review -> export on the fixture set (10/10, per-mark 100 percent clean, ArUco at or below 2 px, bands routing); real-sheet corpus complete (40 core, 20 degradation) and manifested (P2.10)
 - [ ] **M3 - end of S11B (v1.0 release):** synthetic targets met and recorded (at or above 99.5 percent clean / 98 percent degraded; review-route 5-10 percent degraded / 1-2 percent clean); real-sheet gate met (silent error rate at or below 0.5 percent of auto-accepted marks; per-mark at or above 98 percent); installability checks, offline reload and licence audit green
-- [ ] **M4 - end of S13 (v1.1):** PDF batch, pre-filled packs, delivery, SIS export, records integration + promote - institutional end-to-end green
+- [ ] **M4 - end of S13 (v1.1):** P4.1 bulk intake, P4.2 reusable annual stock, P4.3 delivery, P4.4 SIS export, P4.5 records integration + promote (owner-accepted connected-stage scope) - accepted scope green; the original exam-bound pack/batch-PDF/distinct delivery stages remain outside accepted scope and the full institutional workflow is not fully verified
 - [ ] **M5 - end of S16 + S17 (v1.2):** i18n (en + hi), multi-page presets, barcode, CNN behind 0.92 with kill switch, ICR verify-first, view coverage report
 
 ## 6. Validation Status
@@ -623,7 +623,7 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 | Bulk multi-page intake (P4.1) | n/a | **30 assertions + real UI PASS** — 100 MB envelope, page units, identity grouping/order, summary counts; 2-page PDF and two original PDFs decoded | 2026-12-10 |
 | Annual OMR stock (P4.2) | n/a | **97 assertions + real UI PASS** — 1-500 sheets, four ADM templates, six-field template-only QR/no `r=`, blank identity, recognition round-trip, 500-page PDF ~1.3 s | 2026-12-10 |
 | SIS gradebook CSV (P4.4) | n/a | **106 assertions + real UI PASS** — six columns, class-scoped roster matching (same-roll/duplicate-external tests), historical names, set suffixes, score/percent/date, strict complete gate, class-name filter, whitespace/control formula protection, CSV round-trip; 15-row demo export | 2026-12-10 |
-| Quick Scan records + promote (P4.5) | n/a | **151 promotion + 140 Quick Scan workflow + 82 connected-pipeline assertions PASS** — exact roll/externalId matching, TEST ID never a roll, malformed/unmatched/ambiguous, manual resolve/exclude/undo, `pending-review` blocking, deterministic ids, repeated-call idempotency, partial-result resume, D-023 pending→link→done, link-failure `pending-attachments` retry, reconciliation recalculation of parent exam status, orphan cleanup. **Connected-stage UI E2E PASS: key -> five-sheet Quick Scan -> promote -> native results -> SIS CSV (5 rows); save-result contract regression PASS; five attachments done; no undefined links. Exam-bound per-student pack, batch PDF, and delivery remain BLOCKED/NOT VERIFIED under owner Option A. Original in-memory session reload recovery remains an accepted limitation.** | 2026-12-10 |
+| Quick Scan records + promote (P4.5) | n/a | **151 promotion + 140 Quick Scan workflow + 82 connected-pipeline assertions PASS** — exact roll/externalId matching, TEST ID never a roll, malformed/unmatched/ambiguous, manual resolve/exclude/undo, `pending-review` blocking, deterministic ids, repeated-call idempotency, partial-result resume, D-023 pending→link→done, link-failure `pending-attachments` retry, reconciliation recalculation of parent exam status, orphan cleanup. **Connected-stage UI E2E PASS: key -> five-sheet Quick Scan -> promote -> native results -> SIS CSV (5 rows); save-result contract regression PASS; five attachments done; no undefined links. Exam-bound per-student pack, batch PDF, and delivery remain BLOCKED/NOT VERIFIED under owner Option A. Original in-memory session reload recovery remains an accepted limitation. P4.5 is accepted for this connected-stage scope (11/12/26).** | 2026-12-10 |
 | Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** — the supplied `50 MCQs test pack` PNG/PDF sheets are digital renders (`renderType: digital-render`, no camera EXIF), not print→photograph captures | - |
 | Installability checks (D-031) | n/a | 13/13 passing (prior session) | 2026-11-30 |
 | Real-device spike (P0.8) | activates in S1 | **board says not started**; an older validation note said "done (prior sessions)" — owner confirmation/evidence needed before marking done | - |
@@ -1256,3 +1256,10 @@ Entry template:
 - **Stage status:** Save key PASS; Quick Scan/review PASS; promote PASS; native results PASS; SIS CSV PASS; duplicate/retry PASS (service); attachment recovery PASS (service). Exam-bound per-student pack BLOCKED; exam-bound batch PDF BLOCKED; delivery/processing NOT VERIFIED; full institutional workflow PARTIALLY VERIFIED.
 - **Verification:** `node scripts/verify-p45-save-result-contract.mjs` PASS; `node tests/p45-institutional-e2e-selftest.js` 82 assertions PASS; `node scripts/verify-p45-institutional-ui.mjs` PASS; `npm test` **81 suites / 3998 assertions, 0 failures**; `npm run lint` 0/0; `npm run check` 128 modules; `npm run build` green; `node tests/verify-app.mjs` PASS; licences 662.
 - **Accepted limitations:** original in-memory Quick Scan session does not survive reload; only attachment-only recovery is supported. Physical print/photo validation not performed.
+
+### Session 68 - 11/12/26 (P4.5 owner acceptance recorded; documentation only)
+
+- **Owner decision:** P4.5 is accepted for the approved connected-stage scope validated and recorded in Session 67: answer-key save, Quick Scan scan/review, promotion to native exam, student attachment, native results, and P4.4 SIS CSV export, including the App/DB `saveScanResult()` contract correction and service-level retry/reconciliation coverage.
+- **Outside accepted scope:** exam-bound per-student paper packs, exam-bound multi-student batch PDF generation, and a distinct user-facing delivery/processing action or delivered state remain NOT VERIFIED / OUTSIDE ACCEPTED SCOPE. The full institutional workflow is not fully verified.
+- **Unchanged limitations:** the original in-memory Quick Scan session does not survive reload (attachment-only recovery remains supported); physical print-and-photograph validation remains P2.10 owner work.
+- **Documentation-only:** the P4.5 specification was annotated, and the PROGRESS snapshot/board/checklist/sprint/validation wording was reconciled. Work_Log was appended. No application code or tests changed and no application tests were re-run. The owner requested commit/push after this documentation reconciliation.

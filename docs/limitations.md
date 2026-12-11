@@ -114,12 +114,14 @@ verification.
   (scanned sheets, key selection and manual identity decisions) is **not**
   persisted and cannot be resumed after a browser reload; re-scanning starts a
   new session. No second exam is created to recover an existing promotion.
-- **Institutional workflow scope (10/12/26):** connected stages are validated
-  (answer key -> Quick Scan -> promote -> native results -> P4.4 SIS CSV), but an
-  exam-bound per-student sheet pack, exam-bound multi-student batch PDF, and a
-  distinct delivery/processing action are not present. The approved P4.2
-  direction is reusable generic annual stock. These absent stages must be
-  reported as BLOCKED/NOT VERIFIED, not as a full institutional pass.
+- **Institutional workflow scope (10/12/26; owner acceptance 11/12/26):**
+  connected stages are validated (answer key -> Quick Scan -> promote -> native
+  results -> P4.4 SIS CSV) and P4.5 is accepted for that connected-stage scope.
+  An exam-bound per-student sheet pack, exam-bound multi-student batch PDF, and a
+  distinct delivery/processing action are not present and remain outside the
+  accepted scope. The approved P4.2 direction is reusable generic annual stock.
+  The overall institutional workflow remains partially verified; these absent
+  stages must not be reported as a full institutional pass.
 
 ## Analysis dashboard (P1.5)
 
