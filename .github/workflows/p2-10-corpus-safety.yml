@@ -40,7 +40,9 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          # canvas@2.11.2 publishes a prebuilt linux-glibc binary for Node 20
+          # (ABI 115) but not for Node 22 (ABI 127) on this runner.
+          node-version: '20'
           cache: npm
 
       - name: Install dependencies from lockfile
