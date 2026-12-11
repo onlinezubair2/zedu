@@ -64,7 +64,6 @@ smoke5.mjs
 tmp-check.mjs
 scratch-probe.mjs
 scratch-repro.mjs
-assess-education-dataset.mjs
 make-real-test.mjs
 verify-real-test.mjs
 scan-sample-s200.mjs
