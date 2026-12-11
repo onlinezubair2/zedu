@@ -7,7 +7,7 @@ using PowerShell (`pwsh`) on Windows (Node, Vite 5).
 > (run through `node tests/run-tests.mjs`), NOT the Vitest `*.test.js` matcher.
 > `test:unit` intentionally matches no files (see below).
 
-## Summary (last verified 2026-12-11, post TEST-P16-01 and Stage B2 corpus-gate correction)
+## Summary (last verified 2026-12-12, post TEST-P16-01, Stage B2/B2.1 corpus-gate correction, Stage B3.0 readiness and Stage B3.1 audit)
 
 | Check | Command | Result |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ using PowerShell (`pwsh`) on Windows (Node, Vite 5).
 | Production build | `npm run build` | **Green** (pre-existing >500 kB chunk warning; SW caches 64 files, ~3045 KB) |
 | License audit | `npm run check-licenses` | **Green — 662 components within the allowed set** (last recorded; not rerun by TEST-P16-01) |
 | Combined-report chart pixels | `node scripts/verify-report-charts.mjs` | **Green — 7/7 checks** (real Canvas2D chart, embedded JPEG, pdf.js region sampling, blank control) |
-| P2.10 corpus contract | `node tests/corpus-gate-selftest.js` | **Green — 44 assertions** (synthetic manifests; one-image, coverage, labels, adjudication, checksum, inside-repo and single-copier enforcement; valid synthetic pass) |
+| P2.10 corpus contract | `node tests/corpus-gate-selftest.js` | **Green — 44 assertions** (synthetic manifests; one-image, coverage, labels, adjudication, checksum, inside-repo and single-copier enforcement; valid synthetic pass). **Stage B3.1 audit: this suite passes but does not execute `scoreImage`; the independent audit found blocking F-01/F-02 defects, so this row is not gate acceptance** |
 | Quick Scan real-sheet acceptance | `pwsh -File .\Verify-QuickScan-Decoder.ps1 -InputFolder <pdf folder>` | **Green — 15/15 original S50 PDFs decoded, 750/750 answers, UI 2/2 (48/50, 47/50)** |
 | Quick Scan UI redesign (Playwright) | `/quick-scan`, `/scan?examId=` | **Green — Prepare/Upload split, auto-import + validation, save/edit/duplicate, empty/ready/error summary, 360/768 no overflow, dark theme** |
 | Class-aware exam creation (Playwright) | `/exams/create`, `/exams/edit` | **Green — 34/34 checks** (optional class selection, readable labels, edit prefill, clear, legacy/custom ID, assignment prefill/clear/precedence) |
@@ -26,7 +26,7 @@ using PowerShell (`pwsh`) on Windows (Node, Vite 5).
 | ADM template validation | `npm run validate-adm` | PASS on all 4 templates (geometry, PDF, QR, markers, map, render→scan→score round-trips) |
 | PWA installability | `npm run test:installability` | Green (13 passed; offline-reload sub-test skipped — Playwright limitation) |
 | Vitest unit matcher | `npm run test:unit` | **Green — 1 file / 3 tests PASS** (pure core smoke; main suites are under `tests/`) |
-| Physical corpus (P2.10) | `npm run corpus-gate` | **Not run with a real corpus** — Stage B2 corrected the procedure/gate; physical collection remains the owner task |
+| Physical corpus (P2.10) | `npm run corpus-gate` | **Not run with a real corpus** — Stage B2 corrected the procedure/gate; Stage B3.1 audit failed on F-01/F-02, so physical collection is not authorised and remains an owner task |
 
 ## Detail
 
@@ -57,7 +57,11 @@ success/failure/blocked paths), `report-export-selftest.js` (53: direct
 embedding, pagination, invalid-chart, empty-class and immutability coverage), and
 `corpus-gate-selftest.js` (44: synthetic P2.10 manifest/corpus contract tests;
 one-image, size, category, coverage, metadata, labelling, adjudication, checksum,
-inside-repo and single-copier enforcement; valid synthetic pass).
+inside-repo and single-copier enforcement; valid synthetic pass). The Stage B3.1
+audit confirmed this suite does not run `corpus-gate.mjs`/`scoreImage`; it found
+F-01 (truth length/token validation missing) and F-02 (unread questions excluded
+from the accuracy denominator). See
+`STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`.
 
 ### `npm run check`
 Imports / exports / dependency resolution: **Green (131 modules)** — 0 unresolved,

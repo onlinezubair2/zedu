@@ -661,13 +661,14 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **85 suites / 4277 assertions, 0 failures** | 2026-12-11 |
-| P2.10 corpus contract validation | `node tests/corpus-gate-selftest.js` | **44 assertions PASS** — synthetic manifest/corpus contract tests, including single-copier enforcement; no real photographs | 2026-12-11 |
+| `npm test` (self-test suites) | 0 suites | **85 suites / 4277 assertions, 0 failures** | 2026-12-12 |
+| P2.10 corpus contract validation | `node tests/corpus-gate-selftest.js` | **44 assertions PASS** — synthetic manifest/corpus contract tests, including single-copier enforcement; no real photographs | 2026-12-12 |
+| P2.10 corpus control audit (B3.1) | independent source audit | **FAIL — CRITICAL/HIGH defects**: truth length/token validation missing (F-01); unread questions skipped from the accuracy denominator (F-02); the 44-assertion self-test does not execute `scoreImage` or cover these cases | 2026-12-12 |
 | Report-chart pixel verification | activates with P1.6 | **7/7 PASS** — real Canvas2D chart embedded as JPEG; pdf.js chart-region sampling; blank no-chart control | 2026-12-11 |
-| `npm run check` (import graph) | n/a (no modules) | **131 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-11 |
+| `npm run check` (import graph) | n/a (no modules) | **131 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-12 |
 | `npm run test:unit` (Vitest) | n/a | **1 file / 3 tests PASS** — pure core smoke (canonical roll, exact mark rounding, grade lookup) | 2026-12-11 |
 | `npm run verify` | n/a | **PASS** — build + all views render (0 errors); create-exam/theme/sheets interactions pass | 2026-12-11 |
-| `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-11 |
+| `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-12 |
 | `npm run validate-adm` | activates with ADM family | **PASS on all 4 templates** (GEOMETRY, PDF, QR, MARKERS, MAP, SCANNER_RENDER_ROUNDTRIP, SCORING_ROUNDTRIP, **SET_NUMBER_ROUNDTRIP**); real-test grade report 15/15 match | 2026-12-03 |
 | `npm run check-sheet-print` | activates with P2.2 | 200/200 checks green (all presets + ADM family) | 2026-12-09 |
 | `npm run check-licenses` (transitive) | activates with P0.7 | 662 components within allowed set | 2026-12-10 |
@@ -688,7 +689,7 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 | Quick Scan records + promote (P4.5) | n/a | **151 promotion + 140 Quick Scan workflow + 82 connected-pipeline assertions PASS** — exact roll/externalId matching, TEST ID never a roll, malformed/unmatched/ambiguous, manual resolve/exclude/undo, `pending-review` blocking, deterministic ids, repeated-call idempotency, partial-result resume, D-023 pending→link→done, link-failure `pending-attachments` retry, reconciliation recalculation of parent exam status, orphan cleanup. **Connected-stage UI E2E PASS: key -> five-sheet Quick Scan -> promote -> native results -> SIS CSV (5 rows); save-result contract regression PASS; five attachments done; no undefined links. Exam-bound per-student pack, batch PDF, and delivery remain BLOCKED/NOT VERIFIED under owner Option A. Original in-memory session reload recovery remains an accepted limitation. P4.5 is accepted for this connected-stage scope (11/12/26).** | 2026-12-10 |
 | Class-aware exam creation (Playwright) | n/a | **76 assertions + 34/34 browser checks PASS** — register-class load, readable labels, exact-ID save, edit prefill, optional clear, legacy/custom ID, missing optional fields, similar-name disambiguation, class-load failure fallback, assignment prefill/update/clear, explicit-selection precedence, and clear-then-prefill. One combined correction-run locator timed out and was rechecked in isolation PASS. | 2026-12-11 |
 | Review Queue audit export (Playwright) | n/a | **70 assertions + 22/22 browser checks PASS** — real `review-exam-1-92361.json` download, valid JSON, `review-queue-export`/`review-audit` identity, `draft: false`, review summary, result identity, session-only audit disclosure, success toast after download, repeat export, pending/unresolved blocked with no download, no page errors. | 2026-12-11 |
-| Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** — the supplied `50 MCQs test pack` PNG/PDF sheets are digital renders (`renderType: digital-render`, no camera EXIF), not print→photograph captures | - |
+| Physical print->photo corpus (P2.10) | activates with P2.10 | still **not run** — the supplied `50 MCQs test pack` PNG/PDF sheets are digital renders (`renderType: digital-render`, no camera EXIF), not print→photograph captures. The B3.1 audit found blocking gate defects, so collection is not authorised | - |
 | Installability checks (D-031) | n/a | 13/13 passing (prior session) | 2026-11-30 |
 | Real-device spike (P0.8) | activates in S1 | **board says not started**; an older validation note said "done (prior sessions)" — owner confirmation/evidence needed before marking done | - |
 
@@ -1416,3 +1417,24 @@ Entry template:
 - **Status:** Stage B2.1 maximum conclusion: single-copier requirement enforced and synthetically verified; P2.10 physical validation remains not complete; P3.5/M3 remain open.
 - **Scope guard:** no OMR algorithm/threshold, other corpus requirements, real collection, P0.8, P3.5, P4.3, multi-institution, Zedeco integration, or release work. No commit or push.
 - **Next action:** Master Mind review of `STAGE_B2_1_IMPLEMENTATION_REPORT.md`; then Stage B3/P2.10 physical collection after approval.
+
+### Session 77 - 11/12/26 (Stage B3.0 - P2.10 operational readiness and owner decision register)
+
+- **Scope:** documentation-only readiness preparation for future P2.10 physical collection. No real photographs or personal data were collected, copied, opened or processed; no storage, account permission, encryption, backup or institutional policy was configured or changed.
+- **Readiness:** added `tests/corpus/P2.10_COLLECTION_READINESS.md` covering consent/permitted use, data minimisation/anonymisation, access control/storage, retention/deletion/withdrawal, backup/recovery, the unchanged collection protocol, and incident/exception handling.
+- **Decisions:** added `tests/corpus/P2.10_OWNER_DECISIONS.md` with `OD-01` to `OD-13`, all `OPEN`, with owner answers, approvers and dates blank.
+- **Cross-references:** `tests/corpus/P2.10_PROCEDURE.md` and `tests/corpus/PHYSICAL_VALIDATION_STEPS.md` now point to the readiness package; P2.10 composition, matrix and validation semantics are unchanged.
+- **Status:** Stage B3.0 maximum conclusion: operational documentation prepared; owner decisions remain open. B3.0 is not collection authorization. P2.10 physical validation, P3.5/M3 and release gates remain open.
+- **Git:** no commit or push. Report: `STAGE_B3_0_IMPLEMENTATION_REPORT.md`.
+
+### Session 78 - 12/12/26 (Stage B3.1 - independent P2.10 corpus-control audit)
+
+- **Scope:** independent source-level audit of the actual P2.10 manifest parser, corpus gate, CLI, storage safeguards and tests. No real photographs or personal data were collected, copied, opened or processed; no source, test, corpus contract, gate logic or documentation was repaired.
+- **Verdict:** `B3.1 FAIL — CRITICAL OR HIGH-RISK CONTROL DEFECT`. Composition, single-copier, directory-level external storage and CLI fail-closed controls are genuinely enforced; two blocking measurement defects were found.
+- **F-01 (CRITICAL):** `corpus-manifest.mjs` does not validate truth length or answer tokens. Synthetic probes with a one-answer `adjudicatedTruth` and an all-`Z` truth both returned `ok: true`; the gate can score a subset or treat unmarked options as correct, producing a false PASS.
+- **F-02 (HIGH):** `corpus-gate.mjs` `scoreImage` skips questions with no detected reads (`if (options.length === 0) continue;`), removing them from the accuracy denominator; partial recognition can inflate accuracy.
+- **Other findings:** F-03 MEDIUM image/manifest symlink targets are only lexically checked (Windows symlink probe returned `EPERM`); F-04 MEDIUM case-sensitive diversity sets allow superficial phone/printer variants; F-05 MEDIUM test gaps (no `scoreImage` execution, missing-file/duplicate/printer-paper/traversal/symlink/CLI cases); F-06 LOW readiness inline-code formatting.
+- **Verified PASS:** exact 40/10/10 counts and 5x2x2x2 matrix; two printers and two papers; single-copier rule; directory-level external storage and inside-repo rejection; required columns, empty fields, duplicates, SHA-256, missing files, path traversal; CLI exits 1 for no config, missing manifest and inside-repo corpus.
+- **Verification:** `node tests/corpus-gate-selftest.js` 44 assertions PASS; `npm test` **85 suites / 4277 assertions, 0 failures**; lint 0/0; check 131 modules; build green (64 SW files, ~3045 KB); `git diff --check` PASS (line endings only); synthetic audit probes as recorded above.
+- **Status:** Stage B3.1 maximum conclusion: audit complete; corrective work required before any collection-authorization decision. P2.10 physical validation, P3.5/M3 and release gates remain open.
+- **Git:** no commit or push. Report: `STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`.

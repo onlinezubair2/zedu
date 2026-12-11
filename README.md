@@ -200,24 +200,45 @@ is deferred ("Soon available"). All gates green:
 storage/privacy safeguards, and automated gate: 40 core + 20 degraded
 photographs, external storage outside the repository, independent double
 labelling, third-person adjudication, a SHA-256 manifest, and one copier for all
-ten degraded photocopies. **No physical corpus has been collected or accepted.**
-See `tests/corpus/P2.10_PROCEDURE.md`,
-`STAGE_B2_IMPLEMENTATION_REPORT.md`, and
-`STAGE_B2_1_IMPLEMENTATION_REPORT.md`.
+ten degraded photocopies. Stage B3.0 added the readiness checklist and owner
+decision register. The Stage B3.1 independent audit verified the composition,
+single-copier, directory-level storage and CLI fail-closed controls, but
+**failed** on two blocking measurement defects: truth length/content is not
+validated (F-01) and questions with no detected reads are excluded from the
+accuracy denominator (F-02). **No physical corpus has been collected or
+accepted, and collection is not authorised.** See
+`tests/corpus/P2.10_PROCEDURE.md`,
+`tests/corpus/P2.10_COLLECTION_READINESS.md`,
+`tests/corpus/P2.10_OWNER_DECISIONS.md`,
+`STAGE_B2_IMPLEMENTATION_REPORT.md`,
+`STAGE_B2_1_IMPLEMENTATION_REPORT.md`,
+`STAGE_B3_0_IMPLEMENTATION_REPORT.md`, and
+`STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`.
 
 **Current audit and maturity work.** Stage 0 baseline, Stage 1.2 owner answers and
 historical reconstruction, and Stage A requirements reconciliation are complete.
 Stage B2 corrected the P2.10 procedure, storage/privacy safeguards, and automated
-corpus gate; physical P2.10 collection has not started. Reports:
+corpus gate. Stage B3.0 prepared the collection-readiness package and owner
+decision register. Stage B3.1's independent audit found critical/high control
+defects (F-01 truth completeness, F-02 unread-question denominator), so
+corrective work is required before any collection-authorization decision;
+physical P2.10 collection has not started. Reports:
 `PROJECT_AUDIT_STAGE0.md`,
 `STAGE_1_2_OWNER_ANSWERS_AND_HISTORICAL_RECONSTRUCTION.md`,
-`STAGE_A_REQUIREMENTS_EVIDENCE_RECONCILIATION.md`, and
-`STAGE_B2_IMPLEMENTATION_REPORT.md`. Master Mind review is pending before Stage B3.
+`STAGE_A_REQUIREMENTS_EVIDENCE_RECONCILIATION.md`,
+`STAGE_B2_IMPLEMENTATION_REPORT.md`,
+`STAGE_B2_1_IMPLEMENTATION_REPORT.md`,
+`STAGE_B3_0_IMPLEMENTATION_REPORT.md`, and
+`STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`.
 
 **Known issues / gaps.** Physical print→photo corpus (P2.10) and the real-device
-spike (P0.8) are owner tasks. Baseline/final UI screenshots (360/1440 px, both
-themes) are an owner-run Playwright task. Question-paper generation (MCQ+True/False)
-is deferred. Pre-existing >500 kB chunk warning. TEST-P16-01 added direct
-`buildCSV`/`buildCombinedPDF` coverage and a browser pixel test. Documentation
-and acceptance-status reconciliation is pending for the audit findings recorded
-in `PROJECT_AUDIT_STAGE0.md` and `PROGRESS.md`. See `docs/limitations.md`.
+spike (P0.8) are owner tasks. The B3.1 audit's F-01/F-02 gate defects must be
+corrected and re-audited before collection can be authorised; the medium
+findings (symlink handling, identifier normalisation) and test gaps are recorded
+in `STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`. Baseline/final UI
+screenshots (360/1440 px, both themes) are an owner-run Playwright task.
+Question-paper generation (MCQ+True/False) is deferred. Pre-existing >500 kB
+chunk warning. TEST-P16-01 added direct `buildCSV`/`buildCombinedPDF` coverage
+and a browser pixel test. Documentation and acceptance-status reconciliation is
+pending for the audit findings recorded in `PROJECT_AUDIT_STAGE0.md` and
+`PROGRESS.md`. See `docs/limitations.md`.

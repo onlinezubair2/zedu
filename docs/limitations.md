@@ -285,7 +285,10 @@ See `docs/DEMO_SCHOOL_DATA.md` and `docs/demo-zedu-manifest.json`.
   proof.
 - Physical print→photo validation is governed separately by the existing P2.10
   `npm run corpus-gate` (owner task; requires printed, filled, photographed
-  sheets).
+  sheets). The Stage B3.1 independent audit found blocking gate defects
+  (F-01 truth completeness, F-02 unread-question accuracy denominator), so
+  physical collection is not authorised until corrective work and re-audit are
+  complete. See `STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`.
 
 ## Not in this tranche
 

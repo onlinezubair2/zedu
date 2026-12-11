@@ -14,3 +14,6 @@ No physical corpus has been collected or accepted.
 Use only `tests/corpus/P2.10_PROCEDURE.md`. Real photographs and the manifest
 must remain outside the repository checkout. Real collection must not begin
 until the owner reviews and approves the corrected procedure.
+
+Readiness is tracked in `tests/corpus/P2.10_COLLECTION_READINESS.md` and the
+open owner decisions are tracked in `tests/corpus/P2.10_OWNER_DECISIONS.md`.

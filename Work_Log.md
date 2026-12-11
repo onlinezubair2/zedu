@@ -692,3 +692,24 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - **Tests:** `tests/corpus-gate-selftest.js` extended from 34 to **44 assertions** with missing-copier, multiple-copier, one-copier-success and explicit single-copier-valid cases.
 - **Verification:** focused 44 assertions PASS; `npm test` 85 suites / 4277 assertions, 0 failures; lint 0/0; check 131 modules; build green (64 SW files, ~3045 KB). No real corpus measurement.
 - **Git:** no commit or push. Report: `STAGE_B2_1_IMPLEMENTATION_REPORT.md`.
+
+### Session 77 - 11/12/26 (Stage B3.0 - P2.10 operational readiness and owner decision register)
+
+- **Scope:** documentation-only readiness preparation for future P2.10 physical collection. No real photographs or personal data were collected, copied, opened or processed; no storage, account permission, encryption, backup or institutional policy was configured or changed.
+- **Readiness:** `tests/corpus/P2.10_COLLECTION_READINESS.md` covers consent/permitted use, data minimisation/anonymisation, access control/storage, retention/deletion/withdrawal, backup/recovery, the unchanged collection protocol, and incident/exception handling.
+- **Decisions:** `tests/corpus/P2.10_OWNER_DECISIONS.md` records `OD-01` to `OD-13`, all `OPEN`, with owner answers, approvers and dates blank.
+- **Cross-references:** `tests/corpus/P2.10_PROCEDURE.md` and `tests/corpus/PHYSICAL_VALIDATION_STEPS.md` now link the readiness package; corpus composition, matrix, copier enforcement and validation semantics are unchanged.
+- **Status:** Stage B3.0 maximum conclusion: operational documentation prepared; owner decisions remain open. Not collection authorization. P2.10 physical validation and P3.5/M3 remain open.
+- **Git:** no commit or push. Report: `STAGE_B3_0_IMPLEMENTATION_REPORT.md`.
+
+### Session 78 - 12/12/26 (Stage B3.1 - independent P2.10 corpus-control audit)
+
+- **Scope:** independent source-level audit of `tests/corpus/corpus-manifest.mjs`, `tests/corpus/corpus-gate.mjs`, `tests/corpus-gate-selftest.js`, the CLI/storage safeguards and the B3.0 readiness documents. No real photographs or personal data were collected or processed; no defect was repaired during the audit.
+- **Verdict:** `B3.1 FAIL — CRITICAL OR HIGH-RISK CONTROL DEFECT`.
+- **F-01 (CRITICAL):** truth length/token validation is missing. A one-answer `adjudicatedTruth` and an all-`Z` truth both passed `validateCorpus` (`ok: true`) in synthetic probes; the gate can under-count marks or treat every unmarked option as correct.
+- **F-02 (HIGH):** `scoreImage` drops questions with no detected reads from the accuracy denominator, so partial recognition can report inflated accuracy.
+- **Other findings:** F-03 MEDIUM (image/manifest symlink targets not realpath-checked; Windows symlink probe `EPERM`); F-04 MEDIUM (case-sensitive diversity sets); F-05 MEDIUM (test coverage does not execute `scoreImage` or several failure cases); F-06 LOW (readiness inline-code formatting).
+- **Verified PASS:** 40 core + 10 photocopy + 10 tilted counts; 5x2x2x2 coverage; two printers/papers; dedicated single-copier rule; directory-level external storage and inside-repo rejection; manifest columns, empty fields, duplicates, SHA-256, missing files, path traversal; CLI fail-closed exits.
+- **Verification:** focused 44 assertions PASS; `npm test` 85 suites / 4277 assertions, 0 failures; lint 0/0; check 131 modules; build green (64 SW files, ~3045 KB); `git diff --check` PASS (line endings only).
+- **Status:** audit complete; corrective stage required before any collection authorization. P2.10 physical validation and P3.5/M3 remain open.
+- **Git:** no commit or push. Report: `STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`.
