@@ -25,6 +25,8 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+$createdCorpusDirectory = $false
+
 function Confirm-OwnerControl {
     param([Parameter(Mandatory = $true)][string]$Prompt)
     $answer = Read-Host "$Prompt (type YES to confirm)"
@@ -66,6 +68,7 @@ try {
 
     if (-not (Test-Path -LiteralPath $candidateFull)) {
         New-Item -ItemType Directory -Path $candidateFull -Force | Out-Null
+        $createdCorpusDirectory = $true
     }
     if (-not (Test-Path -LiteralPath $candidateFull -PathType Container)) {
         throw 'CorpusRoot exists but is not a directory.'
@@ -78,7 +81,11 @@ try {
         $corpusFull.StartsWith($repoPrefix, [StringComparison]::OrdinalIgnoreCase)
 
     if ($insideRepo) {
-        throw 'Unsafe path: the resolved corpus directory is inside the repository checkout.'
+        if ($createdCorpusDirectory) {
+            Remove-Item -LiteralPath $candidateFull -Force
+            $createdCorpusDirectory = $false
+        }
+        throw 'Unsafe path: the resolved corpus directory is inside the repository checkout. Any newly created empty directory was removed.'
     }
 
     $items = @(Get-ChildItem -LiteralPath $corpusFull -Force)
