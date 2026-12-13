@@ -31,6 +31,23 @@ export const CORPUS_UNATTEMPTED = '-';
 
 const TRUTH_TOKENS = new Set([...CORPUS_OPTIONS, CORPUS_UNATTEMPTED]);
 
+// Evidence classification is deliberately part of the manifest contract. A
+// physical-validation gate may only accept physical_validation evidence; the
+// synthetic runner may only accept synthetic_test evidence. The classification
+// is independent of the filesystem location.
+export const EVIDENCE_CLASS_PHYSICAL = 'physical_validation';
+export const EVIDENCE_CLASS_SYNTHETIC = 'synthetic_test';
+export const EVIDENCE_CLASSES = [EVIDENCE_CLASS_PHYSICAL, EVIDENCE_CLASS_SYNTHETIC];
+
+// Known B3.6/B3.8 synthetic fixture fingerprints. This registry is maintained
+// separately from the corpus manifest so relabelling or moving the corpus does
+// not remove the fingerprint. It is an anti-tamper control, not proof of
+// physical origin.
+export const SYNTHETIC_IMAGE_MARKER = 'SYNTHETIC - NOT A REAL INSTITUTIONAL RECORD - NOT VALID FOR DATA COLLECTION';
+export const MIN_PHYSICAL_IMAGE_DIMENSION = 256;
+const SYNTHETIC_FINGERPRINT_URL = new URL('./synthetic-governance/synthetic-fingerprints.json', import.meta.url);
+let syntheticFingerprintCache = null;
+
 export const CATEGORY_CORE = 'core';
 export const CATEGORY_DEGRADED_PHOTOCOPY = 'degraded-photocopy';
 export const CATEGORY_DEGRADED_TILTED = 'degraded-tilted';
@@ -44,6 +61,7 @@ export const MANIFEST_COLUMNS = [
   'file',
   'sha256',
   'category',
+  'evidenceClass',
   'studentId',
   'phone',
   'os',
@@ -83,6 +101,63 @@ const IMAGE_FILE = /\.(jpe?g|png)$/i;
 const SHA256 = /^[a-f0-9]{64}$/;
 const STUDENT_CODE = /^[A-Za-z][A-Za-z0-9_-]{0,31}$/;
 const CAPTURE_PATHS = new Set(['imagecapture', 'input capture', 'input-capture']);
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+export function loadSyntheticFingerprints() {
+  if (syntheticFingerprintCache) return syntheticFingerprintCache;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(SYNTHETIC_FINGERPRINT_URL, 'utf8'));
+    if (!Array.isArray(parsed.hashes) || parsed.hashes.length === 0) {
+      throw new Error('fingerprint registry has no hashes');
+    }
+    if (parsed.hashes.some((hash) => !SHA256.test(hash))) {
+      throw new Error('fingerprint registry contains an invalid hash');
+    }
+    syntheticFingerprintCache = new Set(parsed.hashes.map((hash) => hash.toLowerCase()));
+    return syntheticFingerprintCache;
+  } catch (error) {
+    throw new CorpusValidationError(
+      'CORPUS_SYNTHETIC_REGISTRY_UNAVAILABLE',
+      `The synthetic fixture fingerprint registry is missing or invalid: ${error.message}`,
+    );
+  }
+}
+
+function sha256Buffer(buffer) {
+  return crypto.createHash('sha256').update(buffer).digest('hex');
+}
+
+export function imageDimensions(buffer) {
+  if (buffer.length >= 24 && buffer.subarray(0, 8).equals(PNG_SIGNATURE)) {
+    const width = buffer.readUInt32BE(16);
+    const height = buffer.readUInt32BE(20);
+    return width > 0 && height > 0 ? { width, height } : null;
+  }
+  if (buffer.length >= 4 && buffer[0] === 0xff && buffer[1] === 0xd8) {
+    let offset = 2;
+    while (offset + 3 < buffer.length) {
+      if (buffer[offset] !== 0xff) {
+        offset += 1;
+        continue;
+      }
+      const marker = buffer[offset + 1];
+      offset += 2;
+      if (marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+      if (offset + 2 > buffer.length) break;
+      const length = buffer.readUInt16BE(offset);
+      if (length < 2) break;
+      const isSof = marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
+      if (isSof && offset + 7 < buffer.length) {
+        return {
+          height: buffer.readUInt16BE(offset + 3),
+          width: buffer.readUInt16BE(offset + 5),
+        };
+      }
+      offset += length;
+    }
+  }
+  return null;
+}
 
 export class CorpusValidationError extends Error {
   constructor(code, message) {
@@ -217,10 +292,6 @@ function error(code, message, rowNumber = null) {
   return { code, message, rowNumber };
 }
 
-function hashFile(filePath) {
-  return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
-}
-
 export function resolveImagePath(corpusDir, fileName) {
   if (!fileName || path.isAbsolute(fileName)) return null;
   const lexical = path.resolve(corpusDir, fileName);
@@ -277,7 +348,34 @@ function validateTruthField(record, field, rowNumber, errors) {
   }
 }
 
-export function validateCorpus({ corpusDir, repoRoot } = {}) {
+export function validateCorpus({
+  corpusDir,
+  repoRoot,
+  expectedEvidenceClass = EVIDENCE_CLASS_PHYSICAL,
+} = {}) {
+  if (!EVIDENCE_CLASSES.includes(expectedEvidenceClass)) {
+    throw new CorpusValidationError(
+      'EVIDENCE_CLASS_UNSUPPORTED',
+      `Unsupported expected evidence class "${expectedEvidenceClass}".`,
+    );
+  }
+  let syntheticFingerprints;
+  try {
+    syntheticFingerprints = loadSyntheticFingerprints();
+  } catch (errorValue) {
+    if (errorValue instanceof CorpusValidationError) {
+      return {
+        ok: false,
+        errors: [error(errorValue.code, errorValue.message)],
+        stats: null,
+        rows: [],
+        corpusDir: null,
+        manifestPath: null,
+        manifestHash: null,
+      };
+    }
+    throw errorValue;
+  }
   const errors = [];
   let resolvedDir;
 
@@ -337,10 +435,33 @@ export function validateCorpus({ corpusDir, repoRoot } = {}) {
     };
   }
 
+  const syntheticGovernanceFiles = fs.readdirSync(resolvedDir)
+    .filter((name) => /^SIM_\d\d_.*\.md$/i.test(name));
+  if (syntheticGovernanceFiles.length > 0) {
+    errors.push(error(
+      'CORPUS_SYNTHETIC_GOVERNANCE_RECORD',
+      `The corpus directory contains synthetic governance record(s): ${syntheticGovernanceFiles.join(', ')}. Synthetic approvals are not physical-validation evidence.`,
+    ));
+  }
+
   const manifestBytes = fs.readFileSync(manifestRealPath);
   const manifestHash = crypto.createHash('sha256').update(manifestBytes).digest('hex');
   const parsed = parseCsv(manifestBytes.toString('utf8'));
   const header = parsed.shift() ?? [];
+  if (!header.includes('evidenceClass')) {
+    return {
+      ok: false,
+      errors: [error(
+        'CORPUS_EVIDENCE_CLASS_MISSING',
+        `Manifest is missing the required evidenceClass column. Expected "${expectedEvidenceClass}".`,
+      )],
+      stats: null,
+      rows: [],
+      corpusDir: resolvedDir,
+      manifestPath,
+      manifestHash,
+    };
+  }
   const missingColumns = REQUIRED_COLUMNS.filter((column) => !header.includes(column));
   if (missingColumns.length > 0) {
     return {
@@ -366,6 +487,33 @@ export function validateCorpus({ corpusDir, repoRoot } = {}) {
     if (raw.length === 1 && raw[0].trim() === '') continue;
     const rowNumber = i + 2;
     const record = Object.fromEntries(header.map((column, index) => [column, (raw[index] ?? '').trim()]));
+
+    const evidenceClass = (record.evidenceClass ?? '').trim().toLowerCase();
+    if (!evidenceClass) {
+      errors.push(error(
+        'CORPUS_EVIDENCE_CLASS_MISSING',
+        `Row ${rowNumber} is missing evidenceClass. Expected "${expectedEvidenceClass}".`,
+        rowNumber,
+      ));
+    } else if (!EVIDENCE_CLASSES.includes(evidenceClass)) {
+      errors.push(error(
+        'CORPUS_EVIDENCE_CLASS_INVALID',
+        `Row ${rowNumber} evidenceClass "${record.evidenceClass}" is not one of ${EVIDENCE_CLASSES.join(', ')}.`,
+        rowNumber,
+      ));
+    } else if (expectedEvidenceClass === EVIDENCE_CLASS_PHYSICAL && evidenceClass === EVIDENCE_CLASS_SYNTHETIC) {
+      errors.push(error(
+        'CORPUS_EVIDENCE_CLASS_SYNTHETIC',
+        `Row ${rowNumber} declares synthetic_test evidence; the production physical-validation gate requires physical_validation.`,
+        rowNumber,
+      ));
+    } else if (expectedEvidenceClass === EVIDENCE_CLASS_SYNTHETIC && evidenceClass === EVIDENCE_CLASS_PHYSICAL) {
+      errors.push(error(
+        'CORPUS_EVIDENCE_CLASS_PHYSICAL',
+        `Row ${rowNumber} declares physical_validation evidence; the synthetic runner accepts only synthetic_test.`,
+        rowNumber,
+      ));
+    }
 
     for (const column of REQUIRED_COLUMNS) {
       if (!record[column]) {
@@ -414,9 +562,40 @@ export function validateCorpus({ corpusDir, repoRoot } = {}) {
     } else if (!fs.existsSync(imagePath)) {
       errors.push(error('CORPUS_FILE_MISSING', `Row ${rowNumber} file is missing from the corpus directory.`, rowNumber));
     } else if (record.sha256 && SHA256.test(record.sha256)) {
-      const actual = hashFile(imagePath);
+      const imageBytes = fs.readFileSync(imagePath);
+      const actual = sha256Buffer(imageBytes);
       if (actual !== record.sha256) {
         errors.push(error('CORPUS_CHECKSUM', `Row ${rowNumber} sha256 does not match the file content.`, rowNumber));
+      }
+      if (expectedEvidenceClass === EVIDENCE_CLASS_PHYSICAL) {
+        if (syntheticFingerprints.has(actual)) {
+          errors.push(error(
+            'CORPUS_SYNTHETIC_FIXTURE',
+            `Row ${rowNumber} image bytes match a known synthetic fixture fingerprint.`,
+            rowNumber,
+          ));
+        }
+        if (imageBytes.includes(Buffer.from(SYNTHETIC_IMAGE_MARKER, 'latin1'))) {
+          errors.push(error(
+            'CORPUS_SYNTHETIC_MARKER',
+            `Row ${rowNumber} image contains the synthetic fixture marker.`,
+            rowNumber,
+          ));
+        }
+        const dimensions = imageDimensions(imageBytes);
+        if (!dimensions) {
+          errors.push(error(
+            'CORPUS_IMAGE_DIMENSIONS_INVALID',
+            `Row ${rowNumber} image dimensions cannot be read for a physical-validation fixture.`,
+            rowNumber,
+          ));
+        } else if (dimensions.width < MIN_PHYSICAL_IMAGE_DIMENSION || dimensions.height < MIN_PHYSICAL_IMAGE_DIMENSION) {
+          errors.push(error(
+            'CORPUS_IMAGE_TOO_SMALL',
+            `Row ${rowNumber} image is ${dimensions.width}x${dimensions.height}; physical-validation images must be at least ${MIN_PHYSICAL_IMAGE_DIMENSION}x${MIN_PHYSICAL_IMAGE_DIMENSION}.`,
+            rowNumber,
+          ));
+        }
       }
     }
 
@@ -443,6 +622,14 @@ export function validateCorpus({ corpusDir, repoRoot } = {}) {
     if (record.category === CATEGORY_CORE) core.push(parsedRow);
     if (record.category === CATEGORY_DEGRADED_PHOTOCOPY) degradedPhotocopy.push(parsedRow);
     if (record.category === CATEGORY_DEGRADED_TILTED) degradedTilted.push(parsedRow);
+  }
+
+  const evidenceClasses = new Set(rows.map((row) => (row.evidenceClass ?? '').toLowerCase()).filter(Boolean));
+  if (evidenceClasses.size > 1) {
+    errors.push(error(
+      'CORPUS_EVIDENCE_CLASS_MIXED',
+      `Manifest mixes evidence classes: ${[...evidenceClasses].join(', ')}. A dataset must declare one evidence class.`,
+    ));
   }
 
   if (rows.length === 0) {
@@ -499,6 +686,7 @@ export function validateCorpus({ corpusDir, repoRoot } = {}) {
     ok: errors.length === 0,
     errors,
     stats: {
+      evidenceClass: expectedEvidenceClass,
       total: rows.length,
       core: core.length,
       degradedPhotocopy: degradedPhotocopy.length,

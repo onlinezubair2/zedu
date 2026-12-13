@@ -3,23 +3,30 @@
 This file is the **single source of truth for project state**. The implementation AI reads it at the start of every session and updates it before ending every session. If this file and any other document disagree, this file wins for status, and `plan/` (the programme) wins for specification.
 
 > **Start here (new session):** §1 Status Snapshot below is current. Latest work =
-> **Stage B3.2 - corpus measurement-integrity, filesystem-safety and regression
-> corrections (11/12/26)**, following the Stage B3.1 independent corpus-control
-> audit. Stage B3.2 corrects truth completeness/token validation, recognition
-> accuracy denominator integrity, real-path containment, identifier normalisation
-> and executable regression coverage. The corrected procedure still requires 40
-> core + 20 degraded physical photographs, complete coverage, independent double
-> labelling, third-person adjudication, a SHA-256 manifest, an external corpus
-> directory outside the repository, and the single-copier rule. Focused corpus
-> validation: 158 assertions; full gate: 85 suites / 4391 assertions, lint 0,
-> 131 modules, build green. **P2.10 physical collection has not started; P3.5/M3
-> remain open.** Gate (verified 11/12/26): 85 self-test suites / 4391 assertions,
-> lint 0, 131 modules, build green, 662 licences (not re-run), app verify PASS,
-> 7/7 report-chart pixel checks. Stage 1.2 owner report and Stage A
-> reconciliation are in `STAGE_1_2_OWNER_ANSWERS_AND_HISTORICAL_RECONSTRUCTION.md`
-> and `STAGE_A_REQUIREMENTS_EVIDENCE_RECONCILIATION.md`; Stage B2, B2.1, B3.0,
-> B3.1 and B3.2 reports are in the repository root. Q1.3 (AI) is deferred;
-> physical print/photo corpus (P2.10) remains. Read `docs/limitations.md` and
+> **Stage B3.13 - Windows trust-anchor protection and CI coverage correction
+> (14/12/26)**, following the B3.12 read-only assurance audit. B3.12 confirmed the
+> B3.11 Ed25519 authorization controls but found F-01: default Windows ACLs let an
+> unprivileged user create or redirect `C:\ProgramData\ZEDU`, and the reader did
+> no ACL, reparse-point or integrity check. B3.13 adds a secure trust-anchor store
+> that verifies the resolved path, rejects symlinks/junctions/reparse points,
+> requires an administrator-owned protected DACL, verifies a SHA-256 sidecar and
+> provisioning metadata, and enforces TOCTOU-safe reads. An explicit elevated
+> provisioning tool (`scripts/provision-trust-anchor.mjs`) now creates, rotates and
+> revokes the anchor; it never generates a key. Classification: B3.13 CONDITIONAL
+> - controls implemented; the unprivileged substitution path is rejected in
+> executable tests, but a real elevated provisioning run and CI/Linux execution
+> remain unperformed. No genuine institutional trust anchor or approval exists.
+> **All OD-01 to OD-13 remain OPEN; collection release is BLOCKED; no physical
+> corpus exists; P2.10 physical validation remains incomplete; P3.5 and M3 remain
+> blocked.** Current Windows assurance: corpus suite 218 assertions (symlink tests
+> skipped by the OS); evidence-class 48; synthetic simulation 147; adversarial 58;
+> human-provenance 70; institutional-authorization 57; trust-anchor hardening 59;
+> full suite 91 suites / 4,890 assertions. Linux focused evidence from B3.7:
+> corpus 231 with all five symlink tests, evidence-class 48, synthetic simulation
+> 148; B3.8-B3.13 did not re-run Linux and WSL is unavailable in this environment.
+> Lint 0, check 131 modules, build green. Stage reports B3.0 through B3.13, the
+> B3.4 governance documents and the trust-anchor provisioning procedure are in the
+> repository. Q1.3 (AI) is deferred. Read `docs/limitations.md` and
 > `08-phase-4-institutional.md` §8.5 for scope.
 
 ---
@@ -30,17 +37,17 @@ This file is the **single source of truth for project state**. The implementatio
 
 | Field | Value |
 | --- | --- |
-| Last updated | 11/12/26 |
-| Program status | **P4.5 ACCEPTED for the approved connected-stage scope (owner, 11/12/26); full institutional workflow PARTIALLY VERIFIED.** The accepted evidence is the real UI/DB path: key save -> five-sheet Quick Scan -> promote -> five attached native results -> P4.4 SIS CSV, including the `saveScanResult()` App/DB contract regression and service-level retry/reconciliation coverage. Exam-bound per-student pack, exam-bound batch PDF, and a distinct user-facing delivery/processing action or delivered state remain OUTSIDE ACCEPTED SCOPE / NOT VERIFIED under owner Option A (P4.2 annual-stock direction retained). Original in-memory Quick Scan sessions do not survive reload (accepted limitation); attachment-only recovery does. `/scan/bulk`, the demo dataset, original 15/750/0 reconciliation, live annotation and PDF reports remain in place. All current gates green (verified 11/12/26): 85 suites / 4391 assertions, lint 0, check 131 modules, build green, 662 licences (not re-run), 47 existing Playwright checks + 64 P4.5 connected-stage UI checks + 34 class-picker/correction browser checks + 22 review-export browser checks + 7 report-chart pixel checks + 158 corpus-gate validation checks. Post-acceptance tasks: class-aware exam creation with assignment-prefill correction, Review Queue audit JSON export, TEST-P16-01 report-export coverage, Stage B2 P2.10 procedure/gate correction, Stage B2.1 single-copier enforcement, the Stage B3.1 independent corpus-control audit, and Stage B3.2 measurement-integrity corrections (11/12/26). Q1.3 (AI) deferred; owner physical corpus remains. |
-| Audit status | **Stage 1.2 owner answers and Stage A reconciliation complete. Stage B2 and B2.1 P2.10 procedure/storage/privacy/gate/single-copier corrections were implemented and synthetically verified. Stage B3.1 found critical/high measurement-control defects; Stage B3.2 corrected them in source and synthetic tests. P2.10 physical collection not started; independent strategic review and re-audit pending.** Open audit items remain: P4.3 board/checklist conflict; Phase 2/3 checklist staleness; P0.8 evidence conflict; M0-M5 unchecked; stale sprint tracker; Zedeco/Zedu relationship recorded in the Stage 1.2 report but not yet reconciled into historical status records. |
-| Current sprint | Phase 1, demo/U-4, Phase R, P4.1, P4.2 and P4.4 complete. Phase 4 P4.5 is accepted for its approved connected-stage scope (11/12/26); the full institutional workflow remains partially verified because exam-bound pack/batch-PDF/delivery are outside accepted scope. Post-acceptance class-aware exam creation, Review Queue audit JSON export, TEST-P16-01 report-export coverage, and Stage B2 P2.10 procedure/gate correction are complete. Phase 5 (P5.1-P5.6) not started. P3.5 blocked by P2.10 physical collection. |
-| Current work item | Stage B3.2 - corpus measurement integrity, filesystem safety and regression coverage — implemented and synthetically verified; physical corpus not collected. |
-| Next action | Independent strategic review of `STAGE_B3_2_IMPLEMENTATION_REPORT.md`, then re-audit. Do not collect real photographs or start P0.8/P3.5/P4.3 until authorized. Independent blockers remain: P2.10 physical corpus (owner) blocks P3.5; P0.8 device spike (owner); Q1.3 needs an approved backend. P5.1-P5.6 and S17 are not started. |
-| Work items done | Programme: P0.1-P0.7, P1.1-P1.6, P2.1-P2.9, P3.1-P3.4, P4.1, P4.2, P4.3, P4.4 done; P4.5 done (accepted connected-stage scope); P3.5 in progress; P0.8, P2.10, P5.1-P5.6, S17 not started. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1..U-4 and R-1..R-4 done. Post-acceptance: class-aware exam creation + assignment-prefill correction, Review Queue audit JSON export, and TEST-P16-01 report-export coverage done (11/12/26); Stage B2, B2.1 and B3.0 P2.10 procedure/storage/copier corrections done; Stage B3.1 independent corpus-control audit done; Stage B3.2 source-level measurement-integrity corrections done and synthetically verified (11/12/26; no physical collection). |
+| Last updated | 14/12/26 |
+| Program status | **P4.5 ACCEPTED for the approved connected-stage scope (owner, 11/12/26); full institutional workflow PARTIALLY VERIFIED.** The accepted evidence is the real UI/DB path: key save -> five-sheet Quick Scan -> promote -> five attached native results -> P4.4 SIS CSV, including the `saveScanResult()` App/DB contract regression and service-level retry/reconciliation coverage. Exam-bound per-student pack, exam-bound batch PDF, and a distinct user-facing delivery/processing action or delivered state remain OUTSIDE ACCEPTED SCOPE / NOT VERIFIED under owner Option A (P4.2 annual-stock direction retained). Original in-memory Quick Scan sessions do not survive reload (accepted limitation); attachment-only recovery does. `/scan/bulk`, the demo dataset, original 15/750/0 reconciliation, live annotation and PDF reports remain in place. All current gates green (verified 14/12/26): 91 suites / 4,890 assertions on Windows (B3.13), lint 0, check 131 modules, build green, 662 licences (not re-run), 47 existing Playwright checks + 64 P4.5 connected-stage UI checks + 34 class-picker/correction browser checks + 22 review-export browser checks + 7 report-chart pixel checks + 218 corpus-gate checks on Windows / 231 on Linux + 48 evidence-class checks + 147 synthetic-governance checks + 58 adversarial evidence-integrity checks + 70 human-provenance checks + 57 institutional-authorization checks + 59 trust-anchor hardening checks. The last GitHub Actions run predates B3.6-B3.13. Post-acceptance tasks: class-aware exam creation with assignment-prefill correction, Review Queue audit JSON export, TEST-P16-01 report-export coverage, Stage B2 P2.10 procedure/gate correction, Stage B2.1 single-copier enforcement, the Stage B3.1 independent corpus-control audit, Stage B3.2 measurement-integrity corrections, Stage B3.3 cross-platform verification, Stage B3.4 governance package, Stage B3.5 final assurance/reconciliation, Stage B3.6 synthetic simulation, Stage B3.7 evidence isolation, Stage B3.8 adversarial evidence-integrity hardening, Stage B3.9 human provenance control, Stage B3.10 final read-only assurance audit (critical forged-authorization finding), Stage B3.11 institutional authorization trust boundary, Stage B3.12 final trust-anchor assurance audit (F-01 Windows ACL/reparse gap), and Stage B3.13 Windows trust-anchor hardening and CI coverage correction (14/12/26). Q1.3 (AI) deferred; owner physical corpus and independently provisioned institutional trust anchor remain. |
+| Audit status | **Stage 1.2 owner answers and Stage A reconciliation complete. Stage B2/B2.1 corpus procedure/storage/gate/single-copier corrections were implemented and synthetically verified. Stage B3.1 found critical/high measurement-control defects; Stage B3.2 corrected them; Stage B3.3 verified cross-platform symlink/scoring controls and recorded a green GitHub Actions run; Stage B3.4 prepared the institutional governance package; Stage B3.5 reconciled repository status; Stage B3.6 added an isolated synthetic governance/corpus simulation; Stage B3.7 added explicit evidence-class isolation and re-ran all five symlink tests on Linux; Stage B3.8 adversarially tested tampering and added synthetic-fingerprint/marker/dimension/governance-record/mixed-class controls; Stage B3.9 added the human provenance-review boundary and seven-state acceptance chain; Stage B3.10 found a caller-forged institutional-authorization bypass; Stage B3.11 replaced it with an Ed25519 authorization verified against a separately provisioned trust anchor, bound to the exact dataset, manifest, fingerprint, P2.10 scope and governance hashes. Stage B3.12 confirmed the cryptographic controls but found F-01: default Windows ACLs did not protect the fixed trust-anchor directory, and the reader performed no ACL/reparse/integrity check. Stage B3.13 added the secure trust-anchor store (administrator-owned protected ACL, reparse/path rejection, SHA-256 sidecar, TOCTOU-safe reads) and an explicit elevated provisioning/rotation/revocation tool; the unprivileged substitution path is rejected in executable tests. All OD-01 to OD-13 remain OPEN; collection release is BLOCKED; no physical corpus or genuine production trust anchor exists; a real elevated provisioning run and CI/Linux execution remain unperformed.** Open audit items remain: P4.3 board/checklist conflict; Phase 2/3 checklist staleness; P0.8 evidence conflict; M0-M5 unchecked; stale sprint tracker; Zedeco/Zedu relationship recorded in the Stage 1.2 report but not yet reconciled into historical status records. |
+| Current sprint | Phase 1, demo/U-4, Phase R, P4.1, P4.2 and P4.4 complete. Phase 4 P4.5 is accepted for its approved connected-stage scope (11/12/26); the full institutional workflow remains partially verified because exam-bound pack/batch-PDF/delivery are outside accepted scope. Post-acceptance work through Stage B3.13 is complete for the documentation/source-assurance scope. Phase 5 (P5.1-P5.6) not started. P3.5 blocked by P2.10 physical collection. |
+| Current work item | Stage B3.13 - Windows trust-anchor hardening — complete at the code/test level (B3.13 CONDITIONAL); unprivileged trust-anchor substitution rejected; real elevated provisioning and CI/Linux evidence still pending; no genuine production trust anchor; physical corpus not collected; institutional approvals pending. |
+| Next action | Obtain the institutional approvals and evidence required by the B3.4 package, then use the elevated `scripts/provision-trust-anchor.mjs` procedure to install the genuine production Ed25519 trust anchor at the fixed protected path and run the workflow on Linux/CI; do not collect real photographs or start P0.8/P3.5/P4.3 until authorized. The current collection release status is `COLLECTION RELEASE: BLOCKED`. Independent blockers remain: P2.10 physical corpus, institutional approvals and a genuine production trust anchor (owner/institution); P0.8 device spike (owner); Q1.3 needs an approved backend. P5.1-P5.6 and S17 are not started. |
+| Work items done | Programme: P0.1-P0.7, P1.1-P1.6, P2.1-P2.9, P3.1-P3.4, P4.1, P4.2, P4.3, P4.4 done; P4.5 done (accepted connected-stage scope); P3.5 blocked by P2.10; P0.8, P2.10, P5.1-P5.6, S17 not started. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1..U-4 and R-1..R-4 done. Post-acceptance: class-aware exam creation + assignment-prefill correction, Review Queue audit JSON export, and TEST-P16-01 report-export coverage done (11/12/26); Stage B2, B2.1 and B3.0 P2.10 procedure/storage/copier corrections done; Stage B3.1 independent corpus-control audit done; Stage B3.2 source-level measurement-integrity corrections done and synthetically verified; Stage B3.3 cross-platform verification and CI run `49128968387` done; Stage B3.4 governance approval package prepared; Stage B3.5 final assurance/reconciliation done; Stage B3.6 synthetic governance/corpus simulation done; Stage B3.7 evidence-class isolation and Linux symlink verification done; Stage B3.8 adversarial evidence-integrity audit and gate hardening done; Stage B3.9 human provenance control done; Stage B3.10 final read-only assurance audit done (critical forged-authorization finding); Stage B3.11 cryptographic institutional authorization trust boundary done; Stage B3.12 final trust-anchor assurance audit done (B3.12 CONDITIONAL; F-01 Windows ACL/reparse gap); Stage B3.13 Windows trust-anchor hardening and CI coverage correction done (B3.13 CONDITIONAL; 14/12/26; no physical collection, no genuine production trust anchor). |
 | Milestone gates passed | none yet (M0-M5 checkboxes all unchecked in this tracker); do not infer formal milestone acceptance from board item statuses. |
 | Releases shipped | none (v1.0 due at M3) |
-| Open blockers | P2.10 physical corpus (owner) blocks P3.5; P0.8 real-device spike (owner); Q1.3 AI needs an approved backend. P4.5 connected-stage validation is accepted and is no longer an open blocker. P5.1-P5.6/S17 are not started. |
-| Audit reconciliations | P4.3 board says done vs unticked checklist/no user-facing delivery wiring found; Phase 2/3 checklists largely unticked despite board done; P0.8 board vs older note; sprint tracker stale; Zedeco/Zedu relationship needs a dated record. P2.10 procedure/storage/gate mismatch was corrected in Stage B2, Stage B2.1 added single-copier enforcement, and Stage B3.2 corrected the B3.1 truth/denominator/filesystem/normalisation defects in source and synthetic tests, but physical evidence is still absent. README/CHECKS stale claims were corrected; open conflicts are reported, not silently changed. |
+| Open blockers | P2.10 institutional approvals (OD-01 to OD-13), an independently provisioned production Ed25519 trust anchor, a real elevated provisioning run plus CI/Linux execution of the B3.11/B3.13 security suites, and the physical corpus (owner/institution) block P3.5 and the collection release; collection release is `BLOCKED`. P0.8 real-device spike (owner); Q1.3 AI needs an approved backend. P4.5 connected-stage validation is accepted and is no longer an open blocker. P5.1-P5.6/S17 are not started. |
+| Audit reconciliations | P4.3 board says done vs unticked checklist/no user-facing delivery wiring found; Phase 2/3 checklists largely unticked despite board done; P0.8 board vs older note; sprint tracker stale; Zedeco/Zedu relationship needs a dated record. P2.10 procedure/storage/gate mismatch was corrected in Stage B2, Stage B2.1 added single-copier enforcement, Stage B3.2 corrected the B3.1 truth/denominator/filesystem/normalisation defects, and Stage B3.3 verified the cross-platform controls and CI. Stage B3.5 corrected the stale README/PROGRESS/CHECKS status and resolved the B3.1 report-name discrepancy. Stage B3.6 added the isolated synthetic governance/corpus simulation; Stage B3.7 added evidence-class isolation and verified the five symlink tests on Linux; Stage B3.8 added adversarial tampering tests and synthetic fingerprint/marker/dimension/governance-record/mixed-class controls, with the residual re-encoded/upscaled-image limitation documented. Stage B3.9 added the hash-bound human provenance review and seven-state acceptance boundary; technical preflight cannot produce physical acceptance without independent review and real institutional approval. Stage B3.10 found the exported acceptance API trusted a caller-forged institutional object; Stage B3.11 replaced that with a fixed Ed25519 trust-anchor boundary and bound authorization envelope, and proved test-only or forged authorization cannot produce production acceptance. Stage B3.12 confirmed the cryptographic controls but found F-01: the fixed Windows trust-anchor directory could be created or redirected by an unprivileged user and the reader did not verify ACLs, ownership, reparse points or integrity. Stage B3.13 added `tests/corpus/trust-anchor-store.mjs` and the elevated `scripts/provision-trust-anchor.mjs` procedure, rejecting user-owned/weak-ACL/reparse trust directories, key-file replacement/modification and unexpected entries; the remaining evidence gap is a real elevated provisioning run and CI/Linux execution. Physical evidence, institutional approvals and a genuine production trust anchor are still absent; collection remains BLOCKED. |
 | Pending decisions | D-065 (deferred TEST ID/guide); D-070/D-071/D-072/D-073 accepted (Rev4 architecture, contracts, implementation, generation defaults); D-079 accepted (demo dataset + original fixture); D-080 accepted (live annotation + report model/topic/report architecture); D-081 accepted (staged demo manifest, verification, safe removal, review refresh); D-082 accepted (bulk intake architecture). Q1.3 AI deferred. |
 
 **Audit reconciliation queue (11/12/26):** the Stage 0 baseline found real
@@ -55,13 +62,39 @@ stale sprint tracker; Zedeco/Zedu relationship record. Read
 
 **Where the latest work lives (quick orientation for a new session):**
 
-*Stage B2/B2.1 - P2.10 corpus procedure/storage/gate/single-copier correction (complete, synthetic):*
+*Stage B2-B3.13 - P2.10 corpus controls, cross-platform verification, governance package and trust-anchor hardening (complete for the source/documentation scope; no physical collection):*
 - `STAGE_B2_IMPLEMENTATION_REPORT.md` - Stage B2 implementation and verification report.
 - `STAGE_B2_1_IMPLEMENTATION_REPORT.md` - single-copier enforcement report.
+- `STAGE_B3_0_IMPLEMENTATION_REPORT.md` - readiness checklist and owner-decision register.
+- `STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md` - independent source audit; found F-01/F-02.
+- `STAGE_B3_2_IMPLEMENTATION_REPORT.md` - truth/denominator/filesystem/normalisation corrections.
+- `STAGE_B3_3_CROSS_PLATFORM_VERIFICATION_REPORT.md` - Linux symlink tests, scoring edges, synthetic recognition-to-scoring and CI run.
+- `STAGE_B3_4_GOVERNANCE_APPROVAL_PACKAGE_REPORT.md` - institutional approval package and fail-closed release checklist.
+- `STAGE_B3_5_FINAL_ASSURANCE_REPORT.md` - final repository-status reconciliation.
+- `STAGE_B3_6_SYNTHETIC_SIMULATION_REPORT.md` - isolated synthetic governance/corpus simulation.
+- `STAGE_B3_7_PRODUCTION_SIMULATION_ISOLATION_REPORT.md` - production/simulation evidence-class isolation and Linux symlink verification.
+- `STAGE_B3_8_ADVERSARIAL_EVIDENCE_INTEGRITY_REPORT.md` - adversarial tampering audit and production-gate hardening.
+- `STAGE_B3_9_HUMAN_PROVENANCE_CONTROL_REPORT.md` - human provenance-review boundary and physical-acceptance state chain.
+- `STAGE_B3_10_FINAL_READ_ONLY_ASSURANCE_REPORT.md` - final read-only audit; found the critical forged institutional-authorization bypass.
+- `STAGE_B3_11_INSTITUTIONAL_AUTHORIZATION_TRUST_REPORT.md` - Ed25519 trust-anchor boundary, signed authorization verification and adversarial results.
+- `STAGE_B3_12_FINAL_TRUST_ANCHOR_ASSURANCE_REPORT.md` - read-only B3.11 assurance audit; found F-01 (Windows trust-anchor ACL/reparse/path-substitution gap).
+- `STAGE_B3_13_WINDOWS_TRUST_ANCHOR_HARDENING_REPORT.md` - secure trust-anchor store, elevated provisioning, ACL/reparse enforcement and attack regression.
+- `tests/corpus/trust-anchor-store.mjs` - secure reader: fixed-path, owner/DACL, reparse, sidecar integrity, metadata and TOCTOU checks.
+- `scripts/provision-trust-anchor.mjs` - explicit elevated provisioning/rotation/revocation tool; never generates a key.
+- `tests/corpus/TRUST_ANCHOR_PROVISIONING.md` - documented trust-anchor provisioning and emergency procedure.
+- `tests/trust-anchor-hardening-selftest.js` - 59-assertion trust-anchor attack/ACL/reparse suite.
+- `tests/corpus/human-provenance.mjs`, `tests/corpus/verify-provenance.mjs` - provenance review, production verifier and cryptographic authorization boundary.
+- `tests/corpus/institutional-authorization-test-harness.mjs` - test-only Ed25519 signing/verification harness; never imported by production entry points.
+- `tests/human-provenance-selftest.js` - 70-assertion provenance/acceptance suite.
+- `tests/institutional-authorization-selftest.js` - 57-assertion forged-authorization and trust-boundary suite.
+- `tests/evidence-class-selftest.js` - 48-assertion evidence-class separation suite.
+- `tests/synthetic-governance-selftest.js` - 147/148-assertion synthetic governance/corpus suite.
+- `tests/adversarial-evidence-selftest.js` - 58-assertion synthetic-tampering audit suite.
 - `tests/corpus/P2.10_PROCEDURE.md` - corrected collection procedure.
-- `tests/corpus/corpus-manifest.mjs` - manifest/corpus contract validation.
-- `tests/corpus/corpus-gate.mjs` - validated external corpus measurement gate.
-- `tests/corpus-gate-selftest.js` - 44 synthetic validation assertions.
+- `tests/corpus/corpus-manifest.mjs` - manifest/truth/realpath/normalisation validation.
+- `tests/corpus/corpus-gate.mjs` - validated external corpus measurement gate and scoring contract.
+- `tests/corpus-gate-selftest.js` - 218 Windows / 231 Linux synthetic assertions.
+- `tests/corpus/P2.10_GOVERNANCE_APPROVAL_PACKAGE.md`, `P2.10_GOVERNANCE_RECOMMENDATIONS.md`, `P2.10_INSTITUTIONAL_SIGNOFF.md`, `P2.10_COLLECTION_RELEASE_CHECKLIST.md` - governance package; all ODs OPEN and collection BLOCKED.
 
 *Historical audit and Stage A:*
 - `PROJECT_AUDIT_STAGE0.md` - Stage 0 baseline.
@@ -662,9 +695,17 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **85 suites / 4277 assertions, 0 failures** | 2026-12-12 |
-| P2.10 corpus contract validation | `node tests/corpus-gate-selftest.js` | **44 assertions PASS** — synthetic manifest/corpus contract tests, including single-copier enforcement; no real photographs | 2026-12-12 |
-| P2.10 corpus control audit (B3.1) | independent source audit | **FAIL — CRITICAL/HIGH defects**: truth length/token validation missing (F-01); unread questions skipped from the accuracy denominator (F-02); the 44-assertion self-test does not execute `scoreImage` or cover these cases | 2026-12-12 |
+| `npm test` (self-test suites) | 0 suites | **91 suites / 4,890 assertions on Windows (B3.13); 0 failures. Last GitHub Actions run predates B3.6-B3.13.** | 2026-12-14 |
+| P2.10 corpus contract validation | `node tests/corpus-gate-selftest.js` | **218 assertions PASS on Windows (symlink tests skipped by OS); 231 PASS on Linux with all five symlink tests executed (B3.7 evidence)** — truth/denominator/realpath/normalisation/CLI/evidence class/synthetic recognition-to-scoring; no real photographs | 2026-12-13 |
+| P2.10 adversarial evidence integrity (B3.8) | `node tests/adversarial-evidence-selftest.js` | **PASS — 58 assertions; relabelled, renamed, external, metadata-altered, image-altered and manipulated-governance synthetic datasets rejected; fully re-encoded/upscaled marker-stripped image remains a documented limitation requiring human provenance verification** | 2026-12-13 |
+| P2.10 human provenance boundary (B3.9) | `node tests/human-provenance-selftest.js` | **PASS — 70 assertions; technical preflight cannot reach physical acceptance without an independent exact-hash review and cryptographically verified institutional authorization; real OD/release unchanged** | 2026-12-14 |
+| P2.10 institutional authorization trust boundary (B3.11) | `node tests/institutional-authorization-selftest.js` | **PASS — 57 assertions; forged objects, test keys, test verifiers, test anchors, test-mode flags, unknown issuers, bad signatures, expiry, revocation, dataset/manifest/scope mismatch and simulation output cannot produce production acceptance; no production trust anchor; real OD/release unchanged** | 2026-12-14 |
+| P2.10 trust-anchor assurance audit (B3.12) | read-only audit (report only) | **CONDITIONAL — core Ed25519/binding controls verified; F-01 Windows trust-anchor ACL/junction/path-substitution gap identified; no Linux/CI evidence** | 2026-12-14 |
+| P2.10 Windows trust-anchor hardening (B3.13) | `node tests/trust-anchor-hardening-selftest.js` | **CONDITIONAL — 59 assertions; user-owned/weak-ACL trust directories, junctions/reparse points, path redirection, key-file replacement/modification, unexpected files and production test-key use rejected; real elevated provisioning and CI/Linux execution not yet evidenced** | 2026-12-14 |
+| P2.10 corpus control correction (B3.1→B3.2/B3.3) | source correction + cross-platform verification | **PASS — F-01/F-02 corrected; Linux symlink tests pass; GitHub Actions run `49128968387` success; synthetic evidence only, not physical validation** | 2026-12-13 |
+| P2.10 production/simulation isolation (B3.7) | `node tests/evidence-class-selftest.js` | **PASS — 48 assertions; production gate rejects synthetic evidence regardless of location; synthetic runner accepts only `synthetic_test`; OD/release unchanged** | 2026-12-13 |
+| P2.10 synthetic governance simulation (B3.6) | `node tests/synthetic-governance-selftest.js` | **PASS — 147 Windows / 148 Linux assertions; simulated approvals isolated; real OD/release unchanged** | 2026-12-13 |
+| P2.10 governance package (B3.4/B3.5) | document review | **Prepared; all OD-01 to OD-13 `OPEN`; collection release `BLOCKED`; no physical corpus** | 2026-12-13 |
 | Report-chart pixel verification | activates with P1.6 | **7/7 PASS** — real Canvas2D chart embedded as JPEG; pdf.js chart-region sampling; blank no-chart control | 2026-12-11 |
 | `npm run check` (import graph) | n/a (no modules) | **131 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-12 |
 | `npm run test:unit` (Vitest) | n/a | **1 file / 3 tests PASS** — pure core smoke (canonical roll, exact mark rounding, grade lookup) | 2026-12-11 |
@@ -1439,3 +1480,86 @@ Entry template:
 - **Verification:** `node tests/corpus-gate-selftest.js` 44 assertions PASS; `npm test` **85 suites / 4277 assertions, 0 failures**; lint 0/0; check 131 modules; build green (64 SW files, ~3045 KB); `git diff --check` PASS (line endings only); synthetic audit probes as recorded above.
 - **Status:** Stage B3.1 maximum conclusion: audit complete; corrective work required before any collection-authorization decision. P2.10 physical validation, P3.5/M3 and release gates remain open.
 - **Git:** no commit or push. Report: `STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`.
+
+### Session 79 - 13/12/26 (Stage B3.5 - final assurance and repository-status reconciliation)
+
+- **Scope:** independent assurance over B3.0-B3.4, report-name/status reconciliation and static GitHub Actions review. Documentation/status changes only; no application code, scoring, threshold, corpus-composition, participant or physical-collection change.
+- **Report inventory:** confirmed `STAGE_B3_0_IMPLEMENTATION_REPORT.md`, the actual B3.1 file `STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`, `STAGE_B3_2_IMPLEMENTATION_REPORT.md`, `STAGE_B3_3_CROSS_PLATFORM_VERIFICATION_REPORT.md` and `STAGE_B3_4_GOVERNANCE_APPROVAL_PACKAGE_REPORT.md`. The directive-named `STAGE_B3_1_SOURCE_AUDIT_REPORT.md` is absent; the actual B3.1 file was used and references were reconciled.
+- **Independent evidence:** inspected the current source for truth validation, denominator integrity, realpath/symlink containment, normalisation, required-symlink mode, synthetic recognition-to-scoring and read-time re-resolution. Inspected the successful GitHub Actions run `49128968387` (commit `5861aff`) and its five `SYMLINK PASS` lines.
+- **B3.5 direct execution:** `node tests/corpus-gate-selftest.js` 217 assertions PASS on Windows (symlink tests skipped by `EPERM`); `npm test` 85 suites / 4,450 assertions, 0 failures; lint 0/0; check 131 modules; build green (64 SW files, ~3045 KB). The 231-assertion Linux/CI result remains previously executed and inspected, not re-run locally in B3.5.
+- **Status corrections:** updated README, PROGRESS, Work_Log and `docs/CHECKS.md` to remove the stale B3.1-only status, record B3.2-B3.5, the governance package, all ODs `OPEN`, collection release `BLOCKED`, P2.10 incomplete and P3.5/M3 blocked.
+- **Governance:** 13/13 OD identifiers present and `OPEN`; sign-off fields remain pending; release checklist remains `COLLECTION RELEASE: BLOCKED`; no institutional approval was invented.
+- **Git:** no commit or push. Report: `STAGE_B3_5_FINAL_ASSURANCE_REPORT.md`.
+
+### Session 80 - 13/12/26 (Stages B3.6-B3.7 - synthetic simulation and production/simulation isolation)
+
+- **Scope:** B3.6 added an isolated synthetic Pakistani governance/corpus simulation; B3.7 corrected the finding that a temporary external synthetic copy could pass the production gate. No real participant data, physical collection, recognition/scoring change or real approval change.
+- **B3.6:** 13 synthetic records and 60 synthetic PNG fixtures in `tests/corpus/synthetic-governance/`; simulated OD decisions; positive/negative scenarios; manifest/gate validation; scoring edge cases; synthetic recognition-to-scoring. Real OD register and release checklist unchanged.
+- **B3.7:** added the manifest `evidenceClass` contract. Production requires `physical_validation`; `synthetic_test`, missing, malformed or unknown classifications fail closed with distinct `CORPUS_EVIDENCE_CLASS_*` codes regardless of path. The synthetic runner requires `synthetic_test` and rejects `physical_validation`.
+- **Cross-platform:** ran `ZEDU_REQUIRE_SYMLINK_TESTS=1 node tests/corpus-gate-selftest.js` on Linux (Ubuntu 24.04.3 WSL1, kernel 4.4.0-26100-Microsoft, Node v22.14.0): all five `SYMLINK PASS` lines, 231 assertions. Also ran the evidence-class suite (48) and synthetic suite (148) on Linux; the synthetic symlink negative case executed there.
+- **Windows verification:** corpus suite 217 assertions; evidence-class suite 48; synthetic suite 147; full `npm test` 87 suites / 4,645 assertions; lint 0/0; check 131 modules; build green (64 SW files, ~3045 KB); `git diff --check` PASS.
+- **Status:** all OD-01 to OD-13 remain `OPEN`; collection release `BLOCKED`; no physical corpus; P2.10/P3.5/M3 remain incomplete/blocked.
+- **Git:** no commit or push. Reports: `STAGE_B3_6_SYNTHETIC_SIMULATION_REPORT.md`; `STAGE_B3_7_PRODUCTION_SIMULATION_ISOLATION_REPORT.md`.
+
+### Session 81 - 13/12/26 (Stage B3.8 - adversarial evidence-integrity audit)
+
+- **Scope:** adversarially tested the B3.7 production/simulation separation and hardened the production gate. No real participant data, physical collection, recognition/scoring change or real approval change.
+- **Adversarial results:** relabelled `evidenceClass`, renamed directories, external copies, removed labels, changed participant IDs, renamed PNGs, altered manifest metadata, altered image bytes, synthetic governance records, new physical manifests over synthetic images, and mixed classes were rejected. The full re-encoded/upscaled marker-stripped image remains a documented automated limitation; human provenance verification is required.
+- **New controls:** independent `synthetic-fingerprints.json` registry; synthetic marker detection; 256 x 256 physical dimension floor; synthetic governance-record detection; mixed-evidence-class rejection; existing evidence-class and realpath/symlink controls retained.
+- **Windows verification:** adversarial suite 58 assertions; evidence-class 48; synthetic 147; corpus 218; full `npm test` 88 suites / 4,704 assertions; lint 0/0; check 131 modules; build green (64 SW files, ~3045 KB); `git diff --check` PASS.
+- **Linux evidence:** B3.7 Linux symlink/evidence/synthetic results remain the cross-platform evidence (Ubuntu 24.04.3 WSL1, not native Linux): corpus 231 with all five `SYMLINK PASS` lines, evidence-class 48, synthetic 148. B3.8 did not re-run Linux; no new GitHub Actions run was triggered.
+- **Status:** all OD-01 to OD-13 remain `OPEN`; collection release `BLOCKED`; no physical corpus; P2.10/P3.5/M3 remain incomplete/blocked.
+- **Git:** no commit or push. Report: `STAGE_B3_8_ADVERSARIAL_EVIDENCE_INTEGRITY_REPORT.md`.
+
+### Session 82 - 13/12/26 (Stage B3.9 - human provenance verification)
+
+- **Scope:** added the human provenance-review boundary and seven-state acceptance chain; no real participant data, physical collection, recognition/scoring change or real approval change.
+- **States:** `TECHNICAL_PREFLIGHT_FAILED`, `TECHNICAL_PREFLIGHT_PASSED`, `PROVENANCE_REVIEW_PENDING`, `PROVENANCE_REVIEW_REJECTED`, `PROVENANCE_REVIEW_ACCEPTED`, `INSTITUTIONAL_APPROVAL_PENDING`, `PHYSICAL_VALIDATION_ACCEPTED`. Technical preflight cannot move directly to physical acceptance.
+- **Review record:** exact manifest SHA-256 and image inventory; independent reviewer distinct from the dataset creator; reviewer role/institution; review date and expiry; evidence source; capture/custody evidence; device/instrument; printing/copying; underlying-evidence inspection; outcome/reason; version and audit history.
+- **Production behavior:** missing/self/rejected/expired/wrong-hash/synthetic/test-record reviews cannot produce physical acceptance; real OD-01..OD-13 and release authorization remain OPEN/BLOCKED; synthetic governance records and mixed classes remain rejected.
+- **Dimension rule:** retained as a documented anti-tamper floor far below the A4/300dpi recognition target; boundary tested at 255 rejected / 256 accepted, not treated as proof of physical origin.
+- **Windows verification:** human-provenance suite 68 assertions; adversarial 58; evidence-class 48; synthetic 147; corpus 218; full `npm test` 89 suites / 4,772 assertions; lint 0/0; check 131 modules; build green (64 SW files, ~3045 KB); `git diff --check` PASS.
+- **Linux evidence:** B3.7 WSL1 evidence remains the cross-platform evidence (corpus 231 with five symlinks, evidence 48, synthetic 148); B3.8/B3.9 did not re-run Linux and no new CI run occurred.
+- **Status:** all OD-01 to OD-13 remain `OPEN`; collection release `BLOCKED`; no physical corpus; P2.10/P3.5/M3 remain incomplete/blocked.
+- **Git:** no commit or push. Report: `STAGE_B3_9_HUMAN_PROVENANCE_CONTROL_REPORT.md`.
+
+### Session 83 - 14/12/26 (Stage B3.10 - final read-only assurance audit)
+
+- **Scope:** read-only audit of B3.6-B3.9 controls; no project file changed except the report; one isolated temp-only probe.
+- **Finding:** `evaluatePhysicalValidation()` accepted a caller-forged `{ ok: true, source: 'real_governance_files' }` institutional object and reached `PHYSICAL_VALIDATION_ACCEPTED`; the textual gate also accepted blank OD approval fields; classification FAIL.
+- **Status:** real OD-01..OD-13 remained `OPEN`; collection release remained `BLOCKED`; no real data or approval created.
+- **Git:** no commit or push. Report: `STAGE_B3_10_FINAL_READ_ONLY_ASSURANCE_REPORT.md`.
+
+### Session 84 - 14/12/26 (Stage B3.11 - institutional authorization trust boundary)
+
+- **Scope:** eliminated the B3.10 forged-authorization bypass; no real key, signature, institution, approval, participant data or physical collection.
+- **Design:** production acceptance now requires an Ed25519-signed authorization verified against a separately provisioned trust anchor at a fixed protected path; authorization binds issuer, key, scope, dataset, manifest SHA-256, fingerprint, P2.10 requirement set, governance hashes, validity and revocation. No default or repository trust anchor exists. Production CLI rejects test flags and accepts only an untrusted `--authorization` envelope for internal verification.
+- **Test isolation:** test-only Ed25519 harness generates ephemeral keys in memory and marks anchors `testOnly: true`; simulated success is reported only as `SIMULATION AUTHORIZATION VERIFIED — TEST ONLY`. Test verifiers, anchors and environment flags cannot produce production acceptance.
+- **Adversarial verification:** 57 B3.11 assertions cover forged objects/properties, fake issuer/ID, arbitrary/self-generated signatures, unknown issuer, altered/expired/revoked approvals, dataset/manifest/scope mismatches, synthetic approval, test verifier/anchor/env injection, missing/empty/malformed registries and simulation persistence. Production remains `INSTITUTIONAL_APPROVAL_PENDING` in every unauthorized case.
+- **Windows verification:** B3.11 57; human-provenance 70; adversarial 58; evidence-class 48; synthetic 147; corpus 218 (symlink tests skipped); full `npm test` 90 suites / 4,831 assertions; lint 0/0; check 131 modules; build green; `git diff --check` PASS.
+- **Linux/CI:** WSL is unavailable in this environment; B3.11 Linux and symlink tests were not run. Latest Linux evidence remains B3.7 WSL1 (corpus 231 with five symlinks, evidence 48, synthetic 148); no GitHub Actions run for B3.6-B3.11.
+- **Status:** all OD-01 to OD-13 remain `OPEN`; collection release `BLOCKED`; no physical corpus and no genuine production trust anchor; physical acceptance remains impossible.
+- **Git:** no commit or push. Report: `STAGE_B3_11_INSTITUTIONAL_AUTHORIZATION_TRUST_REPORT.md`.
+
+### Session 85 - 14/12/26 (Stage B3.12 - final trust-anchor assurance audit)
+
+- **Scope:** strict read-only independent audit of B3.11; no source or fixture edits, no status change, no commit/push.
+- **Cryptography:** confirmed Ed25519 via `node:crypto`, sorted-key canonical signing, dataset/manifest/fingerprint/inventory binding, P2.10 scope, issuer/key-ID matching, validity, revocation, governance hashes and test/production separation. Forged objects, test keys, test anchors, test-mode flags and CLI bypasses fail closed.
+- **F-01 (HIGH):** default Windows ACLs let an unprivileged user create/junction `C:\ProgramData\ZEDU`; `readProductionTrustAnchors()` performed no ACL, owner, reparse or integrity check. A self-generated production-labelled anchor verified `ok: true`.
+- **Other findings:** no Linux/CI execution for B3.11; workflow path filters omitted the B3.11 selftest; `evaluatePhysicalValidation()` trusted caller-supplied preflight/dataset; caller-controlled `now` could shift review validity; lax calendar-date validation.
+- **Regression (Windows):** B3.11 57; B3.9 70; B3.8 58; B3.7 48 + 218 (five symlink tests skipped); B3.6 147; full `npm test` 90 suites / 4,831 assertions; lint 0; check 131 modules; build green; `git diff --check` 0.
+- **Classification:** B3.12 CONDITIONAL — core cryptographic controls verified; deployment assurance incomplete.
+- **Git:** no commit or push. Report: `STAGE_B3_12_FINAL_TRUST_ANCHOR_ASSURANCE_REPORT.md`.
+
+### Session 86 - 14/12/26 (Stage B3.13 - Windows trust-anchor hardening and CI coverage)
+
+- **Scope:** targeted remediation of B3.12 F-01; no real key, institution, signature, approval, participant data, physical collection or production anchor.
+- **Secure reader:** added `tests/corpus/trust-anchor-store.mjs` with fixed-path enforcement, component `lstat`/`realpath` reparse checks, administrator-owner check, protected-DACL evaluation (no non-admin write/delete/create, no Creator Owner/Owner Rights, no inherited ACEs), SHA-256 sidecar integrity, provisioning metadata/key-fingerprint checks, unexpected-entry rejection and open-handle TOCTOU detection. Fails closed if ACL/PowerShell data is unavailable.
+- **Provisioning:** added `scripts/provision-trust-anchor.mjs` and `tests/corpus/TRUST_ANCHOR_PROVISIONING.md`. Requires elevation and `--authorize-install`, rejects private/non-Ed25519/test keys, never generates a key, applies an administrator-owned protected DACL, writes atomically, re-verifies with the reader, and supports controlled replacement/revocation. `--root` is staging/test only.
+- **Authorization behavior:** `readProductionTrustAnchors()` now uses the secure store; `normaliseTrustAnchors()` also checks `keyFingerprint` and `revokedKeyIds`; all security failures leave `evaluatePhysicalValidation()` at `INSTITUTIONAL_APPROVAL_PENDING` with `authorizationStatus: insecure/unavailable/invalid`.
+- **Attack regression:** `tests/trust-anchor-hardening-selftest.js` 59 assertions (all 15 required scenarios plus unexpected files, fingerprint mismatch, revoked keys, writer atomicity). Windows reparse tests executed; POSIX file-symlink case will run on Linux.
+- **Windows verification:** B3.13 59; B3.11 57; B3.9 70; B3.8 58; B3.7 48 + 218; B3.6 147; full `npm test` 91 suites / 4,890 assertions; lint 0; check 131 modules; build green; `git diff --check` 0.
+- **CI:** workflow path filters now include the B3.11/B3.13 selftests; explicit steps run both suites, assert `assertions passed`, require at least three `TRUST-ANCHOR REPARSE PASS` lines on Linux, and keep `ZEDU_REQUIRE_SYMLINK_TESTS=1` plus the five corpus symlink assertions. Not pushed or triggered.
+- **Classification:** B3.13 CONDITIONAL — controls implemented and unprivileged substitution rejected; real elevated provisioning (`setowner Administrators`) and CI/Linux execution remain unperformed.
+- **Status:** all OD-01 to OD-13 remain `OPEN`; collection release `BLOCKED`; no physical corpus or genuine production trust anchor; P2.10/P3.5/M3 remain incomplete/blocked.
+- **Git:** no commit or push. Report: `STAGE_B3_13_WINDOWS_TRUST_ANCHOR_HARDENING_REPORT.md`.

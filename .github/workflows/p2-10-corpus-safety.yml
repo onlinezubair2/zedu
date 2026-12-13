@@ -11,6 +11,12 @@ on:
       - 'src/services/**'
       - 'tests/corpus/**'
       - 'tests/corpus-gate-selftest.js'
+      - 'tests/evidence-class-selftest.js'
+      - 'tests/synthetic-governance-selftest.js'
+      - 'tests/adversarial-evidence-selftest.js'
+      - 'tests/human-provenance-selftest.js'
+      - 'tests/institutional-authorization-selftest.js'
+      - 'tests/trust-anchor-hardening-selftest.js'
       - 'tests/_testkit.mjs'
   pull_request:
     branches: [main]
@@ -22,6 +28,12 @@ on:
       - 'src/services/**'
       - 'tests/corpus/**'
       - 'tests/corpus-gate-selftest.js'
+      - 'tests/evidence-class-selftest.js'
+      - 'tests/synthetic-governance-selftest.js'
+      - 'tests/adversarial-evidence-selftest.js'
+      - 'tests/human-provenance-selftest.js'
+      - 'tests/institutional-authorization-selftest.js'
+      - 'tests/trust-anchor-hardening-selftest.js'
       - 'tests/_testkit.mjs'
   workflow_dispatch:
 
@@ -60,6 +72,26 @@ jobs:
           count="$(grep -c '^SYMLINK PASS:' corpus-selftest.log || true)"
           echo "symlink tests passed: $count"
           test "$count" -eq 5
+
+      - name: Run B3.11 institutional authorization self-test
+        run: |
+          set -o pipefail
+          node tests/institutional-authorization-selftest.js | tee institutional-authorization-selftest.log
+
+      - name: Confirm B3.11 authorization assertions executed
+        run: |
+          grep -q 'assertions passed' institutional-authorization-selftest.log
+
+      - name: Run B3.13 trust-anchor hardening self-test
+        run: |
+          set -o pipefail
+          node tests/trust-anchor-hardening-selftest.js | tee trust-anchor-selftest.log
+
+      - name: Confirm trust-anchor reparse tests executed on Linux
+        run: |
+          count="$(grep -c '^TRUST-ANCHOR REPARSE PASS:' trust-anchor-selftest.log || true)"
+          echo "trust-anchor reparse tests passed: $count"
+          test "$count" -ge 3
 
       - name: Run complete self-test suite
         run: npm test

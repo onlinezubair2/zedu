@@ -286,9 +286,31 @@ See `docs/DEMO_SCHOOL_DATA.md` and `docs/demo-zedu-manifest.json`.
 - Physical print→photo validation is governed separately by the existing P2.10
   `npm run corpus-gate` (owner task; requires printed, filled, photographed
   sheets). The Stage B3.1 independent audit found blocking gate defects
-  (F-01 truth completeness, F-02 unread-question accuracy denominator), so
-  physical collection is not authorised until corrective work and re-audit are
-  complete. See `STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`.
+  (F-01 truth completeness, F-02 unread-question accuracy denominator); B3.2
+  corrected them and B3.3 verified the controls cross-platform. Collection is
+  still not authorised: all OD-01 to OD-13 remain `OPEN`, the release checklist
+  remains `BLOCKED`, no physical corpus exists, and no genuine production
+  institutional trust anchor is provisioned. B3.11 requires an Ed25519
+  authorization verified against that separately provisioned anchor before
+  physical acceptance is possible; a caller-supplied approval object cannot
+  satisfy it. B3.12 confirmed the cryptographic controls but found F-01:
+  default Windows ACLs did not protect the fixed `C:\ProgramData\ZEDU`
+  directory and the B3.11 reader did not verify ownership, ACLs, reparse points
+  or key-file integrity. B3.13 added a secure trust-anchor store (fixed-path,
+  administrator-owner, protected DACL, reparse/path rejection, SHA-256 sidecar,
+  TOCTOU-safe reads, provisioning metadata) and an explicit elevated
+  provisioning/rotation/revocation procedure. The unprivileged substitution path
+  is rejected in executable tests; a real elevated provisioning run (including
+  `setowner Administrators`) and CI/Linux execution remain the outstanding
+  evidence gap, so B3.13 is CONDITIONAL. The software still cannot authenticate
+  a person, institution or physical origin. See
+  `STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`,
+  `STAGE_B3_2_IMPLEMENTATION_REPORT.md`,
+  `STAGE_B3_3_CROSS_PLATFORM_VERIFICATION_REPORT.md`,
+  `STAGE_B3_11_INSTITUTIONAL_AUTHORIZATION_TRUST_REPORT.md`,
+  `STAGE_B3_12_FINAL_TRUST_ANCHOR_ASSURANCE_REPORT.md`,
+  `STAGE_B3_13_WINDOWS_TRUST_ANCHOR_HARDENING_REPORT.md` and
+  `tests/corpus/TRUST_ANCHOR_PROVISIONING.md`.
 
 ## Not in this tranche
 

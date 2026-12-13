@@ -726,3 +726,89 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - **Verification:** focused corpus suite **158 assertions PASS**; `npm test` 85 suites / **4391 assertions**, 0 failures; lint 0/0; check 131 modules; build green (64 SW files, ~3045 KB); `git diff --check` PASS (line-ending warnings only). Symlink-specific tests were **SKIPPED** because the Windows environment could not create file symlinks (`EPERM`); they are not reported as passed.
 - **Status:** source-level corrections implemented and synthetically verified. This is not physical validation and does not authorize collection. P2.10 physical validation and P3.5/M3 remain open.
 - **Git:** no commit or push. Report: `STAGE_B3_2_IMPLEMENTATION_REPORT.md`.
+
+### Session 80 - 13/12/26 (Stage B3.5 - final assurance and repository-status reconciliation)
+
+- **Scope:** independent assurance over B3.0-B3.4, report-name/status reconciliation and static GitHub Actions review. Documentation/status changes only; no application code, scoring, threshold, corpus-composition, participant or physical-collection change.
+- **Report inventory:** confirmed the B3.0, B3.2, B3.3 and B3.4 reports plus the actual B3.1 report `STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`. The directive-named `STAGE_B3_1_SOURCE_AUDIT_REPORT.md` is absent; the actual B3.1 file was used and references were reconciled. Historical reports were not renamed or rewritten.
+- **Independent evidence:** inspected the current source for truth validation, denominator integrity, realpath/symlink containment, normalisation, required-symlink mode, synthetic recognition-to-scoring and read-time re-resolution. Inspected the successful GitHub Actions run `49128968387` (commit `5861aff`) and its five `SYMLINK PASS` lines. The current B3.4/B3.5 documentation state is uncommitted and has no workflow run.
+- **B3.5 direct execution:** `node tests/corpus-gate-selftest.js` 217 assertions PASS on Windows (symlink tests skipped by `EPERM`); `npm test` 85 suites / 4,450 assertions, 0 failures; lint 0/0; check 131 modules; build green (64 SW files, ~3045 KB).
+- **Status corrections:** updated README, PROGRESS, Work_Log and `docs/CHECKS.md` to remove the stale B3.1-only status, record B3.2-B3.5, the B3.4 governance package, all ODs `OPEN`, collection release `BLOCKED`, P2.10 incomplete and P3.5/M3 blocked.
+- **Governance:** 13/13 OD identifiers present and `OPEN`; sign-off fields remain pending; release checklist remains `COLLECTION RELEASE: BLOCKED`; no institutional approval was invented.
+- **Git:** no commit or push. Report: `STAGE_B3_5_FINAL_ASSURANCE_REPORT.md`.
+
+### Session 81 - 13/12/26 (Stages B3.6-B3.7 - synthetic simulation and evidence-class isolation)
+
+- **Scope:** B3.6 added an isolated synthetic Pakistani higher-education governance/corpus simulation. B3.7 corrected the B3.6 finding that an external synthetic copy could pass the production gate. No real participant data, physical collection, recognition/scoring change or real approval change.
+- **B3.6:** 13 synthetic records and 60 generated PNG fixtures in `tests/corpus/synthetic-governance/`; simulated OD-01 to OD-13; positive/negative scenarios; manifest/gate validation; scoring edge cases; synthetic recognition-to-scoring; real OD/release unchanged.
+- **B3.7:** added `evidenceClass` to the manifest contract. Production requires `physical_validation`; `synthetic_test`, missing, malformed and unknown classifications fail closed with distinct `CORPUS_EVIDENCE_CLASS_*` codes regardless of location. The synthetic runner requires `synthetic_test` and rejects `physical_validation`.
+- **Linux verification:** temporary WSL1 Ubuntu 24.04.3 (kernel 4.4.0-26100-Microsoft, Node v22.14.0). `ZEDU_REQUIRE_SYMLINK_TESTS=1 node tests/corpus-gate-selftest.js` passed with five `SYMLINK PASS` lines and 231 assertions. `node tests/evidence-class-selftest.js` passed 48 assertions; `node tests/synthetic-governance-selftest.js` passed 148 assertions, including the synthetic symlink negative case.
+- **Windows verification:** corpus suite 217 assertions; evidence-class suite 48; synthetic suite 147; full `npm test` 87 suites / 4,645 assertions; lint 0/0; check 131 modules; build green (64 SW files, ~3045 KB); `git diff --check` PASS.
+- **Status:** all OD-01 to OD-13 remain `OPEN`; collection release `BLOCKED`; no physical corpus; P2.10/P3.5/M3 remain incomplete/blocked.
+- **Git:** no commit or push. Reports: `STAGE_B3_6_SYNTHETIC_SIMULATION_REPORT.md`; `STAGE_B3_7_PRODUCTION_SIMULATION_ISOLATION_REPORT.md`.
+
+### Session 82 - 13/12/26 (Stage B3.8 - adversarial evidence-integrity audit)
+
+- **Scope:** adversarially tested the B3.7 production/simulation separation and hardened the production gate. No real participant data, physical collection, recognition/scoring change or real approval change.
+- **Controls added:** independent `synthetic-fingerprints.json` registry (60 known synthetic image hashes); synthetic image marker detection; 256 x 256 physical dimension floor; synthetic governance-record detection; mixed-evidence-class rejection. Existing evidence-class and realpath/symlink protections retained.
+- **Adversarial tests:** relabelled `evidenceClass`, renamed directories, external copies, removed labels, changed participant IDs, renamed PNGs, altered manifest metadata, altered image bytes, synthetic governance records, new physical manifests over synthetic images, and mixed classes were rejected. A fully re-encoded/upscaled image with markers stripped remains a documented automated limitation; human provenance verification is required.
+- **Windows verification:** adversarial suite 58 assertions; evidence-class 48; synthetic 147; corpus 218; full `npm test` 88 suites / 4,704 assertions; lint 0/0; check 131 modules; build green (64 SW files, ~3045 KB); `git diff --check` PASS.
+- **Cross-platform:** B3.7 Linux evidence remains Ubuntu 24.04.3 WSL1 (not native Linux): corpus 231 with all five `SYMLINK PASS` lines, evidence-class 48, synthetic 148. B3.8 did not re-run Linux; no new GitHub Actions run was triggered.
+- **Status:** all OD-01 to OD-13 remain `OPEN`; collection release `BLOCKED`; no physical corpus; P2.10/P3.5/M3 remain incomplete/blocked.
+- **Git:** no commit or push. Report: `STAGE_B3_8_ADVERSARIAL_EVIDENCE_INTEGRITY_REPORT.md`.
+
+### Session 83 - 13/12/26 (Stage B3.9 - human provenance verification)
+
+- **Scope:** added the human provenance-review boundary and seven-state acceptance chain; no real participant data, physical collection, recognition/scoring change or real approval change.
+- **States:** `TECHNICAL_PREFLIGHT_FAILED`, `TECHNICAL_PREFLIGHT_PASSED`, `PROVENANCE_REVIEW_PENDING`, `PROVENANCE_REVIEW_REJECTED`, `PROVENANCE_REVIEW_ACCEPTED`, `INSTITUTIONAL_APPROVAL_PENDING`, `PHYSICAL_VALIDATION_ACCEPTED`. A technical preflight pass cannot move directly to physical acceptance.
+- **Review record:** exact manifest SHA-256/image inventory, independent reviewer distinct from the creator, role/institution, dates/expiry, evidence source, capture/custody evidence, device/instrument, printing/copying, inspection confirmation, outcome/reason, version and audit history.
+- **Production verifier:** `tests/corpus/verify-provenance.mjs`; missing/self/rejected/expired/wrong-hash/synthetic/test-record reviews cannot produce physical acceptance. Real OD-01..OD-13 and release authorization remain OPEN/BLOCKED; synthetic governance records and mixed classes remain rejected.
+- **Windows verification:** human-provenance suite 68 assertions; adversarial 58; evidence-class 48; synthetic 147; corpus 218; full `npm test` 89 suites / 4,772 assertions; lint 0/0; check 131 modules; build green (64 SW files, ~3045 KB); `git diff --check` PASS.
+- **Cross-platform:** B3.7 Linux WSL1 evidence remains corpus 231 with five symlinks, evidence-class 48, synthetic 148; B3.8/B3.9 did not re-run Linux and no new CI run occurred.
+- **Status:** all OD-01 to OD-13 remain `OPEN`; collection release `BLOCKED`; no physical corpus; P2.10/P3.5/M3 remain incomplete/blocked.
+- **Git:** no commit or push. Report: `STAGE_B3_9_HUMAN_PROVENANCE_CONTROL_REPORT.md`.
+
+### Session 84 - 14/12/26 (Stage B3.10 - final read-only assurance audit)
+
+- **Scope:** read-only audit of the B3.6-B3.9 controls; only the report was added. One isolated temp-only probe generated temporary corpora outside the repository.
+- **Critical finding:** `evaluatePhysicalValidation()` trusted a caller-supplied `{ ok: true, source: 'real_governance_files' }` object and returned `PHYSICAL_VALIDATION_ACCEPTED` with a structurally valid non-test review. The textual gate also accepted 13 `APPROVED` rows with no owner answer, approver or date. Classification: **B3.10 FAIL - CRITICAL PRODUCTION CONTROL BYPASS IDENTIFIED**.
+- **Evidence:** real gate remained `INSTITUTIONAL_APPROVAL_PENDING`; forged gate returned `PHYSICAL_VALIDATION_ACCEPTED`; synthetic relabeling and 255/256 dimension boundaries remained enforced.
+- **Status:** all OD-01 to OD-13 remained `OPEN`; collection release remained `BLOCKED`; no real data, approval or production change.
+- **Git:** no commit or push. Report: `STAGE_B3_10_FINAL_READ_ONLY_ASSURANCE_REPORT.md`.
+
+### Session 85 - 14/12/26 (Stage B3.11 - institutional authorization trust boundary)
+
+- **Scope:** eliminated the B3.10 forged-authorization bypass. No real key, institution, signature, approval, participant data or physical collection.
+- **Root cause corrected:** `evaluatePhysicalValidation()` no longer accepts a caller-supplied `institutional` object, trust-anchor registry, verifier or pre-verified result. It accepts only an untrusted authorization envelope and verifies it internally against a fixed production trust anchor.
+- **Trust boundary:** production trust anchors are read only from `C:\ProgramData\ZEDU\institutional-trust-anchors.json` (Windows) or `/etc/zedu/institutional-trust-anchors.json` (POSIX), outside the repository and protected by deployment ACLs. No default, test or repository key exists.
+- **Cryptography:** Ed25519 signature over canonical JSON binds authorization type/version/ID, issuer and key ID, dataset identifier, manifest SHA-256, dataset fingerprint, physical evidence class, production scope, P2.10 requirement set, OD register SHA-256, release checklist SHA-256, approval date, not-before and expiry. Verification rejects unknown/revoked issuers, invalid keys/signatures, expired/revoked approvals, wrong dataset/manifest/fingerprint/scope/requirement set, mismatched governance hashes, test-only anchors and test-mode environment variables.
+- **Text gate:** `evaluateInstitutionalGate()` now requires OD answer/approver/date fields for approved rows and release decision/reference/date/approver/signature/Data Custodian fields; it remains `authoritative: false` and cannot establish acceptance.
+- **Test isolation:** `tests/corpus/institutional-authorization-test-harness.mjs` generates ephemeral Ed25519 keys in memory, marks anchors `testOnly: true`, and reports simulated success only as `SIMULATION AUTHORIZATION VERIFIED — TEST ONLY`. It is not imported by production entry points. Production CLI rejects test flags and test-signed envelopes remain pending.
+- **Adversarial verification:** 57 B3.11 assertions cover forged objects and full-property objects, fake issuer/ID, arbitrary and self-generated signatures, unknown issuer, altered/expired/revoked approvals, dataset/manifest/scope mismatch, synthetic approval, test verifier/anchor/environment injection, missing/empty/malformed registries and simulation persistence.
+- **Windows verification:** B3.11 57; human-provenance 70; adversarial 58; evidence-class 48; synthetic 147; corpus 218 (symlink tests skipped); full `npm test` 90 suites / 4,831 assertions; lint 0/0; check 131 modules; build green; `git diff --check` PASS.
+- **Linux/CI:** WSL is unavailable in this environment; B3.11 Linux and symlink tests were not run. Latest Linux evidence remains B3.7 WSL1 (corpus 231 with five symlinks, evidence 48, synthetic 148); no GitHub Actions run for B3.6-B3.11.
+- **Status:** all OD-01 to OD-13 remain `OPEN`; collection release `BLOCKED`; no physical corpus and no genuine production trust anchor; physical acceptance remains impossible.
+- **Git:** no commit or push. Report: `STAGE_B3_11_INSTITUTIONAL_AUTHORIZATION_TRUST_REPORT.md`.
+
+### Session 86 - 14/12/26 (Stage B3.12 - final trust-anchor assurance audit)
+
+- **Scope:** strict read-only independent audit of B3.11; no source/fixture edits, no status change, no commit/push.
+- **Cryptography:** Ed25519/`node:crypto`, sorted-key canonical signing, dataset/manifest/fingerprint/inventory binding, P2.10 scope, issuer/key-ID matching, validity, revocation, governance hashes and test/production separation were verified. Forged objects, test keys, test anchors, test-mode flags and CLI bypasses fail closed.
+- **F-01 (HIGH):** default Windows ACLs let an ordinary user create or junction `C:\ProgramData\ZEDU`; `readProductionTrustAnchors()` performed no ACL/owner/reparse/integrity check. A self-generated production-labelled anchor verified `ok: true`.
+- **Other findings:** no Linux/CI execution for B3.11; workflow path filters omitted the B3.11 selftest; the exported acceptance API trusted caller-supplied preflight/dataset; caller-controlled `now` shifted review validity; date regex accepted impossible calendar dates.
+- **Regression (Windows):** B3.11 57; B3.9 70; B3.8 58; B3.7 48 + 218 (five symlink tests skipped); B3.6 147; full `npm test` 90 suites / 4,831 assertions; lint 0; check 131 modules; build green; `git diff --check` 0.
+- **Classification:** B3.12 CONDITIONAL — core cryptographic controls verified; deployment assurance incomplete.
+- **Git:** no commit or push. Report: `STAGE_B3_12_FINAL_TRUST_ANCHOR_ASSURANCE_REPORT.md`.
+
+### Session 87 - 14/12/26 (Stage B3.13 - Windows trust-anchor hardening and CI coverage)
+
+- **Scope:** targeted remediation of B3.12 F-01; no real key, institution, signature, approval, participant data, physical collection or production anchor.
+- **Secure reader:** `tests/corpus/trust-anchor-store.mjs` enforces the fixed path, rejects symlink/junction/reparse components and resolved-path substitution, requires an administrator owner and protected DACL (no non-admin write/delete/create, no Creator Owner/Owner Rights, no inherited ACEs), verifies a SHA-256 sidecar, validates provisioning metadata/key fingerprints, rejects unexpected entries and uses open-handle identity checks for TOCTOU. It fails closed if ACL data is unavailable.
+- **Provisioning:** `scripts/provision-trust-anchor.mjs` plus `tests/corpus/TRUST_ANCHOR_PROVISIONING.md`. Requires elevation and `--authorize-install`; rejects private/non-Ed25519/test keys; never generates a key; applies an administrator-owned protected DACL; writes atomically; re-verifies with the reader; supports controlled replacement/revocation. `--root` is staging/test only.
+- **Authorization behavior:** `readProductionTrustAnchors()` uses the secure store; `normaliseTrustAnchors()` also checks `keyFingerprint` and `revokedKeyIds`; all security failures leave `evaluatePhysicalValidation()` at `INSTITUTIONAL_APPROVAL_PENDING` with `authorizationStatus: insecure/unavailable/invalid`.
+- **Attack regression:** `tests/trust-anchor-hardening-selftest.js` 59 assertions covering all 15 required scenarios plus unexpected files, fingerprint mismatch, revoked keys and writer atomicity. Windows reparse tests executed; the POSIX file-symlink case will run on Linux.
+- **Windows verification:** B3.13 59; B3.11 57; B3.9 70; B3.8 58; B3.7 48 + 218; B3.6 147; full `npm test` 91 suites / 4,890 assertions; lint 0; check 131 modules; build green; `git diff --check` 0.
+- **CI:** workflow path filters now include the B3.11/B3.13 selftests; explicit steps run both suites, assert `assertions passed`, require at least three `TRUST-ANCHOR REPARSE PASS` lines on Linux, and keep `ZEDU_REQUIRE_SYMLINK_TESTS=1` plus the five corpus symlink assertions. Not pushed or triggered.
+- **Classification:** B3.13 CONDITIONAL — controls implemented and unprivileged substitution rejected; real elevated provisioning (`setowner Administrators`) and CI/Linux execution remain unperformed.
+- **Status:** all OD-01 to OD-13 remain `OPEN`; collection release `BLOCKED`; no physical corpus or genuine production trust anchor; P2.10/P3.5/M3 remain incomplete/blocked.
+- **Git:** no commit or push. Report: `STAGE_B3_13_WINDOWS_TRUST_ANCHOR_HARDENING_REPORT.md`.

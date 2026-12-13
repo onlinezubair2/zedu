@@ -193,7 +193,7 @@ cards (Prepare / Upload), automatic import on file selection, no redundant key
 export/filename/view-edit controls, and explicit session-summary loading/empty/ready/
 error states; Scan Sheets no longer stays on `Loading…`. Question-paper generation
 is deferred ("Soon available"). All gates green:
-**85 self-test suites / 4277 assertions**, lint clean, 131 modules, build green,
+**91 self-test suites / 4,890 assertions on Windows (B3.13; the last GitHub Actions run predates the B3.6-B3.13 suites)**, lint clean, 131 modules, build green,
 662 licences (last recorded) — see `docs/CHECKS.md`. Q1.3 (AI) deferred (needs a backend).
 
 **P2.10 corpus status.** Stage B2 corrected the physical-corpus procedure,
@@ -201,44 +201,130 @@ storage/privacy safeguards, and automated gate: 40 core + 20 degraded
 photographs, external storage outside the repository, independent double
 labelling, third-person adjudication, a SHA-256 manifest, and one copier for all
 ten degraded photocopies. Stage B3.0 added the readiness checklist and owner
-decision register. The Stage B3.1 independent audit verified the composition,
-single-copier, directory-level storage and CLI fail-closed controls, but
-**failed** on two blocking measurement defects: truth length/content is not
-validated (F-01) and questions with no detected reads are excluded from the
-accuracy denominator (F-02). **No physical corpus has been collected or
-accepted, and collection is not authorised.** See
+decision register. Stage B3.1 found two blocking measurement defects in the
+actual source (F-01 truth completeness/token validation; F-02 unread questions
+excluded from the accuracy denominator) and medium findings (symlink handling,
+identifier normalisation, test coverage). Stage B3.2 corrected those defects and
+added executable regression coverage; Stage B3.3 verified the controls on
+Windows and Linux, executed the five symlink tests successfully, and recorded a
+green GitHub Actions run (`49128968387`, commit `5861aff`). Stage B3.4 prepared
+the institutional governance approval package. Stage B3.6 added an isolated
+synthetic governance/corpus simulation; Stage B3.7 added explicit
+`evidenceClass` separation: the production gate requires `physical_validation`
+and rejects `synthetic_test` independently of filesystem location, while the
+synthetic runner requires `synthetic_test`. Stage B3.8 added adversarial tests
+and independent synthetic-fingerprint, image-marker, dimension, synthetic
+governance-record and mixed-class checks. Automated checks cannot prove
+physical origin; a fully re-encoded/upscaled synthetic image with markers
+stripped remains a documented limitation and requires human provenance
+verification. Stage B3.9 added the explicit human provenance-review boundary:
+a technical preflight pass is not physical validation; an independent review
+tied to the exact manifest/image hashes, followed by genuine institutional
+approval, is required. Stage B3.10 found that the exported acceptance API
+trusted a caller-supplied institutional object. Stage B3.11 corrected that
+bypass: production acceptance now requires an Ed25519 authorization verified
+against a separately provisioned trust anchor and bound to the exact dataset,
+manifest, fingerprint, P2.10 scope and governance document hashes. Stage B3.12
+audited that design and found F-01: on default Windows ACLs an unprivileged user
+could create or redirect `C:\ProgramData\ZEDU`, and the reader did not verify
+ownership, ACLs, reparse points or key-file integrity. Stage B3.13 added the
+secure trust-anchor store and an explicit elevated provisioning/rotation/
+revocation procedure; the reader now rejects user-owned, weak-ACL, symlink,
+junction and reparse trust directories, key-file replacement/modification and
+unexpected entries, and verifies a SHA-256 sidecar and provisioning metadata.
+The unprivileged substitution path is rejected in executable tests; a real
+elevated provisioning run and CI/Linux execution remain the outstanding evidence
+gap. No genuine production trust anchor exists yet, so production authorization
+is unavailable and physical acceptance is blocked. The software cannot
+authenticate reviewer identity, signatures or physical origin. **All OD-01 to OD-13 remain OPEN;
+`tests/corpus/P2.10_COLLECTION_RELEASE_CHECKLIST.md` is `COLLECTION
+RELEASE: BLOCKED`. No physical corpus has been collected or accepted, and
+collection is not authorised. P2.10 physical validation remains incomplete,
+P3.5 remains blocked and M3 has not been released.** See
 `tests/corpus/P2.10_PROCEDURE.md`,
 `tests/corpus/P2.10_COLLECTION_READINESS.md`,
 `tests/corpus/P2.10_OWNER_DECISIONS.md`,
+`tests/corpus/P2.10_GOVERNANCE_APPROVAL_PACKAGE.md`,
+`tests/corpus/TRUST_ANCHOR_PROVISIONING.md`, and the reports
 `STAGE_B2_IMPLEMENTATION_REPORT.md`,
 `STAGE_B2_1_IMPLEMENTATION_REPORT.md`,
-`STAGE_B3_0_IMPLEMENTATION_REPORT.md`, and
-`STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`.
+`STAGE_B3_0_IMPLEMENTATION_REPORT.md`,
+`STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`,
+`STAGE_B3_2_IMPLEMENTATION_REPORT.md`,
+`STAGE_B3_3_CROSS_PLATFORM_VERIFICATION_REPORT.md`,
+`STAGE_B3_4_GOVERNANCE_APPROVAL_PACKAGE_REPORT.md`,
+`STAGE_B3_5_FINAL_ASSURANCE_REPORT.md`,
+`STAGE_B3_6_SYNTHETIC_SIMULATION_REPORT.md`,
+`STAGE_B3_7_PRODUCTION_SIMULATION_ISOLATION_REPORT.md`,
+`STAGE_B3_8_ADVERSARIAL_EVIDENCE_INTEGRITY_REPORT.md`,
+`STAGE_B3_9_HUMAN_PROVENANCE_CONTROL_REPORT.md`,
+`STAGE_B3_10_FINAL_READ_ONLY_ASSURANCE_REPORT.md`,
+`STAGE_B3_11_INSTITUTIONAL_AUTHORIZATION_TRUST_REPORT.md`,
+`STAGE_B3_12_FINAL_TRUST_ANCHOR_ASSURANCE_REPORT.md`, and
+`STAGE_B3_13_WINDOWS_TRUST_ANCHOR_HARDENING_REPORT.md`.
 
 **Current audit and maturity work.** Stage 0 baseline, Stage 1.2 owner answers and
 historical reconstruction, and Stage A requirements reconciliation are complete.
-Stage B2 corrected the P2.10 procedure, storage/privacy safeguards, and automated
-corpus gate. Stage B3.0 prepared the collection-readiness package and owner
-decision register. Stage B3.1's independent audit found critical/high control
-defects (F-01 truth completeness, F-02 unread-question denominator), so
-corrective work is required before any collection-authorization decision;
-physical P2.10 collection has not started. Reports:
+Stage B2 and B2.1 corrected the P2.10 procedure, storage/privacy safeguards,
+copier rule and automated corpus gate. Stage B3.0 prepared the readiness package
+and owner decision register. Stage B3.1 audited the source and found F-01/F-02
+plus medium findings. Stage B3.2 corrected the source defects and expanded the
+tests; Stage B3.3 verified Linux symlink execution, scoring edge cases and
+synthetic recognition-to-scoring integration, and recorded a green GitHub
+Actions run. Stage B3.4 prepared the institutional approval package and
+fail-closed release checklist. Stage B3.5 reconciled the repository status and
+report filenames. Stage B3.6 added an isolated synthetic governance/corpus
+simulation. Stage B3.7 added explicit `evidenceClass` separation and verified
+the five symlink tests on Linux. Stage B3.8 adversarially tested synthetic
+tampering, added fingerprint/marker/dimension/governance-record controls, and
+documented the residual limits of automated physical-origin verification.
+Stage B3.9 added the human provenance-review boundary and the seven-state
+acceptance chain; technical preflight can only produce physical acceptance
+after an independent hash-bound review and genuine institutional approval.
+Stage B3.10 found a critical caller-forged institutional-authorization bypass
+in the exported acceptance API. Stage B3.11 replaced that trust boundary with
+an Ed25519 authorization verified against a separately provisioned trust
+anchor, bound to the exact dataset, manifest, fingerprint, P2.10 scope and
+governance document hashes. Stage B3.12 confirmed the cryptographic controls
+but identified the Windows trust-anchor ACL/reparse/path-substitution gap
+(B3.12 CONDITIONAL). Stage B3.13 implemented the secure trust-anchor store,
+administrator-owned protected ACL and explicit elevated provisioning procedure,
+and verified rejection of user-owned/weak-ACL/reparse trust directories and
+key-file replacement in executable tests (B3.13 CONDITIONAL; a real elevated
+provisioning run and CI/Linux execution remain pending). No genuine production
+trust anchor exists, so production authorization is unavailable and physical
+acceptance remains impossible. Physical P2.10 collection has not started and
+remains blocked on institutional approvals. Reports:
 `PROJECT_AUDIT_STAGE0.md`,
 `STAGE_1_2_OWNER_ANSWERS_AND_HISTORICAL_RECONSTRUCTION.md`,
 `STAGE_A_REQUIREMENTS_EVIDENCE_RECONCILIATION.md`,
 `STAGE_B2_IMPLEMENTATION_REPORT.md`,
 `STAGE_B2_1_IMPLEMENTATION_REPORT.md`,
-`STAGE_B3_0_IMPLEMENTATION_REPORT.md`, and
-`STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`.
+`STAGE_B3_0_IMPLEMENTATION_REPORT.md`,
+`STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`,
+`STAGE_B3_2_IMPLEMENTATION_REPORT.md`,
+`STAGE_B3_3_CROSS_PLATFORM_VERIFICATION_REPORT.md`,
+`STAGE_B3_4_GOVERNANCE_APPROVAL_PACKAGE_REPORT.md`,
+`STAGE_B3_5_FINAL_ASSURANCE_REPORT.md`,
+`STAGE_B3_6_SYNTHETIC_SIMULATION_REPORT.md`,
+`STAGE_B3_7_PRODUCTION_SIMULATION_ISOLATION_REPORT.md`,
+`STAGE_B3_8_ADVERSARIAL_EVIDENCE_INTEGRITY_REPORT.md`,
+`STAGE_B3_9_HUMAN_PROVENANCE_CONTROL_REPORT.md`,
+`STAGE_B3_10_FINAL_READ_ONLY_ASSURANCE_REPORT.md`,
+`STAGE_B3_11_INSTITUTIONAL_AUTHORIZATION_TRUST_REPORT.md`,
+`STAGE_B3_12_FINAL_TRUST_ANCHOR_ASSURANCE_REPORT.md`, and
+`STAGE_B3_13_WINDOWS_TRUST_ANCHOR_HARDENING_REPORT.md`.
 
 **Known issues / gaps.** Physical print→photo corpus (P2.10) and the real-device
-spike (P0.8) are owner tasks. The B3.1 audit's F-01/F-02 gate defects must be
-corrected and re-audited before collection can be authorised; the medium
-findings (symlink handling, identifier normalisation) and test gaps are recorded
-in `STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`. Baseline/final UI
-screenshots (360/1440 px, both themes) are an owner-run Playwright task.
-Question-paper generation (MCQ+True/False) is deferred. Pre-existing >500 kB
-chunk warning. TEST-P16-01 added direct `buildCSV`/`buildCombinedPDF` coverage
-and a browser pixel test. Documentation and acceptance-status reconciliation is
-pending for the audit findings recorded in `PROJECT_AUDIT_STAGE0.md` and
-`PROGRESS.md`. See `docs/limitations.md`.
+spike (P0.8) are owner tasks. The B3.1 F-01/F-02 gate defects were corrected in
+B3.2 and verified in B3.3. B3.13 closed the Windows trust-anchor ACL/reparse
+gap; the remaining P2.10 blocker is the institutional approval package, a
+genuine separately provisioned production Ed25519 trust anchor (plus a real
+elevated provisioning run and CI/Linux execution of the B3.11/B3.13 security
+suites), and physical collection, not a known source defect. All
+OD-01 to OD-13 remain `OPEN` and the collection release checklist remains
+`BLOCKED`. Baseline/final UI screenshots (360/1440 px, both themes) are an
+owner-run Playwright task. Question-paper generation (MCQ+True/False) is
+deferred. Pre-existing >500 kB chunk warning. TEST-P16-01 added direct
+`buildCSV`/`buildCombinedPDF` coverage and a browser pixel test. See
+`docs/limitations.md`.

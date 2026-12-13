@@ -5,11 +5,13 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { test, check, summary } from './_testkit.mjs';
 import {
   CORPUS_QUESTION_COUNT,
+  EVIDENCE_CLASS_PHYSICAL,
   MANIFEST_COLUMNS,
   normaliseIdentifier,
   resolveCorpusDir,
@@ -47,6 +49,58 @@ function pad(value) {
   return String(value).padStart(2, '0');
 }
 
+const FIXTURE_SIZE = 512;
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n += 1) {
+    let c = n;
+    for (let k = 0; k < 8; k += 1) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32(buffer) {
+  let c = 0xffffffff;
+  for (const byte of buffer) c = CRC_TABLE[(c ^ byte) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function pngChunk(type, data) {
+  const typeBuffer = Buffer.from(type, 'ascii');
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length, 0);
+  const crcBuffer = Buffer.alloc(4);
+  crcBuffer.writeUInt32BE(crc32(Buffer.concat([typeBuffer, data])), 0);
+  return Buffer.concat([length, typeBuffer, data, crcBuffer]);
+}
+
+function makeFixturePng(seed) {
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(FIXTURE_SIZE, 0);
+  ihdr.writeUInt32BE(FIXTURE_SIZE, 4);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 2; // RGB
+  const raw = Buffer.alloc((FIXTURE_SIZE * 3 + 1) * FIXTURE_SIZE);
+  for (let y = 0; y < FIXTURE_SIZE; y += 1) {
+    const row = y * (FIXTURE_SIZE * 3 + 1);
+    raw[row] = 0;
+    for (let x = 0; x < FIXTURE_SIZE; x += 1) {
+      const offset = row + 1 + x * 3;
+      raw[offset] = (x + seed * 11) & 0xff;
+      raw[offset + 1] = (y + seed * 17) & 0xff;
+      raw[offset + 2] = ((x + y) + seed * 7) & 0xff;
+    }
+  }
+  return Buffer.concat([
+    PNG_SIGNATURE,
+    pngChunk('IHDR', ihdr),
+    pngChunk('IDAT', zlib.deflateSync(raw)),
+    pngChunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
 function tokensOf(length, fill = 'A') {
   return Array.from({ length }, () => fill);
 }
@@ -70,12 +124,13 @@ function makeCorpus() {
       for (const lighting of ['daylight', 'tube-light']) {
         for (const instrument of ['pen', 'pencil']) {
           const file = `core_${studentId}_${phone}_${lighting}_${instrument}.jpg`;
-          const content = Buffer.from(`synthetic P2.10 fixture ${file}`);
+          const content = makeFixturePng(index + 1);
           fs.writeFileSync(path.join(dir, file), content);
           rows.push({
             file,
             sha256: sha256(content),
             category: 'core',
+            evidenceClass: EVIDENCE_CLASS_PHYSICAL,
             studentId,
             phone,
             os: phone === 'PhoneA' ? 'iOS 17' : 'Android 14',
@@ -100,12 +155,13 @@ function makeCorpus() {
 
   for (let i = 1; i <= 10; i += 1) {
     const file = `degraded-photocopy_${pad(i)}.jpg`;
-    const content = Buffer.from(`synthetic P2.10 fixture ${file}`);
+    const content = makeFixturePng(100 + i);
     fs.writeFileSync(path.join(dir, file), content);
     rows.push({
       file,
       sha256: sha256(content),
       category: 'degraded-photocopy',
+      evidenceClass: EVIDENCE_CLASS_PHYSICAL,
       studentId: '',
       phone: 'PhoneA',
       os: 'iOS 17',
@@ -126,12 +182,13 @@ function makeCorpus() {
 
   for (let i = 1; i <= 10; i += 1) {
     const file = `degraded-tilted_${pad(i)}.jpg`;
-    const content = Buffer.from(`synthetic P2.10 fixture ${file}`);
+    const content = makeFixturePng(200 + i);
     fs.writeFileSync(path.join(dir, file), content);
     rows.push({
       file,
       sha256: sha256(content),
       category: 'degraded-tilted',
+      evidenceClass: EVIDENCE_CLASS_PHYSICAL,
       studentId: '',
       phone: 'PhoneB',
       os: 'Android 14',
@@ -434,9 +491,10 @@ test('a valid synthetic corpus passes validation', () => withCorpus(({ dir }) =>
   check('valid corpus has a manifest hash', /^[a-f0-9]{64}$/.test(result.manifestHash));
 }));
 
-test('automated fixtures are synthetic, not real photographs', () => withCorpus(({ dir, rows }) => {
+test('automated fixtures are generated test PNGs, not real photographs', () => withCorpus(({ dir, rows }) => {
   const first = fs.readFileSync(path.join(dir, rows[0].file));
-  check('fixture content is a synthetic placeholder', first.toString().startsWith('synthetic P2.10 fixture'));
+  check('fixture content has a PNG signature', first.subarray(0, 8).equals(PNG_SIGNATURE));
+  check('fixture has the expected test dimensions', first.readUInt32BE(16) === FIXTURE_SIZE && first.readUInt32BE(20) === FIXTURE_SIZE);
 }));
 
 test('missing corpus configuration is rejected', () => {
@@ -907,7 +965,7 @@ if (!SYMLINKS_SUPPORTED) {
 
   symlinkTest(SYMLINK_TEST_NAMES[2], (expect) => withCorpus(({ dir, rows }) => {
     const target = path.join(dir, 'inside-symlink-target.jpg');
-    const content = Buffer.from('synthetic internal symlink target');
+    const content = makeFixturePng(700);
     fs.writeFileSync(target, content);
     const linkPath = path.join(dir, rows[0].file);
     fs.rmSync(linkPath, { force: true });
