@@ -10,7 +10,8 @@
 - **Application URL:** **https://zedeco.web.app** (also `https://zedeco.firebaseapp.com`)
 - **Classification:** **TEMPORARY BRIDGE DEPLOYED — FIREBASE HOSTING LIVE; REAL MOBILE OWNER VERIFICATION PENDING**
 - **Maturity status:** unchanged — P0.8 **CONDITIONAL**; no release or maturity claim
-- **Commit/push:** handover commits already on `origin/main`; deployment-record commit below
+- **Commit/push:** handover commits `8d75b68`, `f4bab7f`, `fa289da`, `3ed0e40`,
+  `56a358d`; deployment-record commit `9134c45`; final report-accuracy commit follows.
 
 > The governing programme remains `ZEDU_MATURITY_DIRECTIVES_v1.md`. That file is
 > **not present in the repository**; the discrepancy is recorded in the maturity
@@ -87,12 +88,15 @@ for deployment.
 
 The handover commit `8d75b68` (plus record commits `f4bab7f`, `fa289da`,
 `3ed0e40`, `56a358d`) added the accumulated P4.3-C work, maturity reports,
-`firebase.json`, `.firebaserc`, and the context updates. The deployment itself
-required **no additional application or Hosting configuration changes**; this
-report and the deployment status records are documentation-only.
+`firebase.json`, `.firebaserc`, and the context updates. The deployment-record
+commit `9134c45` updated the deployment status records and added `.firebase/` to
+`.gitignore` (local Firebase CLI cache; never committed). The deployment itself
+required **no application or Firebase Hosting configuration changes** beyond the
+already-reviewed `firebase.json` / `.firebaserc`.
 
 No secrets, credentials, private keys, photographs or student data are in the
 repository. `dist/` remains git-ignored; P0.8 originals remain outside the repo.
+`.firebase/` is ignored and was not committed.
 
 ---
 
