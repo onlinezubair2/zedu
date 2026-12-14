@@ -251,4 +251,3 @@ authorized.
 | Context/progress | `PROGRESS.md`, `README.md`, `Work_Log.md`, `docs/CHECKS.md`, `docs/limitations.md`, `DECISIONS.md` |
 | Maturity reports | `STAGE_B3_14_...md`, `STAGE_P4_3_C_...md`, `STAGE_D1_...md`, `ZEDU_MATURITY_CLOSURE_ROADMAP.md` |
 | Mobile URL | **None — deployment blocked** |
-
