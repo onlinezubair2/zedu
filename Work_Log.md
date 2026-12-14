@@ -877,5 +877,3 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - **Validation:** `npm test` 95 suites / 5,058 assertions; lint 0; check 133 modules; build green; `git diff --check` clean; no secrets or local evidence staged.
 - **Git:** handover commit `8d75b6875517417634cbf860a474a4cbfa32a4e1`; report in the follow-up record commit.
 - **Report:** `TEMPORARY_BRIDGE_HANDOVER_REPORT.md`.
-
-
