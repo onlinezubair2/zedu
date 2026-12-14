@@ -15,7 +15,7 @@ using PowerShell (`pwsh`) on Windows (Node, Vite 5).
 | Static checks (imports/exports) | `npm run check` | **Green — 131 modules resolve, 7 bare imports declared, 7 runtime deps used** |
 | ESLint | `npm run lint` | **Green — 0 errors, 0 warnings** |
 | Production build | `npm run build` | **Green** (pre-existing >500 kB chunk warning; SW caches 64 files, ~3045 KB) |
-| License audit | `npm run check-licenses` | **Green — 662 components within the allowed set** (last recorded; not rerun by TEST-P16-01) |
+| License audit | `npm run check-licenses` | **Green — 662 components within the allowed set** (re-verified 2026-12-14) |
 | Combined-report chart pixels | `node scripts/verify-report-charts.mjs` | **Green — 7/7 checks** (real Canvas2D chart, embedded JPEG, pdf.js region sampling, blank control) |
 | P2.10 corpus contract | `node tests/corpus-gate-selftest.js` | **Green — 218 assertions on Windows (B3.8; symlink tests skipped by the OS); 232 assertions on Linux in GitHub Actions run 49276597852 with all five symlink tests executed (B3.7 WSL1 previously recorded 231).** Covers truth length/tokens, denominator/missing/partial reads, malformed-read rejection, realpath/symlink containment, identifier normalisation, evidence classification, CLI exits and synthetic EVB-S25 recognition-to-scoring. This is synthetic evidence, not physical-sheet validation. |
 | Adversarial evidence integrity | `node tests/adversarial-evidence-selftest.js` | **Green — 58 assertions.** Relabelled, renamed, external, metadata-altered, image-altered and manipulated-governance synthetic datasets are rejected by the production gate; one documented residual limitation remains for a fully re-encoded/upscaled image with all synthetic markers stripped. |

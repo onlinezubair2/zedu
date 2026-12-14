@@ -194,7 +194,7 @@ export/filename/view-edit controls, and explicit session-summary loading/empty/r
 error states; Scan Sheets no longer stays on `Loading…`. Question-paper generation
 is deferred ("Soon available"). All gates green:
 **91 self-test suites / 4,890 assertions on Windows; GitHub Actions run 49276597852 passed on Ubuntu Linux (91 suites / 4,902 assertions, corpus 232 with all five symlink tests, B3.11 57, B3.13 56)**, lint clean, 131 modules, build green,
-662 licences (last recorded) — see `docs/CHECKS.md`. Q1.3 (AI) deferred (needs a backend).
+662 licences re-verified (2026-12-14) — see `docs/CHECKS.md`. Q1.3 (AI) deferred (needs a backend).
 
 **P2.10 corpus status.** Stage B2 corrected the physical-corpus procedure,
 storage/privacy safeguards, and automated gate: 40 core + 20 degraded

@@ -137,6 +137,7 @@ The workflow was pushed in commit `bf66db4`. GitHub Actions run `49276597852` pa
 | GitHub Actions (Linux) | **PASS — run `49276597852`** (Ubuntu): all five corpus symlink tests, B3.11 57, B3.13 56 with three `TRUST-ANCHOR REPARSE PASS` lines, lint/check/build green |
 | Lint | exit 0, 0 errors |
 | Module checks | exit 0; 131 modules resolve; 7 bare imports declared; 7 runtime dependencies used |
+| License audit | exit 0; 662 components within the allowed set (re-verified 2026-12-14) |
 | Build | exit 0; Vite build + service worker (64 files, 3,045 KB) |
 | `git diff --check` | exit 0 |
 
