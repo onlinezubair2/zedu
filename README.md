@@ -193,7 +193,7 @@ cards (Prepare / Upload), automatic import on file selection, no redundant key
 export/filename/view-edit controls, and explicit session-summary loading/empty/ready/
 error states; Scan Sheets no longer stays on `Loading…`. Question-paper generation
 is deferred ("Soon available"). All gates green:
-**91 self-test suites / 4,890 assertions on Windows (B3.13; the last GitHub Actions run predates the B3.6-B3.13 suites)**, lint clean, 131 modules, build green,
+**91 self-test suites / 4,890 assertions on Windows; GitHub Actions run 49276597852 passed on Ubuntu Linux (91 suites / 4,902 assertions, corpus 232 with all five symlink tests, B3.11 57, B3.13 56)**, lint clean, 131 modules, build green,
 662 licences (last recorded) — see `docs/CHECKS.md`. Q1.3 (AI) deferred (needs a backend).
 
 **P2.10 corpus status.** Stage B2 corrected the physical-corpus procedure,
@@ -232,9 +232,9 @@ secure trust-anchor store and an explicit elevated provisioning/rotation/
 revocation procedure; the reader now rejects user-owned, weak-ACL, symlink,
 junction and reparse trust directories, key-file replacement/modification and
 unexpected entries, and verifies a SHA-256 sidecar and provisioning metadata.
-The unprivileged substitution path is rejected in executable tests; a real
-elevated provisioning run and CI/Linux execution remain the outstanding evidence
-gap. No genuine production trust anchor exists yet, so production authorization
+The unprivileged substitution path is rejected in executable tests; CI/Linux is
+green (GitHub Actions run 49276597852), while a real elevated provisioning run
+remains the outstanding evidence gap. No genuine production trust anchor exists yet, so production authorization
 is unavailable and physical acceptance is blocked. The software cannot
 authenticate reviewer identity, signatures or physical origin. **All OD-01 to OD-13 remain OPEN;
 `tests/corpus/P2.10_COLLECTION_RELEASE_CHECKLIST.md` is `COLLECTION
@@ -290,8 +290,8 @@ but identified the Windows trust-anchor ACL/reparse/path-substitution gap
 (B3.12 CONDITIONAL). Stage B3.13 implemented the secure trust-anchor store,
 administrator-owned protected ACL and explicit elevated provisioning procedure,
 and verified rejection of user-owned/weak-ACL/reparse trust directories and
-key-file replacement in executable tests (B3.13 CONDITIONAL; a real elevated
-provisioning run and CI/Linux execution remain pending). No genuine production
+key-file replacement in executable tests (B3.13 CONDITIONAL; CI/Linux is green,
+and a real elevated provisioning run remains pending). No genuine production
 trust anchor exists, so production authorization is unavailable and physical
 acceptance remains impossible. Physical P2.10 collection has not started and
 remains blocked on institutional approvals. Reports:
@@ -320,8 +320,8 @@ spike (P0.8) are owner tasks. The B3.1 F-01/F-02 gate defects were corrected in
 B3.2 and verified in B3.3. B3.13 closed the Windows trust-anchor ACL/reparse
 gap; the remaining P2.10 blocker is the institutional approval package, a
 genuine separately provisioned production Ed25519 trust anchor (plus a real
-elevated provisioning run and CI/Linux execution of the B3.11/B3.13 security
-suites), and physical collection, not a known source defect. All
+elevated provisioning run of the B3.13 procedure; CI/Linux is green in run
+49276597852), and physical collection, not a known source defect. All
 OD-01 to OD-13 remain `OPEN` and the collection release checklist remains
 `BLOCKED`. Baseline/final UI screenshots (360/1440 px, both themes) are an
 owner-run Playwright task. Question-paper generation (MCQ+True/False) is

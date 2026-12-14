@@ -300,10 +300,11 @@ See `docs/DEMO_SCHOOL_DATA.md` and `docs/demo-zedu-manifest.json`.
   administrator-owner, protected DACL, reparse/path rejection, SHA-256 sidecar,
   TOCTOU-safe reads, provisioning metadata) and an explicit elevated
   provisioning/rotation/revocation procedure. The unprivileged substitution path
-  is rejected in executable tests; a real elevated provisioning run (including
-  `setowner Administrators`) and CI/Linux execution remain the outstanding
-  evidence gap, so B3.13 is CONDITIONAL. The software still cannot authenticate
-  a person, institution or physical origin. See
+  is rejected in executable tests; CI/Linux passed in GitHub Actions run
+  `49276597852`. A real elevated provisioning run (including
+  `setowner Administrators`) remains the outstanding evidence gap, so B3.13 is
+  CONDITIONAL. The software still cannot authenticate a person, institution or
+  physical origin. See
   `STAGE_B3_1_INDEPENDENT_CORPUS_CONTROL_AUDIT.md`,
   `STAGE_B3_2_IMPLEMENTATION_REPORT.md`,
   `STAGE_B3_3_CROSS_PLATFORM_VERIFICATION_REPORT.md`,

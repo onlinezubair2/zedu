@@ -7,22 +7,22 @@ using PowerShell (`pwsh`) on Windows (Node, Vite 5).
 > (run through `node tests/run-tests.mjs`), NOT the Vitest `*.test.js` matcher.
 > `test:unit` intentionally matches no files (see below).
 
-## Summary (last verified 2026-12-14, post B3.2 corrections, B3.3 cross-platform verification, B3.4 governance package, B3.5 assurance, B3.6 synthetic simulation, B3.7 evidence-class isolation, B3.8 adversarial evidence-integrity audit, B3.9 human provenance control, B3.10 final read-only audit, B3.11 institutional authorization trust boundary, B3.12 final trust-anchor assurance audit and B3.13 Windows trust-anchor hardening)
+## Summary (last verified 2026-12-14, post B3.2 corrections, B3.3 cross-platform verification, B3.4 governance package, B3.5 assurance, B3.6 synthetic simulation, B3.7 evidence-class isolation, B3.8 adversarial evidence-integrity audit, B3.9 human provenance control, B3.10 final read-only audit, B3.11 institutional authorization trust boundary, B3.12 final trust-anchor assurance audit, B3.13 Windows trust-anchor hardening and GitHub Actions run 49276597852)
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Self-test suites | `npm test` | **Green — 91 suites / 4,890 assertions on Windows (B3.13); the last GitHub Actions run predates the B3.6-B3.13 suites** |
+| Self-test suites | `npm test` | **Green — 91 suites / 4,890 assertions on Windows; GitHub Actions run 49276597852 passed on Ubuntu Linux (91 suites / 4,902 assertions)** |
 | Static checks (imports/exports) | `npm run check` | **Green — 131 modules resolve, 7 bare imports declared, 7 runtime deps used** |
 | ESLint | `npm run lint` | **Green — 0 errors, 0 warnings** |
 | Production build | `npm run build` | **Green** (pre-existing >500 kB chunk warning; SW caches 64 files, ~3045 KB) |
 | License audit | `npm run check-licenses` | **Green — 662 components within the allowed set** (last recorded; not rerun by TEST-P16-01) |
 | Combined-report chart pixels | `node scripts/verify-report-charts.mjs` | **Green — 7/7 checks** (real Canvas2D chart, embedded JPEG, pdf.js region sampling, blank control) |
-| P2.10 corpus contract | `node tests/corpus-gate-selftest.js` | **Green — 218 assertions on Windows (B3.8; symlink tests skipped by the OS); 231 assertions on Linux with all five symlink tests executed (B3.7 WSL1 Ubuntu 24.04.3).** Covers truth length/tokens, denominator/missing/partial reads, malformed-read rejection, realpath/symlink containment, identifier normalisation, evidence classification, CLI exits and synthetic EVB-S25 recognition-to-scoring. This is synthetic evidence, not physical-sheet validation. |
+| P2.10 corpus contract | `node tests/corpus-gate-selftest.js` | **Green — 218 assertions on Windows (B3.8; symlink tests skipped by the OS); 232 assertions on Linux in GitHub Actions run 49276597852 with all five symlink tests executed (B3.7 WSL1 previously recorded 231).** Covers truth length/tokens, denominator/missing/partial reads, malformed-read rejection, realpath/symlink containment, identifier normalisation, evidence classification, CLI exits and synthetic EVB-S25 recognition-to-scoring. This is synthetic evidence, not physical-sheet validation. |
 | Adversarial evidence integrity | `node tests/adversarial-evidence-selftest.js` | **Green — 58 assertions.** Relabelled, renamed, external, metadata-altered, image-altered and manipulated-governance synthetic datasets are rejected by the production gate; one documented residual limitation remains for a fully re-encoded/upscaled image with all synthetic markers stripped. |
 | Human provenance boundary | `node tests/human-provenance-selftest.js` | **Green — 70 assertions.** Seven-state chain; exact-hash review record; missing/self/rejected/expired/wrong-hash reviews rejected; technical preflight never becomes physical acceptance without independent review and cryptographically verified institutional authorization. |
 | Institutional authorization trust boundary | `node tests/institutional-authorization-selftest.js` | **Green — 57 assertions.** Forged objects, test keys/verifiers/anchors, test-mode flags, unknown issuers, bad signatures, expiry, revocation, dataset/manifest/scope mismatch and simulation output cannot produce production acceptance; no production trust anchor is provisioned, so physical acceptance remains blocked. |
 | Trust-anchor assurance audit (B3.12) | read-only audit (report only) | **CONDITIONAL — Ed25519/binding controls verified; F-01 Windows trust-anchor ACL/junction/path-substitution gap identified; no Linux/CI evidence** |
-| Windows trust-anchor hardening (B3.13) | `node tests/trust-anchor-hardening-selftest.js` | **Conditional green — 59 assertions.** User-owned/weak-ACL trust directories, junctions/reparse points, path redirection, key-file replacement/modification, unexpected files and production test-key use are rejected. Real elevated provisioning and CI/Linux execution are not yet evidenced. |
+| Windows trust-anchor hardening (B3.13) | `node tests/trust-anchor-hardening-selftest.js` | **Conditional green — 59 assertions on Windows / 56 on Linux.** User-owned/weak-ACL trust directories, junctions/reparse points, path redirection, key-file replacement/modification, unexpected files and production test-key use are rejected. GitHub Actions run 49276597852 passed on Ubuntu Linux (three `TRUST-ANCHOR REPARSE PASS` lines); a real elevated provisioning run is not yet evidenced. |
 | Evidence-class isolation | `node tests/evidence-class-selftest.js` | **Green — 48 assertions.** Production gate rejects synthetic evidence regardless of location; synthetic runner accepts only `synthetic_test`; physical-validation unit fixtures pass only when all other contract checks pass. |
 | Synthetic governance simulation | `node tests/synthetic-governance-selftest.js` | **Green — 147 assertions on Windows (148 on Linux, where the synthetic symlink case executes).** Simulated approvals, blocked negative scenarios, manifest/gate separation, scoring edge cases and real-governance preservation. |
 | Quick Scan real-sheet acceptance | `pwsh -File .\Verify-QuickScan-Decoder.ps1 -InputFolder <pdf folder>` | **Green — 15/15 original S50 PDFs decoded, 750/750 answers, UI 2/2 (48/50, 47/50)** |
@@ -40,7 +40,7 @@ using PowerShell (`pwsh`) on Windows (Node, Vite 5).
 
 ### `npm test`
 `node tests/run-tests.mjs` — runs every `*-selftest.js` child process.
-**Green — 91 suites / 4,890 assertions on Windows (B3.13), 0 failed. The last GitHub Actions run (`49128968387`) predates the B3.6-B3.13 suites.**
+**Green — 91 suites / 4,890 assertions on Windows, 0 failed. GitHub Actions run `49276597852` (commit `bf66db4`) passed on Ubuntu Linux with 91 suites / 4,902 assertions, 0 failed.**
 
 Rev4 exam-production suites (added this tranche):
 - `user-membership-selftest.js` (61), `authorization-selftest.js` (54),
@@ -122,8 +122,10 @@ unexpected entries, and detects replacement during validation and use. The
 explicit elevated provisioning tool (`scripts/provision-trust-anchor.mjs`) never
 generates a key and re-verifies its result with the reader. On Windows the real
 ProgramData ACL is rejected as a trust boundary and real junctions are rejected;
-the POSIX file-symlink case runs on Linux. A real elevated provisioning run and
-CI/Linux execution remain the outstanding evidence gap, so B3.13 is CONDITIONAL.
+the POSIX file-symlink case runs on Linux. CI/Linux is now green (GitHub Actions
+run `49276597852`: corpus 232 with five symlinks, B3.11 57, B3.13 56, full suite
+91 suites / 4,902 assertions, lint/check/build green); the remaining evidence gap
+is a real elevated provisioning run, so B3.13 is CONDITIONAL.
 See `STAGE_B3_12_FINAL_TRUST_ANCHOR_ASSURANCE_REPORT.md`,
 `STAGE_B3_13_WINDOWS_TRUST_ANCHOR_HARDENING_REPORT.md` and
 `tests/corpus/TRUST_ANCHOR_PROVISIONING.md`.

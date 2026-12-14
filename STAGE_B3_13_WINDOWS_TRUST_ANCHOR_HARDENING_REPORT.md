@@ -20,7 +20,7 @@
 | Modified B3.11 file | `tests/corpus/human-provenance.mjs` (untracked from B3.11, now hardened) |
 | Modified workflow | `.github/workflows/p2-10-corpus-safety.yml` |
 
-No commit, push or workflow trigger occurred. Existing unrelated uncommitted work was preserved. No project file outside the files listed above was changed; the full suite regenerates the canonical synthetic corpus deterministically and `git status` remained otherwise unchanged.
+Committed as `bf66db4` and pushed to `origin/main`; GitHub Actions run `49276597852` passed on Ubuntu Linux. Existing unrelated untracked work was preserved. No project file outside the files listed above was changed; the full suite regenerates the canonical synthetic corpus deterministically and `git status` remained otherwise unchanged.
 
 ## 2. F-01 reproduction
 
@@ -84,14 +84,14 @@ The procedure is documented in `tests/corpus/TRUST_ANCHOR_PROVISIONING.md`.
 
 ## 5. Attack regression results
 
-`tests/trust-anchor-hardening-selftest.js`: **59 assertions passed, exit 0**. All keys and registries are synthetic and temporary; no key was installed at the production path.
+`tests/trust-anchor-hardening-selftest.js`: **59 assertions on Windows / 56 on Linux, exit 0**. All keys and registries are synthetic and temporary; no key was installed at the production path.
 
 | # | Required scenario | Result |
 | --- | --- | --- |
 | 1 | Attacker-created `C:\ProgramData\ZEDU` directory | ProgramData ACL rejected as a trust boundary; a user-owned trust directory rejected (`INSECURE_OWNER`/`INSECURE_ACL`) |
 | 2 | Attacker-created junction at the trust-anchor path | Rejected (`REPARSE_POINT`) |
 | 3 | Junction in an ancestor directory | Rejected (`REPARSE_POINT`) |
-| 4 | Symlink or reparse-point substitution | Junction/reparse rejected on Windows; POSIX file-symlink case runs on Linux (Windows file symlink requires privilege and is skipped) |
+| 4 | Symlink or reparse-point substitution | Junction/reparse rejected on Windows; the POSIX file-symlink case passed on Linux CI (Windows file symlink requires privilege and is skipped locally) |
 | 5 | Untrusted directory owner | Rejected (`INSECURE_OWNER`) |
 | 6 | Weak or unexpected ACL permissions | Write ACE, inherited DACL, Creator Owner and malformed ACE rejected (`INSECURE_ACL`) |
 | 7 | Key-file replacement | Rejected (`INTEGRITY`) |
@@ -103,10 +103,11 @@ The procedure is documented in `tests/corpus/TRUST_ANCHOR_PROVISIONING.md`.
 | 13 | Test key presented as production | Production request rejected; test registry rejected in production verification (`TEST_ONLY`) |
 | 14 | Replacement between validation and use | Detected (`INTEGRITY`/`TOCTOU`) |
 | 15 | Valid secure anchor in an isolated test environment | Secure store accepted; a test-signed envelope verifies only with `allowTestAnchors: true` and is rejected in production mode |
+| 16 | GitHub Actions Linux execution | **PASS — run `49276597852`**: corpus 232 with five symlink tests, B3.11 57, B3.13 56, synthetic 148, full suite 91 suites / 4,902 assertions, lint/check/build green |
 
 Additional checks: unexpected directory entries, key-fingerprint mismatch, revoked key IDs, production-path redirection, private-key input, inverted validity and missing authorization reference.
 
-Executed reparse evidence on Windows: `TRUST-ANCHOR REPARSE PASS` for the trust path and ancestor junction; the file-symlink case was skipped on Windows (`TRUST-ANCHOR REPARSE SKIP`). Linux execution was not available locally.
+Executed reparse evidence on Windows: `TRUST-ANCHOR REPARSE PASS` for the trust path and ancestor junction; the file-symlink case was skipped locally (`TRUST-ANCHOR REPARSE SKIP`). On Linux, GitHub Actions run `49276597852` emitted all three `TRUST-ANCHOR REPARSE PASS` lines, including file-symlink substitution.
 
 ## 6. GitHub Actions correction
 
@@ -118,32 +119,33 @@ Executed reparse evidence on Windows: `TRUST-ANCHOR REPARSE PASS` for the trust 
 - runs `tests/trust-anchor-hardening-selftest.js` explicitly and asserts at least three `TRUST-ANCHOR REPARSE PASS` lines on Linux;
 - runs the complete `npm test` suite, lint, module checks and build on `ubuntu-latest`.
 
-The workflow was not pushed or triggered. No CI execution is claimed.
+The workflow was pushed in commit `bf66db4`. GitHub Actions run `49276597852` passed on `ubuntu-latest`: all five corpus symlink tests, B3.11 57 assertions, B3.13 56 assertions with three `TRUST-ANCHOR REPARSE PASS` lines, full suite 91 suites / 4,902 assertions, lint, module checks and build.
 
 ## 7. Regression results
 
 | Gate | Result |
 | --- | --- |
-| B3.13 trust-anchor hardening | **59 assertions, exit 0** |
+| B3.13 trust-anchor hardening | **59 assertions on Windows / 56 on Linux, exit 0** |
 | B3.11 institutional authorization | **57 assertions, exit 0** |
 | B3.10 forged-object probe (`D:\Temp\opencode\b310-probe.mjs`, temp-only) | `realGateState`/`forgedGateState` = `PROVENANCE_REVIEW_REJECTED`; no acceptance |
 | B3.9 human provenance | **70 assertions, exit 0** |
 | B3.8 adversarial evidence | **58 assertions, exit 0** |
 | B3.7 evidence class | **48 assertions, exit 0** |
-| B3.7 corpus/symlink | **218 assertions, exit 0**; 5 symlink tests skipped (Windows) |
-| B3.6 synthetic governance | **147 assertions, exit 0**; 1 synthetic symlink case skipped (Windows) |
-| Full suite | **91 suites / 4,890 assertions, exit 0**, no failures |
+| B3.7 corpus/symlink | **218 assertions on Windows / 232 on Linux, exit 0**; 5 symlink tests skipped locally, all five passed on Linux CI |
+| B3.6 synthetic governance | **147 assertions on Windows / 148 on Linux, exit 0**; 1 synthetic symlink case skipped locally, passed on Linux CI |
+| Full suite | **Windows 91 suites / 4,890 assertions; Linux 91 suites / 4,902 assertions**, exit 0, no failures |
+| GitHub Actions (Linux) | **PASS — run `49276597852`** (Ubuntu): all five corpus symlink tests, B3.11 57, B3.13 56 with three `TRUST-ANCHOR REPARSE PASS` lines, lint/check/build green |
 | Lint | exit 0, 0 errors |
 | Module checks | exit 0; 131 modules resolve; 7 bare imports declared; 7 runtime dependencies used |
 | Build | exit 0; Vite build + service worker (64 files, 3,045 KB) |
 | `git diff --check` | exit 0 |
 
-Skipped tests are the known Windows symlink cases (file symlink creation requires privilege). No WSL distribution is installed (`wsl -l -v` reports none), so no native Linux run was performed. The B3.13 file-symlink test will run on the `ubuntu-latest` CI job.
+Skipped tests are the known Windows symlink cases (file symlink creation requires privilege). No WSL distribution is installed locally (`wsl -l -v` reports none), so no local Linux run was performed; GitHub Actions run `49276597852` executed the full suite on Ubuntu Linux, including the corpus symlink tests, the B3.13 file-symlink case and the non-Windows branch of the trust-anchor suite.
 
 ## 8. Remaining deployment limitations
 
 1. **Elevated provisioning not executed here.** The `icacls` sequence was executed on an isolated temporary directory and produced the exact protected DACL. The `setowner BUILTIN\Administrators` step requires elevation and was not executed on this medium-integrity host. A real elevated provisioning run is the outstanding deployment evidence.
-2. **No CI or native Linux execution.** The workflow is corrected but not pushed or triggered. WSL has no distribution. Linux behavior is reasoned and guarded by `process.platform`, not executed.
+2. **CI/Linux is green; local WSL is unavailable.** GitHub Actions run `49276597852` passed on Ubuntu Linux, including the corpus symlink tests and the B3.13 file-symlink/reparse cases. Local WSL still has no distribution, so the Linux result is CI evidence, not a local native run.
 3. **Institutional provenance is external.** The tool cannot prove that a public key came from the institution. It requires an authorization reference and an independently verified key, but that process is institutional, not software-proven.
 4. **Exotic reparse tags.** Symlinks, junctions and resolved-path/mount-point substitution are detected through `lstat`/`realpath`. Other reparse tags that are neither symbolic links nor resolve elsewhere are not separately attribute-checked; the secure DACL and path checks remain the primary boundary.
 5. **PowerShell dependency.** Windows ACL retrieval uses `pwsh` with a `powershell.exe` fallback. If neither is available or the security descriptor cannot be read, the reader fails closed.
@@ -155,11 +157,11 @@ Skipped tests are the known Windows symlink cases (file symlink creation require
 - No genuine institutional key, signature, approval or trust-anchor registry was created.
 - No test key was installed at `C:\ProgramData\ZEDU`, `/etc/zedu` or any production path.
 - No physical corpus, participant data or real approval was used.
-- No commit, push or workflow trigger occurred.
+- Committed as `bf66db4` and pushed to `origin/main`; GitHub Actions run `49276597852` passed on Ubuntu Linux. No genuine institutional key, signature, approval or production anchor was created.
 - The only temporary filesystem changes were isolated test directories and one temporary ACL probe, all removed.
 
 ## Final classification
 
 **B3.13 CONDITIONAL — TRUST-ANCHOR CONTROLS IMPLEMENTED; DEPLOYMENT OR CI EVIDENCE INCOMPLETE**
 
-The B3.12 F-01 path is closed in code: the production reader now rejects user-created or reparse-point trust directories, untrusted owners, weak/protected-DACL violations, key-file replacement/modification and unexpected entries, with executable tests showing that an ordinary unprivileged user cannot substitute the anchor. All local security tests pass. The remaining conditions for a full PASS are an executed elevated provisioning run (owner set to `BUILTIN\Administrators` with the protected DACL) and actual CI/Linux execution, neither of which was performed in this non-elevated, non-CI environment. Until a genuine institution-provisioned anchor is installed and a genuine authorization is signed, production physical acceptance remains blocked.
+The B3.12 F-01 path is closed in code: the production reader now rejects user-created or reparse-point trust directories, untrusted owners, weak/protected-DACL violations, key-file replacement/modification and unexpected entries, with executable tests showing that an ordinary unprivileged user cannot substitute the anchor. All local security tests pass, and GitHub Actions run `49276597852` passed on Ubuntu Linux. The remaining condition for a full PASS is an executed elevated provisioning run (owner set to `BUILTIN\Administrators` with the protected DACL). Until a genuine institution-provisioned anchor is installed and a genuine authorization is signed, production physical acceptance remains blocked.
