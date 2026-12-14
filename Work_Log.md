@@ -875,5 +875,6 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - **Decision:** stop before deployment (project identity not verified; existing content conflict if redirected). No deploy, no mobile URL. `firebase.json` / `.firebaserc` prepared only.
 - **Owner action:** authenticate with an account that can access `zedeco` (official browser flow) or grant access; confirm Hosting state/emptiness before deploy. Never paste passwords/keys/tokens into chat.
 - **Validation:** `npm test` 95 suites / 5,058 assertions; lint 0; check 133 modules; build green; `git diff --check` clean; no secrets or local evidence staged.
-- **Git:** handover commit `8d75b6875517417634cbf860a474a4cbfa32a4e1`; report in the follow-up record commit.
+- **Git:** handover commit `8d75b6875517417634cbf860a474a4cbfa32a4e1`; report in the follow-up record commits; pushed to `origin/main` (`90a2992..fa289da`).
 - **Report:** `TEMPORARY_BRIDGE_HANDOVER_REPORT.md`.
+

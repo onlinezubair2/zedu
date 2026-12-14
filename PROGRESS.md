@@ -1699,5 +1699,6 @@ Entry template:
 - **Owner action:** authenticate the Firebase CLI with an account that owns or can access `zedeco` (official browser flow) or grant the current account access; then confirm Hosting is enabled/empty (or choose a non-conflicting target) before deployment. Do not paste passwords, keys or tokens into chat.
 - **Validation:** full `npm test` 95 suites / 5,058 assertions; lint 0; check 133 modules; build green (66 SW files, 3,066 KB); `git diff --check` clean. No secrets or local evidence staged.
 - **Classification:** temporary bridge **BLOCKED at Firebase project identity verification**; Zedu maturity/release status unchanged (P0.8 CONDITIONAL; no release).
-- **Git:** handover commit `8d75b6875517417634cbf860a474a4cbfa32a4e1`; this report is in the follow-up record commit. Push to `origin/main` after the record commit.
+- **Git:** handover commit `8d75b6875517417634cbf860a474a4cbfa32a4e1`; this report is in the follow-up record commit. Pushed to `origin/main`: `90a2992..fa289da` (handover HEAD fa289da).
 - **Report:** `TEMPORARY_BRIDGE_HANDOVER_REPORT.md`.
+

@@ -109,8 +109,11 @@ tests/reports-selftest.js
 tests/share-result-selftest.js
 ```
 
-This report and the EOF-only whitespace fixes are committed in the immediately
-following handover-record commit. Nothing was force-pushed.
+This report and the EOF-only whitespace fixes are committed in the following
+handover-record commits (`f4bab7f`, `fa289da`). The handover was pushed to
+`origin/main` as `90a2992..fa289da` (remote HEAD at push time: `fa289da`).
+Nothing was force-pushed. This final push-status note is a follow-up
+documentation commit.
 
 > The handover commit is a project-state handover, not a release, deployment or
 > maturity acceptance.
@@ -248,3 +251,4 @@ authorized.
 | Context/progress | `PROGRESS.md`, `README.md`, `Work_Log.md`, `docs/CHECKS.md`, `docs/limitations.md`, `DECISIONS.md` |
 | Maturity reports | `STAGE_B3_14_...md`, `STAGE_P4_3_C_...md`, `STAGE_D1_...md`, `ZEDU_MATURITY_CLOSURE_ROADMAP.md` |
 | Mobile URL | **None — deployment blocked** |
+
