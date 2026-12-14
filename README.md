@@ -323,7 +323,7 @@ preparation and licence finding are in
 `STAGE_D1_P0_8_REAL_DEVICE_SPIKE_REPORT.md`. The owner workflow and refined
 D-020 disposition are in `STAGE_D1_P0_8_OWNER_WORKFLOW_REPORT.md`.
 
-**Mobile deployment (temporary bridge).** Firebase Hosting configuration is prepared (`firebase.json`, `.firebaserc`) but **not deployed**. The authenticated Firebase CLI account cannot access project `zedeco` (403); only `mcqs-exam` is listed, and `zedeco.web.app` / `zedeco.firebaseapp.com` return 404. `mcqs-exam.web.app` already serves a different app ("MCQ Projector"), so it was not overwritten. No mobile URL exists yet; the owner must authenticate with an account that can access `zedeco` (or grant access) and confirm Hosting state before deployment. No Firestore, Auth, Storage, Functions or analytics is used by this bridge.
+**Mobile deployment (temporary bridge).** Firebase Hosting is **live** at **https://zedeco.web.app** (also `https://zedeco.firebaseapp.com`) under account `onlinezubair2@gmail.com`, project `zedu` / `zedeco` / `318916441985`, site `zedeco`. The site was empty before deployment; `mcqs-exam` ("MCQ Projector") was not touched. No Firestore, Auth, Storage, Functions or analytics is used. PWA/service-worker and offline reload were verified in headless Chromium; **real iOS Safari / Android Chrome testing and install remain an owner action**. Desktop and mobile IndexedDB are independent.
 
 **Known issues / gaps.** Physical print→photo corpus (P2.10) and the real-device
 spike (P0.8) are owner tasks. P0.8 is **prepared but CONDITIONAL**: the throwaway

@@ -73,3 +73,6 @@ vit.out
 # Quick Scan decoder verification (owner inputs + generated report)
 quick-scan-input/
 QuickScan_Decoder_Verification_Report.txt
+
+# Firebase CLI local cache (deployment metadata; never commit)
+.firebase/

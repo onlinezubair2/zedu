@@ -877,3 +877,14 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - **Validation:** `npm test` 95 suites / 5,058 assertions; lint 0; check 133 modules; build green; `git diff --check` clean; no secrets or local evidence staged.
 - **Git:** handover commit `8d75b6875517417634cbf860a474a4cbfa32a4e1`; report in the follow-up record commits; pushed to `origin/main` (`90a2992..fa289da`).
 - **Report:** `TEMPORARY_BRIDGE_HANDOVER_REPORT.md`.
+
+### Session 93 - 14/12/26 (Temporary bridge - Firebase Hosting deployment)
+
+- **Account recovery:** added and selected `onlinezubair2@gmail.com` via the interactive Firebase CLI browser flow. Confirmed project `zedu` / `zedeco` / `318916441985`.
+- **Destination safety:** no web apps; site `zedeco` live channel had no prior release; pre-deploy root URLs returned 404. `mcqs-exam` ("MCQ Projector") untouched.
+- **Deploy:** `firebase deploy --only hosting --project zedeco` uploaded 130 files and released successfully. URL **https://zedeco.web.app** / `https://zedeco.firebaseapp.com`.
+- **Validation:** `npm test` 95/5,058; lint 0; check 133; build green; installability 13/13; deployed routes 200; SW active/controlling; offline reload OK; no external requests; IndexedDB local.
+- **Scope:** Hosting only; no cloud data services; no application/maturity-scope change.
+- **Real mobile:** NOT TESTED; owner must verify iOS Safari and Android Chrome, install and offline reload. Desktop/mobile IndexedDB independent.
+- **Status:** P0.8 CONDITIONAL; D-020 RETAIN_CONDITIONAL; no release claim.
+- **Report:** `TEMPORARY_BRIDGE_HANDOVER_REPORT.md`.

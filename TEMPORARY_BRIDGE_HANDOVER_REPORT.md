@@ -4,250 +4,182 @@
 - **Repository:** `onlinezubair2/zedu`
 - **Branch:** `main`
 - **Local root:** `D:\REA cloned apps\evalBee v2`
-- **Firebase project requested:** `zedeco`
-- **Classification:** **TEMPORARY BRIDGE BLOCKED — FIREBASE PROJECT IDENTITY NOT VERIFIED; NO DEPLOYMENT**
+- **Firebase account:** `onlinezubair2@gmail.com`
+- **Firebase project:** `zedu` / project ID `zedeco` / number `318916441985`
+- **Hosting site:** `zedeco`
+- **Application URL:** **https://zedeco.web.app** (also `https://zedeco.firebaseapp.com`)
+- **Classification:** **TEMPORARY BRIDGE DEPLOYED — FIREBASE HOSTING LIVE; REAL MOBILE OWNER VERIFICATION PENDING**
 - **Maturity status:** unchanged — P0.8 **CONDITIONAL**; no release or maturity claim
-- **Commit/push:** handover commit recorded below; no force-push/reset/clean
+- **Commit/push:** handover commits already on `origin/main`; deployment-record commit below
 
 > The governing programme remains `ZEDU_MATURITY_DIRECTIVES_v1.md`. That file is
-> **not present in the repository**; this discrepancy is recorded in the maturity
+> **not present in the repository**; the discrepancy is recorded in the maturity
 > reports. No competing roadmap was created.
 
 ---
 
-## 1. Baseline
+## 1. Account recovery and project identity
 
-| Item | Value |
-|---|---|
-| Branch | `main` |
-| HEAD at inspection | `90a299265bbcdbc1aef26aaba1ebc1d96fa34e61` |
-| `origin/main` at inspection | same commit (0 ahead / 0 behind) |
-| Working tree before handover | prior B3.14 / P4.3-C / D1 work uncommitted; local-only untracked material preserved |
-| Production recognition / thresholds / dictionary | unchanged |
-| Dependencies | unchanged |
-| Firebase CLI | 15.12.0 |
-| Firebase auth | `onlinedrzubair@gmail.com` |
-
-The temporary bridge did **not** modify recognition, scoring, trust-anchor policy,
-P2.10/P3.5 scope, or institutional requirements.
-
----
-
-## 2. Project context updates
-
-Updated records:
-
-- `PROGRESS.md` — current P0.8 CONDITIONAL state, owner workflow location, D-020
-  RETAIN_CONDITIONAL, P4.3-C completion, remaining blockers, temporary Firebase
-  bridge status, and a dated session entry. Governing programme recorded as
-  `ZEDU_MATURITY_DIRECTIVES_v1.md` (absent from the repo).
-- `README.md` — mobile deployment status (blocked; no URL), P0.8/D-020/P4.3-C
-  status, and the licence caveat.
-- `Work_Log.md` — dated append-only handover session entry.
-- `docs/CHECKS.md` — P0.8 owner-workflow evidence and the Firebase deployment
-  BLOCKED row.
-- `docs/limitations.md` — P0.8/D-020 limitations (already current; retained).
-- `DECISIONS.md` — D-088/D-089 preserved; no maturity decision changed.
-- New: `firebase.json`, `.firebaserc`, this report.
-
-No historical work-log entries were rewritten.
-
----
-
-## 3. GitHub handover
-
-The intended handover commit contains the accumulated maturity work and the
-prepared Firebase configuration, excluding local-only material:
-
-- **Included:** P4.3-C source/tests/scripts, B3.14/P4.3-C/D1 reports and roadmap,
-  `PROGRESS.md`, `README.md`, `DECISIONS.md`, `Work_Log.md`, `docs/CHECKS.md`,
-  `docs/limitations.md`, `package.json`, `firebase.json`, `.firebaserc`.
-- **Excluded:** `Worked exam files/`, `SESSION-2026-12-08.md`, the four
-  `zedeco-review-*.md` files, generated/ignored `dist/`, `records/`, `tmp-adm*`,
-  `.audit-output/`, credential files, and all P0.8 evidence (external folder).
-
-**Secret/sensitive-data check:** no service-account JSON, private key, `.env`,
-Firebase token, password, or personal/student data is included. P0.8 photographs
-remain outside the repository (`D:\REA cloned apps\spikes\p0-8`; `originals/` is
-empty). The Firebase config contains only public Hosting settings.
-
-**Commit:** `8d75b6875517417634cbf860a474a4cbfa32a4e1` — `feat(delivery): complete P4.3-C; docs: record maturity state and prepare Firebase hosting`.
-
-**Files changed (exact, 31):**
+The earlier attempt used the wrong Google account (`onlinedrzubair@gmail.com`) and
+could not see `zedeco`. The CLI now has both accounts and the correct one is
+selected:
 
 ```text
-.firebaserc
-DECISIONS.md
-PROGRESS.md
-README.md
-STAGE_B3_14_FINAL_ZEDU_MATURITY_RECONCILIATION_REPORT.md
-STAGE_D1_P0_8_OWNER_WORKFLOW_REPORT.md
-STAGE_D1_P0_8_REAL_DEVICE_SPIKE_REPORT.md
-STAGE_P4_3_C_STUDENT_RESULT_DELIVERY_COMPLETION_REPORT.md
-Work_Log.md
-ZEDU_MATURITY_CLOSURE_ROADMAP.md
-docs/CHECKS.md
-docs/limitations.md
-firebase.json
-package.json
-scripts/verify-p4-3-delivery.mjs
-src/app.js
-src/i18n/en.js
-src/services/delivery-relay.js
-src/services/delivery.js
-src/services/reports.js
-src/services/share-result.js
-src/views/results/result-detail-view.js
-src/views/results/results-list-view.js
-src/views/settings-view.js
-tests/delivery-html-selftest.js
-tests/delivery-relay-selftest.js
-tests/delivery-selftest.js
-tests/p4-3-delivery-ui-selftest.js
-tests/p4-3-settings-selftest.js
-tests/reports-selftest.js
-tests/share-result-selftest.js
+firebase login:list
+Logged in as onlinezubair2@gmail.com
+Other available accounts:
+ - onlinedrzubair@gmail.com
 ```
 
-This report and the EOF-only whitespace fixes are committed in the following
-handover-record commits (`f4bab7f`, `fa289da`). The handover was pushed to
-`origin/main` as `90a2992..fa289da` (remote HEAD at push time: `fa289da`).
-Nothing was force-pushed. This final push-status note is a follow-up
-documentation commit.
+```text
+firebase projects:list
+e2e83    z-exams    328672778058
+zedu     zedeco     318916441985   (current)
+```
 
-> The handover commit is a project-state handover, not a release, deployment or
-> maturity acceptance.
+`firebase use --project zedeco` selects the project. The earlier 403 errors are
+resolved; the project identity is confirmed as `zedu` / `zedeco` /
+`318916441985`.
 
 ---
 
-## 4. Firebase inspection and blocker
+## 2. Hosting destination safety
 
-Commands and actual results:
-
-| Command | Result |
+| Check | Result |
 |---|---|
-| `firebase --version` | `15.12.0` |
-| `firebase login:list` | Logged in as `onlinedrzubair@gmail.com` |
-| `firebase projects:list` | Only `mcqs` / `mcqs-exam` (908370297013) |
-| `firebase apps:list --project zedeco` | **Error — failed to list apps (permission)** |
-| `firebase hosting:sites:list --project zedeco` | **HTTP 403 — caller does not have permission** |
-| `GET https://zedeco.web.app` | **HTTP 404** |
-| `GET https://zedeco.firebaseapp.com` | **HTTP 404** |
-| `GET https://mcqs-exam.web.app` | **HTTP 200 — existing app “MCQ Projector”** |
+| `firebase apps:list --project zedeco` | No web apps registered |
+| `firebase hosting:sites:list --project zedeco` | One site: `zedeco`, default URL `https://zedeco.web.app` |
+| `firebase hosting:channel:list` | One channel `live`, created 2026-12-14T18:05:37Z; no prior live release |
+| `https://zedeco.web.app` before deploy | **404** (no content) |
+| `https://zedeco.firebaseapp.com` before deploy | **404** |
+| Accessible `mcqs-exam.web.app` | Existing “MCQ Projector” — **not touched** |
 
-**Stop condition met:** the Firebase project identity `zedeco` cannot be
-verified with the authenticated account. Deploying to `mcqs-exam` would overwrite
-existing content and is prohibited. Therefore:
-
-- **No Firebase Hosting deployment was made.**
-- **No mobile application URL exists.**
-- `firebase.json` and `.firebaserc` are prepared for review but were not applied.
-- No Firestore, Realtime Database, Cloud Storage, Cloud Functions, Firebase Auth,
-  analytics or telemetry was introduced.
-- No service-account key, token or credential was requested or stored.
-
-### Prepared configuration
-
-`firebase.json` serves the existing Vite `dist/` output with an SPA rewrite to
-`/index.html` and `no-cache` headers for `index.html`, `sw.js` and
-`manifest.json`. `.firebaserc` names `zedeco` as the default project. These are
-**not deployed** and must be checked against the real Hosting state before use.
-
-### Existing hosting conflict
-
-The only accessible project, `mcqs-exam`, already serves **“MCQ Projector”**.
-It was not modified.
+The intended destination was empty and dedicated to this Zedu site. No other
+application was overwritten. No Firestore, Realtime Database, Storage, Functions,
+Firebase Authentication, analytics or telemetry was enabled.
 
 ---
 
-## 5. Mobile access and validation
+## 3. Deployment
 
-**NOT RUN.** Because no deployment occurred:
+```text
+firebase deploy --only hosting --project zedeco
+=== Deploying to 'zedeco'...
+i  deploying hosting
+i  hosting[zedeco]: beginning deploy...
+i  hosting[zedeco]: found 130 files in dist
+i  hosting[zedeco]: file upload complete
+i  hosting[zedeco]: version finalized
+i  hosting[zedeco]: release complete
++  Deploy complete!
+Hosting URL: https://zedeco.web.app
+```
 
-- No HTTPS URL was provided.
-- No deployed route, PWA install, offline reload or service-worker verification
-  was performed.
-- No real mobile browser test was performed; desktop emulation was not used as a
-  substitute.
-- The local-first boundary is unchanged. Desktop and mobile IndexedDB stores would
-  be independent unless a separately approved synchronization design is built;
-  this bridge does not add synchronization.
+`firebase.json` serves the existing Vite `dist/` output, rewrites unknown routes
+to `/index.html`, and sets `no-cache` for `sw.js` and `manifest.json` (and for
+`/index.html`; the root `/` response currently carries Firebase’s default
+`max-age=3600`). `.firebaserc` selects `zedeco`. No application code was changed
+for deployment.
 
 ---
 
-## 6. Regression and deployment-safety checks
+## 4. Files changed
+
+The handover commit `8d75b68` (plus record commits `f4bab7f`, `fa289da`,
+`3ed0e40`, `56a358d`) added the accumulated P4.3-C work, maturity reports,
+`firebase.json`, `.firebaserc`, and the context updates. The deployment itself
+required **no additional application or Hosting configuration changes**; this
+report and the deployment status records are documentation-only.
+
+No secrets, credentials, private keys, photographs or student data are in the
+repository. `dist/` remains git-ignored; P0.8 originals remain outside the repo.
+
+---
+
+## 5. Validation
 
 | Check | Command | Result |
 |---|---|---|
 | Self-test suites | `npm test` | **95 suites / 5,058 assertions, 0 failures** |
 | Lint | `npm run lint` | **0 errors/warnings** |
-| Module checks | `npm run check` | **133 modules resolve**, 7 bare imports, 7 runtime deps |
-| Production build | `npm run build` | **Green** (66 SW files, 3,066 KB; pre-existing chunk-size warning) |
+| Module checks | `npm run check` | **133 modules resolve** |
+| Production build | `npm run build` | **Green** (66 SW files, 3,066 KB) |
 | Whitespace | `git diff --check` | **Clean** (CRLF advisory warnings only) |
-| Licence metadata | `npm run check-licenses` | 662 components (metadata-only; D-020 source caution remains) |
-| Build-output secret scan | scan `dist/` for `AIza…`, `PRIVATE KEY`, `service_account`, `SMTP_PASSWORD` | **No secret match** |
-| Repository secret scan | inspect staged diff; exclude local evidence | **No secret/credential/personal-data file staged** |
-| Firebase deployment | `firebase deploy --only hosting --project zedeco` | **NOT RUN — stop condition** |
+| PWA installability | `npm run test:installability` | **13 passed, 0 failed**; local offline-reload subtest skipped by the test’s Playwright limitation |
+| Build secret scan | scan `dist/` for `AIza…`, `PRIVATE KEY`, `service_account`, `SMTP_PASSWORD` | **No secret match** |
+| Repository secret scan | staged/committed text files | **No credential or personal-data file included** |
 
-The build contains the app and service worker; `dist/` remains git-ignored and
-was not committed.
+### Deployed HTTP checks
 
----
+| URL | Status |
+|---|---|
+| `https://zedeco.web.app/` | 200, title `Zedu` |
+| `https://zedeco.web.app/results` | 200 (SPA route; renders Exams) |
+| `https://zedeco.web.app/settings` | 200 (renders Settings) |
+| `https://zedeco.web.app/scan` | 200 (renders Scan Sheets) |
+| `https://zedeco.web.app/manifest.json` | 200, `no-cache` |
+| `https://zedeco.web.app/sw.js` | 200, `no-cache` |
+| `https://zedeco.firebaseapp.com/` | 200 |
 
-## 7. Stop conditions encountered
+### Deployed browser checks (headless Chromium, mobile viewport)
 
-1. **Firebase project identity cannot be verified.** The authenticated account
-   does not list `zedeco`; API access returns 403.
-2. **Existing Hosting content conflict.** The only accessible project
-   (`mcqs-exam`) serves an existing application; deploying there would overwrite
-   it.
-3. **No deployment was attempted**, so no secrets or application data were
-   exposed.
+- No page errors and no console errors.
+- No external network requests; only same-origin assets.
+- Service worker registered, activated and controlling after a reload.
+- **Offline reload succeeded** with the app shell rendered from the service worker.
+- IndexedDB databases `EvalBeeClone` and `EvalBeeRecords` are created locally.
+- `manifest.json` is linked; installability prerequisites are present.
 
-No architectural change, new cloud service, data synchronization or Zedeco
-feature was started.
-
----
-
-## 8. Owner actions required to unblock deployment
-
-1. In a browser, authenticate the Firebase CLI with the Google account that owns
-   or can access project `zedeco` (official `firebase login` flow), or grant the
-   current account the necessary Firebase/Hosting permissions. **Do not paste
-   passwords, private keys or tokens into chat.**
-2. Confirm in the Firebase console that project `zedeco` exists, that Hosting is
-   enabled, and that it has no production content that must be preserved (or
-   nominate a non-conflicting Hosting target).
-3. Re-run the inspection (`firebase projects:list`, `firebase apps:list --project
-   zedeco`, `firebase hosting:sites:list --project zedeco`).
-4. If the project identity and Hosting state are clear, deploy with
-   `firebase deploy --only hosting --project zedeco`, then provide the exact
-   `https://<site>.web.app` URL for real-phone verification.
-
-Until then, the temporary bridge remains **BLOCKED** and no mobile URL is
-authorized.
+These are desktop-Chromium/mobile-viewport checks, not real phone tests.
 
 ---
 
-## 9. Return to the maturity programme
+## 6. Mobile and PWA readiness
 
-- P0.8 remains **CONDITIONAL**; real iOS Safari / Android Chrome captures are
-  NOT RUN.
+**Application URL:** **https://zedeco.web.app**
+
+Ready for owner testing:
+
+- HTTPS hosting and SPA routing are live.
+- The PWA manifest and service worker are served over HTTPS.
+- Offline reload works in headless Chromium after the service worker controls the
+  page.
+- Data remains in the browser’s IndexedDB; no application data is transmitted to
+  Firebase or any other service by this bridge.
+
+**Real iOS Safari / Android Chrome testing has NOT been performed.** The owner
+must open the URL on both phones, verify the critical screens, and test “Add to
+Home Screen”/install and an offline reload. Desktop and mobile IndexedDB stores
+are independent; there is no synchronization.
+
+**Known pre-existing source observations (not changed by this bridge):**
+
+- The HTML CSP is declared with `name="content-security-policy"` rather than
+  `http-equiv`, so browsers do not enforce it. This is a source-level security
+  issue outside the authorized hosting scope.
+- The opt-in institutional relay (P4.3-C) requires a CORS-enabled HTTPS endpoint;
+  it remains disabled by default and is not part of the hosting deployment.
+
+---
+
+## 7. Remaining owner actions
+
+1. Open **https://zedeco.web.app** on an actual iOS Safari phone and an Android
+   Chrome phone; verify the main routes, install the PWA, and test an offline
+   reload. Real-device results are not yet claimed.
+2. Continue the P0.8 physical capture workflow at
+   `D:\REA cloned apps\spikes\p0-8` (12 captures per phone; owner launcher).
+3. Resolve D-020’s source/legal licence question before v1.0.
+4. Proceed with the original maturity programme; P2.10, P3.5, M3 and M5 remain
+   blocked/not started as recorded.
+
+---
+
+## 8. Return to the maturity programme
+
+- P0.8 remains **CONDITIONAL**; real device captures are outstanding.
 - D-020 remains **RETAIN_CONDITIONAL**.
 - P4.3-C remains complete as reported.
-- P2.10, P3.5, M3 and M5 remain blocked/not started as recorded.
-- The next maturity activity is selected from the original ordered programme
-  under `ZEDU_MATURITY_DIRECTIVES_v1.md`; no Zedu completion or release readiness
-  is claimed.
-
----
-
-## 10. Deliverables
-
-| Deliverable | Path |
-|---|---|
-| This report | `TEMPORARY_BRIDGE_HANDOVER_REPORT.md` |
-| Prepared Firebase config | `firebase.json`, `.firebaserc` |
-| Context/progress | `PROGRESS.md`, `README.md`, `Work_Log.md`, `docs/CHECKS.md`, `docs/limitations.md`, `DECISIONS.md` |
-| Maturity reports | `STAGE_B3_14_...md`, `STAGE_P4_3_C_...md`, `STAGE_D1_...md`, `ZEDU_MATURITY_CLOSURE_ROADMAP.md` |
-| Mobile URL | **None — deployment blocked** |
+- No Zedu release, institutional approval, physical validation or maturity
+  completion is claimed.
+- The Master Mind selects the next activity from the original ordered programme.
