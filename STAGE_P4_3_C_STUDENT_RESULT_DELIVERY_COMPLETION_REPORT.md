@@ -279,4 +279,3 @@ No release gate, security control or accepted P4.5 scope was changed.
 ## 13. Next recommended task
 
 Execute the closure roadmap in dependency order. The next executable owner task is **D1 — P0.8 real-device recognition spike** (two phones, two lighting conditions, capture log, D-019/D-020 records). P4.3-C (D5 code portion) is complete; M4 still waits on D2/D3 institutional evidence.
-

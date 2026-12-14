@@ -282,5 +282,3 @@ Repository: this report, `PROGRESS.md`, `Work_Log.md`, `docs/CHECKS.md`,
 
 The owner can now complete the remaining physical work without technical
 knowledge. Synthetic evidence still cannot satisfy P0.8.
-
-
