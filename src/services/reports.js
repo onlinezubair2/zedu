@@ -299,7 +299,7 @@ function dominantPick(reads, questionId) {
 // pick on top from reads[]. Only attempted questions are shown so the card stays
 // compact; if the student attempted nothing, fall back to all questions so the
 // marks stamp still renders against a filled sheet.
-function annotationQuestions(r) {
+export function annotationQuestions(r) {
   const source = r.questionScores || [];
   const attempted = source
     .filter((qs) => qs.attempted)
@@ -673,19 +673,10 @@ export async function buildClassResultsPDF({
   return doc.output('arraybuffer');
 }
 
-export async function buildPerStudentPDFs(results, exam = {}, keyOptions = {}, includePending = false) {
-  const { complete, pending } = gateResults(results);
-  const rows = [...complete];
-  if (includePending) {
-    for (const r of pending) {
-      rows.push({ ...r, _pending: true });
-    }
-  }
-
+// Build the single per-student PDF card. Exported so the delivery relay can
+// reuse exactly the same card bytes that buildPerStudentPDFs puts in the ZIP.
+export async function buildStudentCardPDF(r, exam = {}, keyOptions = {}) {
   const { key = [] } = keyOptions;
-  const files = {};
-
-  for (const r of rows) {
     const doc = new jsPDF();
 
     // Identity
@@ -772,12 +763,27 @@ export async function buildPerStudentPDFs(results, exam = {}, keyOptions = {}, i
     doc.text(BRAND.FOOTER, 105, doc.internal.pageSize.getHeight() - 8, { align: 'center' });
 
     const pdfBlob = doc.output('blob');
-    const pdfArray = new Uint8Array(await pdfBlob.arrayBuffer());
-    files[studentCardFilename(r)] = pdfArray;
+    return new Uint8Array(await pdfBlob.arrayBuffer());
+}
+
+export async function buildPerStudentPDFs(results, exam = {}, keyOptions = {}, includePending = false) {
+  const { complete, pending } = gateResults(results);
+  const rows = [...complete];
+  if (includePending) {
+    for (const r of pending) {
+      rows.push({ ...r, _pending: true });
+    }
   }
 
-  const zipBuffer = zipSync(files);
-  return zipBuffer;
+  const files = {};
+  const filenames = rows.map(studentCardFilename);
+  if (new Set(filenames).size !== filenames.length) {
+    throw new Error('Duplicate per-student card filenames; resolve the duplicate identity before exporting.');
+  }
+  for (const r of rows) {
+    files[studentCardFilename(r)] = await buildStudentCardPDF(r, exam, keyOptions);
+  }
+  return zipSync(files);
 }
 
 /**
@@ -846,6 +852,7 @@ export default {
   buildJSON,
   buildCombinedPDF,
   buildPerStudentPDFs,
+  buildStudentCardPDF,
   buildResultCardPDF,
   buildClassResultsPDF,
   computeAnalyticsSummary,

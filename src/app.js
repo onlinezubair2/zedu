@@ -37,6 +37,7 @@ export const DEFAULT_SETTINGS = {
   theme: 'light',
   gradeBands: DEFAULT_GRADE_BANDS,
   marking: { correct: 4, wrong: -1, unanswered: 0 },
+  deliveryRelay: { enabled: false, endpoint: '', token: '' },
 };
 
 export class App {

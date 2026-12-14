@@ -5,7 +5,8 @@ import { parseCsvWithSchema } from '../src/utils/helpers.js';
 import { test, check, summary } from './_testkit.mjs';
 
 const delivery = await import('../src/services/delivery.js');
-const { buildManifestCSV, normalizeResultDate } = delivery.default;
+const { buildManifestCSV, normalizeResultDate, neutralizeFormula, rosterEmailsFromStudents, findDuplicateCardFilenames } = delivery.default;
+const { studentCardFilename } = await import('../src/services/result-card.js');
 
 const results = [
   { rollNumber: '011', studentName: 'Ada Lovelace', createdAt: '2026-03-14T09:30:00.000Z', status: 'complete' },
@@ -59,6 +60,62 @@ test('normalizeResultDate handles dates, raw strings and empties', () => {
   check('passes a raw YYYY-MM-DD string through trimmed', normalizeResultDate(' 2026-03-14 ') === '2026-03-14');
   check('empty string renders empty', normalizeResultDate('') === '');
   check('null renders empty', normalizeResultDate(null) === '');
+});
+
+test('manifest neutralises spreadsheet formula leads in text fields', () => {
+  const hostile = [{
+    rollNumber: '=1+1',
+    studentName: '\t@SUM(A1:A2)',
+    rosterEmail: '-2+3',
+    createdAt: '2026-03-14',
+    status: 'complete',
+  }];
+  const parsed = parseCsvWithSchema(buildManifestCSV(hostile, { exam: { name: '+Exam' } }), { optional: [] });
+  const row = parsed.rows[0];
+  check('roll prefixed with apostrophe', row.rollNumber === "'=1+1");
+  check('name (after a tab) prefixed with apostrophe', row.studentName === "'\t@SUM(A1:A2)");
+  check('email prefixed with apostrophe', row.rosterEmail === "'-2+3");
+  check('exam prefixed with apostrophe', row.exam === "'+Exam");
+  check('plain values are untouched', neutralizeFormula('Ali Ahmed') === 'Ali Ahmed');
+});
+
+test('manifest card filenames match the result-card contract used by the ZIP', () => {
+  const rowsIn = [
+    { rollNumber: '011', studentName: 'Ada Lovelace', status: 'complete' },
+    { rollNumber: '012', studentName: "O'Brien, James", status: 'complete' },
+  ];
+  const parsed = parseCsvWithSchema(buildManifestCSV(rowsIn, { exam }), { optional: [] });
+  check('first filename matches studentCardFilename', parsed.rows[0].cardFilename === studentCardFilename(rowsIn[0]));
+  check('second filename matches studentCardFilename', parsed.rows[1].cardFilename === studentCardFilename(rowsIn[1]));
+});
+
+test('roster emails resolve from guardianEmail/email and duplicate filenames are detected', () => {
+  const map = rosterEmailsFromStudents([
+    { roll: '011', guardianEmail: 'g1@example.edu' },
+    { roll: '012', email: 'g2@example.edu' },
+    { roll: '013' },
+  ]);
+  check('guardianEmail mapped', map['011'] === 'g1@example.edu');
+  check('email fallback mapped', map['012'] === 'g2@example.edu');
+  check('missing email omitted', map['013'] === undefined);
+
+  const dups = findDuplicateCardFilenames([
+    { rollNumber: '1', studentName: 'Same Name', status: 'complete' },
+    { rollNumber: '1', studentName: 'Same Name', status: 'complete' },
+    { rollNumber: '2', studentName: 'Other', status: 'complete' },
+  ]);
+  check('duplicate filename reported once', dups.length === 1);
+  check('duplicate filename is the shared card name', dups[0] === studentCardFilename({ rollNumber: '1', studentName: 'Same Name' }));
+});
+
+test('manifest rejects an invalid record instead of silently omitting it', () => {
+  let threw = false;
+  try {
+    buildManifestCSV([null], { exam });
+  } catch {
+    threw = true;
+  }
+  check('invalid record throws', threw === true);
 });
 
 summary();

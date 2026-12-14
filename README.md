@@ -70,7 +70,7 @@ Two logs live in two places, deliberately: **this package's** session state is `
 ## 4. Ground rules (non-negotiable)
 
 1. **Local-first posture.** No account, no cloud, no telemetry. The only permitted off-device feature is the explicitly opt-in, disabled-by-default SMTP hook (P4.3).
-2. **License policy.** Only MIT / Apache-2.0 / BSD components may be vendored or depended on; AGPL, GPL, unlicensed, and proprietary are excluded (register: `plan/11` §11.1). The licence audit (`npm run check-licenses`) reads the full transitive tree. `js-aruco2` is accepted provisionally: its LICENSE is read and its vendored tree scanned in the P0.8 spike, and the disposition is recorded in DECISIONS.md (D-020) before vendoring in P2.4.
+2. **License policy.** Only MIT / Apache-2.0 / BSD components may be vendored or depended on; AGPL, GPL, unlicensed, and proprietary are excluded (register: `plan/11` §11.1). The licence audit (`npm run check-licenses`) reads the full transitive tree. `js-aruco2` is accepted provisionally: its LICENSE is read and its vendored tree scanned in the P0.8 spike. **The P0.8 deep audit found bundled AForge.NET LGPL-3.0 text in the package LICENSE. The AForge-derived POSIT files are not imported and are absent from the production bundle, so the runtime build is clear; the source package still carries the notice. Disposition: RETAIN_CONDITIONAL (D-089) — retain with the complete notice and obtain specialist legal review or ship a trimmed source distribution before v1.0. No dependency or policy change was made.**
 3. **The validation gate runs every session that touches code.** `npm test`, `npm run check`, `npm run lint`; sheet-touching sprints add `npm run check-sheet-print`; recognition changes add the OMR fixture regression; release gates add the robustness harness, the real-sheet corpus gate (from P2.10), the installability checks (D-031), and `npm run check-licenses` whenever dependencies change. Counts live in PROGRESS.md - they grow with the codebase and never silently shrink.
 4. **Schema changes are additive only**, through the migration runner, each with an export/re-import round-trip test. Schema v1 already includes the confidence fields - never invent a backfill.
 5. **Conventions are binding** (`plan/03` §3.4): `textContent` only; views extend `View`; mutations through `app.js` only; route-level dynamic imports; 6-digit right-justified rolls; CSV conventions (BOM, CRLF, quoted commas); `roundMarks()` x 1e6; relative paths; UI strings only through `t()`.
@@ -126,7 +126,10 @@ exam bodies; a health/pharmacy faculty needs structured academic context
 **Main features.** Full OMR pipeline (10 question types), multiple set keys,
 negative marking, partial credit, ranking, item analytics, exports (PDF/Excel),
 student register, batch + quick scan, and a review queue for ambiguous reads.
-Sheet templates: ADM S50 / S100 / S150 / S200.
+Student result delivery includes a manifest CSV paired with the per-student PDF
+ZIP, browser-native Web Share with a download fallback, single-file offline HTML
+result cards, and an opt-in D-033 HTTPS institutional relay. Sheet templates:
+ADM S50 / S100 / S150 / S200.
 
 **Exam-production module (Rev4, plan file `14`).** On top of the OMR app:
 multi-user + institution schema and syllabus versioning; a question bank with
@@ -193,7 +196,7 @@ cards (Prepare / Upload), automatic import on file selection, no redundant key
 export/filename/view-edit controls, and explicit session-summary loading/empty/ready/
 error states; Scan Sheets no longer stays on `Loading…`. Question-paper generation
 is deferred ("Soon available"). All gates green:
-**91 self-test suites / 4,890 assertions on Windows; GitHub Actions run 49276597852 passed on Ubuntu Linux (91 suites / 4,902 assertions, corpus 232 with all five symlink tests, B3.11 57, B3.13 56)**, lint clean, 131 modules, build green,
+**95 self-test suites / 5,058 assertions on Windows (P4.3-C); GitHub Actions run 49276597852 remains the last Linux run (91 suites / 4,902 assertions, corpus 232 with all five symlink tests, B3.11 57, B3.13 56, pre-P4.3-C)**, lint clean, 133 modules, build green,
 662 licences re-verified (2026-12-14) — see `docs/CHECKS.md`. Q1.3 (AI) deferred (needs a backend).
 
 **P2.10 corpus status.** Stage B2 corrected the physical-corpus procedure,
@@ -313,10 +316,29 @@ remains blocked on institutional approvals. Reports:
 `STAGE_B3_10_FINAL_READ_ONLY_ASSURANCE_REPORT.md`,
 `STAGE_B3_11_INSTITUTIONAL_AUTHORIZATION_TRUST_REPORT.md`,
 `STAGE_B3_12_FINAL_TRUST_ANCHOR_ASSURANCE_REPORT.md`, and
-`STAGE_B3_13_WINDOWS_TRUST_ANCHOR_HARDENING_REPORT.md`.
+`STAGE_B3_13_WINDOWS_TRUST_ANCHOR_HARDENING_REPORT.md`. The final maturity
+reconciliation is `STAGE_B3_14_FINAL_ZEDU_MATURITY_RECONCILIATION_REPORT.md`
+with the execution order in `ZEDU_MATURITY_CLOSURE_ROADMAP.md`. The P0.8
+preparation and licence finding are in
+`STAGE_D1_P0_8_REAL_DEVICE_SPIKE_REPORT.md`. The owner workflow and refined
+D-020 disposition are in `STAGE_D1_P0_8_OWNER_WORKFLOW_REPORT.md`.
+
+**Mobile deployment (temporary bridge).** Firebase Hosting configuration is prepared (`firebase.json`, `.firebaserc`) but **not deployed**. The authenticated Firebase CLI account cannot access project `zedeco` (403); only `mcqs-exam` is listed, and `zedeco.web.app` / `zedeco.firebaseapp.com` return 404. `mcqs-exam.web.app` already serves a different app ("MCQ Projector"), so it was not overwritten. No mobile URL exists yet; the owner must authenticate with an account that can access `zedeco` (or grant access) and confirm Hosting state before deployment. No Firestore, Auth, Storage, Functions or analytics is used by this bridge.
 
 **Known issues / gaps.** Physical print→photo corpus (P2.10) and the real-device
-spike (P0.8) are owner tasks. The B3.1 F-01/F-02 gate defects were corrected in
+spike (P0.8) are owner tasks. P0.8 is **prepared but CONDITIONAL**: the throwaway
+experiment is at `D:\REA cloned apps\spikes\p0-8` with a double-click owner
+workflow (`START-P0-8.cmd`); synthetic software checks and the workflow validation
+pass, but no iOS Safari or Android Chrome capture exists yet. The D-020 deep audit
+found the AForge-derived POSIT files are unused and absent from the production
+bundle, while the source package still carries the AForge.NET **LGPL-3.0** notice;
+disposition **RETAIN_CONDITIONAL** — retain with the complete notice and obtain
+specialist legal review or a trimmed source distribution before v1.0.
+P4.3 student-result delivery is complete (manifest +
+ZIP, Web Share with fallback, offline HTML card, opt-in HTTPS relay); real mobile
+OS share-sheet behaviour and a real institution endpoint/CORS setup are outside
+repository coverage, and the relay token is stored in IndexedDB by design and is
+rotateable. The B3.1 F-01/F-02 gate defects were corrected in
 B3.2 and verified in B3.3. B3.13 closed the Windows trust-anchor ACL/reparse
 gap; the remaining P2.10 blocker is the institutional approval package, a
 genuine separately provisioned production Ed25519 trust anchor (plus a real

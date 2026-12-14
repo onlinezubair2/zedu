@@ -23,6 +23,7 @@ export default class SettingsView extends View {
       this._bandsSection(),
       this._demoSection(),
       this._cohortSection(),
+      this._deliverySection(),
       this._storageSection(),
     ];
     this.root = this.createElement('article', { class: 'view settings' }, [
@@ -480,6 +481,111 @@ export default class SettingsView extends View {
     } catch (err) {
       el.textContent = `${t('settings.demo.statusError')} ${err.message}`;
     }
+  }
+
+  _deliverySection() {
+    const relay = this.app.settings.deliveryRelay ?? {};
+    const warning = document.createElement('p');
+    warning.className = 'help-text settings__warn';
+    warning.textContent = t('settings.relay.warning');
+
+    const enabled = document.createElement('input');
+    enabled.type = 'checkbox';
+    enabled.id = 'relay-enabled';
+    enabled.checked = relay.enabled === true;
+
+    const endpoint = document.createElement('input');
+    endpoint.type = 'url';
+    endpoint.id = 'relay-endpoint';
+    endpoint.className = 'field__control';
+    endpoint.placeholder = 'https://relay.example.edu/deliver';
+    endpoint.value = relay.endpoint ?? '';
+    endpoint.setAttribute('aria-label', t('settings.relay.endpoint'));
+
+    const token = document.createElement('input');
+    token.type = 'password';
+    token.id = 'relay-token';
+    token.className = 'field__control';
+    token.autocomplete = 'new-password';
+    token.placeholder = t('settings.relay.tokenPlaceholder');
+    token.setAttribute('aria-label', t('settings.relay.token'));
+
+    const status = document.createElement('div');
+    status.className = 'settings__status';
+    status.id = 'relay-status';
+    this._relayStatusEl = status;
+
+    const save = this.button(t('settings.relay.save'), 'btn btn--primary', () => {
+      void this._saveDeliveryRelay(enabled, endpoint, token);
+    });
+    const rotate = this.button(t('settings.relay.rotate'), 'btn btn--ghost', () => {
+      void this._rotateRelayToken();
+    });
+
+    this._refreshRelayStatus();
+    return this._section('settings.relay', [
+      warning,
+      this._checkboxRow('settings.relay.enable', enabled),
+      this._deliveryField('settings.relay.endpoint', endpoint),
+      this._deliveryField('settings.relay.token', token),
+      status,
+      save,
+      rotate,
+    ]);
+  }
+
+  _deliveryField(labelKey, control) {
+    return this.createElement('div', { class: 'field__control-wrap' }, [
+      this.createElement('label', { class: 'field__label' }, [t(labelKey)]),
+      control,
+    ]);
+  }
+
+  _checkboxRow(labelKey, control) {
+    return this.createElement('div', { class: 'field__control-wrap' }, [
+      this.createElement('label', { class: 'field__label' }, [
+        control,
+        ` ${t(labelKey)}`,
+      ]),
+    ]);
+  }
+
+  _refreshRelayStatus() {
+    if (!this._relayStatusEl) return;
+    const relay = this.app.settings.deliveryRelay ?? {};
+    const tokenState = relay.token ? t('settings.relay.tokenConfigured') : t('settings.relay.tokenMissing');
+    const enabledState = relay.enabled ? t('settings.relay.enabled') : t('settings.relay.disabled');
+    this._relayStatusEl.textContent = `${enabledState} · ${tokenState}`;
+  }
+
+  async _saveDeliveryRelay(enabled, endpoint, token) {
+    const current = this.app.settings.deliveryRelay ?? {};
+    const next = {
+      enabled: enabled.checked === true,
+      endpoint: endpoint.value.trim(),
+      token: token.value ? token.value : (current.token ?? ''),
+    };
+    if (next.enabled) {
+      const { evaluateRelayConfig } = await import('../services/delivery-relay.js');
+      const evaluation = evaluateRelayConfig(next);
+      if (!evaluation.ok) {
+        this.app.toast?.(t('settings.relay.invalid', { code: evaluation.code }));
+        return;
+      }
+    }
+    await this.app.updateSettings({ deliveryRelay: next });
+    token.value = '';
+    this._refreshRelayStatus();
+    this.app.toast?.(t('settings.relay.saved'));
+  }
+
+  async _rotateRelayToken() {
+    const current = this.app.settings.deliveryRelay ?? {};
+    await this.app.updateSettings({ deliveryRelay: { ...current, token: '' } });
+    const token = this.root.querySelector('#relay-token');
+    if (token) token.value = '';
+    this._refreshRelayStatus();
+    this.app.toast?.(t('settings.relay.rotated'));
   }
 
   _storageSection() {

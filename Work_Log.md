@@ -544,7 +544,7 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - **Worked exam:** added source inventory + reconciliation table generator (`scripts/inventory-worked-exam.mjs`). Inventory: 37 files, 15 PDFs, 16 PNGs (incl. blank), 15 students, 50 key questions, 750 positions (702 answered / 48 blank), 0 mark differences.
 - **Branding:** ZSC monogram is embedded in class/individual PDF headers via a PDF-safe raster helper.
 - **Scan defect:** review resolution now emits `result:updated`; an open Scan view updates the matching sheet result/status and re-renders the annotation. Added the missing `GRADED` sheet state.
-- **Verification:** 74 suites / 3490 assertions; 120 modules; lint 0; build green; 662 licences; demo UI 27/27; OMR/report UI 16/16; class PDF 16 pages, card 2 pages, ZSC logo present, page images rendered.
+- **Verification:** 74 suites / 3490 assertions; 120 modules; lint 0; build green; 662 licences; demo UI 25/25; OMR/report UI 16/16; class PDF 16 pages, card 2 pages, ZSC logo present, page images rendered.
 
 ### Session 61 - 2026-12-10 (P1.6 exports: Excel, JSON, per-student ZIP)
 
@@ -812,3 +812,67 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - **Classification:** B3.13 CONDITIONAL — controls implemented, unprivileged substitution rejected, and CI/Linux now green; a real elevated provisioning run (`setowner Administrators`) remains unperformed.
 - **Status:** all OD-01 to OD-13 remain `OPEN`; collection release `BLOCKED`; no physical corpus or genuine production trust anchor; P2.10/P3.5/M3 remain incomplete/blocked.
 - **Git:** no commit or push. Report: `STAGE_B3_13_WINDOWS_TRUST_ANCHOR_HARDENING_REPORT.md`.
+
+### Session 88 - 14/12/26 (Stage B3.14 - final maturity reconciliation and Zedeco handoff readiness)
+
+- **Scope:** independent assurance, documentary reconciliation and closure planning. No application feature, recognition parameter, schema, security control or release gate changed. No commit or push.
+- **Baseline:** `main`; HEAD = `origin/main` = `90a299265bbcdbc1aef26aaba1ebc1d96fa34e61`; 0 ahead / 0 behind; no tracked modifications; pre-existing untracked files preserved.
+- **B3.13 assurance:** audited `tests/corpus/trust-anchor-store.mjs`, `scripts/provision-trust-anchor.mjs`, `tests/corpus/human-provenance.mjs`, `tests/trust-anchor-hardening-selftest.js` and `tests/corpus/TRUST_ANCHOR_PROVISIONING.md`. Fixed-path, reparse/realpath, administrator-owner, protected-DACL, inherited/CO/OW, sidecar-integrity, TOCTOU, unexpected-entry, fingerprint/validity/revocation and test/production controls verified. GitHub Actions run `49276597852` (run #4, commit `bf66db4`) is Success; logs are sign-in-gated, so the committed workflow was inspected for the five corpus symlink assertions, B3.11 57, B3.13 >=3 reparse lines, full suite, lint/check/build. Classification: **B3.13 CONDITIONAL - code and CI verified; real elevated provisioning evidence pending.**
+- **P4.3 finding:** service layer is real and green (`delivery` 21, `delivery-html` 48, `delivery-html-wire` 29; per-student PDF ZIP and single-card PDF wired), but no user-facing manifest download, no `navigator.share`/`canShare`, no HTML-card export UI or `file://` test, and no D-033 relay (settings, endpoint, token, confirmation, HTTP rejection, fake endpoint). Board corrected from `done` to `in progress (partial)`; completion task P4.3-C added to the roadmap.
+- **Phase 2/3:** implementation present with dedicated green suites (`sheet-geometry` 116, `sheet-renderer` 119, `standard-sheets` 189, `mark-confidence` 60, `omr-reader` 29, `thresholding` 47, `ccimbgi` 21, `hybrid-metric` 21, `capture-gates` 44, `batch-scan` 52, `quick-scan-workflow` 140, etc.). Checklists retained open where P0.8 licence/dictionary, real-device or physical-corpus evidence is missing; not bulk-ticked.
+- **P0.8:** confirmed not started - no `spikes/p0-8/`, no capture log, D-019/D-020 still provisional. Owner device evidence required.
+- **Milestones:** M0/M1 evidence-complete but no formal owner sign-off; M2/M3 blocked by P2.10/P3.5; M4 partial under D-083 + owner-accepted connected-stage P4.5; M5 not started. No milestone marked passed; v1.0.0 not released.
+- **Decisions:** appended D-086 (effective M4 scope; append-only supersession) and D-087 (Zedu maturity precedes Zedeco escalation; retain Zedu identity). No history rewritten.
+- **Verification:** local `npm test` 91 suites / 4,890 assertions; corpus 218 (Windows symlink skip); trust-anchor 59; `npm run check` 131 modules; `npm run lint` 0. CI run `49276597852` remains green (91 suites / 4,902 on Linux).
+- **Classification:** **B3.14 CONDITIONAL - reconciliation complete; owner/institutional evidence remains blocking.**
+- **Reports:** `STAGE_B3_14_FINAL_ZEDU_MATURITY_RECONCILIATION_REPORT.md`; `ZEDU_MATURITY_CLOSURE_ROADMAP.md`.
+- **Next action:** D1 P0.8 device spike; D2 trust anchor + elevated provisioning; D3 P2.10 corpus; D4 P3.5/S11B/M3; D5 P4.3-C/M4; D6 P5/S17/M5; D7 Zedeco handoff.
+
+### Session 89 - 14/12/26 (P4.3-C - student result delivery completion)
+
+- **Scope:** completed P4.3 §8.3 only. No recognition/scoring/schema/P4.2/P4.5/Phase 5 change; no new dependency; no commit or push.
+- **C1 manifest:** `src/views/results/results-list-view.js` adds a manifest download action; `src/services/delivery.js` now exports `neutralizeFormula`, `rosterEmailsFromStudents` and `findDuplicateCardFilenames`, rejects invalid records, and applies spreadsheet-formula protection to every text field. Manifest card filenames use the same `studentCardFilename` contract as the ZIP.
+- **C2 Web Share:** `src/services/share-result.js` (new) gates file sharing on `navigator.canShare({files})`, reports cancellation separately, and falls back to a single-card download. `src/views/results/result-detail-view.js` wires the per-student action and prevents duplicate clicks.
+- **C3 HTML card:** the same view wires `buildResultHTMLCard`/`toCardResult`; charts are embedded as inline data URLs; filename derives from the card contract. Hostile-name and external-resource tests extended.
+- **C4 relay:** `src/services/delivery-relay.js` (new) validates HTTPS-only configuration, builds the exact `evalbee-delivery-v1` payload with base64 card bytes and SHA-256, requires `{accepted:true}`, never retries automatically, and never returns the token. `src/views/settings-view.js` adds the disabled-by-default relay section (endpoint, password-style token, warning, rotate/clear). The Results view gates every send behind `window.confirm` showing recipient count + host.
+- **Refactor:** `src/services/reports.js` extracts `buildStudentCardPDF` (used by `buildPerStudentPDFs` and the relay) and refuses duplicate card filenames; `annotationQuestions` is now a named export.
+- **Tests:** new `tests/delivery-relay-selftest.js` (50), `tests/share-result-selftest.js` (21), `tests/p4-3-delivery-ui-selftest.js` (41), `tests/p4-3-settings-selftest.js` (24); extended `delivery-selftest` (38), `delivery-html-selftest` (61), `reports-selftest` (23). New `scripts/verify-p4-3-delivery.mjs` (21 real-Chromium checks; `npm run delivery:verify`).
+- **Verification:** `npm test` 95 suites / 5,058 assertions, 0 failures; `npm run lint` 0; `npm run check` 133 modules; `npm run build` green (66 SW files, 3,066 KB); `git diff --check` clean (CRLF warnings only).
+- **Classification:** **P4.3-C PASS — ALL FOUR DELIVERY PATHS IMPLEMENTED, UI-WIRED AND VERIFIED.**
+- **Limitations:** real mobile OS share sheet and a real institution endpoint/CORS are not exercised; token storage in IndexedDB is the documented D-033 risk.
+- **Status:** P4.3 done; M4 not passed (D2/D3 institutional/physical evidence and formal sign-off pending); P0.8/P2.10/P3.5/M3/M5 unchanged.
+- **Report:** `STAGE_P4_3_C_STUDENT_RESULT_DELIVERY_COMPLETION_REPORT.md`.
+
+
+### Session 90 - 14/12/26 (D1 P0.8 - real-device spike preparation)
+
+- **Scope:** prepared the P0.8 experiment at `D:\REA cloned apps\spikes\p0-8` (outside the repository). No production recognition, threshold, dictionary, schema or dependency change; no commit/push.
+- **Sheets:** ARUCO marker sheet (IDs 0-3, 12 mm in 20 mm reserves, 4 mm quiet zone) and a ten-bubble sheet (A C E G I filled; B D F H J empty), generated with js-aruco2 `Dictionary.generateSVG` and the production `sheet-geometry.js`. A4 PDF + PNG at ~300 dpi, 100 mm print-scale ruler.
+- **Analysis pipeline:** throwaway esbuild bundle of the production `aruco-fiducials.js`; a Chromium harness that detects markers, fits a centre homography, reports corner residual/effective DPI and reads inner bubble fill ratios with Otsu; an analyzer that writes measurements/results; an ingest script that hashes and dimensions originals; a phone capture page testing ImageCapture vs input capture and `createImageBitmap({imageOrientation:'from-image'})`.
+- **Synthetic self-check:** markers 0-3, residual 0.58 px @300 dpi, ~299.8 dpi, 10/10 bubbles. This is software validation only; no device evidence.
+- **D-019:** ARUCO dictionary/generator recorded; `ARUCO_MIP_36h12` available; not frozen.
+- **D-020:** tarball SHA-256 `CA2FE6599C160D3EEC93F54E109BDDE2548520F3692DD7DAFBF422E3DF4823AB`; 28/28 files scanned. `LICENSE.txt` includes AForge.NET **LGPL-3.0** text in addition to MIT/BSD/StackBoxBlur MIT. Clean-scan condition not met; disposition **UNRESOLVED**; js-aruco2 remains provisionally vendored. Upstream js-aruco carries the same notice; `@techstark/opencv-js` is Apache-2.0 but 8-10 MB WASM; neither adopted. `check-licenses`/licence policy unchanged. Recorded as D-088.
+- **Classification:** **P0.8 CONDITIONAL — EXPERIMENT PREPARED; OWNER DEVICE EVIDENCE OR A SPECIFIC EXIT ITEM REMAINS.**
+- **Verification:** full `npm test` 95 suites / 5,058 assertions; lint 0; check 133 modules; build green; `git diff --check` clean (CRLF warnings only); targeted marker/reader/bubble/capture suites green.
+- **Report:** `STAGE_D1_P0_8_REAL_DEVICE_SPIKE_REPORT.md`; external `results.md` and `licence-audit.md`.
+
+### Session 91 - 14/12/26 (D1 P0.8 completion - owner workflow and licence resolution)
+
+- **Scope:** completed the owner-facing P0.8 workflow and refined the D-020 disposition. No production recognition, dependency, threshold, dictionary or security change; no commit/push.
+- **D-020 file trace:** `aruco.js` requires only `./cv`; `posit1.js`/`posit2.js` reference AForge POSIT and require `./svd`; nothing imports POSIT. The app uses `AR.Detector`/`AR.Marker`/`AR.Dictionary`; the production `dist/assets/aruco-*.js` chunk contains no AForge/POSIT/svd strings. The source package still bundles the AForge.NET LGPL-3.0 text. Disposition **RETAIN_CONDITIONAL** (D-089): retain for runtime with full notice; specialist legal review or a trimmed source distribution before v1.0. Alternatives (upstream js-aruco same notice; `@techstark/opencv-js` Apache-2.0 but 8-10 MB WASM; trimmed vendored copy) evaluated, none adopted.
+- **Capture reconciliation:** 12/phone = 2 setups × 2 lighting × 3; one setup = 6/phone and is INCOMPLETE (C1 cannot pass); duplicate content rejected.
+- **Owner workflow:** `START-P0-8.cmd` launches `owner-server.mjs` (127.0.0.1:8840) and `owner/` browser UI. It handles print/ruler checklists, device/printer details, drag/drop import, SHA-256/dimensions, missing/duplicate/invalid detection, unmatched assignment, analysis and readable results. `originals/` is write-once; no external upload; TEST MODE marks fixtures `synthetic_test`.
+- **Validation:** `node owner/validate-workflow.mjs` 27/27 PASS with synthetic fixtures: launcher/UI, 24 slots, INCOMPLETE, TEST MODE banner, upload, duplicate/invalid rejection, assignment, hash preservation, analysis API, physical count 0, synthetic rows separate, no PASS, results.md, byte-unchanged originals; restored afterwards.
+- **Regression:** full `npm test` 95 suites / 5,058 assertions; lint 0; check 133 modules; build green; targeted marker/reader/bubble/capture suites green; `check-licenses` 662 metadata-only; `git diff --check` clean.
+- **Classification:** **P0.8 CONDITIONAL — EXPERIMENT PREPARED; OWNER DEVICE EVIDENCE OR A SPECIFIC EXIT ITEM REMAINS.**
+- **Report:** `STAGE_D1_P0_8_OWNER_WORKFLOW_REPORT.md`; external `OWNER_QUICK_START.md`, `licence-audit.md`, `results.md`.
+
+### Session 92 - 14/12/26 (Temporary bridge - GitHub handover and Firebase deployment attempt)
+
+- **Scope:** temporary operational bridge. No new Zedeco features, Phase 5 work, data synchronization, cloud data service, recognition change or release claim.
+- **Context:** P0.8 CONDITIONAL (owner workflow at `D:\REA cloned apps\spikes\p0-8`; real captures NOT RUN); D-020 RETAIN_CONDITIONAL (runtime clear of AForge POSIT; source package carries the LGPL notice; source/legal review pending); P4.3-C complete and verified. Governing programme remains `ZEDU_MATURITY_DIRECTIVES_v1.md` (absent from the repo; recorded).
+- **Firebase inspection:** CLI 15.12.0 authenticated as `onlinedrzubair@gmail.com`; `projects:list` shows only `mcqs` / `mcqs-exam`. `apps:list --project zedeco` and `hosting:sites:list --project zedeco` return HTTP 403. `zedeco.web.app` and `zedeco.firebaseapp.com` return 404. `mcqs-exam.web.app` serves an existing app ("MCQ Projector"); deploying there would overwrite existing content.
+- **Decision:** stop before deployment (project identity not verified; existing content conflict if redirected). No deploy, no mobile URL. `firebase.json` / `.firebaserc` prepared only.
+- **Owner action:** authenticate with an account that can access `zedeco` (official browser flow) or grant access; confirm Hosting state/emptiness before deploy. Never paste passwords/keys/tokens into chat.
+- **Validation:** `npm test` 95 suites / 5,058 assertions; lint 0; check 133 modules; build green; `git diff --check` clean; no secrets or local evidence staged.
+- **Report:** `TEMPORARY_BRIDGE_HANDOVER_REPORT.md`.

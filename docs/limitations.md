@@ -275,6 +275,60 @@ See `docs/DEMO_SCHOOL_DATA.md` and `docs/demo-zedu-manifest.json`.
 - An institution-supplied SIS template is not included; verification uses the
   documented six-column reference contract.
 
+## Student result delivery (P4.3-C)
+
+- Results offers a **delivery manifest CSV** (roll, name, roster email, card
+  filename, exam, date) built by `delivery.js`. It is paired with the
+  per-student PDF ZIP by the shared `studentCardFilename` contract; pending-review
+  rows are excluded from both by default (the manifest toast reports the pending
+  count). Two results that would produce the same card filename abort the
+  manifest, ZIP and relay instead of collapsing one student onto another.
+- The student view offers **Share card** (`navigator.share` only when
+  `navigator.canShare({files})` confirms the actual PDF) with a single-card
+  download fallback, and **Export HTML card**, a self-contained read-only file
+  that renders offline from `file://` with no external resources. Charts are
+  embedded as inline data URLs when the browser canvas is available.
+- The **institutional relay** (D-033) is opt-in and disabled by default. It
+  requires an explicitly configured HTTPS endpoint and bearer token, refuses
+  plain HTTP, and sends only after an explicit confirmation that shows the
+  recipient count and endpoint host. It posts the exact
+  `evalbee-delivery-v1` payload (base64 card bytes and SHA-256 per item), does
+  not retry automatically, and keeps no send log beyond the batch summary. The
+  endpoint must be CORS-enabled for the app origin.
+- **Token risk:** the bearer token is stored in IndexedDB because there is no
+  server. Anyone with access to this browser profile may be able to read it.
+  The settings UI never prefills or echoes it, and a rotate/clear action erases
+  it so a new token can be entered. This is the deliberately stated D-033 risk.
+- **Coverage limits:** Web Share was verified in headless Chromium with a
+  stubbed `navigator.share`; a real iOS/Android OS share sheet and a real
+  institution endpoint were not exercised. A fake endpoint was used for the
+  relay tests. These are device/institution items, not repository claims.
+
+## Real-device spike (P0.8, prepared 14/12/26)
+
+- The throwaway experiment is prepared outside the repository at
+  `D:\REA cloned apps\spikes\p0-8`. It contains printable ARUCO marker and
+  ten-bubble sheets, a capture log/manifest, an ingest script, a Chromium harness
+  built from the production `aruco-fiducials.js`, and device instructions.
+- A **synthetic** pipeline self-check passed (markers 0-3, ~0.58 px residual at
+  300 dpi, ~299.8 dpi, 10/10 bubbles). This is software validation only; it is
+  **not** real-device evidence. No iOS Safari or Android Chrome capture exists.
+- **D-020 licence finding:** the js-aruco2 package `LICENSE.txt` bundles an
+  AForge.NET **LGPL-3.0** notice in addition to MIT/BSD/StackBoxBlur notices. The
+  AForge-derived `posit1.js`/`posit2.js` files are not imported by `aruco.js` and
+  are absent from the production bundle, so the runtime build is clear; the
+  source package still carries the notice. Disposition: **RETAIN_CONDITIONAL**
+  — retain with the complete notice; specialist legal review or a trimmed source
+  distribution is required before v1.0. `npm run check-licenses` reports the
+  package as MIT from metadata and does not detect the bundled notice. The
+  licence policy and checker were not weakened. See D-089,
+  `STAGE_D1_P0_8_OWNER_WORKFLOW_REPORT.md` and the external `licence-audit.md`.
+- The owner workflow (`START-P0-8.cmd`) is validated with synthetic TEST MODE
+  fixtures; it never counts synthetic rows as physical evidence. P0.8 remains
+  **CONDITIONAL** until real captures exist. The dictionary is recorded (`ARUCO`,
+  generated with `Dictionary.generateSVG`) but is not frozen until the
+  real-device criteria pass.
+
 ## Verification boundaries (honest)
 
 - All behavior above is verified by the repository self-test suites

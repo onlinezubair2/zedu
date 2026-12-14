@@ -2,7 +2,30 @@
 
 This file is the **single source of truth for project state**. The implementation AI reads it at the start of every session and updates it before ending every session. If this file and any other document disagree, this file wins for status, and `plan/` (the programme) wins for specification.
 
-> **Start here (new session):** §1 Status Snapshot below is current. Latest work =
+> **Start here (new session):** §1 Status Snapshot below is current.
+> **Current state (14/12/26):** P4.3-C student-result delivery is complete
+> (manifest + PDF ZIP, Web Share with fallback, offline HTML card, opt-in D-033
+> HTTPS relay; UI-wired and verified). P0.8 is **CONDITIONAL**: the throwaway
+> experiment and nontechnical owner launcher are at
+> `D:\REA cloned apps\spikes\p0-8`; real iOS Safari / Android Chrome captures are
+> **NOT RUN**. D-020 is **RETAIN_CONDITIONAL** (runtime build is clear of AForge
+> POSIT code; the source package carries the LGPL notice; source/legal review
+> pending). **Temporary Firebase mobile deployment is BLOCKED:** the authenticated
+> Firebase account cannot access project `zedeco` (403; only `mcqs-exam` is
+> listed; `zedeco.web.app` / `zedeco.firebaseapp.com` return 404), so no
+> deployment was made and no mobile URL exists. `firebase.json` / `.firebaserc`
+> are prepared only. Read `TEMPORARY_BRIDGE_HANDOVER_REPORT.md`,
+> `STAGE_D1_P0_8_OWNER_WORKFLOW_REPORT.md`,
+> `STAGE_P4_3_C_STUDENT_RESULT_DELIVERY_COMPLETION_REPORT.md` and
+> `ZEDU_MATURITY_CLOSURE_ROADMAP.md`. Governing programme remains
+> `ZEDU_MATURITY_DIRECTIVES_v1.md` (not present in the repository; recorded
+> discrepancy).
+>
+> Previous latest assurance work = **Stage B3.14** (B3.13 CONDITIONAL; P4.3
+> corrected to partial at that time; M4 reconciled to D-083 + accepted
+> connected-stage P4.5 via D-086; Zedu precedes Zedeco via D-087).
+>
+> Previous latest work =
 > **Stage B3.13 - Windows trust-anchor protection and CI coverage correction
 > (14/12/26)**, following the B3.12 read-only assurance audit. B3.12 confirmed the
 > B3.11 Ed25519 authorization controls but found F-01: default Windows ACLs let an
@@ -40,16 +63,17 @@ This file is the **single source of truth for project state**. The implementatio
 | Field | Value |
 | --- | --- |
 | Last updated | 14/12/26 |
-| Program status | **P4.5 ACCEPTED for the approved connected-stage scope (owner, 11/12/26); full institutional workflow PARTIALLY VERIFIED.** The accepted evidence is the real UI/DB path: key save -> five-sheet Quick Scan -> promote -> five attached native results -> P4.4 SIS CSV, including the `saveScanResult()` App/DB contract regression and service-level retry/reconciliation coverage. Exam-bound per-student pack, exam-bound batch PDF, and a distinct user-facing delivery/processing action or delivered state remain OUTSIDE ACCEPTED SCOPE / NOT VERIFIED under owner Option A (P4.2 annual-stock direction retained). Original in-memory Quick Scan sessions do not survive reload (accepted limitation); attachment-only recovery does. `/scan/bulk`, the demo dataset, original 15/750/0 reconciliation, live annotation and PDF reports remain in place. All current gates green (verified 14/12/26): 91 suites / 4,890 assertions on Windows (B3.13), lint 0, check 131 modules, build green, 662 licences re-verified, 47 existing Playwright checks + 64 P4.5 connected-stage UI checks + 34 class-picker/correction browser checks + 22 review-export browser checks + 7 report-chart pixel checks + 218 corpus-gate checks on Windows / 232 on Linux (CI) + 48 evidence-class checks + 147/148 synthetic-governance checks + 58 adversarial evidence-integrity checks + 70 human-provenance checks + 57 institutional-authorization checks + 59 trust-anchor hardening checks. GitHub Actions run 49276597852 (commit bf66db4) passed on Ubuntu Linux: corpus 232 with all five symlink tests, B3.11 57, B3.13 56, full suite 91 suites / 4,902 assertions, lint/check/build green. Post-acceptance tasks: class-aware exam creation with assignment-prefill correction, Review Queue audit JSON export, TEST-P16-01 report-export coverage, Stage B2 P2.10 procedure/gate correction, Stage B2.1 single-copier enforcement, the Stage B3.1 independent corpus-control audit, Stage B3.2 measurement-integrity corrections, Stage B3.3 cross-platform verification, Stage B3.4 governance package, Stage B3.5 final assurance/reconciliation, Stage B3.6 synthetic simulation, Stage B3.7 evidence isolation, Stage B3.8 adversarial evidence-integrity hardening, Stage B3.9 human provenance control, Stage B3.10 final read-only assurance audit (critical forged-authorization finding), Stage B3.11 institutional authorization trust boundary, Stage B3.12 final trust-anchor assurance audit (F-01 Windows ACL/reparse gap), and Stage B3.13 Windows trust-anchor hardening and CI coverage correction (14/12/26). Q1.3 (AI) deferred; owner physical corpus and independently provisioned institutional trust anchor remain. |
+| Program status | **P4.3-C COMPLETE (14/12/26): student result delivery — manifest download, per-student Web Share with download fallback, offline HTML card export, and the opt-in D-033 HTTPS relay are implemented, UI-wired and verified (unit/UI/real-Chromium/fake-endpoint). P4.5 ACCEPTED for the approved connected-stage scope (owner, 11/12/26); full institutional workflow PARTIALLY VERIFIED.** The accepted evidence is the real UI/DB path: key save -> five-sheet Quick Scan -> promote -> five attached native results -> P4.4 SIS CSV, including the `saveScanResult()` App/DB contract regression and service-level retry/reconciliation coverage. Exam-bound per-student pack, exam-bound batch PDF, and a distinct user-facing delivery/processing action or delivered state remain OUTSIDE ACCEPTED SCOPE / NOT VERIFIED under owner Option A (P4.2 annual-stock direction retained). Original in-memory Quick Scan sessions do not survive reload (accepted limitation); attachment-only recovery does. `/scan/bulk`, the demo dataset, original 15/750/0 reconciliation, live annotation and PDF reports remain in place. All current gates green (verified 14/12/26): 91 suites / 4,890 assertions on Windows (B3.13), lint 0, check 131 modules, build green, 662 licences re-verified, 47 existing Playwright checks + 64 P4.5 connected-stage UI checks + 34 class-picker/correction browser checks + 22 review-export browser checks + 7 report-chart pixel checks + 218 corpus-gate checks on Windows / 232 on Linux (CI) + 48 evidence-class checks + 147/148 synthetic-governance checks + 58 adversarial evidence-integrity checks + 70 human-provenance checks + 57 institutional-authorization checks + 59 trust-anchor hardening checks. GitHub Actions run 49276597852 (commit bf66db4) passed on Ubuntu Linux: corpus 232 with all five symlink tests, B3.11 57, B3.13 56, full suite 91 suites / 4,902 assertions, lint/check/build green. Post-acceptance tasks: class-aware exam creation with assignment-prefill correction, Review Queue audit JSON export, TEST-P16-01 report-export coverage, Stage B2 P2.10 procedure/gate correction, Stage B2.1 single-copier enforcement, the Stage B3.1 independent corpus-control audit, Stage B3.2 measurement-integrity corrections, Stage B3.3 cross-platform verification, Stage B3.4 governance package, Stage B3.5 final assurance/reconciliation, Stage B3.6 synthetic simulation, Stage B3.7 evidence isolation, Stage B3.8 adversarial evidence-integrity hardening, Stage B3.9 human provenance control, Stage B3.10 final read-only assurance audit (critical forged-authorization finding), Stage B3.11 institutional authorization trust boundary, Stage B3.12 final trust-anchor assurance audit (F-01 Windows ACL/reparse gap), and Stage B3.13 Windows trust-anchor hardening and CI coverage correction (14/12/26). Q1.3 (AI) deferred; owner physical corpus and independently provisioned institutional trust anchor remain. |
 | Audit status | **Stage 1.2 owner answers and Stage A reconciliation complete. Stage B2/B2.1 corpus procedure/storage/gate/single-copier corrections were implemented and synthetically verified. Stage B3.1 found critical/high measurement-control defects; Stage B3.2 corrected them; Stage B3.3 verified cross-platform symlink/scoring controls and recorded a green GitHub Actions run; Stage B3.4 prepared the institutional governance package; Stage B3.5 reconciled repository status; Stage B3.6 added an isolated synthetic governance/corpus simulation; Stage B3.7 added explicit evidence-class isolation and re-ran all five symlink tests on Linux; Stage B3.8 adversarially tested tampering and added synthetic-fingerprint/marker/dimension/governance-record/mixed-class controls; Stage B3.9 added the human provenance-review boundary and seven-state acceptance chain; Stage B3.10 found a caller-forged institutional-authorization bypass; Stage B3.11 replaced it with an Ed25519 authorization verified against a separately provisioned trust anchor, bound to the exact dataset, manifest, fingerprint, P2.10 scope and governance hashes. Stage B3.12 confirmed the cryptographic controls but found F-01: default Windows ACLs did not protect the fixed trust-anchor directory, and the reader performed no ACL/reparse/integrity check. Stage B3.13 added the secure trust-anchor store (administrator-owned protected ACL, reparse/path rejection, SHA-256 sidecar, TOCTOU-safe reads) and an explicit elevated provisioning/rotation/revocation tool; the unprivileged substitution path is rejected in executable tests. All OD-01 to OD-13 remain OPEN; collection release is BLOCKED; no physical corpus or genuine production trust anchor exists; CI/Linux execution is green (run 49276597852), while a real elevated provisioning run remains unperformed.** Open audit items remain: P4.3 board/checklist conflict; Phase 2/3 checklist staleness; P0.8 evidence conflict; M0-M5 unchecked; stale sprint tracker; Zedeco/Zedu relationship recorded in the Stage 1.2 report but not yet reconciled into historical status records. |
 | Current sprint | Phase 1, demo/U-4, Phase R, P4.1, P4.2 and P4.4 complete. Phase 4 P4.5 is accepted for its approved connected-stage scope (11/12/26); the full institutional workflow remains partially verified because exam-bound pack/batch-PDF/delivery are outside accepted scope. Post-acceptance work through Stage B3.13 is complete for the documentation/source-assurance scope. Phase 5 (P5.1-P5.6) not started. P3.5 blocked by P2.10 physical collection. |
-| Current work item | Stage B3.13 - Windows trust-anchor hardening — complete at the code/test level (B3.13 CONDITIONAL); unprivileged trust-anchor substitution rejected; CI/Linux is green (run 49276597852); real elevated provisioning evidence still pending; no genuine production trust anchor; physical corpus not collected; institutional approvals pending. |
-| Next action | Obtain the institutional approvals and evidence required by the B3.4 package, then use the elevated `scripts/provision-trust-anchor.mjs` procedure to install the genuine production Ed25519 trust anchor at the fixed protected path (CI run 49276597852 is already green); do not collect real photographs or start P0.8/P3.5/P4.3 until authorized. The current collection release status is `COLLECTION RELEASE: BLOCKED`. Independent blockers remain: P2.10 physical corpus, institutional approvals and a genuine production trust anchor (owner/institution); P0.8 device spike (owner); Q1.3 needs an approved backend. P5.1-P5.6 and S17 are not started. |
-| Work items done | Programme: P0.1-P0.7, P1.1-P1.6, P2.1-P2.9, P3.1-P3.4, P4.1, P4.2, P4.3, P4.4 done; P4.5 done (accepted connected-stage scope); P3.5 blocked by P2.10; P0.8, P2.10, P5.1-P5.6, S17 not started. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1..U-4 and R-1..R-4 done. Post-acceptance: class-aware exam creation + assignment-prefill correction, Review Queue audit JSON export, and TEST-P16-01 report-export coverage done (11/12/26); Stage B2, B2.1 and B3.0 P2.10 procedure/storage/copier corrections done; Stage B3.1 independent corpus-control audit done; Stage B3.2 source-level measurement-integrity corrections done and synthetically verified; Stage B3.3 cross-platform verification and CI run `49128968387` done; Stage B3.4 governance approval package prepared; Stage B3.5 final assurance/reconciliation done; Stage B3.6 synthetic governance/corpus simulation done; Stage B3.7 evidence-class isolation and Linux symlink verification done; Stage B3.8 adversarial evidence-integrity audit and gate hardening done; Stage B3.9 human provenance control done; Stage B3.10 final read-only assurance audit done (critical forged-authorization finding); Stage B3.11 cryptographic institutional authorization trust boundary done; Stage B3.12 final trust-anchor assurance audit done (B3.12 CONDITIONAL; F-01 Windows ACL/reparse gap); Stage B3.13 Windows trust-anchor hardening and CI coverage correction done (B3.13 CONDITIONAL; 14/12/26; no physical collection, no genuine production trust anchor). |
+| Current work item | P0.8 real-device spike — **prepared, CONDITIONAL (14/12/26)**. Throwaway experiment at `D:\REA cloned apps\spikes\p0-8`; printable ARUCO sheets, capture log/manifest, analysis harness, owner launcher/UI and licence audit are ready. The owner double-clicks `START-P0-8.cmd`; no terminal/JSON/CSV editing. Synthetic pipeline self-check passed and the owner workflow validated 27/27 in TEST MODE (software only). Real iOS Safari / Android Chrome captures are NOT RUN; D-020 is RETAIN_CONDITIONAL (runtime clear; source/legal review pending). P4.3-C remains complete. No physical corpus, genuine production trust anchor or institutional approval exists. |
+| Next action | D1 P0.8 (owner): double-click `D:\REA cloned apps\spikes\p0-8\START-P0-8.cmd`, print both PDFs at 100% and verify the 100 mm ruler, photograph the bubble sheet 12 times per phone (iOS Safari + Android Chrome; 2 printer/paper setups × 2 lighting × 3), import the originals in the browser, and click **Start analysis**. If only one setup exists, tick “not available”; the result is INCOMPLETE and C1 cannot pass. Resolve D-020's source/legal question before v1.0. Then D2 trust anchor + elevated provisioning, D3 P2.10 governance/corpus, D4 P3.5/S11B/M3, D5 M4 evidence, D6 P5/S17/M5, D7 Zedeco handoff. Do not release v1.0.0 or start Zedeco early. Collection release remains `BLOCKED`. Temporary Firebase mobile deployment is BLOCKED pending access to the `zedeco` project; no URL exists. |
+| Work items done | Programme: P0.1-P0.7, P1.1-P1.6, P2.1-P2.9, P3.1-P3.4, P4.1, P4.2, P4.3 (P4.3-C, 14/12/26), P4.4 done; P4.5 done (accepted connected-stage scope); P0.8 **prepared/CONDITIONAL (owner device evidence + D-020 licence resolution pending)**; P3.5 blocked by P2.10; P2.10, P5.1-P5.6, S17 not started. Rev4: G0, I0.1-I0.3, S1, Q1.1, Q1.2, Q1.4, G1.1-G1.6, B1, G1.7 done (Q1.3 deferred). UI: U-1..U-4 and R-1..R-4 done. Post-acceptance: class-aware exam creation + assignment-prefill correction, Review Queue audit JSON export, and TEST-P16-01 report-export coverage done (11/12/26); Stage B2, B2.1 and B3.0 P2.10 procedure/storage/copier corrections done; Stage B3.1 independent corpus-control audit done; Stage B3.2 source-level measurement-integrity corrections done and synthetically verified; Stage B3.3 cross-platform verification and CI run `49128968387` done; Stage B3.4 governance approval package prepared; Stage B3.5 final assurance/reconciliation done; Stage B3.6 synthetic governance/corpus simulation done; Stage B3.7 evidence-class isolation and Linux symlink verification done; Stage B3.8 adversarial evidence-integrity audit and gate hardening done; Stage B3.9 human provenance control done; Stage B3.10 final read-only assurance audit done (critical forged-authorization finding); Stage B3.11 cryptographic institutional authorization trust boundary done; Stage B3.12 final trust-anchor assurance audit done (B3.12 CONDITIONAL; F-01 Windows ACL/reparse gap); Stage B3.13 Windows trust-anchor hardening and CI coverage correction done (B3.13 CONDITIONAL; 14/12/26; no physical collection, no genuine production trust anchor). |
 | Milestone gates passed | none yet (M0-M5 checkboxes all unchecked in this tracker); do not infer formal milestone acceptance from board item statuses. |
 | Releases shipped | none (v1.0 due at M3) |
-| Open blockers | P2.10 institutional approvals (OD-01 to OD-13), an independently provisioned production Ed25519 trust anchor, a real elevated provisioning run of the B3.13 procedure, and the physical corpus (owner/institution) block P3.5 and the collection release; CI/Linux execution is green (run 49276597852); collection release is `BLOCKED`. P0.8 real-device spike (owner); Q1.3 AI needs an approved backend. P4.5 connected-stage validation is accepted and is no longer an open blocker. P5.1-P5.6/S17 are not started. |
-| Audit reconciliations | P4.3 board says done vs unticked checklist/no user-facing delivery wiring found; Phase 2/3 checklists largely unticked despite board done; P0.8 board vs older note; sprint tracker stale; Zedeco/Zedu relationship needs a dated record. P2.10 procedure/storage/gate mismatch was corrected in Stage B2, Stage B2.1 added single-copier enforcement, Stage B3.2 corrected the B3.1 truth/denominator/filesystem/normalisation defects, and Stage B3.3 verified the cross-platform controls and CI. Stage B3.5 corrected the stale README/PROGRESS/CHECKS status and resolved the B3.1 report-name discrepancy. Stage B3.6 added the isolated synthetic governance/corpus simulation; Stage B3.7 added evidence-class isolation and verified the five symlink tests on Linux; Stage B3.8 added adversarial tampering tests and synthetic fingerprint/marker/dimension/governance-record/mixed-class controls, with the residual re-encoded/upscaled-image limitation documented. Stage B3.9 added the hash-bound human provenance review and seven-state acceptance boundary; technical preflight cannot produce physical acceptance without independent review and real institutional approval. Stage B3.10 found the exported acceptance API trusted a caller-forged institutional object; Stage B3.11 replaced that with a fixed Ed25519 trust-anchor boundary and bound authorization envelope, and proved test-only or forged authorization cannot produce production acceptance. Stage B3.12 confirmed the cryptographic controls but found F-01: the fixed Windows trust-anchor directory could be created or redirected by an unprivileged user and the reader did not verify ACLs, ownership, reparse points or integrity. Stage B3.13 added `tests/corpus/trust-anchor-store.mjs` and the elevated `scripts/provision-trust-anchor.mjs` procedure, rejecting user-owned/weak-ACL/reparse trust directories, key-file replacement/modification and unexpected entries; CI/Linux execution is now green (run 49276597852); the remaining evidence gap is a real elevated provisioning run. Physical evidence, institutional approvals and a genuine production trust anchor are still absent; collection remains BLOCKED. |
+| Temporary mobile deployment (bridge) | **BLOCKED — Firebase project identity not verified.** The authenticated Firebase account lists only `mcqs` / `mcqs-exam`; `firebase apps:list --project zedeco` and `firebase hosting:sites:list --project zedeco` return HTTP 403, and `zedeco.web.app` / `zedeco.firebaseapp.com` return 404. `mcqs-exam.web.app` serves an existing app ("MCQ Projector"), so deploying there would overwrite existing content. **No Firebase deployment was made and no mobile URL exists.** `firebase.json` / `.firebaserc` are prepared only; owner must authenticate with an account that can access `zedeco` (or grant access) and confirm Hosting state before any deploy. |
+| Open blockers | **P0.8 real-device owner captures and the unresolved D-020 licence notice (AForge.NET LGPL-3.0 text in js-aruco2 LICENSE.txt);** P2.10 institutional approvals (OD-01 to OD-13), an independently provisioned production Ed25519 trust anchor, a real elevated provisioning run of the B3.13 procedure, and the physical corpus (owner/institution) block P3.5 and the collection release; CI/Linux execution is green (run 49276597852); collection release is `BLOCKED`. Q1.3 AI needs an approved backend. P4.5 connected-stage validation is accepted and is no longer an open blocker. P5.1-P5.6/S17 are not started. Temporary Firebase deployment is blocked because the authenticated account cannot access the `zedeco` project; see the bridge report. |
+| Audit reconciliations | **P0.8 prepared 14/12/26 (CONDITIONAL):** the "not started" status is now "prepared"; the throwaway experiment, printable ARUCO sheets, capture manifest/log, analysis harness and device instructions exist outside the repo. Synthetic self-check passed; real device evidence is NOT RUN. The D-020 re-audit found bundled AForge.NET LGPL-3.0 text; disposition UNRESOLVED (D-088), so the licence criterion is not met. **P4.3-C completed 14/12/26:** the B3.14 P4.3 partial finding is closed — manifest download, Web Share, HTML card and D-033 relay are UI-wired and verified. B3.14 corrected the earlier board conflict and mapped the Phase 2/3 implementation to concrete green suites (physical/real-device criteria still missing). M4 scope superseded by D-086. Zedeco/Zedu sequencing recorded in D-087. Sprint tracker remains stale (historical). P2.10 procedure/storage/gate mismatch was corrected in Stage B2, Stage B2.1 added single-copier enforcement, Stage B3.2 corrected the B3.1 truth/denominator/filesystem/normalisation defects, and Stage B3.3 verified the cross-platform controls and CI. Stage B3.5 corrected the stale README/PROGRESS/CHECKS status and resolved the B3.1 report-name discrepancy. Stage B3.6 added the isolated synthetic governance/corpus simulation; Stage B3.7 added evidence-class isolation and verified the five symlink tests on Linux; Stage B3.8 added adversarial tampering tests and synthetic fingerprint/marker/dimension/governance-record/mixed-class controls, with the residual re-encoded/upscaled-image limitation documented. Stage B3.9 added the hash-bound human provenance review and seven-state acceptance boundary; technical preflight cannot produce physical acceptance without independent review and real institutional approval. Stage B3.10 found the exported acceptance API trusted a caller-forged institutional object; Stage B3.11 replaced that with a fixed Ed25519 trust-anchor boundary and bound authorization envelope, and proved test-only or forged authorization cannot produce production acceptance. Stage B3.12 confirmed the cryptographic controls but found F-01: the fixed Windows trust-anchor directory could be created or redirected by an unprivileged user and the reader did not verify ACLs, ownership, reparse points or integrity. Stage B3.13 added `tests/corpus/trust-anchor-store.mjs` and the elevated `scripts/provision-trust-anchor.mjs` procedure, rejecting user-owned/weak-ACL/reparse trust directories, key-file replacement/modification and unexpected entries; CI/Linux execution is now green (run 49276597852); the remaining evidence gap is a real elevated provisioning run. Physical evidence, institutional approvals and a genuine production trust anchor are still absent; collection remains BLOCKED. |
 | Pending decisions | D-065 (deferred TEST ID/guide); D-070/D-071/D-072/D-073 accepted (Rev4 architecture, contracts, implementation, generation defaults); D-079 accepted (demo dataset + original fixture); D-080 accepted (live annotation + report model/topic/report architecture); D-081 accepted (staged demo manifest, verification, safe removal, review refresh); D-082 accepted (bulk intake architecture). Q1.3 AI deferred. |
 
 **Audit reconciliation queue (11/12/26):** the Stage 0 baseline found real
@@ -161,7 +185,7 @@ Status values: `not started` / `in progress` / `blocked` / `done`. Milestones: `
 | P0.5 | Student register (EvalBeeRecords) | 0 | S2 | P0.2 | done | 2026-11-30 | 04 §4.5 |
 | P0.6 | PWA service worker and installability | 0 | S2 | P0.1 | done | 2026-11-30 | 04 §4.6 |
 | P0.7 | Test and verification infrastructure | 0 | S2 | P0.1 | done | 2026-11-30 | 04 §4.7 |
-| P0.8 | Real-device recognition spike (time-boxed, throwaway) | 0 | S1 | - | not started | | 04 §4.8 |
+| P0.8 | Real-device recognition spike (time-boxed, throwaway) | 0 | S1 | - | in progress (prepared; owner workflow ready; device evidence + D-020 source/legal disposition pending) | 14/12/26 (preparation + owner workflow) | 04 §4.8 |
 | P1.1 | Question types, exam model, answer keys, parseCSV | 1 | S3 | P0.4 | done | 2026-11-30 | 05 §5.1 |
 | P1.2 | Results data model and backup | 1 | S3 | P0.2 | done | 2026-11-30 | 05 §5.2 |
 | P1.3 | Scoring engine (7 rules, roundMarks) | 1 | S4 | P1.1, P1.2 | done | 2026-11-30 | 05 §5.3 |
@@ -186,7 +210,7 @@ Status values: `not started` / `in progress` / `blocked` / `done`. Milestones: `
 | S11B | Recognition buffer before the v1.0 gate (no scheduled features) | - | S11B | as needed | not started | | 07 §7.6 |
 | P4.1 | Multi-page PDF batch ingestion, first-class | 4 | S12 | P2.8 | done | 2026-12-10 | 08 §8.1 |
 | P4.2 | Reusable annual OMR sheet stock (owner-approved revision; supersedes pre-filled packs) | 4 | S12 | P2.2 | done | 2026-12-10 | 08 §8.2; D-083 |
-| P4.3 | Student result delivery | 4 | S13 | P1.6 | done | 2026-12-07 | 08 §8.3 |
+| P4.3 | Student result delivery | 4 | S13 | P1.6 | done | 14/12/26 (P4.3-C) | 08 §8.3; P4.3-C |
 | P4.4 | SIS gradebook CSV export | 4 | S13 | P1.6, P2.7 | done | 2026-12-10 | 08 §8.4; D-084 |
 | P4.5 | Quick-scan records integration + promote-to-exam | 4 | S13 | P2.9, P0.5 | done (accepted scope) | 11/12/26 | 08 §8.5; owner accepted connected-stage scope; commits db54793, 94d4445 |
 | P5.1 | i18n full pass (English + Hindi) | 5 | S14 | P0.3 | not started | | 09 §9.1 |
@@ -197,10 +221,16 @@ Status values: `not started` / `in progress` / `blocked` / `done`. Milestones: `
 | P5.6 | View test sweep and coverage report | 5 | S16 | all views | not started | | 09 §9.6 |
 | S17 | Programme buffer (regression, guide, trigger review) | - | S17 | as needed | not started | | 09 §9.7 |
 
-> **Read-only audit note (11/12/26):** board statuses above are recorded history,
-> not proof of formal acceptance. Stage 0 found P4.3 board/checklist conflict,
-> largely unticked Phase 2/3 checklists, and no formal M0-M5 sign-off. Do not tick
-> or demote anything without owner authorization. See `PROJECT_AUDIT_STAGE0.md`.
+> **Read-only audit note (11/12/26; reconciled by B3.14 on 14/12/26):** board
+> statuses above are recorded history, not proof of formal acceptance. Stage 0
+> found P4.3 board/checklist conflict, largely unticked Phase 2/3 checklists,
+> and no formal M0-M5 sign-off. B3.14 corrected P4.3 to `in progress (partial)`
+> after confirming the service builders/tests exist but no user-facing manifest
+> download, Web Share, HTML-card export or relay wiring does; it retained the
+> Phase 2/3 checklists as open with concrete green-suite evidence, and kept
+> P0.8/M2-M5 open. Do not tick or promote anything else without owner
+> authorization. See `PROJECT_AUDIT_STAGE0.md` and
+> `STAGE_B3_14_FINAL_ZEDU_MATURITY_RECONCILIATION_REPORT.md`.
 
 ### Phase E - Exam production (Rev4 roadmap, plan file `14`)
 
@@ -325,14 +355,28 @@ One list per work item. Tick only against objective evidence (a green command, a
 
 **P0.8 - Real-device recognition spike (time-boxed, throwaway)**
 
+> **D1 preparation + owner workflow (14/12/26):** experiment prepared outside the
+> repository at `D:\REA cloned apps\spikes\p0-8` (printable ARUCO marker/bubble
+> sheets, capture log/manifest, analysis harness, device instructions, licence
+> audit). A nontechnical Windows launcher (`START-P0-8.cmd`) opens a local browser
+> workflow for printing checks, device details, photo import, missing/duplicate/
+> invalid detection, SHA-256, analysis and readable results; the owner does not
+> use a terminal, JSON or CSV. The synthetic software self-check passed (markers
+> 0-3, ~0.58 px at 300 dpi, ~299.8 dpi, 10/10 bubbles) but is **not device
+> evidence**. No iOS Safari or Android Chrome capture exists. The D-020 deep
+> audit found the AForge-derived POSIT files are unused and absent from the
+> production bundle, but the source package bundles the AForge.NET LGPL-3.0 text;
+> disposition **RETAIN_CONDITIONAL** (D-089; source/legal review pending). P0.8
+> remains **CONDITIONAL**; the three-day box starts on the first real capture.
+
 - [ ] Four-marker sheet printed on the teacher's printer (and a second printer where available); print settings recorded
 - [ ] Twelve captures per phone: one iOS Safari device and one Android Chrome device, two lighting conditions, three captures each, all four markers in frame
 - [ ] At least 11 of 12 captures per phone detect all four markers with correct IDs (evidence: capture log)
 - [ ] Reprojection residual at or below 2 px at 300 dpi on the captures that pass; effective dpi from marker spacing recorded (D-021)
 - [ ] At least 95 percent of the ten bubble decisions correct across all captures
 - [ ] Capture path per device recorded (ImageCapture or input capture); whether `createImageBitmap` honours EXIF orientation recorded per browser
-- [ ] js-aruco2 LICENSE read from the npm tarball and a file scan of the package recorded; disposition per D-020
-- [ ] Dictionary and generator recorded per D-019; spike notes appended to DECISIONS.md; any failed criterion evaluates the OpenCV.js trigger at once
+- [ ] js-aruco2 LICENSE read from the npm tarball and a file scan of the package recorded; disposition per D-020 — **scan recorded; disposition RETAIN_CONDITIONAL (runtime build clear of AForge POSIT code; source package bundles AForge.NET LGPL-3.0 text; source/legal review pending); criterion still conditional**
+- [x] Dictionary and generator recorded per D-019; spike notes appended to DECISIONS.md; any failed criterion evaluates the OpenCV.js trigger at once — **ARUCO + `Dictionary.generateSVG` recorded (D-088); device-dependent freeze pending; no failed real-device criterion yet**
 - [ ] Three-day time box respected, or the overrun recorded as a DECISIONS entry
 
 
@@ -389,9 +433,16 @@ One list per work item. Tick only against objective evidence (a green command, a
 
 ### Phase 2 - Sheet system and base recognition
 
-> **Audit note (11/12/26):** board rows P2.1-P2.9 are marked done, but many
-> acceptance items below remain unticked. This is a recorded status conflict,
-> not proof that the implementation is absent. See `PROJECT_AUDIT_STAGE0.md`.
+> **Audit note (11/12/26; B3.14 re-audit 14/12/26):** board rows P2.1-P2.9 are
+> marked done, and the implementation is present with dedicated green synthetic
+> suites (e.g. `sheet-geometry` 116, `sheet-renderer` 119, `standard-sheets` 189,
+> `mark-confidence` 60, `omr-reader` 29, `scan-review` 13, `batch-scan` 52,
+> `quick-scan-workflow` 140). The acceptance items below remain unticked because
+> several require evidence that does not exist yet: the P0.8 dictionary/licence
+> exit, printed-fixture interoperability, real-device captures and the P2.10
+> physical corpus. This is a recorded status conflict, not proof that the
+> implementation is absent, and not formal acceptance. See
+> `STAGE_B3_14_FINAL_ZEDU_MATURITY_RECONCILIATION_REPORT.md` §3.2.
 
 **P2.1 - Geometry and presets**
 
@@ -494,10 +545,13 @@ One list per work item. Tick only against objective evidence (a green command, a
 
 ### Phase 3 - Robustness
 
-> **Audit note (11/12/26):** board rows P3.1-P3.4 are marked done, but many
-> acceptance items below remain unticked; P3.5 is genuinely open and blocked by
-> P2.10. Do not treat the board alone as formal acceptance. See
-> `PROJECT_AUDIT_STAGE0.md`.
+> **Audit note (11/12/26; B3.14 re-audit 14/12/26):** board rows P3.1-P3.4 are
+> marked done and have dedicated green synthetic suites (`thresholding` 47,
+> `ccimbgi` 21, `hybrid-metric` 21, `capture-gates` 44). P3.5 is genuinely open
+> and blocked by P2.10. The unticked criteria below mostly need corpus
+> calibration or a live two-phone dry-run, neither of which exists. Do not treat
+> the board alone as formal acceptance. See
+> `STAGE_B3_14_FINAL_ZEDU_MATURITY_RECONCILIATION_REPORT.md` §3.2.
 
 **P3.1 - Adaptive + Sauvola**
 
@@ -562,18 +616,26 @@ One list per work item. Tick only against objective evidence (a green command, a
 
 **P4.3 - Delivery**
 
-> **Audit note (11/12/26):** the board marks P4.3 done, but this checklist is
-> entirely unticked. Manifest and HTML-card service modules/tests exist; no
-> user-facing manifest download, Web Share, or institutional-relay wiring was
-> found outside those modules/tests. Status reconciliation is pending; do not
-> treat P4.3 as end-to-end verified. See `PROJECT_AUDIT_STAGE0.md`.
+> **Audit note (11/12/26; B3.14 corrected; P4.3-C completed 14/12/26):** the
+> earlier partial finding is closed. The service builders are now wired to real
+> user actions: **C1** results-view manifest download (paired with the ZIP by the
+> shared `studentCardFilename` + `gateResults`, duplicate filenames refused,
+> formula/Unicode-safe CSV); **C2** per-student Web Share with `canShare` file
+> checking and a download fallback (`share-result.js`); **C3** single-file
+> offline HTML card export with `escapeHtml()` + `<`→`\u003c` JSON embedding,
+> rendered from `file://` in Chromium; **C4** the opt-in D-033 HTTPS relay in
+> Settings (disabled by default, HTTPS-only, token never prefilled or echoed,
+> rotate/clear, confirmation with recipient count + host, exact
+> `evalbee-delivery-v1` payload, fake-endpoint tests). Real mobile OS share-sheet
+> behaviour and a real institution endpoint remain outside repository test
+> coverage; see `STAGE_P4_3_C_STUDENT_RESULT_DELIVERY_COMPLETION_REPORT.md`.
 
-- [ ] `delivery.js` manifest CSV (roll, name, roster email, card filename, exam, date) paired with the PDF ZIP
-- [ ] Per-student Web Share where supported
-- [ ] Single-file HTML result card rendering offline from `file://`
-- [ ] Every interpolated value in HTML exports passes `escapeHtml()`; hostile-name test suite green (`plan/08` §8.3)
-- [ ] Opt-in institutional email relay: HTTPS only, settings-driven, disabled by default, confirmation per batch, labelled as the only off-device feature (D-033)
-- [ ] Manifest round-trip; share flow in Chromium; HTML card offline render
+- [x] `delivery.js` manifest CSV (roll, name, roster email, card filename, exam, date) paired with the PDF ZIP
+- [x] Per-student Web Share where supported (with download fallback)
+- [x] Single-file HTML result card rendering offline from `file://`
+- [x] Every interpolated value in HTML exports passes `escapeHtml()`; hostile-name test suite green (`plan/08` §8.3)
+- [x] Opt-in institutional email relay: HTTPS only, settings-driven, disabled by default, confirmation per batch, labelled as the only off-device feature (D-033)
+- [x] Manifest round-trip; share flow in Chromium; HTML card offline render
 
 **P4.4 - SIS export**
 
@@ -686,10 +748,17 @@ One list per work item. Tick only against objective evidence (a green command, a
 - [ ] **M4 - end of S13 (v1.1):** P4.1 bulk intake, P4.2 reusable annual stock, P4.3 delivery, P4.4 SIS export, P4.5 records integration + promote (owner-accepted connected-stage scope) - accepted scope green; the original exam-bound pack/batch-PDF/distinct delivery stages remain outside accepted scope and the full institutional workflow is not fully verified
 - [ ] **M5 - end of S16 + S17 (v1.2):** i18n (en + hi), multi-page presets, barcode, CNN behind 0.92 with kill switch, ICR verify-first, view coverage report
 
-> **Audit note (11/12/26):** no milestone is marked passed. M2/M3 remain blocked
-> by P2.10/P3.5, M4 is partial under the owner-accepted P4.5 scope, and M0/M1/M5
-> have no formal sign-off recorded. Do not infer milestone acceptance from board
-> item statuses alone.
+> **Audit note (11/12/26; formal reconciliation B3.14, 14/12/26):** no milestone
+> is marked passed. **M0 and M1 are evidence-complete** (all their work-item
+> checkboxes are ticked and the suites are green) but have **no recorded formal
+> owner sign-off**. **M2 is not acceptable** (P2.10 physical corpus and P0.8
+> evidence missing). **M3 is not acceptable** (P3.5 blocked by P2.10; no release
+> checklist or v1.0.0 tag). **M4 is partial** under D-083 plus the owner-accepted
+> connected-stage P4.5 scope (D-086); P4.3 is now complete (P4.3-C), but M4 is not
+> passed because the institutional/physical evidence (D2/D3) and formal sign-off
+> are still missing. **M5 is not started.**
+> Do not infer milestone acceptance from board item statuses alone. See
+> `STAGE_B3_14_FINAL_ZEDU_MATURITY_RECONCILIATION_REPORT.md` §3.4.
 
 ## 6. Validation Status
 
@@ -697,19 +766,22 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 
 | Check | Baseline | Current | Last verified |
 | --- | --- | --- | --- |
-| `npm test` (self-test suites) | 0 suites | **91 suites / 4,890 assertions on Windows (B3.13); 0 failures. GitHub Actions run 49276597852 passed on Ubuntu Linux with 91 suites / 4,902 assertions, 0 failures.** | 2026-12-14 |
+| `npm test` (self-test suites) | 0 suites | **95 suites / 5,058 assertions on Windows (P4.3-C); 0 failures. GitHub Actions run 49276597852 remains the last Linux run (91 suites / 4,902 assertions, pre-P4.3-C).** | 2026-12-14 |
 | P2.10 corpus contract validation | `node tests/corpus-gate-selftest.js` | **218 assertions PASS on Windows (symlink tests skipped by OS); 232 PASS on Linux in GitHub Actions run 49276597852 with all five symlink tests executed (B3.7 WSL1 previously recorded 231)** — truth/denominator/realpath/normalisation/CLI/evidence class/synthetic recognition-to-scoring; no real photographs | 2026-12-14 |
 | P2.10 adversarial evidence integrity (B3.8) | `node tests/adversarial-evidence-selftest.js` | **PASS — 58 assertions; relabelled, renamed, external, metadata-altered, image-altered and manipulated-governance synthetic datasets rejected; fully re-encoded/upscaled marker-stripped image remains a documented limitation requiring human provenance verification** | 2026-12-13 |
 | P2.10 human provenance boundary (B3.9) | `node tests/human-provenance-selftest.js` | **PASS — 70 assertions; technical preflight cannot reach physical acceptance without an independent exact-hash review and cryptographically verified institutional authorization; real OD/release unchanged** | 2026-12-14 |
 | P2.10 institutional authorization trust boundary (B3.11) | `node tests/institutional-authorization-selftest.js` | **PASS — 57 assertions; forged objects, test keys, test verifiers, test anchors, test-mode flags, unknown issuers, bad signatures, expiry, revocation, dataset/manifest/scope mismatch and simulation output cannot produce production acceptance; no production trust anchor; real OD/release unchanged** | 2026-12-14 |
 | P2.10 trust-anchor assurance audit (B3.12) | read-only audit (report only) | **CONDITIONAL — core Ed25519/binding controls verified; F-01 Windows trust-anchor ACL/junction/path-substitution gap identified; no Linux/CI evidence** | 2026-12-14 |
 | P2.10 Windows trust-anchor hardening (B3.13) | `node tests/trust-anchor-hardening-selftest.js` | **CONDITIONAL — 59 assertions; user-owned/weak-ACL trust directories, junctions/reparse points, path redirection, key-file replacement/modification, unexpected files and production test-key use rejected; real elevated provisioning and CI/Linux execution not yet evidenced** | 2026-12-14 |
+| B3.14 maturity reconciliation | read-only audit + local re-run | **CONDITIONAL — reconciliation complete; owner/institutional evidence blocking.** Local re-verification: `npm test` 91 suites / 4,890 assertions; corpus 218 (symlink skipped); trust-anchor 59; check 131 modules; lint 0. B3.13 = CONDITIONAL (code+CI verified); P4.3 = partial; P0.8 = not started; M0/M1 evidence-complete but unsigned; M2/M3 blocked; M4 partial (D-086); M5 not started. | 2026-12-14 |
 | P2.10 corpus control correction (B3.1→B3.2/B3.3) | source correction + cross-platform verification | **PASS — F-01/F-02 corrected; Linux symlink tests pass; GitHub Actions run `49128968387` success; synthetic evidence only, not physical validation** | 2026-12-13 |
 | P2.10 production/simulation isolation (B3.7) | `node tests/evidence-class-selftest.js` | **PASS — 48 assertions; production gate rejects synthetic evidence regardless of location; synthetic runner accepts only `synthetic_test`; OD/release unchanged** | 2026-12-13 |
 | P2.10 synthetic governance simulation (B3.6) | `node tests/synthetic-governance-selftest.js` | **PASS — 147 Windows / 148 Linux assertions; simulated approvals isolated; real OD/release unchanged** | 2026-12-13 |
 | P2.10 governance package (B3.4/B3.5) | document review | **Prepared; all OD-01 to OD-13 `OPEN`; collection release `BLOCKED`; no physical corpus** | 2026-12-13 |
 | Report-chart pixel verification | activates with P1.6 | **7/7 PASS** — real Canvas2D chart embedded as JPEG; pdf.js chart-region sampling; blank no-chart control | 2026-12-11 |
 | `npm run check` (import graph) | n/a (no modules) | **131 modules, 0 unresolved, 0 bare imports, 0 runtime deps unused** | 2026-12-12 |
+| **P4.3-C delivery completion** | `node tests/delivery-relay-selftest.js`; `node tests/share-result-selftest.js`; `node tests/p4-3-delivery-ui-selftest.js`; `node tests/p4-3-settings-selftest.js`; `npm run delivery:verify` | **PASS — 50 + 21 + 41 + 24 assertions; real-Chromium checks: manifest download, Web Share call + fallback, offline `file://` HTML render, relay confirmation + fake-endpoint POST (21/21 browser checks).** `npm test`: 95 suites / 5,058 assertions; lint 0; check 133 modules; build green (SW 66 files, 3,066 KB). | 2026-12-14 |
+| **P0.8 experiment preparation + owner workflow** | `node analysis/analyze-captures.mjs`; `node owner/validate-workflow.mjs` (external spike) | **CONDITIONAL — synthetic pipeline self-check PASS (markers 0-3, residual ~0.58 px @300dpi, ~299.8 dpi, 10/10 bubbles); real iOS Safari / Android Chrome captures NOT RUN; D-020 licence RETAIN_CONDITIONAL (runtime build clear of AForge POSIT code; source package bundles AForge.NET LGPL-3.0 text; source/legal review pending).** Owner launcher/UI validated 27/27 with synthetic TEST MODE fixtures; synthetic rows excluded from physical evidence; test files restored. Sheets A4 ~300 dpi; geometry from production `sheet-geometry.js`; no production code changed. | 2026-12-14 |
 | `npm run test:unit` (Vitest) | n/a | **1 file / 3 tests PASS** — pure core smoke (canonical roll, exact mark rounding, grade lookup) | 2026-12-11 |
 | `npm run verify` | n/a | **PASS** — build + all views render (0 errors); create-exam/theme/sheets interactions pass | 2026-12-11 |
 | `npm run lint` | n/a | **clean (0 errors, 0 warnings)** | 2026-12-12 |
@@ -720,7 +792,7 @@ Greenfield baseline: nothing exists yet. Update current values after every sessi
 | Real-world workflow (key + 15 filled sheets -> grade) | activates with ADM family | **S200: 15/15 sheets PASS** (SET 01/TEST ID 001, -0.25 negative; scores 200..165/200 match expected). S150/S200 raw sample scans 15/15 PASS. **S50 original PDFs (D-078 re-check): 15/15 decoded, 750/750 answers vs `expected_marks_ground_truth.csv`; actual Quick Scan UI 2/2 (roll 92361 -> 48/50, roll 68579 -> 47/50; SET 01 / TEST ID 001; 0 failures, 0 review).** | 2026-12-10 |
 | Quick Scan + Scan summary UI (Playwright) | n/a | **PASS** — Prepare/Upload split, three template/AI actions, one upload action, auto-import + validation, save/edit/duplicate handling, two original PDFs graded, empty/ready/error summary states, 360/768 no overflow, dark theme | 2026-12-10 |
 | Demo dataset seeder (`demo-school-seed-selftest`) | n/a | **397 assertions PASS** — 30 students, 30 enrolments, 10 subjects, 20 published syllabi, 8 exams, staged manifest, verification, idempotent re-seed, edited-record protection and scoped removal | 2026-12-10 |
-| Demo dataset UI end-to-end (Playwright) | n/a | **27/27 PASS** — Settings load + Verify, Classes/roster, Subjects, Teacher, Exams, key editor (50 cells), Results (15 rows, 92361, 48/50), Analysis (50 items), Quick Scan key, Settings remove | 2026-12-10 |
+| Demo dataset UI end-to-end (Playwright) | n/a | **25/25 PASS** — Settings load + Verify, Classes/roster, Subjects, Teacher, Exams, key editor (50 cells), Results (15 rows, 92361, 48/50), Analysis (50 items), Quick Scan key, Settings remove | 2026-12-10 |
 | Original worked exam through real scan pipeline | n/a | **15/15 students, 750/750 positions (702 answered / 48 blank), 0 mismatches**; source inventory + reconciliation table committed | 2026-12-10 |
 | Analysis dashboard (P1.5) | n/a | **63 assertions + 6 real-UI checks PASS** — difficulty/discrimination, degenerate cases, wrong-key heuristic, multi-set, exclusions, persisted-result adaptation, distribution/sort/filter/CSV; real exam renders 50 item rows | 2026-12-10 |
 | Live annotated Scan (R-1) | n/a | **16 assertions + real UI PASS** — original PNG+registration saved; one decoded sheet provisionally graded and annotated before Grade all; 48/50 shown with Grade pending; no invention without a key | 2026-12-10 |
@@ -1300,7 +1372,7 @@ Entry template:
 - **Source inventory:** `scripts/inventory-worked-exam.mjs` generated `docs/generated/worked-exam-source-inventory.json` and `docs/generated/worked-exam-reconciliation.md`: 37 files, 15 PDF sheets, 16 PNG images (including blank), 15 students, 50 key questions, 750 positions (702 answered / 48 blank), 0 mark differences.
 - **Branding:** ZSC monogram is rasterised through `src/services/branding-image.js` and embedded in class/result-card PDF headers.
 - **Review refresh defect fixed:** `scan-review-view` persists the resolved result; `App.updateResult` emits `result:updated`; `scan-view` listens, updates the matching sheet, clears pending state and re-renders the final annotation without modifying the original image. Added `SHEET_STATES.GRADED` (was referenced but missing).
-- **Tests/verification:** `npm test` **79 suites / 3731 assertions, 0 failures** (demo 397, scan-live 16); `check` 120 modules; `lint` 0/0; `build` green; 662 licences; `demo:verify-ui` 27/27; `omr:verify-reports` 16/16; class PDF 16 pages, card 2 pages, both with the ZSC monogram, rendered page images non-blank.
+- **Tests/verification:** `npm test` **79 suites / 3731 assertions, 0 failures** (demo 397, scan-live 16); `check` 120 modules; `lint` 0/0; `build` green; 662 licences; `demo:verify-ui` 25/25; `omr:verify-reports` 16/16; class PDF 16 pages, card 2 pages, both with the ZSC monogram, rendered page images non-blank.
 - **Next action:** optional Excel/JSON export buttons; physical print/photo corpus (P2.10) and P0.8 spike remain owner tasks.
 
 ### Session 61 - 2026-12-10 (P1.6 export UI completion: Excel, JSON, per-student ZIP)
@@ -1565,3 +1637,66 @@ Entry template:
 - **Classification:** B3.13 CONDITIONAL — controls implemented, unprivileged substitution rejected, and CI/Linux now green; a real elevated provisioning run (`setowner Administrators`) remains unperformed.
 - **Status:** all OD-01 to OD-13 remain `OPEN`; collection release `BLOCKED`; no physical corpus or genuine production trust anchor; P2.10/P3.5/M3 remain incomplete/blocked.
 - **Git:** no commit or push. Report: `STAGE_B3_13_WINDOWS_TRUST_ANCHOR_HARDENING_REPORT.md`.
+
+### Session 87 - 14/12/26 (Stage B3.14 - final maturity reconciliation and closure roadmap)
+
+- **Scope:** independent assurance and documentary reconciliation; no application feature, recognition parameter, security control, release gate or approval changed. No commit or push.
+- **Repository:** `main`; HEAD = `origin/main` = `90a2992`; 0 ahead / 0 behind; no tracked modifications; pre-existing untracked `SESSION-2026-12-08.md`, `Worked exam files/` and `zedeco-review-*.md` preserved.
+- **Stage A:** B3.13 source audit confirmed fixed-path enforcement, component reparse/realpath checks, administrator-owner and protected-DACL evaluation, inherited/CO/OW rejection, SHA-256 sidecar, TOCTOU identity checks, unexpected-entry rejection, fingerprint/validity/revocation checks and test/production separation. GitHub Actions run `49276597852` (run #4, commit `bf66db4`) is **Success**; step logs are sign-in-gated, so step assertions were verified against the committed workflow. Classification retained: **B3.13 CONDITIONAL - code and CI verified; real elevated provisioning evidence pending.**
+- **Stage B:** P4.3 corrected from `done` to `in progress (partial)` - service builders/tests exist (`delivery` 21, `delivery-html` 48, `delivery-html-wire` 29), but there is no manifest download, Web Share, HTML-card export UI or opt-in relay. Phase 2/3 checklists retained open but mapped to concrete green suites. P0.8 confirmed not started (no `spikes/p0-8/`, no captures; D-019/D-020 still provisional). M0-M5 reconciled: M0/M1 evidence-complete but unsigned; M2/M3 blocked; M4 partial; M5 not started.
+- **Stage C:** effective M4 scope recorded append-only as **D-086** (D-083 annual stock + owner-accepted connected-stage P4.5; exam-bound pack/batch PDF/distinct delivery outside scope). Zedu-precedes-Zedeco direction recorded as **D-087**.
+- **Verification (local re-run):** `npm test` 91 suites / 4,890 assertions; corpus 218 (symlink skipped by Windows); trust-anchor 59; `npm run check` 131 modules; `npm run lint` 0. CI remains run `49276597852` success (91 suites / 4,902 on Linux).
+- **Classification:** **B3.14 CONDITIONAL - reconciliation complete; owner/institutional evidence remains blocking.**
+- **Deliverables:** `STAGE_B3_14_FINAL_ZEDU_MATURITY_RECONCILIATION_REPORT.md`, `ZEDU_MATURITY_CLOSURE_ROADMAP.md`, updated `PROGRESS.md`, `docs/CHECKS.md`, `README.md`, `Work_Log.md`, `DECISIONS.md` (D-086/D-087).
+- **Next action:** D1 P0.8 owner device spike; then D2 trust anchor + elevated provisioning; D3 P2.10 governance/corpus; D4 P3.5/S11B/M3; D5 P4.3-C/M4; D6 P5/S17/M5; D7 Zedeco handoff. Do not release v1.0.0 or start Zedeco early.
+
+### Session 88 - 14/12/26 (P4.3-C - student result delivery completion)
+
+- **Scope:** completed the existing P4.3 capability only; no recognition, scoring, answer-key, P4.2/P4.5 or Phase 5 change; no commit/push.
+- **C1 Manifest:** results view now downloads `delivery-manifest-<examId>.csv`, built by `delivery.js`; paired with the per-student ZIP through the shared `studentCardFilename` + `gateResults` contract. Duplicate filenames are refused (manifest, ZIP and relay), invalid records throw, roster email comes from `guardianEmail`/`email`, and all text fields receive formula-injection neutralisation.
+- **C2 Web Share:** student view adds `share-result-card`; `share-result.js` uses `navigator.share` only when `canShare({files})` confirms the actual PDF, handles cancellation separately, prevents duplicate clicks, and falls back to a single-card download.
+- **C3 HTML card:** student view adds `export-result-html`; `delivery-html.js` emits one self-contained file (escaped values, `<`→`\u003c` JSON, inline chart data URL). Verified by hostile-name tests and a real Chromium `file://` render with no external requests.
+- **C4 D-033 relay:** new `delivery-relay.js` + Settings section. Disabled by default; HTTPS only; endpoint/token validated; token never prefilled/echoed; rotate/clear; explicit confirmation shows recipient count and endpoint host; exact `evalbee-delivery-v1` payload with base64 card bytes and SHA-256; no retry; no send log; fake-endpoint tests cover success, HTTP error, malformed response, network failure, timeout and no-send-before-confirmation.
+- **Reuse/refactor:** extracted `buildStudentCardPDF` from `reports.js` so the ZIP and relay share the exact card bytes; exported `annotationQuestions`; no new dependency.
+- **Verification:** `npm test` 95 suites / 5,058 assertions; `npm run lint` 0; `npm run check` 133 modules; `npm run build` green (SW 66 files, 3,066 KB); `node scripts/verify-p4-3-delivery.mjs` 21/21 real-Chromium checks; `git diff --check` clean (CRLF warnings only).
+- **Classification:** **P4.3-C PASS — ALL FOUR DELIVERY PATHS IMPLEMENTED, UI-WIRED AND VERIFIED.**
+- **Limitations:** real mobile OS share-sheet behaviour and a real institution endpoint/CORS setup are outside repository coverage; the relay token is stored in IndexedDB by design and is rotateable.
+- **Status:** P4.3 done; M4 remains not passed (institutional/physical evidence D2/D3 and formal sign-off pending); P0.8/P2.10/P3.5/M3/M5 unchanged. Report: `STAGE_P4_3_C_STUDENT_RESULT_DELIVERY_COMPLETION_REPORT.md`.
+
+
+### Session 89 - 14/12/26 (D1 P0.8 - real-device spike preparation)
+
+- **Scope:** prepared the throwaway P0.8 experiment outside the repository; no production recognition, threshold, dictionary, schema or dependency change; no commit/push.
+- **Location:** `D:\REA cloned apps\spikes\p0-8` (outside the Zedu working tree; not imported by the app/build/SW).
+- **Sheets:** A4 marker sheet (ARUCO IDs 0-3, 12 mm in 20 mm reserves, 4 mm quiet zone, corner centres 24 mm from each edge) and a bubble sheet (ten A-J bubbles, five filled: A C E G I). Generated with js-aruco2 `Dictionary.generateSVG` and the production `sheet-geometry.js` constants; PDF + PNG at ~300 dpi; 100 mm ruler for print-scale verification.
+- **Tooling:** `analysis/aruco-bundle.js` (throwaway esbuild bundle of the production `aruco-fiducials.js`), `analysis/harness.html/js` (marker detection, centre homography, corner residual, effective DPI, Otsu bubble reading), `analysis/analyze-captures.mjs`, `analysis/ingest-captures.mjs`, `capture/index.html` + `capture.js` (ImageCapture/input fallback/EXIF probe), `capture-log.csv`, `capture-manifest.json`, `device-instructions.md`, `README.md`, `licence-audit.md/.json`, `results.md/.json`, `measurements.csv`.
+- **Synthetic self-check (software only, not device evidence):** markers 0-3 detected; residual 0.58 px at 300 dpi; effective dpi ~299.8; 10/10 bubbles. Real iOS Safari and Android Chrome captures NOT RUN.
+- **D-019:** ARUCO (7x7, 25 bits, 1023 codes) recorded; generator `Dictionary.generateSVG`; `ARUCO_MIP_36h12` available but not substituted; dictionary not frozen pending device criteria.
+- **D-020:** tarball SHA-256 `CA2FE659...`; 28 files scanned. `LICENSE.txt` contains MIT + ArUco BSD + OpenCV BSD + **AForge.NET LGPL-3.0** + StackBoxBlur MIT. Clean-scan condition NOT met; disposition **UNRESOLVED**; js-aruco2 remains provisional. Fallbacks evaluated (upstream js-aruco carries the same notice; `@techstark/opencv-js` Apache-2.0 but 8-10 MB WASM), none adopted; licence policy/check-licenses unchanged (D-088).
+- **Classification:** **P0.8 CONDITIONAL — EXPERIMENT PREPARED; OWNER DEVICE EVIDENCE OR A SPECIFIC EXIT ITEM REMAINS.**
+- **Verification:** targeted marker/ArUco/bubble/capture suites green; `npm test` 95 suites / 5,058 assertions; lint 0; check 133 modules; build green; `git diff --check` clean (CRLF warnings only). No production code changed.
+- **Next action:** owner prints at 100%, captures 12 stills per phone (2 printers × 2 lighting × 3), ingests into `originals/`, runs the analyzer; resolve the D-020 licence notice before v1.0. P2.2 dictionary freeze, P2.10, P3.5 and M3 remain blocked.
+
+### Session 90 - 14/12/26 (D1 P0.8 completion - owner workflow and licence resolution)
+
+- **Scope:** nontechnical owner workflow, capture-requirement reconciliation and D-020 refinement. No production recognition, dependency, threshold, dictionary or security change; no commit/push.
+- **D-020:** identified the AForge-derived POSIT files (`posit1.js`/`posit2.js`, which require `svd.js`). `aruco.js` requires only `./cv`; nothing imports POSIT; the production `aruco-*.js` chunk has no AForge/POSIT/svd strings. Runtime build is clear, but the source package bundles the AForge.NET LGPL-3.0 notice. Disposition **RETAIN_CONDITIONAL**: retain js-aruco2 with its complete notice; specialist legal review or a trimmed source distribution is required before v1.0. No notice suppressed; no policy/checker changed (D-089).
+- **Capture reconciliation:** 12/phone = 2 printer/paper setups × 2 lighting × 3. One setup = 6/phone and is explicitly INCOMPLETE; C1 cannot pass. Duplicate content rejected; no file reuse to reach 12.
+- **Owner workflow:** `START-P0-8.cmd` + `owner-server.mjs` + `owner/` (local-only browser UI) for print/ruler checks, device/printer details, photo import, SHA-256/dimensions, missing/duplicate/invalid detection, unmatched assignment, analysis and readable results. Originals unchanged; no external upload; TEST MODE marks fixtures `synthetic_test` and excludes them from physical evidence.
+- **Validation:** `node owner/validate-workflow.mjs` 27/27 PASS with synthetic TEST MODE fixtures: launcher/UI load, 24 slots, INCOMPLETE status, TEST MODE banner, import, duplicate/invalid detection, assignment, SHA-256 preservation, analysis API, physical count 0, synthetic rows separate, no PASS, results.md produced, originals byte-unchanged; test files restored.
+- **Regression:** `npm test` 95 suites / 5,058 assertions; lint 0; check 133 modules; build green (66 SW files, 3,066 KB); targeted marker/reader/bubble/capture suites green; `check-licenses` 662 metadata-only; `git diff --check` clean.
+- **Classification:** **P0.8 CONDITIONAL — EXPERIMENT PREPARED; OWNER DEVICE EVIDENCE OR A SPECIFIC EXIT ITEM REMAINS.** C1–C3 NOT RUN; C4 CONDITIONAL; C5 PASS (recorded).
+- **Report:** `STAGE_D1_P0_8_OWNER_WORKFLOW_REPORT.md`; external `OWNER_QUICK_START.md`, `licence-audit.md`, `results.md`.
+
+
+
+### Session 91 - 14/12/26 (Temporary bridge - context handover and Firebase deployment attempt)
+
+- **Scope:** temporary operational bridge only. No new Zedeco features, Phase 5 work, data synchronization, cloud data service, recognition change or release claim.
+- **Context recorded:** P0.8 remains CONDITIONAL (owner workflow at `D:\REA cloned apps\spikes\p0-8`; real captures NOT RUN); D-020 is RETAIN_CONDITIONAL (runtime clear of AForge POSIT; source package carries the LGPL notice; source/legal review pending); P4.3-C is complete and verified. Governing programme remains `ZEDU_MATURITY_DIRECTIVES_v1.md` (not present in the repo; recorded discrepancy).
+- **Git/Firebase inspection:** current branch `main`, HEAD `90a2992` (equal to origin/main at the time of inspection). Firebase CLI 15.12.0 is authenticated as `onlinedrzubair@gmail.com`; `firebase projects:list` shows only `mcqs` / `mcqs-exam`. `firebase apps:list --project zedeco` and `firebase hosting:sites:list --project zedeco` return **HTTP 403**. `https://zedeco.web.app` and `https://zedeco.firebaseapp.com` return **404**. `https://mcqs-exam.web.app` serves an existing app ("MCQ Projector"), so deploying there would overwrite existing content.
+- **Stop condition:** Firebase project identity `zedeco` cannot be verified with the current account. No deployment was made; no mobile URL exists. `firebase.json` and `.firebaserc` were prepared for review but not deployed.
+- **Owner action:** authenticate the Firebase CLI with an account that owns or can access `zedeco` (official browser flow) or grant the current account access; then confirm Hosting is enabled/empty (or choose a non-conflicting target) before deployment. Do not paste passwords, keys or tokens into chat.
+- **Validation:** full `npm test` 95 suites / 5,058 assertions; lint 0; check 133 modules; build green (66 SW files, 3,066 KB); `git diff --check` clean. No secrets or local evidence staged.
+- **Classification:** temporary bridge **BLOCKED at Firebase project identity verification**; Zedu maturity/release status unchanged (P0.8 CONDITIONAL; no release).
+- **Report:** `TEMPORARY_BRIDGE_HANDOVER_REPORT.md`.

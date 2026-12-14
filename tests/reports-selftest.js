@@ -139,4 +139,17 @@ test('buildPerStudentPDFs returns a ZIP with one PDF per student', async () => {
   check('per-student PDF has 2 pages (stats + annotation)', pageCount(bytes) === 2);
 });
 
+test('buildPerStudentPDFs refuses duplicate card filenames', async () => {
+  let threw = false;
+  try {
+    await buildPerStudentPDFs([
+      student('Same Name', '101', [], []),
+      student('Same Name', '101', [], []),
+    ]);
+  } catch {
+    threw = true;
+  }
+  check('duplicate export refused', threw === true);
+});
+
 summaryAsync();

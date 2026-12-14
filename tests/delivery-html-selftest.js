@@ -106,4 +106,27 @@ test('buildResultHTMLCard is safe when result is missing', () => {
   check('does not open a <script> tag', !html.includes('<script>'));
 });
 
+test('buildResultHTMLCard handles Unicode, mixed scripts and unusual punctuation', () => {
+  const name = 'علی <ب> "quoted" & O\'Brien — 日本語 </script>';
+  const html = buildResultHTMLCard({ rollNumber: '001', studentName: name, status: 'complete' }, { exam });
+  check('only the legit JSON script tag closes', (html.match(/<\/script>/g) || []).length === 1);
+  check('raw less-than from the name is escaped', html.includes('&lt;ب&gt;'));
+  check('ampersand is escaped', html.includes('&amp;'));
+  check('double quote is escaped', html.includes('&quot;quoted&quot;'));
+  check('single quote is escaped', html.includes('O&#39;Brien'));
+  check('Unicode text is preserved', html.includes('日本語'));
+});
+
+test('buildResultHTMLCard is self-contained and loads no external resources', () => {
+  const html = buildResultHTMLCard(
+    { rollNumber: '001', studentName: 'Ada', status: 'complete' },
+    { exam, charts: [{ title: 'Chart', dataUrl: 'data:image/jpeg;base64,AAAA' }] },
+  );
+  check('no http(s) URL', !/https?:\/\//i.test(html));
+  check('no protocol-relative src', !/src="\/\//i.test(html));
+  check('no external stylesheet link', !/<link\b/i.test(html));
+  check('no external script src', !/<script[^>]+src=/i.test(html));
+  check('chart is an inline data URL', html.includes('src="data:image/jpeg;base64,AAAA"'));
+});
+
 summary();

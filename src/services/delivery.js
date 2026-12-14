@@ -63,6 +63,53 @@ function gateResults(results) {
   return { complete, pending };
 }
 
+// Spreadsheet formula injection guard (C1.9). A text field whose first
+// significant character (after whitespace/control characters) is one of the
+// spreadsheet formula leads is prefixed with an apostrophe so Excel/Calc treats
+// it as text. This mirrors the D-085 SIS guard and is applied to every manifest
+// text field.
+const FORMULA_LEADS = new Set(['=', '+', '-', '@', '!', '$', '%', '^', '&', '(']);
+
+function firstSignificantCharacter(value) {
+  for (const character of value) {
+    if (character.codePointAt(0) > 0x20) return character;
+  }
+  return '';
+}
+
+export function neutralizeFormula(value) {
+  if (value === undefined || value === null) return '';
+  const str = String(value);
+  return FORMULA_LEADS.has(firstSignificantCharacter(str)) ? `'${str}` : str;
+}
+
+// Build a roll -> guardian email map from the student register. The register
+// stores the roster contact as `guardianEmail`; `email` and `rosterEmail` are
+// accepted as fallbacks for imported or legacy records.
+export function rosterEmailsFromStudents(students = []) {
+  const map = {};
+  for (const student of students) {
+    const roll = student?.roll ?? student?.rollNumber ?? student?.id;
+    if (roll === undefined || roll === null) continue;
+    const email = student?.guardianEmail ?? student?.email ?? student?.rosterEmail ?? '';
+    if (email) map[String(roll)] = String(email);
+  }
+  return map;
+}
+
+// Detect two or more results that would produce the same card filename. The
+// ZIP and manifest must never collapse one student's card onto another's.
+export function findDuplicateCardFilenames(results = []) {
+  const seen = new Map();
+  const duplicates = new Set();
+  for (const result of results) {
+    const filename = studentCardFilename(result);
+    if (seen.has(filename)) duplicates.add(filename);
+    else seen.set(filename, true);
+  }
+  return [...duplicates];
+}
+
 // Build the delivery manifest CSV.
 //   results       result records (must carry rollNumber, studentName, createdAt).
 //   options.exam          exam context, written to the "exam" column.
@@ -71,6 +118,13 @@ function gateResults(results) {
 //   options.includePending when true, pending-review results are included too.
 // Returns an RFC 4180 CSV string (BOM-prefixed by buildCsv).
 export function buildManifestCSV(results, { exam = {}, rosterEmails = {}, includePending = false } = {}) {
+  if (!Array.isArray(results)) {
+    throw new Error('buildManifestCSV requires an array of results');
+  }
+  const invalidIndex = results.findIndex((r) => !r || typeof r !== 'object');
+  if (invalidIndex !== -1) {
+    throw new Error(`buildManifestCSV received an invalid result record at index ${invalidIndex}`);
+  }
   const { complete, pending } = gateResults(results);
   const rows = [...complete];
   if (includePending) {
@@ -79,12 +133,12 @@ export function buildManifestCSV(results, { exam = {}, rosterEmails = {}, includ
 
   const header = DELIVERY_MANIFEST_COLUMNS;
   const body = rows.map((r) => [
-    r.rollNumber ?? '',
-    r.studentName ?? '',
-    String(rosterEmails[r.rollNumber] ?? r.rosterEmail ?? ''),
-    studentCardFilename(r),
-    exam.name ?? '',
-    normalizeResultDate(r.createdAt ?? r.date ?? ''),
+    neutralizeFormula(r.rollNumber ?? ''),
+    neutralizeFormula(r.studentName ?? ''),
+    neutralizeFormula(String(rosterEmails[r.rollNumber] ?? r.rosterEmail ?? '')),
+    neutralizeFormula(studentCardFilename(r)),
+    neutralizeFormula(exam.name ?? ''),
+    neutralizeFormula(normalizeResultDate(r.createdAt ?? r.date ?? '')),
   ]);
 
   return buildCsv([header, ...body]);
@@ -94,4 +148,7 @@ export default {
   buildManifestCSV,
   DELIVERY_MANIFEST_COLUMNS,
   normalizeResultDate,
+  neutralizeFormula,
+  rosterEmailsFromStudents,
+  findDuplicateCardFilenames,
 };

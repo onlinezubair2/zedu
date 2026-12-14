@@ -3,12 +3,22 @@
 
 import { View } from '../../utils/router.js';
 import { t } from '../../utils/i18n.js';
-import { gateResults, buildClassResultsPDF, buildExcel, buildJSON, buildPerStudentPDFs } from '../../services/reports.js';
+import { gateResults, buildClassResultsPDF, buildExcel, buildJSON, buildPerStudentPDFs, buildStudentCardPDF } from '../../services/reports.js';
 import { buildReportModels } from '../../services/report-model.js';
 import { buildAnalysisModel } from './analysis-view.js';
 import { downloadBlob } from '../../services/download.js';
 import { loadLogoPngDataUrl } from '../../services/branding-image.js';
 import { buildSISCsv, evaluateSISExport, sisFileName } from '../../services/sis-export.js';
+import { buildManifestCSV, findDuplicateCardFilenames, rosterEmailsFromStudents } from '../../services/delivery.js';
+import {
+  buildDeliveryPayload,
+  buildRelayConfirmationText,
+  evaluateRelayConfig,
+  newBatchId,
+  postDelivery,
+  relayConfigFromSettings,
+} from '../../services/delivery-relay.js';
+import { studentCardFilename } from '../../services/result-card.js';
 import { createWorkflowBar } from '../../ui/workflow-bar.js';
 
 export default class ResultsListView extends View {
@@ -54,6 +64,14 @@ this.createElement('header', {}, [
             type: 'button', class: 'btn', id: 'export-results-zip',
             onClick: () => void this._exportStudentZip(),
           }, [t('result.export.perStudent')]),
+          this.createElement('button', {
+            type: 'button', class: 'btn', id: 'export-delivery-manifest',
+            onClick: () => void this._exportManifest(),
+          }, [t('result.delivery.manifest')]),
+          this.createElement('button', {
+            type: 'button', class: 'btn', id: 'relay-delivery',
+            onClick: () => void this._relayDelivery(),
+          }, [t('result.relay.send')]),
           this.createElement('select', { class: 'field__control hidden', id: 'sis-class-filter', 'aria-label': t('result.sis.class') }, [
             this.createElement('option', { value: '' }, [t('result.sis.allClasses')]),
           ]),
@@ -226,6 +244,10 @@ this.createElement('header', {}, [
     if (button) button.disabled = true;
     try {
       const { exam, results, keySets } = await this._exportContext();
+      const duplicates = findDuplicateCardFilenames(gateResults(results).complete);
+      if (duplicates.length > 0) {
+        throw new Error(t('result.delivery.duplicateCards', { files: duplicates.join(', ') }));
+      }
       const key = keySets[0]?.questions?.map((question) => question.answer) ?? [];
       const zip = await buildPerStudentPDFs(results, exam, { key });
       downloadBlob(new Blob([zip], { type: 'application/zip' }), `result-cards-${this.examId}.zip`);
@@ -233,6 +255,101 @@ this.createElement('header', {}, [
     } catch (err) {
       this.app.toast?.(`${t('result.export.failed')} ${err.message}`);
     } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  async _exportManifest() {
+    const button = this.root.querySelector('#export-delivery-manifest');
+    if (button) button.disabled = true;
+    try {
+      const { exam, results } = await this._exportContext();
+      const { complete, pending } = gateResults(results);
+      if (complete.length === 0) throw new Error(t('result.delivery.noComplete'));
+      const duplicates = findDuplicateCardFilenames(complete);
+      if (duplicates.length > 0) {
+        throw new Error(t('result.delivery.duplicateCards', { files: duplicates.join(', ') }));
+      }
+      const students = this.app.getStudents ? await this.app.getStudents() : [];
+      const rosterEmails = rosterEmailsFromStudents(students);
+      const csv = buildManifestCSV(results, { exam, rosterEmails });
+      downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `delivery-manifest-${this.examId}.csv`);
+      if (pending.length > 0) {
+        this.app.toast?.(t('result.delivery.manifestDonePending', { complete: complete.length, pending: pending.length }));
+      } else {
+        this.app.toast?.(t('result.delivery.manifestDone', { count: complete.length }));
+      }
+    } catch (err) {
+      this.app.toast?.(`${t('result.delivery.manifestFailed')} ${err.message}`);
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  _relayConfig() {
+    const settings = this.app.settings ?? (this.app.getState ? this.app.getState() : {});
+    return relayConfigFromSettings(settings);
+  }
+
+  _confirm(message) {
+    if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
+      return window.confirm(message);
+    }
+    return false;
+  }
+
+  async _relayDelivery() {
+    if (this._relaySending) return;
+    const button = this.root.querySelector('#relay-delivery');
+    const config = this._relayConfig();
+    const evaluation = evaluateRelayConfig(config);
+    if (!evaluation.ok) {
+      this.app.toast?.(t('result.relay.notReady', { code: evaluation.code }));
+      return;
+    }
+    this._relaySending = true;
+    if (button) button.disabled = true;
+    try {
+      const { exam, results, keySets } = await this._exportContext();
+      const { complete } = gateResults(results);
+      if (complete.length === 0) throw new Error(t('result.delivery.noComplete'));
+      const duplicates = findDuplicateCardFilenames(complete);
+      if (duplicates.length > 0) {
+        throw new Error(t('result.delivery.duplicateCards', { files: duplicates.join(', ') }));
+      }
+      const students = this.app.getStudents ? await this.app.getStudents() : [];
+      const rosterEmails = rosterEmailsFromStudents(students);
+      const key = keySets[0]?.questions?.map((question) => question.answer) ?? [];
+      const buildCard = this._buildCardBytes ?? buildStudentCardPDF;
+      const items = [];
+      for (const result of complete) {
+        const cardBytes = await buildCard(result, exam, { key });
+        items.push({
+          roll: result.rollNumber ?? '',
+          name: result.studentName ?? '',
+          rosterEmail: rosterEmails[String(result.rollNumber)] ?? result.rosterEmail ?? '',
+          exam: exam.name ?? '',
+          date: result.createdAt ?? result.date ?? '',
+          cardFilename: studentCardFilename(result),
+          cardBytes,
+        });
+      }
+      const payload = await buildDeliveryPayload({ batchId: newBatchId(), items });
+      const message = buildRelayConfirmationText({ count: items.length, host: evaluation.host });
+      if (!this._confirm(message)) {
+        this.app.toast?.(t('result.relay.cancelled'));
+        return;
+      }
+      const sent = await postDelivery({ endpoint: evaluation.endpoint, token: config.token, payload });
+      if (!sent.ok) {
+        this.app.toast?.(t('result.relay.failed', { code: sent.code }));
+        return;
+      }
+      this.app.toast?.(t('result.relay.done', { count: items.length }));
+    } catch (err) {
+      this.app.toast?.(`${t('result.relay.failed', { code: 'error' })} ${err.message}`);
+    } finally {
+      this._relaySending = false;
       if (button) button.disabled = false;
     }
   }
