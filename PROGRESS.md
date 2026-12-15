@@ -1763,4 +1763,5 @@ Entry template:
 - **Governance check:** no conflict with D-003, D-004, D-033, D-087, release/security/privacy gates, or the Zedeco Master Plan. The policy applies to Zedu image testing and does not authorize Zedeco work.
 - **Files updated:** `PROJECT_RULES.md` (new); `README.md`; `PROGRESS.md`; `ZEDU_MATURITY_CLOSURE_ROADMAP.md`; `docs/CHECKS.md`; `docs/fixture-factory-design.md`; `06-phase-2-sheet-recognition.md`; `07-phase-3-robustness.md`; `DECISIONS.md` (D-090); external `p0-8-progressive-validation/README.md`; external `p0-8/README.md`; `Work_Log.md`.
 - **First bounded follow-up:** create one reproducible synthetic bubble-image generator/validator/runner with deterministic ground truth and an evidence-class manifest. No algorithm/threshold changes.
+- **Git:** policy documentation committed as `00735b6` (`docs: adopt AI-led image testing and evidence policy`) and pushed to `origin/main` (`d7a5ebf..00735b6`).
 - **Next action:** owner approval of the first bounded follow-up; no broad recognition rewrite.
