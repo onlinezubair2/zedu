@@ -3,6 +3,7 @@
 **Status:** P0.7 design artifact
 **Builds in:** P2.3
 **Extended in:** P3.5
+**Permanent workflow:** expanded by `PROJECT_RULES.md` and D-090 (16/12/26) for AI-led generation, scanning, diagnosis, fine-tuning and evidence separation.
 
 ## 1. Purpose
 
@@ -134,3 +135,117 @@ The real-sheet corpus (P2.10, D-028) complements the fixture set: fixtures prove
 | fflate | MIT | ZIP packaging for fixture exports |
 
 All are permissive-licensed per D-016 and D-036.
+
+## 9. Permanent AI-Led Cycle
+
+The fixture factory is the first stage of a permanent, reproducible cycle:
+
+```text
+Generate -> Validate -> Scan -> Compare -> Diagnose -> Experiment -> Re-scan -> Regression -> Report
+```
+
+The implementation AI owns the cycle. The owner is not asked to generate, print, photograph, rename, copy, move or upload fixtures for ordinary software testing. Owner involvement is reserved for genuine physical-device validation, essential decisions and acceptance.
+
+Each run must start from a known clean test state, select or generate its fixtures, validate every input, run the actual recognition pipeline, compare every bubble with ground truth, record per-case measurements, and preserve the configuration and results needed to reproduce the run.
+
+## 10. Generation Matrix
+
+The fixture generator must cover, at minimum:
+
+### 10.1 Sheet and bubble variation
+- supported sheet layouts and template IDs;
+- different bubble sizes and outline thicknesses;
+- different question counts and answer positions;
+- single-choice and multi-choice patterns;
+- reproducible randomized answer combinations;
+- blank, partially completed and malformed sheets.
+
+### 10.2 Mark variation
+- light, medium and heavy fills;
+- different grey and black intensities;
+- pencil-like and pen-like marks;
+- uneven and incomplete shading;
+- double marks;
+- erasures and residual marks;
+- stray marks outside bubbles;
+- marks touching or crossing bubble boundaries.
+
+### 10.3 Image variation
+- multiple resolutions;
+- grayscale and color;
+- brightness and contrast changes;
+- shadows and uneven illumination;
+- blur and controlled noise;
+- rotation and perspective;
+- geometric distortion;
+- compression and resampling;
+- controlled paper/background variation.
+
+Every generated image must have a unique ID/filename, ground-truth answers, generation parameters, a reproducible seed where randomness is used, `synthetic_test` classification, and a recorded relationship to the run that generated it.
+
+## 11. Input Validation
+
+Before scanning, validate:
+
+- existence and readability;
+- actual MIME type and supported format;
+- dimensions and color mode;
+- orientation;
+- required page/marker geometry;
+- ground-truth availability;
+- duplicate images and stale records;
+- correct workspace/evidence-class assignment.
+
+Safe normalization is allowed only on a test copy and must be recorded. Never silently alter original evidence. Invalid inputs must be rejected with explicit reasons; no recognition run is spent on a known-invalid input.
+
+## 12. Results and Evidence Separation
+
+Every run must report per-image and per-bubble:
+
+- correct, incorrect and review decisions;
+- per-bubble and per-image accuracy;
+- false-positive and false-negative rates;
+- review-route rate;
+- error patterns by mark intensity, layout and image condition.
+
+Evidence classes are strict and must never be combined:
+
+| Class | Meaning |
+|---|---|
+| `synthetic_test` | AI-generated fixtures and controlled software variations |
+| `digital_reference_test` | Genuine digital source sheets or exports |
+| `physical_validation` | Photographs of printed sheets captured with physical devices |
+
+Synthetic and digital results cannot prove camera, printer, paper or real-world lighting performance.
+
+## 13. Experimental Fine-Tuning Boundary
+
+The AI may experiment extensively in an isolated workspace, including preprocessing, localization, measurement and experimental parameter changes. It must:
+
+1. keep experimental candidates separate from production defaults;
+2. preserve a baseline before each meaningful experiment;
+3. record exact code/configuration versions and seeds;
+4. maintain separate tuning and holdout sets;
+5. not tune exclusively against the images used to report accuracy;
+6. report improvements and regressions, not only the best score;
+7. run the full regression suite before proposing promotion;
+8. never alter acceptance criteria to make a result pass;
+9. never silently replace production logic or thresholds;
+10. present the validated candidate and evidence for owner acceptance before changing protected production defaults.
+
+## 14. Workspace Management
+
+The AI must create missing test directories, place fixtures automatically, synchronize ground truth, isolate previous runs, preserve original user evidence, avoid recursive deletion of uncertain files, and keep results/configurations reproducible. One documented command or simple launcher should run the complete cycle wherever practical.
+
+## 15. First Bounded Adoption Task — P0.8-A
+
+Create **P0.8-A: Automated Synthetic Image Factory and Batch Recognition Harness** in an isolated workspace. It must:
+
+- generate deterministic synthetic bubble sheets and controlled variations with known ground truth and seeds;
+- validate formats, dimensions, orientation, duplicates and evidence class;
+- run the existing recognition pipeline unchanged;
+- write per-bubble/per-image accuracy, false-positive, false-negative and review metrics;
+- diagnose failures and preserve experiment configuration;
+- prove synthetic results cannot overwrite or contaminate digital-reference or physical evidence.
+
+P0.8-A does not change production thresholds, recognition logic, marker detection or homography. Physical validation remains a separate final activity.

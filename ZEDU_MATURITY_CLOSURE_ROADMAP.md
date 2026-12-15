@@ -1,7 +1,7 @@
 # ZEDU Maturity Closure Roadmap
 
-- **Date:** 2026-12-14
-- **Basis:** `STAGE_B3_14_FINAL_ZEDU_MATURITY_RECONCILIATION_REPORT.md`
+- **Date:** 2026-12-16
+- **Basis:** `STAGE_B3_14_FINAL_ZEDU_MATURITY_RECONCILIATION_REPORT.md`; Stage 3 P2.10 readiness audit (`STAGE_3_P2_10_CORPUS_READINESS_AUDIT.md`, `STAGE_3_P2_10_CORPUS_EVIDENCE_INVENTORY.md`); `PROJECT_RULES.md` permanent AI-led image-testing policy
 - **Controlling status:** `PROGRESS.md`
 - **Programme specification:** `04`–`13`, `appendix-a`, `14` (Rev4)
 - **Purpose:** finish Zedu's approved programme before Zedeco escalation. No new programme, no architecture redesign, no speculative work items.
@@ -14,6 +14,7 @@
 4. Do not weaken D-003 (local-first), D-004 (classical-first), D-033 (relay), or any security/release gate.
 5. Every calibration change needs a `DECISIONS.md` record and an `appendix-a` update.
 6. `npm run corpus-gate` runs only against a properly authorized external physical corpus.
+7. Image testing follows `PROJECT_RULES.md`: the AI prepares fixtures, validates inputs, runs isolated synthetic/digital tests and diagnoses failures; the owner is asked only for genuine physical/device/environment work or explicit decisions. Keep `SYNTHETIC_TEST`, `DIGITAL_REFERENCE_TEST` and `PHYSICAL_DEVICE_TEST` evidence separate; no physical PASS claim from synthetic or digital results.
 
 ## 1. Dependency graph
 
@@ -82,11 +83,11 @@ The columns are exactly those required by B3.14 §10. Responsible party: **AI** 
 | Work item | P2.10 (existing) |
 | Spec | `06-phase-2-sheet-recognition.md` §6.10; `tests/corpus/P2.10_PROCEDURE.md`; `P2.10_COLLECTION_READINESS.md`; `P2.10_OWNER_DECISIONS.md`; `P2.10_COLLECTION_RELEASE_CHECKLIST.md`; D-028 |
 | Dependencies | D2 (real trust boundary + production authorization); D1 captures feed the corpus |
-| Existing implementation status | **Technical controls implemented and synthetically verified** (corpus gate 218 Windows / 232 Linux; adversarial 58; provenance 70; authorization 57). **No physical corpus; collection BLOCKED.** |
+| Existing implementation status | **Technical controls implemented and synthetically verified** (corpus gate 218 Windows / 232 Linux; adversarial 58; provenance 70; authorization 57). Stage 3 read-only audit (15/12/26): **0/60 physical images; no physical manifest/labels/provenance; 13/13 ODs OPEN; collection BLOCKED.** The 60-image synthetic corpus and 37 digital worked-exam files are ineligible. |
 | Missing evidence | All OD-01..OD-13 `APPROVED`/`NOT APPLICABLE` with answer/approver/date; release checklist signed by authorized approver + Data Custodian; independent human provenance review tied to exact manifest/image hashes; genuine Ed25519 authorization; 60 photographs (40 core + 10 photocopy from one copier + 10 tilted 15–30°); two independent labellers + third-person adjudication; manifest with `evidenceClass: physical_validation`; corpus outside the repository. |
 | Responsible party | **Institution** (governance, consent, custody, labellers, approval); **Owner** (collection); **AI** (gate verification only) |
 | Acceptance criteria | Release status changes from `COLLECTION RELEASE: BLOCKED` only through the signed institutional decision; `npm run corpus-gate` (or `--corpus`) passes; manifest hash recorded; per-mark accuracy ≥98%; silent-error ≤0.5% of auto-accepted marks; review-route rate reported separately. |
-| Verification | `ZEDU_CORPUS_DIR=<external> npm run corpus-gate`; signed `P2.10_INSTITUTIONAL_SIGNOFF.md`; provenance review; authorization verifier exits `PHYSICAL_VALIDATION_ACCEPTED`. |
+| Verification | `ZEDU_CORPUS_DIR=<external> npm run corpus-gate`; signed `P2.10_INSTITUTIONAL_SIGNOFF.md`; provenance review; authorization verifier exits `PHYSICAL_VALIDATION_ACCEPTED`. Stage 3 reports: `STAGE_3_P2_10_CORPUS_READINESS_AUDIT.md`, `STAGE_3_P2_10_CORPUS_EVIDENCE_INVENTORY.md`. |
 | Blocking effect | Blocks P3.5, S11B, M3 / v1.0, M4 institutional end-to-end. |
 | Next executable task | Resolve OD-01..OD-13; then collect the 40+10+10 corpus per the procedure. Do not collect before OD-12. |
 
@@ -177,7 +178,7 @@ Do **not** start any of these before their dependency:
 - Any production trust-anchor install without a genuine institution key + authorization.
 - Any weakening of the relay default (it must stay disabled) or of the ML review-only/verify-first rules.
 
-## 5. Status summary after B3.14
+## 5. Status summary after B3.14 and Stage 3 P2.10 audit
 
 | Area | Status |
 |---|---|
@@ -185,7 +186,7 @@ Do **not** start any of these before their dependency:
 | P0.8 | **Prepared / CONDITIONAL** — owner workflow ready; owner device evidence and D-020 source/legal disposition pending |
 | Grading P1.1–P1.6 | Implemented + synthetically tested; M1 evidence complete, formal sign-off pending |
 | Recognition P2.1–P2.9 | Implemented + synthetically tested; formal acceptance open |
-| P2.10 | Blocked (governance + physical corpus) |
+| P2.10 | **Blocked (governance + physical corpus).** Stage 3 read-only audit (15/12/26) complete: 0/60 physical images, 13/13 ODs OPEN, collection BLOCKED; synthetic/digital evidence ineligible. |
 | Robustness P3.1–P3.4 | Implemented + synthetically tested |
 | P3.5 / M3 / v1.0 | Blocked |
 | P4.1, P4.2, P4.4 | Done |

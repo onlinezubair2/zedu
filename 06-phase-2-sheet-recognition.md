@@ -63,6 +63,18 @@ Objective: the deterministic verification assets - a fixture factory that render
 | Determinism | Same inputs produce identical sheet-geometry hashes and, on the pinned environment, byte-identical PNGs (seeded pseudo-random fills). Cross-environment comparison uses a pixel tolerance, because byte equality across platforms is fragile (revision 1) |
 | Verification | Factory output regenerates identically (geometry hash exact; PNG exact on the pinned environment; pixel tolerance elsewhere); report format stable for the Chapter 12 metrics. The clean-set decode (10/10) is accepted under P2.6, not here, so this item can close in Sprint 6 (D-035) |
 
+### 6.3a Permanent AI-led synthetic recognition validation (16/12/26)
+
+This subsection supplements the P2.3 fixture-factory specification and does not change its acceptance criteria.
+
+- The implementation AI owns generation, placement, validation, scanning, diagnosis and reporting of synthetic recognition fixtures.
+- The owner is not asked to generate, print, photograph, rename, copy, move or upload synthetic fixtures for ordinary software testing.
+- The fixture generator must cover controlled sheet/bubble, mark and image variations as defined in `docs/fixture-factory-design.md` and `PROJECT_RULES.md`.
+- Every fixture must have a unique ID, known ground truth, generation parameters, reproducible seed where applicable, and `synthetic_test` classification.
+- The actual recognition pipeline must run automatically against the fixtures; results must include per-bubble/per-image accuracy, false-positive/false-negative rates and review decisions.
+- Synthetic results are software evidence only. They do not replace P2.10 physical-sheet evidence or prove camera/printer/paper/lighting performance.
+- Experimental recognition changes remain isolated from production defaults until diagnosed, regression-tested and owner-approved.
+
 ## 6.4 P2.4 - Registration: ArUco-First, Occlusion Recovery, Legacy Fallback
 
 Objective: registration that survives skew, rotation, and a thumb over a corner - the predecessor's single point of failure, designed out.

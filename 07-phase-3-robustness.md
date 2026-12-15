@@ -81,6 +81,17 @@ Objective: measure the hardened pipeline, calibrate its parameters, and gate the
 | v1.0 targets | Per-mark accuracy at or above 99.5 percent on the clean set; at or above 98 percent on the degraded set; review-route rate 5-10 percent degraded and 1-2 percent clean; occluded-corner decode 100 percent of one-of-four-occluded synthetic warps; the real-sheet gate as above |
 | Release checklist | Installability checks per D-031 (manifest and installability criteria in a headless run; service worker active; offline reload of every route); manifest within budget; `check-licenses` green; all suites green; harness and corpus numbers recorded in Work_Log; version tagged v1.0.0. Lighthouse category scores may be recorded, but the PWA category no longer exists and is not a gate |
 | Verification | Harness runs are reproducible; targets met and recorded; release checklist signed in Work_Log in S11B. This item's completion, together with the S11B buffer, **is** the v1.0 milestone gate (M3) |
+### 7.5a Permanent AI-led robustness experiments (16/12/26)
+
+This subsection supplements the P3.5 harness specification and does not change its acceptance criteria.
+
+- The implementation AI generates, validates, scans, diagnoses and reports synthetic degraded-image experiments automatically.
+- The harness must preserve per-case measurements and experiment configuration, including the exact code/configuration version and seed.
+- Experimental preprocessing, localization, measurement and parameter candidates stay isolated from production defaults until regression-tested and owner-approved.
+- Tuning and holdout sets must remain separate; accuracy claims must not be tuned against the reporting set.
+- Synthetic degradation results are not physical evidence. The real-sheet corpus gate (D-028) remains required for physical/camera/printer/paper/lighting claims.
+- The owner is asked only for genuine physical-device validation, essential decisions and acceptance.
+
 ## 7.6 S11B - Recognition Buffer Sprint (Before the v1.0 Gate)
 
 Objective: absorb slippage in Phase 3 before the v1.0 release gate, so that M3 is never reached by compressing the calibration. The original plan placed its only buffer after v1.0, where it could not protect that gate (D-035).

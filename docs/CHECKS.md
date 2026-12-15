@@ -7,7 +7,7 @@ using PowerShell (`pwsh`) on Windows (Node, Vite 5).
 > (run through `node tests/run-tests.mjs`), NOT the Vitest `*.test.js` matcher.
 > `test:unit` intentionally matches no files (see below).
 
-## Summary (last verified 2026-12-14, post B3.2 corrections, B3.3 cross-platform verification, B3.4 governance package, B3.5 assurance, B3.6 synthetic simulation, B3.7 evidence-class isolation, B3.8 adversarial evidence-integrity audit, B3.9 human provenance control, B3.10 final read-only audit, B3.11 institutional authorization trust boundary, B3.12 final trust-anchor assurance audit, B3.13 Windows trust-anchor hardening and GitHub Actions run 49276597852, B3.14 final maturity reconciliation, P4.3-C delivery completion)
+## Summary (last verified 2026-12-15 with the Stage 3 P2.10 read-only corpus readiness audit; code/gate counts otherwise carried forward from 2026-12-14 after B3.2 corrections, B3.3 cross-platform verification, B3.4 governance package, B3.5 assurance, B3.6 synthetic simulation, B3.7 evidence-class isolation, B3.8 adversarial evidence-integrity audit, B3.9 human provenance control, B3.10 final read-only audit, B3.11 institutional authorization trust boundary, B3.12 final trust-anchor assurance audit, B3.13 Windows trust-anchor hardening and GitHub Actions run 49276597852, B3.14 final maturity reconciliation, P4.3-C delivery completion)
 
 | Check | Command | Result |
 | --- | --- | --- |
@@ -37,7 +37,8 @@ using PowerShell (`pwsh`) on Windows (Node, Vite 5).
 | ADM template validation | `npm run validate-adm` | PASS on all 4 templates (geometry, PDF, QR, markers, map, render→scan→score round-trips) |
 | PWA installability | `npm run test:installability` | Green (13 passed; offline-reload sub-test skipped — Playwright limitation) |
 | Vitest unit matcher | `npm run test:unit` | **Green — 1 file / 3 tests PASS** (pure core smoke; main suites are under `tests/`) |
-| Physical corpus (P2.10) | `npm run corpus-gate` | **Not run with a real corpus** — B3.2/B3.3 corrected and verified the source controls, but no physical corpus exists. B3.4 prepared the governance package; B3.13 hardened the Windows trust-anchor path. All OD-01 to OD-13 remain `OPEN` and collection remains `BLOCKED` |
+| P2.10 corpus readiness audit (Stage 3) | read-only audit + `npm run corpus-gate` | **UNVERIFIED — 0/60 physical images** (core 0/40, photocopy 0/10, tilted 0/10); `ZEDU_CORPUS_DIR` unset; `tests/corpus/manifest.csv` absent; `tests/corpus/images/` empty; 13/13 ODs `OPEN`; release `BLOCKED`. The 60 synthetic images and 37 digital worked-exam files are ineligible. `npm run corpus-gate` -> `CORPUS_DIR_REQUIRED`; in-repo synthetic corpus -> `CORPUS_DIR_INSIDE_REPO`; no recognition measurement ran. | 2026-12-15 |
+| Physical corpus (P2.10) | `npm run corpus-gate` | **Not run with a real corpus** — Stage 3 audit confirmed 0/60 physical images and no physical manifest/labels/provenance. B3.2/B3.3 corrected and verified the source controls; B3.4 prepared the governance package; B3.13 hardened the Windows trust-anchor path. All OD-01 to OD-13 remain `OPEN` and collection remains `BLOCKED` |
 | P2.10 governance package | Document review | **Prepared, not approved** — `tests/corpus/P2.10_GOVERNANCE_APPROVAL_PACKAGE.md`; institutional approvals pending; `tests/corpus/P2.10_COLLECTION_RELEASE_CHECKLIST.md` remains `COLLECTION RELEASE: BLOCKED` |
 
 ## Detail
@@ -183,7 +184,17 @@ The D-078 decoder fix was re-verified end-to-end on the original S50 test pack
 canonical roll, exact mark rounding, grade lookup). The main coverage remains in
 the self-test suites, not the Vitest matcher.
 
+### Stage 3 P2.10 corpus readiness audit (2026-12-15)
+Read-only audit of the physical-sheet corpus, its manifest, labels, provenance and governance. Reports: `STAGE_3_P2_10_CORPUS_READINESS_AUDIT.md` and `STAGE_3_P2_10_CORPUS_EVIDENCE_INVENTORY.md`.
+
+- **Verdict:** `UNVERIFIED` — 0/60 physical photographs (core 0/40, degraded photocopy 0/10, degraded tilted 0/10); no physical manifest, image hashes, independent labels, adjudication or provenance review.
+- **Fail-closed checks:** `npm run corpus-gate` -> exit 1, `CORPUS_DIR_REQUIRED`; `npm run corpus-gate -- --corpus tests/corpus/synthetic-governance/corpus --validate-only` -> exit 1, `CORPUS_DIR_INSIDE_REPO`. No recognition measurement ran.
+- **Ineligible evidence:** 60 synthetic corpus images (`synthetic_test`; manifest SHA-256 `7bfcda756eefcac9fafd0e22414bc3075ce4732260b4b4b460c69b1cf551ac2d`; 60/60 hash match), 13 simulated governance records, 37 digital-generated worked-exam files (15 PDF + 15 PNG + 7 support; 50-question pack), and 4 legacy/example assets including an orphan six-row `truth.csv`.
+- **Governance:** all 13 ODs `OPEN`; institutional sign-off pending; `COLLECTION RELEASE: BLOCKED`. `readRealInstitutionalGate()` returned `openCount=13`, `approvedCount=0`, `releaseApproved=false`.
+- **No code change:** no application code, threshold, dependency, Firebase, corpus or approval was modified; no commit or push.
+
 ## Notes
+- Permanent image-testing policy: `PROJECT_RULES.md`. Synthetic, digital-reference and physical-device evidence are separate classes and must never be combined into one accuracy claim. Routine fixture generation, input validation and isolated test execution are AI-led.
 - Historical audit Stage 0 baseline (11/12/26) is recorded in
   `PROJECT_AUDIT_STAGE0.md`; it is read-only and did not add a new gate.
 - Rev4 architecture is **local-only restricted** (D-070): no backend, no auth
@@ -200,6 +211,9 @@ the self-test suites, not the Vitest matcher.
   original-S50 PDF and UI acceptance passed 2026-12-10).
 - Physical print→photo validation (P2.10), the real-device spike (P0.8), and the
   baseline/final UI screenshots (360/1440 px, both themes) remain owner tasks.
+  The Stage 3 P2.10 audit (15/12/26) confirmed 0/60 physical images and no
+  physical manifest/labels/provenance; synthetic and digital files are not
+  substitutes.
 
 ## Run summary
 - `npm install` — dependency tree present and resolvable (lock file committed).

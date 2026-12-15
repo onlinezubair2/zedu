@@ -888,3 +888,26 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - **Real mobile:** NOT TESTED; owner must verify iOS Safari and Android Chrome, install and offline reload. Desktop/mobile IndexedDB independent.
 - **Status:** P0.8 CONDITIONAL; D-020 RETAIN_CONDITIONAL; no release claim.
 - **Report:** `TEMPORARY_BRIDGE_HANDOVER_REPORT.md`.
+
+### Session 94 - 15/12/26 (Stage 3 P2.10 corpus readiness audit)
+
+- **Scope:** read-only P2.10 physical-corpus readiness audit and evidence inventory. No application code, threshold, dependency, Firebase, corpus or approval change; no physical capture; no commit or push.
+- **Verdict:** **P2.10 NOT READY / UNVERIFIED.** Physical corpus 0/60 (core 0/40, degraded photocopy 0/10, degraded tilted 0/10); `ZEDU_CORPUS_DIR` unset; `tests/corpus/manifest.csv` absent; `tests/corpus/images/` empty. No physical manifest, image hashes, independent labels, adjudication, provenance review or institutional authorization.
+- **Evidence inventory:** 60 synthetic images in `tests/corpus/synthetic-governance/corpus/` (40/10/10; manifest SHA-256 `7bfcda756eefcac9fafd0e22414bc3075ce4732260b4b4b460c69b1cf551ac2d`; 60 distinct files/hashes; 60/60 match; `evidenceClass=synthetic_test`; 13 simulated governance records) are test-only. `Worked exam files/` has 37 digital-generated files (15 PDF, 15 PNG, 7 support; 15,226,673 bytes; 50-question pack; apparent names/roll-like identifiers present and not reproduced). Four legacy/example assets include an orphan six-row `truth.csv` with absent images. None is physical evidence.
+- **Governance:** all 13 ODs `OPEN`; institutional sign-off pending; release checklist `COLLECTION RELEASE: BLOCKED`. `readRealInstitutionalGate()`: `total=13`, `openCount=13`, `approvedCount=0`, `releaseApproved=false`.
+- **Fail-closed checks:** `npm run corpus-gate` -> exit 1, `CORPUS_DIR_REQUIRED`; `npm run corpus-gate -- --corpus tests/corpus/synthetic-governance/corpus --validate-only` -> exit 1, `CORPUS_DIR_INSIDE_REPO`; no recognition measurement ran.
+- **Code inspection:** exact 40/10/10 counts, 25-question A-D/`-` truth, 19-column manifest, independent labellers/third adjudicator, SHA-256 and real-path containment, 256x256 floor, `physical_validation` requirement, synthetic fingerprint/marker/governance rejection, 98% accuracy/0.5% silent thresholds, and the human-provenance/institutional-authorization acceptance chain.
+- **Classification:** **Stage 3 P2.10 readiness audit COMPLETE; physical P2.10 remains INCOMPLETE and collection BLOCKED.** No PASS and no calibration claim.
+- **Reports:** `STAGE_3_P2_10_CORPUS_READINESS_AUDIT.md`; `STAGE_3_P2_10_CORPUS_EVIDENCE_INVENTORY.md`.
+- **Next action:** owner/institution resolves OD-01..OD-13, external storage/custodian, labellers/adjudicator and release authorization; only then collect the 60-photo corpus and run the gate. Do not treat synthetic or digital files as physical evidence.
+
+### Session 95 - 16/12/26 (Permanent AI-led image testing policy)
+
+- **Scope:** documentation/governance only. No application code, recognition algorithm, threshold, marker detection, homography, dependency, production setting or release gate changed; no physical capture; no commit or push.
+- **Policy adopted:** `PROJECT_RULES.md` is now the canonical permanent policy for P0.8 and all later image processing/OMR/recognition/fine-tuning/validation. The AI owns fixture generation, test-folder management, input validation, isolated test execution, diagnosis, safe operational corrections and reporting. The owner is asked only for genuine physical/device/environment work or explicit decisions.
+- **Evidence classes:** `SYNTHETIC_TEST`, `DIGITAL_REFERENCE_TEST` and `PHYSICAL_DEVICE_TEST` are strict and must never be combined into one accuracy figure or used to claim physical validation from synthetic/digital results.
+- **D-030 reconciliation:** D-030 remains for production/release/owner-environment commands. The AI may directly create and run disposable, isolated, non-production test fixtures/validators/diagnostics under the new policy. Physical capture, production changes, algorithm/threshold changes, dependency installation, commit and push still require owner authorization.
+- **Governance check:** no conflict with D-003 (local-first), D-004 (classical-first), D-033 (relay), D-087 (Zedu precedes Zedeco), release/security/privacy gates, or the Zedeco Master Plan. The policy is Zedu-wide and does not authorize Zedeco implementation.
+- **Files updated:** `PROJECT_RULES.md` (new); `README.md`; `PROGRESS.md`; `ZEDU_MATURITY_CLOSURE_ROADMAP.md`; `docs/CHECKS.md`; `docs/fixture-factory-design.md`; `06-phase-2-sheet-recognition.md`; `07-phase-3-robustness.md`; `DECISIONS.md` (D-090); external `p0-8-progressive-validation/README.md`; external `p0-8/README.md`; this `Work_Log.md`.
+- **First bounded follow-up:** one reproducible synthetic bubble-image generator/validator/runner with deterministic ground truth and an evidence-class manifest, proving synthetic data cannot mix with digital-reference or physical evidence. No algorithm/threshold changes.
+- **Next action:** owner approval of the first bounded follow-up; no broad recognition rewrite.
