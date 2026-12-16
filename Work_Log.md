@@ -912,3 +912,22 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - **First bounded follow-up:** one reproducible synthetic bubble-image generator/validator/runner with deterministic ground truth and an evidence-class manifest, proving synthetic data cannot mix with digital-reference or physical evidence. No algorithm/threshold changes.
 - **Git:** policy documentation committed as `00735b6` (`docs: adopt AI-led image testing and evidence policy`) and pushed to `origin/main` (`d7a5ebf..00735b6`).
 - **Next action:** owner approval of the first bounded follow-up; no broad recognition rewrite.
+
+### Session 96 - 16/12/26 (P0.8 Stage 1 and OMR commercial-readiness research)
+
+- **Scope:** isolated synthetic/digital research only. No production code, threshold, algorithm, marker/homography, dependency, Firebase, physical evidence, commit or push changed.
+- **P0.8 Stage 1:** three physical bubble-only images were evaluated with the actual analyzer; **INCONCLUSIVE**, 0/3 usable, residuals 5.06/2.34/2.72 px at 300 dpi. Original three and the original nine P0.8 captures remain byte-unchanged; synthetic leftovers quarantined. The digital-reference workspace exists but its slot is empty.
+- **Clear Test:** physical/digital controls implemented and synthetically tested 37/37; originals are not mutated.
+- **OMR research:** external campaigns at `D:\REA cloned apps\spikes\omr-overnight-campaign` and `omr-commercial-readiness` used the actual recognition pipeline; 60-sheet batches produced 184 evaluations each. Threshold-216/208 were strong on validation/holdout but weak under stress.
+- **Stress finding:** five-batch snapshot 88.90% stress accuracy / 528 false-filled. Seven-batch archive: 778 false-filled across 9 failure sheets; 628 partial + shadow + brightness + noise; 150 double + contrast + quantize + noise. Archived runner did not persist per-bubble stress details; instrumentation gap recorded.
+- **Classification:** P0.8 **FAIL/INCOMPLETE**; OMR **NOT READY — IMPORTANT UNRESOLVED WEAKNESSES**; P2.10 NOT READY/BLOCKED; no physical/commercial claim.
+
+### Session 97 - 16/12/26 (OMR persistence repair and Task Scheduler acceptance)
+
+- **Diagnosis:** prior Node supervisor `22516` was alive at `21:04:21Z` with 7 completed batches and batch 8 running; the report was stale at `21:01:15Z` because it was batch-bound. No evidence of environment termination; stopped manually to replace the non-scheduled supervisor.
+- **Architecture:** added `SUPERVISOR.ps1`, `WORKER.ps1`, `RESEARCH_SCHEDULER.ps1`, `REPORT.ps1`, `COMMON.ps1`, `INSTALL_TASK.ps1`. Main task `ZEDU-OMR-Commercial-Readiness-Supervisor` runs under the current user, `RunLevel Limited`, no admin/service/third-party manager.
+- **Acceptance:** task result `0`; supervisor `19812`, parent `952`; worker `18140` killed, detected, restarted as `7104`; batch 1 completed once; batches 2-3 completed; checkpoint `nextBatch=4`; no duplicate completed experiment. Fixed scheduler `completedAt` bug.
+- **Research launch:** at recorded check 7 batches / 420 sheets / 1,288 evaluations; supervisor `15292`, worker `12452`, batch 8 `CR-B0008-stress`, parent `952`; heartbeat/checkpoint/report updating. Resource CSV includes CPU, RAM and RTX 3060.
+- **Reports:** external `MORNING_REPORT.md/json`, `EXPERIMENT_LEADERBOARD.csv`, `ERROR_FORENSICS.md`, `FINAL_VALIDATION.md`, `KNOWN_LIMITATIONS.md`, `RELEASE_RISK_ASSESSMENT.md`, `AUTONOMY_ARCHITECTURE.md`, `PERSISTENCE_ACCEPTANCE.md`; prior Node campaign archived.
+- **Decision:** remain **NOT READY**; stress false-filled first. No production promotion, evidence deletion, commit or push of campaign evidence.
+- **Git:** this progress update is committed and pushed separately from external campaign evidence.
