@@ -3,7 +3,19 @@
 This file is the **single source of truth for project state**. The implementation AI reads it at the start of every session and updates it before ending every session. If this file and any other document disagree, this file wins for status, and `plan/` (the programme) wins for specification.
 
 > **Start here (new session):** §1 Status Snapshot below is current.
-> **Current state (16/12/26):** P4.3-C student-result delivery is complete
+> **Current state (18/12/26):** ZEDU-NIGHT-01 application audit and repair pass
+> completed. Two correctness repairs landed: backup restore now replaces store
+> contents instead of merging stale rows, and the offline result card now derives
+> breakdown stats from persisted `outcome` rows. `/register/class` route metadata
+> and ordinary-screen terminology were corrected. Baseline 95 suites became
+> 96 suites (new `tests/p0-night01-repairs-selftest.js`), all passing; check,
+> lint, build and browser verification pass; responsive audit found 0/72
+> horizontal-overflow cases. Release classification:
+> `APPLICATION REPAIRS COMPLETE — VALIDATION INCOMPLETE`. Full evidence:
+> `D:\REA cloned apps\spikes\zedu-night-01-autonomous-programme\`.
+> P0.21 remains frozen experimental evidence; ADM-X50-v3 is not integrated.
+>
+> **Earlier state (16/12/26):** P4.3-C student-result delivery is complete
 > (manifest + PDF ZIP, Web Share with fallback, offline HTML card, opt-in D-033
 > HTTPS relay; UI-wired and verified). P0.8 is **CONDITIONAL**: the throwaway
 > experiment and nontechnical owner launcher are at
@@ -1859,3 +1871,16 @@ Entry template:
 - **Decision:** **EXPERIMENTALLY IMPROVED — NOT PRODUCTION VALIDATED**; product remains **NOT READY**. No physical or commercial-readiness claim.
 - **Evidence:** `D:\REA cloned apps\spikes\omr-autonomous-reliability-01\MORNING_REPORT.md`, `ZEDU_OMR_AUTONOMOUS_RELIABILITY_SYNTHESIS.md`, `forensic/`, `synthetic-factory/`, `candidates/`, `experiments/frozen-evaluations/`, `pipeline-audit/`, `geometry/`, `quality-gates/`, `security/`.
 - **Git:** the autonomous workspace is outside this repository; this documentation update is committed and pushed separately.
+
+### Session 100 - 18/12/26 (ZEDU-NIGHT-01 application audit and repairs)
+
+- **Scope:** application-wide audit, two correctness repairs, navigation metadata, user-facing terminology, regression and browser/responsive verification. No production OMR, threshold, candidate, geometry, dependency or P0.21 evidence change.
+- **Baseline:** repo `main` at `77964db`; 95 self-test suites pass; `check`, `lint`, `build` and browser `verify` pass. Pre-existing untracked evidence documents preserved.
+- **Repairs:** `toCardResult` now derives `correct`/`wrong`/`unanswered` from persisted `questionScores[].outcome` as well as legacy `state`; `Database.restore()` now supports replace semantics, used by backup import and rollback, so stale records no longer survive restore. Added route title metadata for `/register/class`; replaced ordinary-screen `OMR`/`key set` wording with `answer sheet`/`answer key`.
+- **Tests:** added `tests/p0-night01-repairs-selftest.js` (8 assertions). Final: **96 suites PASS**, `check` PASS, `lint` PASS, `build` PASS, browser `verify` PASS. No tests skipped, deleted or weakened.
+- **UI/performance:** responsive audit 72 route/viewport combinations, 0 horizontal overflow. 1,000-student scoring probe ~117 ms score + ~13 ms rank/grade. Bundle chunk warning remains.
+- **Data safety:** backup validation suites pass; new isolated FakeIndexedDB test proves replace-on-restore. Live user databases were not touched.
+- **OMR:** P0.21 integrity manifest verified; decision unchanged; 48/48 clean, 111/111 ambiguous reviewed, 93/93 valid marker sets accepted, 3/3 missing rejected. No production integration or physical validation claim.
+- **Release:** `APPLICATION REPAIRS COMPLETE — VALIDATION INCOMPLETE`; remaining gaps include populated mobile review, large/corrupt restore, full offline matrix, desktop export reopen and physical OMR.
+- **Evidence:** `D:\REA cloned apps\spikes\zedu-night-01-autonomous-programme\` (`NIGHT_01_*`, `audit/`, `baseline/`, `integration-readiness/`, `test-results/`).
+- **Git:** this progress/context update is committed and pushed to `origin/main` with the application repairs.

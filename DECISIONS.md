@@ -769,3 +769,12 @@ extExamNumber(type) returns the smallest unused 0-99 **including cancelled exams
 - **Consequences:** No recognition algorithm, threshold, marker detection, homography, production setting, release gate, D-003, D-004, D-033 or D-087 is changed. The first bounded follow-up is a reproducible synthetic bubble-image generator/validator/runner with per-bubble ground truth and an evidence-class manifest. Future handoffs must carry this policy forward.
 - **Verification:** `PROJECT_RULES.md`; README ground rules 9-10; PROGRESS Update Protocol rules 9 and 11; roadmap rule 7; P0.8 progressive/spike README policy notices; `docs/CHECKS.md` note.
 - **Source:** Owner directive "Permanent AI-Led Testing and Image Validation Policy", 16/12/26.
+
+### D-091 - ZEDU-NIGHT-01 application repairs and validation boundary
+
+- **Status:** Accepted (owner-directed Night 01 programme, 18/12/26).
+- **Context:** A broad application audit found two correctness gaps outside the OMR research path: the offline result card derived breakdown statistics only from legacy `state` rows, and backup restore merged backup rows into existing stores, leaving stale records. No production OMR change was requested or made.
+- **Decision:** `toCardResult` normalizes persisted `outcome` rows and legacy `state` rows into one breakdown. `Database.restore` supports `{replace:true}` and backup import/rollback use it, so a restore is a replacement rather than a merge. `/register/class` gains route title metadata, and ordinary-screen copy uses `answer sheet`/`answer key` rather than internal OMR/key-set wording. P0.21 evidence remains frozen and ADM-X50-v3 remains experimental.
+- **Consequences:** Final validation is 96 self-test suites, `check`, `lint`, `build` and browser `verify` green. The release classification is `APPLICATION REPAIRS COMPLETE — VALIDATION INCOMPLETE`; populated mobile review, large/corrupt restore, full offline matrix, desktop export reopen and physical OMR remain open.
+- **Verification:** `tests/p0-night01-repairs-selftest.js`; full self-test suite; browser verification; responsive audit 72 cases; programme evidence at `D:\REA cloned apps\spikes\zedu-night-01-autonomous-programme\`.
+- **Source:** Owner ZEDU-NIGHT-01 direction, 18/12/26.

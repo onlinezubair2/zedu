@@ -374,3 +374,12 @@ See `docs/DEMO_SCHOOL_DATA.md` and `docs/demo-zedu-manifest.json`.
 - Payment/billing activation.
 - PDF/DOC/image question extraction.
 - Variable-set designs (every set contains the same question multiset by default).
+
+## Night 01 application validation gaps (18/12/26)
+
+- Backup restore now replaces store contents rather than merging; large, corrupted and interrupted restores remain untested.
+- Offline result-card breakdown statistics now read persisted outcome rows; desktop/app reopen of exported PDF/Excel remains unverified.
+- Responsive audit covers 72 empty-state route/viewport cases; populated mobile review with a flagged result remains unverified.
+- Full cold-offline/service-worker update matrix is not complete.
+- Experimental ADM-X50-v3 and P0.21 evidence remain synthetic-only; no physical validation or production integration.
+- Release classification: APPLICATION REPAIRS COMPLETE - VALIDATION INCOMPLETE.

@@ -139,6 +139,7 @@ export const ROUTES = {
   },
    '/register/class': {
      name: 'register/class',
+     title: t('register.class'),
      meta: { classView: true },
      component: () => import('../views/register/class-detail-view.js'),
    },

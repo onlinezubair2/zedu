@@ -16,7 +16,7 @@
 const en = {
   // App identity
   'app.name': 'Zedu',
-  'app.tagline': 'Local-first OMR examination grading',
+  'app.tagline': 'Local-first answer-sheet evaluation',
 
   // Navigation
   'nav.home': 'Home',
@@ -30,7 +30,7 @@ const en = {
   // Home entry cards
   'home.title': 'Examination workspace',
   'home.subtitle': 'Manage exams, prepare answer sheets, scan and grade, then review results — all locally on this device.',
-  'home.scanDesc': 'Capture and grade OMR sheets with the camera or a file.',
+  'home.scanDesc': 'Capture and grade answer sheets with the camera or a file.',
   'home.examsDesc': 'Create exams, answer keys and question sources.',
   'home.sheetsDesc': 'Download blank answer sheets and prepare prints.',
   'home.resultsDesc': 'Review scores, grades, rankings and breakdowns.',
@@ -306,7 +306,7 @@ const en = {
   'exam.detail.keySection': 'Answer Keys',
   'exam.detail.addKey': '+ Add Answer Key',
   'exam.detail.scan': 'Scan sheets',
-  'exam.detail.keySet': 'Key Set',
+  'exam.detail.keySet': 'Answer Key',
   'exam.detail.keyList': 'Answer Key',
   'exam.detail.noResults': 'No keys uploaded yet.',
   'exam.detail.keyActions': 'Actions',
@@ -327,7 +327,7 @@ const en = {
   'exam.key.aiPrompt.title': 'Generate with AI',
   'exam.key.aiPrompt.desc': 'Copy this prompt, fill in your exam details, and use it with any AI tool to generate your answer key CSV.',
   'exam.key.uploaded': 'Answer key uploaded.',
-  'exam.key.keyNotFound': 'Key set not found.',
+  'exam.key.keyNotFound': 'Answer key not found.',
   'exam.key.downloadTemplate': 'Download Template',
   'exam.key.copyPrompt': 'Copy Prompt',
   'exam.key.promptCopied': 'Prompt copied to clipboard.',
@@ -508,7 +508,7 @@ const en = {
 
   // Sheets (Phase 2 - new)
   'sheet.title': 'Sheets',
-  'sheet.subtitle': 'Generate and print OMR answer sheets.',
+  'sheet.subtitle': 'Generate and print answer sheets.',
   'sheet.stock.title': 'Annual OMR Sheet Stock',
   'sheet.stock.intro': 'Generate one bulk pack of identical blank OMR sheets. Print and store them for use in different examinations throughout the academic year.',
   'sheet.stock.template': 'Template',
@@ -602,7 +602,7 @@ const en = {
   'scan.bulk.graded': 'Graded results',
   'scan.bulk.unidentified': 'Unidentified page',
   'scan.bulk.page': 'Page',
-  'scan.intro': 'Capture or choose a photo of a filled OMR sheet. Recognition runs on the still, never on live video.',
+  'scan.intro': 'Capture or choose a photo of a filled answer sheet. Recognition runs on the still, never on live video.',
   'scan.landing.title': 'Scan sheets',
   'scan.landing.linked': 'Scan an exam',
   'scan.landing.linkedHint': 'Scan many answer sheets for one exam and save the results to that exam.',
@@ -740,7 +740,7 @@ const en = {
   'quickScan.exportCsv': 'Export Key CSV',
   'quickScan.noKeys': 'No saved keys yet. Import a CSV to add one.',
   'quickScan.keyLoaded': 'Key loaded: {name}',
-  'quickScan.imported': '{count} key set(s) imported.',
+  'quickScan.imported': '{count} answer key(s) imported.',
   'quickScan.importError': 'Import failed:',
   'quickScan.selectKeyFirst': 'Select or import a key first.',
   'quickScan.sheet': 'Sheet',
@@ -838,7 +838,7 @@ const en = {
   'quickScan.duplicateFound': 'A key with this set/Test ID already exists.',
   'quickScan.duplicateReplace': 'Replace existing',
   'quickScan.duplicateKeepBoth': 'Keep both',
-  'quickScan.savedToLibrary': '{count} key set(s) saved to the library.',
+  'quickScan.savedToLibrary': '{count} answer key(s) saved to the library.',
   'quickScan.saveFailed': 'Could not save the key:',
   'quickScan.editTitle': 'Edit Answer Key',
   'quickScan.editSet': 'Set',

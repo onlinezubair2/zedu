@@ -123,10 +123,12 @@ export function toCardResult(result) {
   const questions = Array.isArray(result.questionScores) ? result.questionScores : [];
   const derived = { correct: 0, wrong: 0, unanswered: 0 };
   for (const q of questions) {
-    if (!q || typeof q !== 'object' || !q.state) continue;
-    if (q.state === 'correct') derived.correct++;
-    else if (q.state === 'wrong') derived.wrong++;
-    else if (q.state === 'unanswered') derived.unanswered++;
+    if (!q || typeof q !== 'object') continue;
+    const outcome = q.outcome ?? q.state;
+    if (!outcome) continue;
+    if (outcome === 'correct' || outcome === 'partial-correct' || outcome === 'numeric-match') derived.correct++;
+    else if (outcome === 'unattempted' || outcome === 'unanswered') derived.unanswered++;
+    else if (outcome === 'incorrect' || outcome === 'wrong') derived.wrong++;
   }
   const stored = result.stats;
   const storedCount = stored

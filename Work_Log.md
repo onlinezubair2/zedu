@@ -958,3 +958,14 @@ estoreWithRollback() snapshots each DB before import and rolls back all on failu
 - **Decision:** **EXPERIMENTALLY IMPROVED — NOT PRODUCTION VALIDATED**; product remains **NOT READY**. No physical or commercial-readiness claim.
 - **Evidence:** `D:\REA cloned apps\spikes\omr-autonomous-reliability-01\MORNING_REPORT.md`, `ZEDU_OMR_AUTONOMOUS_RELIABILITY_SYNTHESIS.md`, `forensic/`, `synthetic-factory/`, `candidates/`, `experiments/frozen-evaluations/`, `pipeline-audit/`, `geometry/`, `quality-gates/`, `security/`.
 - **Git:** the autonomous workspace is outside this repository; this documentation update is committed and pushed separately.
+
+### Session 100 - 2026-12-18 (ZEDU-NIGHT-01 application audit and repairs)
+
+- **Baseline:** repo `main` at `77964db`; 95 self-test suites, `check`, `lint`, `build` and browser `verify` all PASS. Pre-existing untracked evidence documents preserved.
+- **Repairs:** `src/services/delivery-html.js` now derives card breakdown stats from persisted `questionScores[].outcome` (and legacy `state`), covering correct/partial/numeric, incorrect/wrong, unattempted/unanswered. `src/db/migration-runner.js` restore accepts `{ replace: true }`; `src/db/backup.js` uses replace for import and rollback so stale rows cannot survive a restore. Added `/register/class` route title; replaced ordinary-screen `OMR`/`key set` copy with `answer sheet`/`answer key`.
+- **Tests:** new `tests/p0-night01-repairs-selftest.js` (8 assertions). Final `npm test`: **96 suites PASS**; `npm run check`, `npm run lint`, `npm run build`, `npm run verify` PASS. No test was skipped or weakened.
+- **Evidence:** `D:\REA cloned apps\spikes\zedu-night-01-autonomous-programme\baseline\`, `audit\`, `test-results\`, `integration-readiness\`, `NIGHT_01_*`.
+- **UI/perf:** responsive audit 72 route/viewport cases, 0 horizontal overflow; 1,000-student computation probe ~117 ms scoring + ~13 ms ranking/grade. Bundle-size warning remains.
+- **OMR:** P0.21 evidence verified and frozen; ADM-X50-v3 remains experimental, not integrated, no physical validation.
+- **Release classification:** `APPLICATION REPAIRS COMPLETE — VALIDATION INCOMPLETE`.
+- **Git:** progress/context and repairs committed and pushed to `origin/main`.

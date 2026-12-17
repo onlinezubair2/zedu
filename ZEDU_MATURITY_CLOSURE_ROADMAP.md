@@ -196,3 +196,15 @@ Do **not** start any of these before their dependency:
 | P5.1–P5.6, S17 | Not started |
 | M5 / v1.2 | Not started |
 | Zedeco handoff | Not started; Zedu maturity precedes it (D-087) |
+
+## 6. Night 01 application readiness snapshot (18/12/26)
+
+A parallel application audit and repair pass (D-091) did not alter the maturity
+gates above. It repaired backup restore replacement semantics and offline result
+card breakdown statistics, corrected route metadata and ordinary-screen
+terminology, and added a regression suite. Final validation: 96 self-test suites,
+check, lint, build and browser verify green; responsive audit 72 cases with zero
+overflow. Release classification remains `APPLICATION REPAIRS COMPLETE —
+VALIDATION INCOMPLETE`; P0.8, P2.10, P3.5/M3, physical validation and the Zedeco
+handoff are unchanged. Evidence:
+`D:\REA cloned apps\spikes\zedu-night-01-autonomous-programme\`.

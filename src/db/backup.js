@@ -34,7 +34,7 @@ export async function exportBackup() {
 }
 
 export async function importDatabase(db, backup) {
-  await db.restore(backup.tables);
+  await db.restore(backup.tables, { replace: true });
   return db;
 }
 
@@ -169,7 +169,7 @@ export async function restoreWithRollback(dbPairs, databases) {
     }
   } catch (error) {
     for (const { db } of dbPairs) {
-      if (db.__rollbackSnapshot) await db.restore(db.__rollbackSnapshot).catch(() => {});
+      if (db.__rollbackSnapshot) await db.restore(db.__rollbackSnapshot, { replace: true }).catch(() => {});
     }
     throw error;
   }

@@ -143,11 +143,16 @@ export class Database {
     return tables;
   }
 
-  async restore(tables) {
+  async restore(tables, { replace = false } = {}) {
     for (const storeDef of this.def.stores) {
       const rows = tables?.[storeDef.name];
-      if (!rows || rows.length === 0) continue;
-      await this._write(storeDef.name, async (store) => {
+      if (replace && !Array.isArray(rows)) {
+        await this._write(storeDef.name, (store) => store.clear());
+        continue;
+      }
+      if (!replace && (!rows || rows.length === 0)) continue;
+      await this._write(storeDef.name, (store) => {
+        if (replace) store.clear();
         for (const row of rows) store.put(row);
       });
     }

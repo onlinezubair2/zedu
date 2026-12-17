@@ -141,7 +141,21 @@ CSV/XLSX/DOCX import and teacher review/approval; deterministic scrambled sets
 (01–99, one TEST ID, per-set seed); DOCX question papers; one bubble sheet per
 set with opt-in QR; native answer-key handoff; and atomic, immutable generated
 exams. **Local-only, no backend** (D-070): AI generation/tagging (Q1.3) and
-billing are intentionally not active. See `docs/limitations.md`.
+billing are intentionally not active. See
+`docs/limitations.md`.
+
+**Night 01 application audit (18/12/26).** ZEDU-NIGHT-01 completed an
+application-wide audit and two correctness repairs: backup restore now replaces
+store contents instead of merging stale rows, and the offline result card derives
+breakdown statistics from persisted `outcome` rows. `/register/class` route
+metadata and ordinary-screen terminology were corrected. Final validation: 96
+self-test suites, `check`, `lint`, `build` and browser `verify` green; responsive
+audit 72 route/viewport cases with zero horizontal overflow. Release
+classification: `APPLICATION REPAIRS COMPLETE — VALIDATION INCOMPLETE`.
+Populated mobile review, large/corrupt restore, full offline matrix, desktop
+export reopen and physical OMR remain open. Evidence:
+`D:\REA cloned apps\spikes\zedu-night-01-autonomous-programme\`. P0.21 evidence is
+preserved; ADM-X50-v3 is not integrated.
 
 **Tech stack.** Vanilla ES modules + Vite, Vitest (jsdom), two IndexedDB
 databases with a real migration runner, Canvas2D recognition, Workbox-generated
