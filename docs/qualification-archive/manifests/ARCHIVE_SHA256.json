@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T01:16:34.997Z",
+  "generatedAt": "2026-12-19T01:19:37.704Z",
   "algorithm": "SHA-256",
   "files": {
     "ARCHIVE_INVENTORY.json": {
@@ -9,8 +9,8 @@
       "kind": "archival-document"
     },
     "ARCHIVE_PUBLICATION_REPORT.md": {
-      "sha256": "5F47771E14CD6C7022DF37872A0A3BE899EF1005A2821EE05554E885E5BDA2E7",
-      "size": 1925,
+      "sha256": "0C379E3671A09FBB381ADEA994EFC90E975490165010F35B8F8D2EA1CF118ECE",
+      "size": 2171,
       "source_workspace": "archival",
       "kind": "archival-document"
     },

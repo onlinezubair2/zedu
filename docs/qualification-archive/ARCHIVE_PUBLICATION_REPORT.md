@@ -45,5 +45,8 @@ Archival SHA-256 is recorded in `manifests/ARCHIVE_SHA256.json`; original campai
 
 ## Publication record
 
-- Branch/commit: pending
-- Push confirmation: pending
+- Branch: `evidence/qualification-archive-2026-12`
+- Evidence commit: `4fe484257988ddea5142899b0e6ee3e33975ab30`
+- Push confirmation: branch pushed successfully to `origin`; remote branch created.
+- Production branch `main`: unchanged.
+- Production application source included by this archive: none.
