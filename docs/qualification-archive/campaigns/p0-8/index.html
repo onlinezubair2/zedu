@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zedu P0.8 — Owner Capture Workflow</title>
+  <link rel="stylesheet" href="/owner/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Zedu P0.8 — Real-Device Spike</h1>
+      <p class="sub">A simple, local workflow. Nothing is uploaded to the internet.</p>
+    </div>
+    <div id="statusPill" class="pill">Loading…</div>
+  </header>
+
+  <main>
+    <div id="testBanner" class="message error hidden">TEST MODE — synthetic fixtures only. These results are not P0.8 device evidence.</div>
+    <div id="message" class="message hidden" role="status"></div>
+
+    <section class="card">
+      <h2>Step 1 — Print and verify</h2>
+      <p>Print both PDFs at <strong>100% / Actual size</strong> (no “fit to page”). Measure the
+        printed <strong>100 mm ruler</strong> with a physical ruler; if it is not 100 mm, fix the
+        printer scaling and reprint.</p>
+      <p class="links">
+        <a href="/marker-sheet.pdf" target="_blank">Open marker sheet PDF</a> ·
+        <a href="/bubble-sheet-corrected.pdf" target="_blank">Open corrected bubble sheet PDF</a> ·
+        <a href="/marker-sheet.png" target="_blank">marker PNG</a> ·
+        <a href="/bubble-sheet-corrected.png" target="_blank">corrected bubble PNG</a>
+      </p>
+      <p class="warn"><strong>D1 corrected material:</strong> print <code>marker-sheet.pdf</code> and
+        <code>bubble-sheet-corrected.pdf</code>. The original <code>bubble-sheet.pdf</code>/<code>.png</code>
+        is superseded and must <strong>not</strong> be printed or used for physical capture.</p>
+      <div class="checks">
+        <label><input type="checkbox" data-check="printed1"> Printer 1: printed at 100%</label>
+        <label><input type="checkbox" data-check="ruler1"> Printer 1: 100 mm ruler verified</label>
+        <label><input type="checkbox" data-check="printed2"> Printer 2: printed at 100%</label>
+        <label><input type="checkbox" data-check="ruler2"> Printer 2: 100 mm ruler verified</label>
+        <label class="warn"><input type="checkbox" id="noSecondSetup"> Second printer/paper setup is not available</label>
+      </div>
+      <p id="denominatorNote" class="note"></p>
+
+      <details class="details">
+        <summary>Device and printer details (required for the report)</summary>
+        <div class="grid2">
+          <fieldset>
+            <legend>Phone 1 (iOS Safari)</legend>
+            <label>Model <input data-device="phone1.model" placeholder="e.g. iPhone 13"></label>
+            <label>OS version <input data-device="phone1.os" placeholder="e.g. iOS 17.5"></label>
+            <label>Browser version <input data-device="phone1.browserVersion" placeholder="e.g. Safari 17.5"></label>
+            <label>Capture path
+              <select data-device="phone1.capturePath">
+                <option value="unknown">Not recorded</option>
+                <option value="ImageCapture">ImageCapture</option>
+                <option value="input-capture">Input capture</option>
+                <option value="native-camera">Native camera app</option>
+              </select>
+            </label>
+          </fieldset>
+          <fieldset>
+            <legend>Phone 2 (Android Chrome)</legend>
+            <label>Model <input data-device="phone2.model" placeholder="e.g. Pixel 7"></label>
+            <label>OS version <input data-device="phone2.os" placeholder="e.g. Android 14"></label>
+            <label>Browser version <input data-device="phone2.browserVersion" placeholder="e.g. Chrome 126"></label>
+            <label>Capture path
+              <select data-device="phone2.capturePath">
+                <option value="unknown">Not recorded</option>
+                <option value="ImageCapture">ImageCapture</option>
+                <option value="input-capture">Input capture</option>
+                <option value="native-camera">Native camera app</option>
+              </select>
+            </label>
+          </fieldset>
+          <fieldset>
+            <legend>Printer 1</legend>
+            <label>Model <input data-device="printer1.model" placeholder="e.g. HP LaserJet"></label>
+            <label>Paper <input data-device="printer1.paper" placeholder="e.g. A4 80 gsm"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Printer 2 (if used)</legend>
+            <label>Model <input data-device="printer2.model" placeholder="e.g. Canon"></label>
+            <label>Paper <input data-device="printer2.paper" placeholder="e.g. A4 75 gsm"></label>
+          </fieldset>
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Step 2 — Photograph</h2>
+      <p>Use both phones. For each phone, each printer setup, and each lighting condition
+        (<strong>window daylight</strong> and <strong>indoor tube light</strong>), take
+        <strong>three stills</strong>. Keep all four corner markers in the frame. No zoom, no flash,
+        no filters, no cropping. Save the originals unchanged.</p>
+      <p>Full dataset: <strong>12 captures per phone</strong> (2 setups × 2 lighting × 3) =
+        <strong>24 total</strong>. If the second printer is unavailable, you can only do
+        6 per phone; the report will say INCOMPLETE and the 11-of-12 criterion cannot pass.</p>
+      <p><a href="/capture/index.html" target="_blank">Optional phone capture page</a> (tests ImageCapture / input capture and EXIF).</p>
+    </section>
+
+    <section class="card">
+      <h2>Step 3 — Import the photos</h2>
+      <p>Copy the photos from the phones to this computer, then select all of them here. Files are
+        stored unchanged in the <code>originals</code> folder. The expected names are shown in the
+        capture list; if a name does not match, you can assign it below.</p>
+      <input id="fileInput" type="file" accept="image/*" multiple>
+      <div id="dropZone" class="drop">Drop photos here (or use the button above)</div>
+      <div id="captureList" class="capture-list"></div>
+      <div id="unmatchedWrap" class="hidden">
+        <h3>Unmatched files</h3>
+        <p>These files do not match a required capture name. Choose the capture they belong to.</p>
+        <div id="unmatchedList"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Step 4 — Analyse</h2>
+      <p>The analysis runs locally in a browser window. It can take a few minutes. It never treats
+        the synthetic self-check as device evidence.</p>
+      <label class="warn"><input type="checkbox" id="provenanceConfirmed"> I confirm these files are original photographs taken on the two phones — not rendered sheets, screenshots or synthetic images.</label>
+      <button id="analyzeBtn" class="primary" disabled>Start analysis</button>
+      <div id="analysisStatus" class="note"></div>
+      <div id="results" class="hidden"></div>
+    </section>
+
+    <section class="card">
+      <h2>Licence status (D-020)</h2>
+      <p id="licenceSummary" class="note">Loading…</p>
+      <p><a href="/licence-audit.md" target="_blank">Open the full licence audit</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Local-only workflow. Do not upload these photographs anywhere else. P0.8 captures are not
+      the P2.10 corpus.</p>
+  </footer>
+
+  <script type="module" src="/owner/app.js"></script>
+</body>
+</html>
+

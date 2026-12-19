@@ -1,0 +1,73 @@
+{
+  "status": "pass",
+  "tests": [
+    {
+      "name": "allowlocked-focused",
+      "status": "pass",
+      "result": {
+        "unauthorized": "Results for this examination are locked.",
+        "authorizedAttachment": "done",
+        "reviewRejected": "Results for this examination are locked.",
+        "reconcileFailure": "injected",
+        "pendingAttachment": "pending",
+        "first": {
+          "completed": 1,
+          "repaired": 1,
+          "removed": 0,
+          "examsUpdated": 0
+        },
+        "second": {
+          "completed": 0,
+          "repaired": 0,
+          "removed": 0,
+          "examsUpdated": 0
+        },
+        "links": 1,
+        "final": {
+          "id": "al-r",
+          "examId": "al-exam",
+          "rollNumber": "000901",
+          "studentId": "al-s",
+          "studentName": "Allowed Student",
+          "totalScore": 5,
+          "maxMarks": 10,
+          "percentage": 50,
+          "grade": "C",
+          "status": "complete",
+          "attachment": "done",
+          "reviewItems": [],
+          "reviewHistory": [
+            {
+              "decision": "accepted",
+              "at": 1
+            }
+          ],
+          "reads": [],
+          "metadata": null,
+          "metadataCorrections": [],
+          "lastBackupAt": null,
+          "resultsSinceBackup": 0,
+          "updatedAt": 1797641012273
+        }
+      }
+    },
+    {
+      "name": "reload",
+      "status": "pass",
+      "afterReload": {
+        "attachment": "done",
+        "history": 1,
+        "links": 1
+      }
+    },
+    {
+      "name": "restart",
+      "status": "pass",
+      "afterRestart": {
+        "attachment": "done",
+        "history": 1,
+        "links": 1
+      }
+    }
+  ]
+}

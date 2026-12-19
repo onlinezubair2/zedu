@@ -1,0 +1,230 @@
+{
+  "extractors": {
+    "pymupdf": "1.28.2",
+    "pdfjs": "pdfjs-dist legacy"
+  },
+  "fixtures": [
+    "عائشة خان",
+    "محمد Ali Hassan",
+    "فاطمة 2026",
+    "عبد الرحمن محمد عبد الله الحسيني الطويل",
+    "Muhammad محمد 王",
+    "李小龙",
+    "王小明 Wang",
+    "欧阳娜娜·阿卜杜拉·买买提·穆罕默德",
+    "Renée O’Connor–Łukasz “Ł”"
+  ],
+  "pymupdf": {
+    "rows": [
+      {
+        "name": "عائشة خان",
+        "exact": true,
+        "charsPresent": true
+      },
+      {
+        "name": "محمد Ali Hassan",
+        "exact": false,
+        "charsPresent": true
+      },
+      {
+        "name": "فاطمة 2026",
+        "exact": false,
+        "charsPresent": true
+      },
+      {
+        "name": "عبد الرحمن محمد عبد الله الحسيني الطويل",
+        "exact": false,
+        "charsPresent": true
+      },
+      {
+        "name": "Muhammad محمد 王",
+        "exact": true,
+        "charsPresent": true
+      },
+      {
+        "name": "李小龙",
+        "exact": true,
+        "charsPresent": true
+      },
+      {
+        "name": "王小明 Wang",
+        "exact": true,
+        "charsPresent": true
+      },
+      {
+        "name": "欧阳娜娜·阿卜杜拉·买买提·穆罕默德",
+        "exact": true,
+        "charsPresent": true
+      },
+      {
+        "name": "Renée O’Connor–Łukasz “Ł”",
+        "exact": true,
+        "charsPresent": true
+      }
+    ],
+    "text": "物理测试 / Physics / اختبار الفيزياء\nClass 9-A\nComplete: 10\nPending/excluded: 0\nMean: 67.50\nMedian: 67.50\nRank\nRoll\nStudent\nObtained\nPercent\nGrade\nStatus\n2\n000702عائشة خان85 / 100\n85.00%\nA\ncomplete\n4\n000704\nAli محمد\nHassan\n75 / 100\n75.00%\nB\ncomplete\n7\n000707عبد الرحمن\nمحمد عبد هللا\nالحسيني الطويل\n60 / 100\n60.00%\nB\ncomplete\n5\n000705\n2026 فاطمة70 / 100\n70.00%\nB\ncomplete\n1\n000701\nAlice Johnson\n90 / 100\n90.00%\nA\ncomplete\n10\n000710\nMuhammad\nمحمد 王\n45 / 100\n45.00%\nB\ncomplete\n9\n000709\nRenée\nO’Connor–\nŁukasz “Ł”\n50 / 100\n50.00%\nB\ncomplete\n3\n000703\n李小龙\n80 / 100\n80.00%\nA\ncomplete\n6\n000706\n王小明 Wang\n65 / 100\n65.00%\nB\ncomplete\n8\n000708\n欧阳娜娜·阿卜\n杜拉·买买提·穆\n罕默德\n55 / 100\n55.00%\nB\ncomplete\n000702 · عائشة خان\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 85 / 100\nPercentage: 85.00%\nGrade: A\nRank: 2\nReview status: complete\nClass: Class 9-A\nAli Hassan · 000704 محمد\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 75 / 100\nPercentage: 75.00%\nGrade: B\nRank: 4\nReview status: complete\nClass: Class 9-A\n\n000707 · عبد الرحمن محمد عبد هللا الحسيني الطويل\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 60 / 100\nPercentage: 60.00%\nGrade: B\nRank: 7\nReview status: complete\nClass: Class 9-A\n000705 · 2026 فاطمة\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 70 / 100\nPercentage: 70.00%\nGrade: B\nRank: 5\nReview status: complete\nClass: Class 9-A\nAlice Johnson · 000701\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 90 / 100\nPercentage: 90.00%\nGrade: A\nRank: 1\nReview status: complete\nClass: Class 9-A\nMuhammad محمد 王 · 000710\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 45 / 100\nPercentage: 45.00%\nGrade: B\nRank: 10\nReview status: complete\nClass: Class 9-A\nRenée O’Connor–Łukasz “Ł” · 000709\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 50 / 100\nPercentage: 50.00%\nGrade: B\nRank: 9\nReview status: complete\nClass: Class 9-A\n李小龙 · 000703\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 80 / 100\nPercentage: 80.00%\nGrade: A\nRank: 3\nReview status: complete\nClass: Class 9-A\n\n王小明 Wang · 000706\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 65 / 100\nPercentage: 65.00%\nGrade: B\nRank: 6\nReview status: complete\nClass: Class 9-A\n欧阳娜娜·阿卜杜拉·买买提·穆罕默德 · 000708\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 55 / 100\nPercentage: 55.00%\nGrade: B\nRank: 8\nReview status: complete\nClass: Class 9-A\n"
+  },
+  "pdfjs": {
+    "rows": [
+      {
+        "name": "عائشة خان",
+        "exact": false,
+        "charsPresent": false
+      },
+      {
+        "name": "محمد Ali Hassan",
+        "exact": false,
+        "charsPresent": false
+      },
+      {
+        "name": "فاطمة 2026",
+        "exact": false,
+        "charsPresent": false
+      },
+      {
+        "name": "عبد الرحمن محمد عبد الله الحسيني الطويل",
+        "exact": false,
+        "charsPresent": false
+      },
+      {
+        "name": "Muhammad محمد 王",
+        "exact": false,
+        "charsPresent": false
+      },
+      {
+        "name": "李小龙",
+        "exact": true,
+        "charsPresent": true
+      },
+      {
+        "name": "王小明 Wang",
+        "exact": false,
+        "charsPresent": true
+      },
+      {
+        "name": "欧阳娜娜·阿卜杜拉·买买提·穆罕默德",
+        "exact": false,
+        "charsPresent": true
+      },
+      {
+        "name": "Renée O’Connor–Łukasz “Ł”",
+        "exact": true,
+        "charsPresent": true
+      }
+    ],
+    "text": "物理测试   / Physics   ء / ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ر ا ﺎ ﺒ ﺘ ﺧ ا  Class 9-A  Complete: 10   Pending/excluded: 0   Mean: 67.50   Median: 67.50  Rank   Roll   Student   Obtained   Percent   Grade   Status  2   000702   ن ﺎ ﺧ   ﺔ ﺸ ﺋ ﺎ ﻋ   85 / 100   85.00%   A   complete 4   000704   Ali   ﺪ ﻤ ﺤ ﻣ  Hassan 75 / 100   75.00%   B   complete 7   000707   ﻦ ﻤ ﺣ ﺮ ﻟ ا   ﺪ ﺒ ﻋ  ﷲ   ﺪ ﺒ ﻋ   ﺪ ﻤ ﺤ ﻣ  ﻞ ﻳ ﻮ ﻄ ﻟ ا   ﻲ ﻨ ﻴ ﺴ ﺤ ﻟ ا  60 / 100   60.00%   B   complete 5   000705   2026   ﺔ ﻤ ﻃ ﺎ ﻓ   70 / 100   70.00%   B   complete 1   000701   Alice Johnson   90 / 100   90.00%   A   complete 10   000710   Muhammad  ﺪ ﻤ ﺤ ﻣ   王  45 / 100   45.00%   B   complete 9   000709   Renée O’Connor– Łukasz “Ł” 50 / 100   50.00%   B   complete 3   000703   李小龙   80 / 100   80.00%   A   complete 6   000706   王小明   Wang   65 / 100   65.00%   B   complete 8   000708   欧阳娜娜 · 阿卜 杜拉 · 买买提 · 穆 罕默德  55 / 100   55.00%   B   complete  000702   ن · ﺎ ﺧ   ﺔ ﺸ ﺋ ﺎ ﻋ  Exam:   ء ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ر ا ﺎ ﺒ ﺘ ﺧ ا   /   物理测试   / Physics   Score: 85 / 100 Percentage: 85.00%   Grade: A Rank: 2   Review status: complete Class: Class 9-A  Ali Hassan · 000704   ﺪ ﻤ ﺤ ﻣ  Exam:   ء ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ر ا ﺎ ﺒ ﺘ ﺧ ا   /   物理测试   / Physics   Score: 75 / 100 Percentage: 75.00%   Grade: B Rank: 4   Review status: complete Class: Class 9-A\n000707   ·   ﻞ ﻳ ﻮ ﻄ ﻟ ا   ﻲ ﻨ ﻴ ﺴ ﺤ ﻟ ا   ﷲ   ﺪ ﺒ ﻋ   ﺪ ﻤ ﺤ ﻣ   ﻦ ﻤ ﺣ ﺮ ﻟ ا   ﺪ ﺒ ﻋ  Exam:   ء ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ر ا ﺎ ﺒ ﺘ ﺧ ا   /   物理测试   / Physics   Score: 60 / 100 Percentage: 60.00%   Grade: B Rank: 7   Review status: complete Class: Class 9-A  000705   ·   2026   ﺔ ﻤ ﻃ ﺎ ﻓ  Exam:   ء ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ر ا ﺎ ﺒ ﺘ ﺧ ا   /   物理测试   / Physics   Score: 70 / 100 Percentage: 70.00%   Grade: B Rank: 5   Review status: complete Class: Class 9-A  Alice Johnson · 000701  Exam:   ء ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ر ا ﺎ ﺒ ﺘ ﺧ ا   /   物理测试   / Physics   Score: 90 / 100 Percentage: 90.00%   Grade: A Rank: 1   Review status: complete Class: Class 9-A  Muhammad   ﺪ ﻤ ﺤ ﻣ   王   · 000710  Exam:   ء ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ر ا ﺎ ﺒ ﺘ ﺧ ا   /   物理测试   / Physics   Score: 45 / 100 Percentage: 45.00%   Grade: B Rank: 10   Review status: complete Class: Class 9-A  Renée O’Connor–Łukasz “Ł” · 000709  Exam:   ء ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ر ا ﺎ ﺒ ﺘ ﺧ ا   /   物理测试   / Physics   Score: 50 / 100 Percentage: 50.00%   Grade: B Rank: 9   Review status: complete Class: Class 9-A  李小龙   · 000703  Exam:   ء ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ر ا ﺎ ﺒ ﺘ ﺧ ا   /   物理测试   / Physics   Score: 80 / 100 Percentage: 80.00%   Grade: A Rank: 3   Review status: complete Class: Class 9-A\n王小明   Wang · 000706  Exam:   ء ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ر ا ﺎ ﺒ ﺘ ﺧ ا   /   物理测试   / Physics   Score: 65 / 100 Percentage: 65.00%   Grade: B Rank: 6   Review status: complete Class: Class 9-A  欧阳娜娜 · 阿卜杜拉 · 买买提 · 穆罕默德   · 000708  Exam:   ء ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ر ا ﺎ ﺒ ﺘ ﺧ ا   /   物理测试   / Physics   Score: 55 / 100 Percentage: 55.00%   Grade: B Rank: 8   Review status: complete Class: Class 9-A"
+  },
+  "fonts": [
+    {
+      "baseFont": "AAAAAA+MicrosoftYaHei-Bold",
+      "subtype": "Type0",
+      "encoding": "Identity-H",
+      "toUnicodeXref": "19 0 R"
+    },
+    {
+      "baseFont": "BAAAAA+SegoeUI-Bold",
+      "subtype": "Type0",
+      "encoding": "Identity-H",
+      "toUnicodeXref": "23 0 R"
+    },
+    {
+      "baseFont": "CAAAAA+SegoeUI",
+      "subtype": "Type0",
+      "encoding": "Identity-H",
+      "toUnicodeXref": "27 0 R"
+    },
+    {
+      "baseFont": "DAAAAA+MicrosoftYaHei",
+      "subtype": "Type0",
+      "encoding": "Identity-H",
+      "toUnicodeXref": "31 0 R"
+    }
+  ],
+  "toUnicode": [
+    {
+      "baseFont": "AAAAAA+MicrosoftYaHei-Bold",
+      "entries": 23,
+      "presentationForms": 0,
+      "ligatures": 0,
+      "presentationSamples": [],
+      "ligatureSamples": []
+    },
+    {
+      "baseFont": "BAAAAA+SegoeUI-Bold",
+      "entries": 59,
+      "presentationForms": 25,
+      "ligatures": 1,
+      "presentationSamples": [
+        [
+          "08C7",
+          "FE8E"
+        ],
+        [
+          "08D0",
+          "FEA3"
+        ],
+        [
+          "08D2",
+          "FEA7"
+        ],
+        [
+          "08E2",
+          "FECB"
+        ],
+        [
+          "08EE",
+          "FEDF"
+        ]
+      ],
+      "ligatureSamples": [
+        [
+          "0A63",
+          "FDF2"
+        ]
+      ]
+    },
+    {
+      "baseFont": "CAAAAA+SegoeUI",
+      "entries": 60,
+      "presentationForms": 25,
+      "ligatures": 1,
+      "presentationSamples": [
+        [
+          "08C7",
+          "FE8E"
+        ],
+        [
+          "08D0",
+          "FEA3"
+        ],
+        [
+          "08D2",
+          "FEA7"
+        ],
+        [
+          "08E2",
+          "FECB"
+        ],
+        [
+          "08EE",
+          "FEDF"
+        ]
+      ],
+      "ligatureSamples": [
+        [
+          "0A63",
+          "FDF2"
+        ]
+      ]
+    },
+    {
+      "baseFont": "DAAAAA+MicrosoftYaHei",
+      "entries": 23,
+      "presentationForms": 0,
+      "ligatures": 0,
+      "presentationSamples": [],
+      "ligatureSamples": []
+    }
+  ],
+  "pages": 3
+}

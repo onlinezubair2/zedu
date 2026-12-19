@@ -1,0 +1,16 @@
+{
+  "expectedComplete": 9,
+  "jsonResults": 9,
+  "jsonCompare": true,
+  "csvRows": 9,
+  "csvCompare": true,
+  "xlsxRows": 9,
+  "xlsxCompare": true,
+  "leadingZero": true,
+  "unicode": true,
+  "pdfPages": 11,
+  "pdfRolls": 9,
+  "pdfNames": 9,
+  "pdfEllipsis": 0,
+  "pdfTextSample": "Zedu — local-first OMR grading  Zedu  Class Results Report  Midterm — Physics & Chemistry ·  Class: class-1797583648166   Subject: — Eligible results: 9   Pending/provisional: 1 Class average: 18.33%   Median: 0.00% Top score: 80.00%   Highest marks: 80  Class result table  Rank   Roll   Student   Obtained   Percent   Grade   Status  1   000104   Muhammad Ali   80/100   80.0%   A   COMPLETE 1   000108   Ahmed Raza   80/100   80.0%   A   COMPLETE 3   000101   Ayesha Khan   5/100   5.0%   F   COMPLETE 4   000103   Li Wei   0/100   0.0%   F   COMPLETE 4   000105   Fatima Malik   0/100   0.0%   F   COMPLETE 4   000106   Siobhán O'Brien   0/100   0.0%   F   COMPLETE 4   000107   Sara Iqbal   0/10"
+}

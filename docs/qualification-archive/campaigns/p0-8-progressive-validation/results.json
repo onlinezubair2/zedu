@@ -1,0 +1,161 @@
+{
+  "schema": "zedu-p0-8-stage-1-results/v1",
+  "stage": "stage-1-bubble-only-recapture",
+  "generatedAt": "2026-12-15T19:19:57.068Z",
+  "classification": "INCONCLUSIVE — FEWER THAN THREE TECHNICALLY USABLE IMAGES",
+  "groundTruth": {
+    "ownerConfirmed": true,
+    "source": "Existing Stage 1 confirmed pattern re-used for the replacement set; explicit owner confirmation required again",
+    "confirmedAt": "2026-12-15T19:19:53.296Z",
+    "bubbles": [
+      {
+        "label": "A",
+        "expected": "filled"
+      },
+      {
+        "label": "B",
+        "expected": "empty"
+      },
+      {
+        "label": "C",
+        "expected": "filled"
+      },
+      {
+        "label": "D",
+        "expected": "empty"
+      },
+      {
+        "label": "E",
+        "expected": "filled"
+      },
+      {
+        "label": "F",
+        "expected": "empty"
+      },
+      {
+        "label": "G",
+        "expected": "filled"
+      },
+      {
+        "label": "H",
+        "expected": "empty"
+      },
+      {
+        "label": "I",
+        "expected": "filled"
+      },
+      {
+        "label": "J",
+        "expected": "empty"
+      }
+    ]
+  },
+  "overall": {
+    "usability": {
+      "usable": 0,
+      "total": 3
+    },
+    "totalBubbleDecisions": 0,
+    "correct": 0,
+    "incorrect": 0,
+    "review": 0,
+    "accuracy": null,
+    "consistent": null,
+    "evidence": {
+      "physical": 3,
+      "synthetic": 0
+    }
+  },
+  "captures": [
+    {
+      "captureId": "BUBBLE-ONLY-R01",
+      "evidenceClass": "physical_validation",
+      "file": "originals/BUBBLE-ONLY-R01.jpg",
+      "width": 1065,
+      "height": 1500,
+      "sha256": "8ce006bfa5333d512200c772c5749dfb51d72842a34d4a12b0cc46dd4643f959",
+      "effectiveDpi": 129.19939645543337,
+      "effectiveDpiVertical": 128.60678832711147,
+      "detectedIds": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "allFourMarkers": true,
+      "markerIdsCorrect": true,
+      "residualAt300Dpi": 5.062311733965014,
+      "homographyAvailable": true,
+      "allRegionsInside": true,
+      "otsuThreshold": 150,
+      "outlinesDetected": 10,
+      "usable": false,
+      "unusableReason": "reprojection 5.06 px exceeds 2 px at 300 dpi",
+      "bubbles": [],
+      "correct": null,
+      "incorrect": null,
+      "review": null,
+      "accuracy": null
+    },
+    {
+      "captureId": "BUBBLE-ONLY-R02",
+      "evidenceClass": "physical_validation",
+      "file": "originals/BUBBLE-ONLY-R02.jpg",
+      "width": 1065,
+      "height": 1500,
+      "sha256": "7ac9b9df60e5e52c800255899f8cc2e76c4ae19eac073361f80c5cca06067ae2",
+      "effectiveDpi": 128.92089353194694,
+      "effectiveDpiVertical": 128.70906150785828,
+      "detectedIds": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "allFourMarkers": true,
+      "markerIdsCorrect": true,
+      "residualAt300Dpi": 2.3400053611641405,
+      "homographyAvailable": true,
+      "allRegionsInside": true,
+      "otsuThreshold": 147,
+      "outlinesDetected": 10,
+      "usable": false,
+      "unusableReason": "reprojection 2.34 px exceeds 2 px at 300 dpi",
+      "bubbles": [],
+      "correct": null,
+      "incorrect": null,
+      "review": null,
+      "accuracy": null
+    },
+    {
+      "captureId": "BUBBLE-ONLY-R03",
+      "evidenceClass": "physical_validation",
+      "file": "originals/BUBBLE-ONLY-R03.jpg",
+      "width": 1058,
+      "height": 1500,
+      "sha256": "54a6bb98b835de322df4e4067f52d5d14516a328df4b277688776fb12b67bd01",
+      "effectiveDpi": 128.56838522755936,
+      "effectiveDpiVertical": 128.6576709613415,
+      "detectedIds": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "allFourMarkers": true,
+      "markerIdsCorrect": true,
+      "residualAt300Dpi": 2.7187013051377877,
+      "homographyAvailable": true,
+      "allRegionsInside": true,
+      "otsuThreshold": 145,
+      "outlinesDetected": 10,
+      "usable": false,
+      "unusableReason": "reprojection 2.72 px exceeds 2 px at 300 dpi",
+      "bubbles": [],
+      "correct": null,
+      "incorrect": null,
+      "review": null,
+      "accuracy": null
+    }
+  ]
+}

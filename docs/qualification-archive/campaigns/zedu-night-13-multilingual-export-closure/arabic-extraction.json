@@ -1,0 +1,72 @@
+{
+  "extractor": "PyMuPDF 1.28.2",
+  "classPages": 3,
+  "fixtures": [
+    {
+      "name": "Alice Johnson",
+      "exact": true,
+      "searchHits": 1
+    },
+    {
+      "name": "عائشة خان",
+      "exact": true,
+      "searchHits": 15
+    },
+    {
+      "name": "李小龙",
+      "exact": true,
+      "searchHits": 1
+    },
+    {
+      "name": "محمد Ali Hassan",
+      "exact": false,
+      "searchHits": 0
+    },
+    {
+      "name": "فاطمة 2026",
+      "exact": false,
+      "searchHits": 0
+    },
+    {
+      "name": "王小明 Wang",
+      "exact": true,
+      "searchHits": 1
+    },
+    {
+      "name": "عبد الرحمن محمد عبد الله الحسيني الطويل",
+      "exact": false,
+      "searchHits": 0
+    },
+    {
+      "name": "欧阳娜娜·阿卜杜拉·买买提·穆罕默德",
+      "exact": true,
+      "searchHits": 0
+    },
+    {
+      "name": "Renée O’Connor–Łukasz “Ł”",
+      "exact": true,
+      "searchHits": 0
+    },
+    {
+      "name": "Muhammad محمد 王",
+      "exact": true,
+      "searchHits": 5
+    }
+  ],
+  "allExact": false,
+  "text": "物理测试 / Physics / اختبار الفيزياء\nClass 9-A\nComplete: 10\nPending/excluded: 0\nMean: 67.50\nMedian: 67.50\nRank\nRoll\nStudent\nObtained\nPercent\nGrade\nStatus\n2\n000702عائشة خان85 / 100\n85.00%\nA\ncomplete\n4\n000704\nAli محمد\nHassan\n75 / 100\n75.00%\nB\ncomplete\n7\n000707عبد الرحمن\nمحمد عبد هللا\nالحسيني الطويل\n60 / 100\n60.00%\nB\ncomplete\n5\n000705\n2026 فاطمة70 / 100\n70.00%\nB\ncomplete\n1\n000701\nAlice Johnson\n90 / 100\n90.00%\nA\ncomplete\n10\n000710\nMuhammad\nمحمد 王\n45 / 100\n45.00%\nB\ncomplete\n9\n000709\nRenée\nO’Connor–\nŁukasz “Ł”\n50 / 100\n50.00%\nB\ncomplete\n3\n000703\n李小龙\n80 / 100\n80.00%\nA\ncomplete\n6\n000706\n王小明 Wang\n65 / 100\n65.00%\nB\ncomplete\n8\n000708\n欧阳娜娜·阿卜\n杜拉·买买提·穆\n罕默德\n55 / 100\n55.00%\nB\ncomplete\n000702 · عائشة خان\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 85 / 100\nPercentage: 85.00%\nGrade: A\nRank: 2\nReview status: complete\nClass: Class 9-A\nAli Hassan · 000704 محمد\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 75 / 100\nPercentage: 75.00%\nGrade: B\nRank: 4\nReview status: complete\nClass: Class 9-A\n\n000707 · عبد الرحمن محمد عبد هللا الحسيني الطويل\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 60 / 100\nPercentage: 60.00%\nGrade: B\nRank: 7\nReview status: complete\nClass: Class 9-A\n000705 · 2026 فاطمة\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 70 / 100\nPercentage: 70.00%\nGrade: B\nRank: 5\nReview status: complete\nClass: Class 9-A\nAlice Johnson · 000701\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 90 / 100\nPercentage: 90.00%\nGrade: A\nRank: 1\nReview status: complete\nClass: Class 9-A\nMuhammad محمد 王 · 000710\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 45 / 100\nPercentage: 45.00%\nGrade: B\nRank: 10\nReview status: complete\nClass: Class 9-A\nRenée O’Connor–Łukasz “Ł” · 000709\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 50 / 100\nPercentage: 50.00%\nGrade: B\nRank: 9\nReview status: complete\nClass: Class 9-A\n李小龙 · 000703\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 80 / 100\nPercentage: 80.00%\nGrade: A\nRank: 3\nReview status: complete\nClass: Class 9-A\n\n王小明 Wang · 000706\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 65 / 100\nPercentage: 65.00%\nGrade: B\nRank: 6\nReview status: complete\nClass: Class 9-A\n欧阳娜娜·阿卜杜拉·买买提·穆罕默德 · 000708\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 55 / 100\nPercentage: 55.00%\nGrade: B\nRank: 8\nReview status: complete\nClass: Class 9-A\n",
+  "individual": {
+    "ar": {
+      "pages": 1,
+      "text": "物理测试 / Physics / اختبار الفيزياء\nClass 9-A\nComplete: 1\nPending/excluded: 0\nMean: 85.00\nMedian: 85.00\n000702 · عائشة خان\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 85 / 100\nPercentage: 85.00%\nGrade: A\nRank: 2\nReview status: complete\nClass: Class 9-A\n"
+    },
+    "zh": {
+      "pages": 1,
+      "text": "物理测试 / Physics / اختبار الفيزياء\nClass 9-A\nComplete: 1\nPending/excluded: 0\nMean: 80.00\nMedian: 80.00\n李小龙 · 000703\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 80 / 100\nPercentage: 80.00%\nGrade: A\nRank: 3\nReview status: complete\nClass: Class 9-A\n"
+    },
+    "punct": {
+      "pages": 1,
+      "text": "物理测试 / Physics / اختبار الفيزياء\nClass 9-A\nComplete: 1\nPending/excluded: 0\nMean: 50.00\nMedian: 50.00\nRenée O’Connor–Łukasz “Ł” · 000709\nExam: اختبار الفيزياء / 物理测试 / Physics\nScore: 50 / 100\nPercentage: 50.00%\nGrade: B\nRank: 9\nReview status: complete\nClass: Class 9-A\n"
+    }
+  }
+}

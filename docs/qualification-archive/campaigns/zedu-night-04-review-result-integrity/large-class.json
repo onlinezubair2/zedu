@@ -1,0 +1,30 @@
+[
+  {
+    "students": 100,
+    "ms": 353,
+    "rows": 100,
+    "ok": true,
+    "errors": []
+  },
+  {
+    "students": 300,
+    "ms": 334,
+    "rows": 300,
+    "ok": true,
+    "errors": []
+  },
+  {
+    "students": 500,
+    "ms": 466,
+    "rows": 500,
+    "ok": true,
+    "errors": []
+  },
+  {
+    "students": 1000,
+    "ms": 693,
+    "rows": 1000,
+    "ok": true,
+    "errors": []
+  }
+]

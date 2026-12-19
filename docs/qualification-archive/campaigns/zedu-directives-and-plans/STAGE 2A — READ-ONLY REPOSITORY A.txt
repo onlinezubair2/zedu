@@ -1,0 +1,339 @@
+# STAGE 2A — READ-ONLY REPOSITORY AND REQUIREMENTS RECONCILIATION
+
+**Repository:** `onlinezubair2/zedu`  
+**Local root:** `D:\REA cloned apps\evalBee v2`  
+**Branch:** `main`  
+**Authorization:** OWNER-AUTHORIZED — READ-ONLY AUDIT ONLY  
+**Date:** 12 December 2026
+
+## 1. Objective
+
+Establish one evidence-based picture of:
+
+1. What Zedu was intended to do.
+2. What is actually implemented.
+3. What has been tested and at which evidence level.
+4. What has been accepted by the owner.
+5. What remains incomplete, unverified, blocked, or conflicting.
+6. How the proposed Zedeco Master Plan aligns with existing repository decisions.
+7. What the single most appropriate next task should be.
+
+This task supports Zedu maturity under the broader Zedeco direction. It does not authorize implementation or Master Plan adoption.
+
+## 2. Mandatory preflight — do this first
+
+Inspect and report:
+
+- Confirmed repository root.
+- Current branch.
+- Current HEAD.
+- Remote URL and tracking status.
+- Whether local HEAD matches `origin/main`.
+- Staged tracked files.
+- Modified tracked files.
+- Untracked files and directories.
+- Relevant ignored local artefacts, without exposing credentials or secrets.
+
+Expected historical baseline:
+
+`2f9fa2010f84fba179e16e1286ddcd05e22782c6`
+
+This is a reference, not an assumption. Recheck the live repository.
+
+**Preservation rules:**
+
+- Preserve every existing modification, untracked file, and local artefact.
+- Do not reset, clean, stash, checkout, rebase, delete, move, overwrite, commit, push, tag, or release.
+- Do not expose or inspect credential contents.
+- Do not install dependencies.
+- If unexpected repository state is found, stop and report it before continuing.
+
+## 3. Sources to inspect
+
+Inspect the actual current repository records, not merely old summaries.
+
+At minimum, examine:
+
+- `DECISIONS.md`
+- `PROGRESS.md`
+- `Work_Log.md`
+- `README.md`
+- `docs/CHECKS.md`
+- `docs/limitations.md`
+- `PROJECT_AUDIT_STAGE0.md`
+- `DOC-RECON-01_AUDIT.md`, if present
+- Phase 0, 1, 2, 3, 4 and Rev4 plans/checklists
+- Work-item boards and milestone records
+- Existing risk registers, if present
+- Relevant historical audit and handover documents
+- Relevant implementation and test files whenever a status claim needs source-level verification
+
+Also inspect the historical reconstruction report:
+
+`STAGE_1_2_OWNER_ANSWERS_AND_HISTORICAL_RECONSTRUCTION.md`
+
+If it is not present in the repository, report that fact. Do not invent its contents.
+
+## 4. Compare against the proposed Zedeco Master Plan
+
+The owner supplied the document:
+
+**Project Zedeco Master Plan — Strategic Constitution, AI Roles, Product Roadmap, and Module-by-Module Maturity Workflow**, dated 12 December 2026.
+
+Its status is **PROPOSED FOR ADOPTION**.
+
+Use these governing principles during comparison:
+
+- Zedeco is the long-term educational ecosystem.
+- Zedu is the current application being matured.
+- Zedu must retain standalone functionality.
+- The current product boundary remains local-first and browser-based unless the owner approves a change.
+- Mature existing functionality before adding future ecosystem capabilities.
+- No automatic rewrite, broad SIS expansion, cloud/account/telemetry dependency, AI-generated official scores, silent official-record edits, or opaque rankings.
+- Evidence, not feature count or an AI's assertion, determines completion.
+- Preserve owner authority over scope, privacy, architecture, risk, phase transitions, and release.
+- Work one bounded objective at a time.
+- Do not reopen accepted work without explicit owner authorization.
+- Do not start Phase 5 automatically.
+- Do not commit, push, release, delete, reset, clean, or overwrite without explicit authorization.
+
+The Master Plan proposes a broad audit-to-maturity sequence:
+
+A. Historical and state audit.  
+B. Real-device recognition feasibility (P0.8).  
+C. Physical-sheet corpus (P2.10).  
+D. Dependent robustness validation (P3.5).  
+E. Documentation and status integrity.  
+F. Module-by-module maturity.
+
+These are planning proposals, not automatic authorizations. Verify their requirements against the repository's actual source documents.
+
+## 5. Required audit work
+
+### 5.1 Build a phase and work-item status matrix
+
+Cover all relevant phases, work items, milestones, and acceptance checklists.
+
+For every item, record:
+
+- ID and title.
+- Current board status.
+- Current checklist status.
+- Evidence in source code.
+- Evidence in tests.
+- Browser/UI evidence.
+- Real-device evidence.
+- Physical-sheet evidence.
+- Owner-use or owner-acceptance evidence.
+- Dependencies.
+- Conflicts.
+- Recommended status.
+
+Do not infer that a feature is complete merely because code exists.
+
+### 5.2 Explicitly investigate these known issues
+
+Do not assume the previous audit's statements are still current. Verify each against the live repository.
+
+1. **P0.8:** real-device recognition feasibility and conflicting status evidence.
+2. **P2.10:** physical-sheet corpus and its acceptance requirements.
+3. **P3.5:** dependency on P2.10 or any explicitly approved alternative.
+4. **P4.3:** service/test completion versus missing or unticked user-facing acceptance items.
+5. **Phase 2/3:** stale or incomplete checklists.
+6. **M0–M5:** milestone checkbox inconsistencies.
+7. **P4.5:** preserve its accepted connected-stage scope; do not reopen it.
+8. **Teacher/institution/multi-institution:** distinguish local records and workflows from secure multi-user or cross-institution isolation.
+9. **Naming:** distinguish historical EvalBee Clone, current Zedu, and broader Zedeco.
+10. **Release scope:** distinguish proposed product-success definitions from owner-approved requirements.
+11. **Integration boundary:** identify what is known and what remains unknown about future Zedu–Zedeco integration.
+12. **Phase 5 / S17:** verify current status; do not start it.
+
+### 5.3 Verify the reported P0.8 requirements
+
+The supplied Master Plan reports that P0.8 may involve:
+
+- Three working days.
+- iOS Safari and Android Chrome.
+- Two lighting conditions.
+- Twelve captures per phone.
+- At least 11/12 captures per phone detecting all four markers.
+- Reprojection residual no greater than 2 px at 300 dpi on passing captures.
+- At least 95% bubble decisions correct.
+
+Find the actual repository source for P0.8. Record the exact authoritative criteria and identify any discrepancy with this summary.
+
+Do not perform the test during Stage 2A.
+
+### 5.4 Verify the reported P2.10 requirements
+
+The supplied Master Plan reports:
+
+- 40 core photos.
+- 20 degradation photos.
+- Anonymized and independently labelled data.
+- A `npm run corpus-gate` check.
+
+Find the actual repository source for P2.10. Verify exact requirements, data controls, labelling procedure, and gate command.
+
+Do not collect or process a corpus during Stage 2A.
+
+### 5.5 Review technical evidence
+
+Where a status claim needs verification, inspect the relevant code and tests.
+
+Preserve these boundaries:
+
+- OMR algorithms and thresholds.
+- QR/template identity contract.
+- Answer-key selection and scoring.
+- Grading, ranking, analytics, and report algorithms.
+- SIS export contract.
+- IndexedDB schema and migrations.
+- Browser-only/local-first architecture.
+
+Do not modify any of them.
+
+## 6. Master Plan compatibility matrix
+
+Prepare a matrix with these classifications:
+
+| Classification | Meaning |
+|---|---|
+| COMPATIBLE | Consistent with existing approved decisions |
+| CONFLICT | Contradicts an existing approved decision or requirement |
+| OWNER DECISION REQUIRED | Cannot be adopted without owner approval |
+| FUTURE DIRECTION | Strategic idea, not a current Zedu implementation requirement |
+| ALREADY REPRESENTED | Existing authoritative repository record covers it |
+| UNKNOWN | Evidence is insufficient |
+
+For each material provision, cite the exact existing decision, plan, source file, or evidence.
+
+Identify:
+
+- Which provisions can be adopted without changing current policy.
+- Which provisions conflict with existing decisions.
+- Which require owner approval.
+- Which are future capabilities and should remain outside current scope.
+- Which repository files should remain authoritative.
+- Whether a new Master Plan document should eventually be stored in the repository and where — recommendation only.
+
+**Do not adopt the Master Plan, edit repository documents, or create links to it.**
+
+## 7. Decision and evidence reconciliation
+
+Use the existing authoritative decision register and its format.
+
+Do not create a parallel decision register.
+
+For each unresolved issue, record:
+
+- Existing decision or requirement ID.
+- Exact conflicting claims.
+- Source of each claim.
+- Strongest available evidence.
+- Impact if unresolved.
+- Whether repository evidence can settle it.
+- Whether owner input is required.
+- Recommended next action.
+
+Use these labels consistently:
+
+- `VERIFIED`
+- `USER RECOLLECTION`
+- `INFERENCE`
+- `UNKNOWN`
+- `CONFLICT`
+- `PASS`
+- `FAIL`
+- `NOT RUN`
+- `BLOCKED`
+- `DEFERRED`
+- `ACCEPTED — LIMITED SCOPE`
+
+Distinguish automated tests, integration tests, browser/UI tests, real-device tests, physical-sheet tests, owner use, and formal owner acceptance.
+
+## 8. Stage 2A deliverables
+
+Produce a read-only audit report containing:
+
+1. Repository preflight and preservation findings.
+2. Sources inspected and sources missing.
+3. Historical baseline confirmation or discrepancies.
+4. Phase/work-item/milestone status matrix.
+5. P0.8, P2.10, P3.5, P4.3 and P4.5 findings.
+6. Master Plan compatibility matrix.
+7. Decision/conflict register analysis.
+8. Evidence gaps and risk implications.
+9. Owner questions that cannot be resolved from repository evidence.
+10. Recommended next task, with reason, prerequisites, acceptance criteria, and risks.
+11. A clear conclusion on whether the historical/state audit can be considered complete.
+
+Prefer the existing repository audit/report conventions. If no suitable report location or naming convention exists, recommend one in the report; do not create it without approval.
+
+## 9. Strict non-goals
+
+This task does NOT authorize:
+
+- Source-code changes.
+- Test changes.
+- Documentation edits.
+- Status-board or checklist updates.
+- Decision-register changes.
+- Master Plan adoption.
+- New files in the repository.
+- Dependency installation.
+- P0.8 execution.
+- P2.10 corpus creation.
+- P3.5 execution.
+- Phase 5 or S17.
+- Reopening accepted P4.5 work.
+- Commits, pushes, releases, or destructive Git operations.
+
+This is a read-only reconciliation task.
+
+## 10. Stop conditions
+
+Stop and report if:
+
+- The repository state differs materially from the expected baseline.
+- Existing uncommitted work makes safe inspection uncertain.
+- A required source document is missing or inaccessible.
+- A material conflict cannot be resolved from evidence.
+- A conclusion would require owner approval.
+- The audit would require modifying an authoritative file.
+- A task requires changing code, installing dependencies, external data transfer, or expanding scope.
+
+Do not fill evidence gaps with assumptions.
+
+## 11. Final report format
+
+End with this exact structure:
+
+### A. Stage 2A result
+`PASS`, `PARTIAL`, `BLOCKED`, or `FAIL`, with reasons.
+
+### B. Repository baseline
+Root, branch, HEAD, remote/tracking, staged/modified/untracked status.
+
+### C. Confirmed findings
+Only facts directly supported by inspected sources or reproducible evidence.
+
+### D. Conflicts and unknowns
+Each item with source references and impact.
+
+### E. Master Plan compatibility
+Compatible provisions, conflicts, owner decisions, future direction, and existing authoritative records.
+
+### F. Owner decisions required
+Ask only questions that repository evidence cannot answer.
+
+### G. Recommended next task
+Recommend exactly one primary task. State prerequisites and why it should precede alternatives.
+
+### H. Preservation statement
+Confirm that no files were changed, no user work was discarded, and no Git write action was performed.
+
+### I. Evidence appendix
+List inspected files, relevant source locations, commands actually run, exact outputs, and checks not run.
+
+**Do not claim Stage 2A complete unless the deliverables above are supported by evidence. Return the report to ChatGPT for independent review before any further action.**

@@ -1,0 +1,509 @@
+{
+  "generatedAt": "2026-12-17T20:19:27.457Z",
+  "results": [
+    {
+      "width": 360,
+      "route": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 13
+    },
+    {
+      "width": 360,
+      "route": "/register",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 15
+    },
+    {
+      "width": 360,
+      "route": "/register/classes",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 20
+    },
+    {
+      "width": 360,
+      "route": "/exams",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 10
+    },
+    {
+      "width": 360,
+      "route": "/exams/create",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 22
+    },
+    {
+      "width": 360,
+      "route": "/scan",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 13
+    },
+    {
+      "width": 360,
+      "route": "/scan/bulk",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 12
+    },
+    {
+      "width": 360,
+      "route": "/scan/review",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 13
+    },
+    {
+      "width": 360,
+      "route": "/quick-scan",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 21
+    },
+    {
+      "width": 360,
+      "route": "/results",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 10
+    },
+    {
+      "width": 360,
+      "route": "/settings",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 57
+    },
+    {
+      "width": 360,
+      "route": "/teacher/profile",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 26
+    },
+    {
+      "width": 375,
+      "route": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 13
+    },
+    {
+      "width": 375,
+      "route": "/register",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 15
+    },
+    {
+      "width": 375,
+      "route": "/register/classes",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 20
+    },
+    {
+      "width": 375,
+      "route": "/exams",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 10
+    },
+    {
+      "width": 375,
+      "route": "/exams/create",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 22
+    },
+    {
+      "width": 375,
+      "route": "/scan",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 13
+    },
+    {
+      "width": 375,
+      "route": "/scan/bulk",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 12
+    },
+    {
+      "width": 375,
+      "route": "/scan/review",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 13
+    },
+    {
+      "width": 375,
+      "route": "/quick-scan",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 21
+    },
+    {
+      "width": 375,
+      "route": "/results",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 10
+    },
+    {
+      "width": 375,
+      "route": "/settings",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 57
+    },
+    {
+      "width": 375,
+      "route": "/teacher/profile",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 26
+    },
+    {
+      "width": 390,
+      "route": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 13
+    },
+    {
+      "width": 390,
+      "route": "/register",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 15
+    },
+    {
+      "width": 390,
+      "route": "/register/classes",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 20
+    },
+    {
+      "width": 390,
+      "route": "/exams",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 10
+    },
+    {
+      "width": 390,
+      "route": "/exams/create",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 22
+    },
+    {
+      "width": 390,
+      "route": "/scan",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 13
+    },
+    {
+      "width": 390,
+      "route": "/scan/bulk",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 12
+    },
+    {
+      "width": 390,
+      "route": "/scan/review",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 13
+    },
+    {
+      "width": 390,
+      "route": "/quick-scan",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 21
+    },
+    {
+      "width": 390,
+      "route": "/results",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 10
+    },
+    {
+      "width": 390,
+      "route": "/settings",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 57
+    },
+    {
+      "width": 390,
+      "route": "/teacher/profile",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 26
+    },
+    {
+      "width": 768,
+      "route": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 13
+    },
+    {
+      "width": 768,
+      "route": "/register",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 15
+    },
+    {
+      "width": 768,
+      "route": "/register/classes",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 20
+    },
+    {
+      "width": 768,
+      "route": "/exams",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 10
+    },
+    {
+      "width": 768,
+      "route": "/exams/create",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 22
+    },
+    {
+      "width": 768,
+      "route": "/scan",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 13
+    },
+    {
+      "width": 768,
+      "route": "/scan/bulk",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 12
+    },
+    {
+      "width": 768,
+      "route": "/scan/review",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 13
+    },
+    {
+      "width": 768,
+      "route": "/quick-scan",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 21
+    },
+    {
+      "width": 768,
+      "route": "/results",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 10
+    },
+    {
+      "width": 768,
+      "route": "/settings",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 57
+    },
+    {
+      "width": 768,
+      "route": "/teacher/profile",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 26
+    },
+    {
+      "width": 1366,
+      "route": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 13
+    },
+    {
+      "width": 1366,
+      "route": "/register",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 15
+    },
+    {
+      "width": 1366,
+      "route": "/register/classes",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 20
+    },
+    {
+      "width": 1366,
+      "route": "/exams",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 10
+    },
+    {
+      "width": 1366,
+      "route": "/exams/create",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 22
+    },
+    {
+      "width": 1366,
+      "route": "/scan",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 13
+    },
+    {
+      "width": 1366,
+      "route": "/scan/bulk",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 12
+    },
+    {
+      "width": 1366,
+      "route": "/scan/review",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 13
+    },
+    {
+      "width": 1366,
+      "route": "/quick-scan",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 21
+    },
+    {
+      "width": 1366,
+      "route": "/results",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 10
+    },
+    {
+      "width": 1366,
+      "route": "/settings",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 57
+    },
+    {
+      "width": 1366,
+      "route": "/teacher/profile",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 26
+    },
+    {
+      "width": 1920,
+      "route": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 13
+    },
+    {
+      "width": 1920,
+      "route": "/register",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 15
+    },
+    {
+      "width": 1920,
+      "route": "/register/classes",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 20
+    },
+    {
+      "width": 1920,
+      "route": "/exams",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 10
+    },
+    {
+      "width": 1920,
+      "route": "/exams/create",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 22
+    },
+    {
+      "width": 1920,
+      "route": "/scan",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 13
+    },
+    {
+      "width": 1920,
+      "route": "/scan/bulk",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 12
+    },
+    {
+      "width": 1920,
+      "route": "/scan/review",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 13
+    },
+    {
+      "width": 1920,
+      "route": "/quick-scan",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 21
+    },
+    {
+      "width": 1920,
+      "route": "/results",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 10
+    },
+    {
+      "width": 1920,
+      "route": "/settings",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 57
+    },
+    {
+      "width": 1920,
+      "route": "/teacher/profile",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "controls": 26
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "checks": {
+    "identity": true,
+    "exam": true,
+    "score": true,
+    "percent": true,
+    "grade": true,
+    "rank": true,
+    "section": true,
+    "subject": true,
+    "question": true,
+    "reviewStatus": true,
+    "reviewHistory": true,
+    "resultsList": true,
+    "analysisEligible": true,
+    "analysisMean": true,
+    "analysisPending": true,
+    "analysisNoPendingRanking": true,
+    "lockedReview": true
+  },
+  "allPass": true
+}

@@ -1,0 +1,104 @@
+{
+  "campaign": "ZEDU-LEADERSHIP-01",
+  "generatedAt": "2026-12-19T01:06:08.876Z",
+  "baseline": {
+    "commit": "06a53cdc35ac810af4106bcffe2e6ba5c4a08d40",
+    "suites": 104,
+    "assertions": 5193
+  },
+  "dashboard": {
+    "route": "/leadership",
+    "singleInstitution": true,
+    "readOnly": true
+  },
+  "ui": {
+    "status": "pass",
+    "steps": [
+      {
+        "step": "seed",
+        "status": "pass"
+      },
+      {
+        "step": "dashboard-route",
+        "status": "pass"
+      },
+      {
+        "step": "class-filter",
+        "status": "pass",
+        "counts": {
+          "Classes": "1",
+          "Students": "2",
+          "Examinations": "2",
+          "Completed examinations": "0",
+          "Pending examinations": "1",
+          "Complete results": "1",
+          "Pending results": "1"
+        },
+        "textIncludesB": true
+      },
+      {
+        "step": "json-export",
+        "status": "pass",
+        "overview": {
+          "classes": 1,
+          "students": 2,
+          "exams": 2,
+          "completedExams": 0,
+          "pendingExams": 1,
+          "noResultExams": 1,
+          "completeResults": 1,
+          "pendingResults": 1
+        }
+      },
+      {
+        "step": "xlsx-csv-export",
+        "status": "pass"
+      },
+      {
+        "step": "print-pdf",
+        "status": "pass",
+        "bytes": 148915
+      },
+      {
+        "step": "filter-url",
+        "status": "pass"
+      }
+    ],
+    "screenshots": [
+      "screenshots/dashboard-all.png",
+      "screenshots/dashboard-filtered.png"
+    ]
+  },
+  "aggregation": {
+    "suite": "tests/leadership-dashboard-selftest.js",
+    "assertions": 41,
+    "status": "pass"
+  },
+  "regression": {
+    "suites": 105,
+    "assertions": 5237,
+    "failed": 0,
+    "check": true,
+    "lint": true,
+    "build": true,
+    "verify": true
+  },
+  "capabilities": {
+    "teacherWorkflow": "NO REGRESSION OBSERVED",
+    "hodPrincipalOverview": "PARTIALLY VERIFIED",
+    "aggregation": "VERIFIED",
+    "exports": "PARTIALLY VERIFIED",
+    "offline": "IMPLEMENTED — NOT FULLY VERIFIED",
+    "roleSecurity": "NOT IMPLEMENTED",
+    "multiInstitution": "NOT IMPLEMENTED"
+  },
+  "productionChanges": [
+    "src/services/leadership-dashboard.js",
+    "src/views/results/leadership-view.js",
+    "src/routes/index.js",
+    "src/main.js",
+    "src/i18n/en.js",
+    "tests/leadership-dashboard-selftest.js"
+  ],
+  "overall": "LEADERSHIP DASHBOARD PARTIALLY QUALIFIED"
+}

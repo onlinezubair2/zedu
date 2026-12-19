@@ -1,0 +1,258 @@
+{
+  "results": [
+    {
+      "b": 40,
+      "label": "below",
+      "target": 39,
+      "initial": 38,
+      "expectedGrade": "F",
+      "actual": {
+        "total": 39,
+        "percentage": 39,
+        "grade": "F",
+        "history": 1
+      },
+      "pass": true
+    },
+    {
+      "b": 40,
+      "label": "exact",
+      "target": 40,
+      "initial": 39,
+      "expectedGrade": "E",
+      "actual": {
+        "total": 40,
+        "percentage": 40,
+        "grade": "E",
+        "history": 1
+      },
+      "pass": true
+    },
+    {
+      "b": 40,
+      "label": "above",
+      "target": 41,
+      "initial": 40,
+      "expectedGrade": "E",
+      "actual": {
+        "total": 41,
+        "percentage": 41,
+        "grade": "E",
+        "history": 1
+      },
+      "pass": true
+    },
+    {
+      "b": 50,
+      "label": "below",
+      "target": 49,
+      "initial": 48,
+      "expectedGrade": "E",
+      "actual": {
+        "total": 49,
+        "percentage": 49,
+        "grade": "E",
+        "history": 1
+      },
+      "pass": true
+    },
+    {
+      "b": 50,
+      "label": "exact",
+      "target": 50,
+      "initial": 49,
+      "expectedGrade": "D",
+      "actual": {
+        "total": 50,
+        "percentage": 50,
+        "grade": "D",
+        "history": 1
+      },
+      "pass": true
+    },
+    {
+      "b": 50,
+      "label": "above",
+      "target": 51,
+      "initial": 50,
+      "expectedGrade": "D",
+      "actual": {
+        "total": 51,
+        "percentage": 51,
+        "grade": "D",
+        "history": 1
+      },
+      "pass": true
+    },
+    {
+      "b": 60,
+      "label": "below",
+      "target": 59,
+      "initial": 58,
+      "expectedGrade": "D",
+      "actual": {
+        "total": 59,
+        "percentage": 59,
+        "grade": "D",
+        "history": 1
+      },
+      "pass": true
+    },
+    {
+      "b": 60,
+      "label": "exact",
+      "target": 60,
+      "initial": 59,
+      "expectedGrade": "C",
+      "actual": {
+        "total": 60,
+        "percentage": 60,
+        "grade": "C",
+        "history": 1
+      },
+      "pass": true
+    },
+    {
+      "b": 60,
+      "label": "above",
+      "target": 61,
+      "initial": 60,
+      "expectedGrade": "C",
+      "actual": {
+        "total": 61,
+        "percentage": 61,
+        "grade": "C",
+        "history": 1
+      },
+      "pass": true
+    },
+    {
+      "b": 70,
+      "label": "below",
+      "target": 69,
+      "initial": 68,
+      "expectedGrade": "C",
+      "actual": {
+        "total": 69,
+        "percentage": 69,
+        "grade": "C",
+        "history": 1
+      },
+      "pass": true
+    },
+    {
+      "b": 70,
+      "label": "exact",
+      "target": 70,
+      "initial": 69,
+      "expectedGrade": "B",
+      "actual": {
+        "total": 70,
+        "percentage": 70,
+        "grade": "B",
+        "history": 1
+      },
+      "pass": true
+    },
+    {
+      "b": 70,
+      "label": "above",
+      "target": 71,
+      "initial": 70,
+      "expectedGrade": "B",
+      "actual": {
+        "total": 71,
+        "percentage": 71,
+        "grade": "B",
+        "history": 1
+      },
+      "pass": true
+    },
+    {
+      "b": 80,
+      "label": "below",
+      "target": 79,
+      "initial": 78,
+      "expectedGrade": "B",
+      "actual": {
+        "total": 79,
+        "percentage": 79,
+        "grade": "B",
+        "history": 1
+      },
+      "pass": true
+    },
+    {
+      "b": 80,
+      "label": "exact",
+      "target": 80,
+      "initial": 79,
+      "expectedGrade": "A",
+      "actual": {
+        "total": 80,
+        "percentage": 80,
+        "grade": "A",
+        "history": 1
+      },
+      "pass": true
+    },
+    {
+      "b": 80,
+      "label": "above",
+      "target": 81,
+      "initial": 80,
+      "expectedGrade": "A",
+      "actual": {
+        "total": 81,
+        "percentage": 81,
+        "grade": "A",
+        "history": 1
+      },
+      "pass": true
+    },
+    {
+      "b": 90,
+      "label": "below",
+      "target": 89,
+      "initial": 88,
+      "expectedGrade": "A",
+      "actual": {
+        "total": 89,
+        "percentage": 89,
+        "grade": "A",
+        "history": 1
+      },
+      "pass": true
+    },
+    {
+      "b": 90,
+      "label": "exact",
+      "target": 90,
+      "initial": 89,
+      "expectedGrade": "A+",
+      "actual": {
+        "total": 90,
+        "percentage": 90,
+        "grade": "A+",
+        "history": 1
+      },
+      "pass": true
+    },
+    {
+      "b": 90,
+      "label": "above",
+      "target": 91,
+      "initial": 90,
+      "expectedGrade": "A+",
+      "actual": {
+        "total": 91,
+        "percentage": 91,
+        "grade": "A+",
+        "history": 1
+      },
+      "pass": true
+    }
+  ],
+  "passed": 18,
+  "total": 18
+}

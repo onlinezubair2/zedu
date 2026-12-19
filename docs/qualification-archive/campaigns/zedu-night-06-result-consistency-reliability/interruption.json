@@ -1,0 +1,17 @@
+{
+  "before": {
+    "state": "open",
+    "total": 0,
+    "history": 0
+  },
+  "afterReload": {
+    "state": "resolved",
+    "total": 5,
+    "history": 1
+  },
+  "afterRestart": {
+    "state": "resolved",
+    "total": 5,
+    "history": 1
+  }
+}

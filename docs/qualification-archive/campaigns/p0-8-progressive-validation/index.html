@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P0.8 — Digital Reference Test</title>
+  <link rel="stylesheet" href="/owner/styles.css">
+</head>
+<body>
+  <header>
+    <p class="eyebrow">P0.8 progressive physical validation</p>
+    <h1>Digital Reference Test</h1>
+    <p class="note">Evidence class: <strong>DIGITAL_REFERENCE_TEST</strong>. This is not physical validation and cannot overwrite or mix with physical Stage 1 results.</p>
+  </header>
+
+  <div id="testBanner" class="banner hidden">TEST MODE — synthetic digital fixture only. Not a physical evidence set.</div>
+  <div id="message" class="message hidden"></div>
+
+  <section class="card">
+    <h2>1. Export the digital reference JPG</h2>
+    <p>Open <a href="/print/bubble-sheet-corrected.pdf" target="_blank">bubble-sheet-corrected.pdf</a> and export the complete page as the <strong>original JPG</strong>. Do not crop the page, resize it, or export a screenshot of the browser chrome.</p>
+    <p class="note">The digital test uses known A4 page geometry. If the image is not an uncropped A4 page, the analyzer will report that alignment is unsupported rather than inventing measurements.</p>
+  </section>
+
+  <section class="card">
+    <h2>2. Ground truth</h2>
+    <div id="groundTruth" class="gt-grid"></div>
+    <p class="status good">Ground truth is fixed by the digital corrected-sheet PDF: A,C,E,G,I filled; B,D,F,H,J empty.</p>
+  </section>
+
+  <section class="card">
+    <h2>3. Import the digital reference</h2>
+    <div class="import-row">
+      <label class="file-button">Choose digital JPG<input id="fileInput" type="file" accept="image/jpeg,image/png"></label>
+      <span class="note">Canonical name: DIGITAL-REF-01.jpg</span>
+    </div>
+    <div id="dropZone" class="drop">Drop the digital JPG here</div>
+    <div id="slots" class="slots"></div>
+    <div id="unmatchedWrap" class="unmatched hidden">
+      <h3>Unmatched files</h3>
+      <div id="unmatched"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4. Evaluate digital reference</h2>
+    <p>Evaluation starts only when you click the button. It never runs automatically.</p>
+    <button id="evaluate" type="button" class="primary" disabled>Evaluate Digital Reference</button>
+    <p id="evaluationStatus" class="status"></p>
+  </section>
+
+  <section class="card clear-card">
+    <h2>Clear digital test data</h2>
+    <p class="note">This removes only the imported digital-reference image, results and slot records. It does not touch physical Stage 1 evidence, other stages, or the original P0.8 evidence.</p>
+    <button id="clearTest" type="button" class="danger">Clear Test</button>
+  </section>
+
+  <section id="resultsCard" class="card hidden">
+    <h2>Digital reference results</h2>
+    <div id="resultsSummary"></div>
+    <div id="bubbleTable"></div>
+    <p class="note">DIGITAL_REFERENCE_TEST results are stored separately from physical Stage 1 results. Stages 2–4 remain inactive.</p>
+  </section>
+
+  <script type="module" src="/owner/app.js"></script>
+</body>
+</html>

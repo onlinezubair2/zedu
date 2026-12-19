@@ -1,0 +1,22 @@
+{
+  "stage": "stage-1-digital-reference",
+  "evidenceClass": "DIGITAL_REFERENCE_TEST",
+  "question": "Q1",
+  "options": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"],
+  "source": "digital corrected bubble-sheet PDF (bubble-sheet-corrected.pdf)",
+  "ownerConfirmed": true,
+  "confirmedAt": null,
+  "confirmationRequired": false,
+  "bubbles": [
+    { "label": "A", "expected": "filled" },
+    { "label": "B", "expected": "empty" },
+    { "label": "C", "expected": "filled" },
+    { "label": "D", "expected": "empty" },
+    { "label": "E", "expected": "filled" },
+    { "label": "F", "expected": "empty" },
+    { "label": "G", "expected": "filled" },
+    { "label": "H", "expected": "empty" },
+    { "label": "I", "expected": "filled" },
+    { "label": "J", "expected": "empty" }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "status": "pass",
+  "steps": [
+    {
+      "step": "seed",
+      "status": "pass"
+    },
+    {
+      "step": "dashboard-route",
+      "status": "pass"
+    },
+    {
+      "step": "class-filter",
+      "status": "pass",
+      "counts": {
+        "Classes": "1",
+        "Students": "2",
+        "Examinations": "2",
+        "Completed examinations": "0",
+        "Pending examinations": "1",
+        "Complete results": "1",
+        "Pending results": "1"
+      },
+      "textIncludesB": true
+    },
+    {
+      "step": "json-export",
+      "status": "pass",
+      "overview": {
+        "classes": 1,
+        "students": 2,
+        "exams": 2,
+        "completedExams": 0,
+        "pendingExams": 1,
+        "noResultExams": 1,
+        "completeResults": 1,
+        "pendingResults": 1
+      }
+    },
+    {
+      "step": "xlsx-csv-export",
+      "status": "pass"
+    },
+    {
+      "step": "print-pdf",
+      "status": "pass",
+      "bytes": 148915
+    },
+    {
+      "step": "filter-url",
+      "status": "pass"
+    }
+  ],
+  "screenshots": [
+    "screenshots/dashboard-all.png",
+    "screenshots/dashboard-filtered.png"
+  ]
+}

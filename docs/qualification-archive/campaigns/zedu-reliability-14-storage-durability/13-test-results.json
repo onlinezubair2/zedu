@@ -1,0 +1,197 @@
+{
+  "campaign": "ZEDU-RELIABILITY-14",
+  "generatedAt": "2026-12-19T00:39:09.067Z",
+  "baseline": {
+    "commit": "06a53cdc35ac810af4106bcffe2e6ba5c4a08d40",
+    "suites": 104,
+    "assertions": 5193
+  },
+  "storageLab": {
+    "status": "pass",
+    "tests": [
+      {
+        "name": "seed",
+        "status": "pass",
+        "seeded": {
+          "classes": 2,
+          "students": 3,
+          "enrolments": 3,
+          "results": 3
+        }
+      },
+      {
+        "name": "restore-empty/target",
+        "status": "pass",
+        "restore1": {
+          "ok": true
+        }
+      },
+      {
+        "name": "post-restore-integrity",
+        "status": "pass",
+        "verify": {
+          "results": 3,
+          "exams": 2,
+          "students": 79,
+          "enrolled": 611,
+          "links": 0,
+          "reviewHistory": 1,
+          "locked": true,
+          "image": 1,
+          "pendingStatus": "pending-review"
+        },
+        "expected": {
+          "results": 3,
+          "exams": 2,
+          "students": 79,
+          "enrolments": 611
+        }
+      },
+      {
+        "name": "malformed-restore-rejected",
+        "status": "pass",
+        "malformed": {
+          "rejected": true,
+          "message": "Invalid backup: 1 problem(s)",
+          "problems": 1
+        },
+        "afterBad": {
+          "results": 3
+        }
+      },
+      {
+        "name": "cross-db-rollback",
+        "status": "pass",
+        "rollback": {
+          "threw": true,
+          "calls": 2,
+          "message": "injected second-database failure",
+          "rollbackErrors": [],
+          "resultCount": 3,
+          "beforeCount": 3
+        }
+      },
+      {
+        "name": "cross-db-reconcile-retry",
+        "status": "pass",
+        "cross": {
+          "before": 0,
+          "failure": "injected link failure",
+          "mid": {
+            "links": 0,
+            "attachment": "pending"
+          },
+          "completed": {
+            "completed": 3,
+            "repaired": 3,
+            "removed": 0,
+            "examsUpdated": 0
+          },
+          "after": {
+            "links": 3,
+            "attachment": "done"
+          }
+        }
+      },
+      {
+        "name": "tab-close-start-write",
+        "status": "observed-committed-or-absent",
+        "started": {
+          "started": true
+        },
+        "tabState": {
+          "exists": true,
+          "total": 4
+        }
+      },
+      {
+        "name": "browser-restart",
+        "status": "pass",
+        "restart": {
+          "results": 4,
+          "classes": 4,
+          "students": 79,
+          "locked": true
+        },
+        "expected": {
+          "results": 3,
+          "students": 79
+        }
+      }
+    ],
+    "performance": {
+      "restoreMs": 128,
+      "appLoadDumpMs": 13.699999999953434,
+      "storageEstimate": {
+        "quota": 10738572398,
+        "usage": 1154158,
+        "usageDetails": {
+          "indexedDB": 1154158
+        }
+      }
+    },
+    "environment": {
+      "browser": "chromium",
+      "port": 5197
+    },
+    "backup": {
+      "export": "pass",
+      "envelopeProblems": 0,
+      "databases": [
+        "EvalBeeClone",
+        "EvalBeeRecords"
+      ],
+      "cloneCounts": {
+        "settings": 6,
+        "classes": 0,
+        "exams": 2,
+        "keySets": 0,
+        "results": 3,
+        "sheetImages": 1,
+        "reviewCrops": 0,
+        "examTypes": 9,
+        "questions": 0,
+        "generations": 0,
+        "generatedArtifacts": 0
+      },
+      "recordCounts": {
+        "teacher": 1,
+        "sessions": 8,
+        "subjects": 64,
+        "templates": 8,
+        "classes": 4,
+        "students": 79,
+        "enrolments": 611,
+        "links": 0,
+        "institutions": 1,
+        "teachingAssignments": 0,
+        "users": 1,
+        "institutionMemberships": 0,
+        "syllabi": 0,
+        "syllabusVersions": 0
+      },
+      "hasReviewHistory": true,
+      "hasLockedExam": true,
+      "imageReference": true
+    }
+  },
+  "capabilities": {
+    "transactionAbort": "VERIFIED",
+    "cleanRestart": "VERIFIED",
+    "tabClose": "LIMITED ACCEPTANCE",
+    "hardProcessKill": "EVIDENCE-BLOCKED",
+    "powerLoss": "EVIDENCE-BLOCKED",
+    "crossDbReconcile": "VERIFIED",
+    "crossDbAtomicity": "NOT IMPLEMENTED",
+    "restoreFixture": "VERIFIED",
+    "restoreThrownRollback": "VERIFIED",
+    "quotaExhaustion": "EVIDENCE-BLOCKED",
+    "legacyMigration": "IMPLEMENTED — NOT FULLY VERIFIED",
+    "uiSmoke": "IMPLEMENTED — NOT FULLY VERIFIED",
+    "multilingualPdf": "LIMITED ACCEPTANCE"
+  },
+  "productionChanges": [
+    "src/app.js: forward allowLocked to store.updateResult"
+  ],
+  "overall": "RELIABILITY GATE PARTIALLY PASSED"
+}

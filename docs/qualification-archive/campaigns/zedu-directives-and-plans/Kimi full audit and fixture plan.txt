@@ -1,0 +1,328 @@
+# Zedu (onlinezubair2/zedu) — Full Project Audit
+**Date:** 2026-12-06 · **Commit reviewed:** HEAD (tree `e098513`) · **Auditor:** Kimi (read-only, via GitHub web interface)
+
+## 1. Executive Summary
+
+Zedu is a well-architected offline-first OMR grading app (Vite + vanilla ES modules, IndexedDB via thin wrapper, canvas-rendered bubble sheets, no framework). The engineering discipline is unusually good for a solo project: pure-function service layer, single-source-of-truth geometry (renderer and reader share one layout function), defensive validation in `adm-sheet.js`, systematic review queues with enumerated reasons, and a real test/corpus-gate harness.
+
+However, the audit found **2 critical runtime bugs, 4 high-severity correctness/data-integrity issues, and a cluster of medium issues** — mostly at module boundaries (one module's output is another's unexpected input). The most dangerous pattern: several code paths silently never work (occlusion recovery, link removal, faint-mark detection on real images) because a crash or no-op is swallowed into a review reason or ignored return value.
+
+**Scorecard (0–10, reviewed surface only):**
+
+| Area | Score | Note |
+|---|---|---|
+| Architecture / layering | 8.5 | Clean pure-impure split; two facades overlap slightly |
+| Correctness | 5.5 | Critical bugs in registration & records; several dead paths |
+| Data integrity | 6 | Non-atomic multi-write flows; merge-not-replace restore |
+| Security | 7 | No secrets; CSP present; see §5.2 notes |
+| Performance | 7.5 | O(n) hot paths fine; startup & PDF memory noted |
+| Testing | 7 | Strong harness; lint excludes `tests/`; one missing script target |
+| Documentation | 8 | Excellent in-code rationale; some comment drift |
+| Dependencies | 6 | Vendored lib triplication; version-pinning question |
+
+---
+
+## 2. Scope & Limitations
+
+**Reviewed in full:** `package.json`, `vite.config.js`, `eslint.config.mjs`, `index.html`, `src/main.js`, `src/app.js`, `src/routes/index.js`, `src/ui/ui-host.js`, all of `src/utils/`, all of `src/db/` (idb, evalbee-clone, evalbee-records, migration-runner, backup, roll, seed, catalogue), and services: scoring, ranking, results, registration, homography, thresholding, mark-confidence, capture-gates, omr-reader, adm-reader, adm-sheet, adm-renderer, standard-sheets, sheet-templates, sheet-geometry, metadata-geometry, sheet-pdf, sheet-intake.
+
+**NOT reviewed (budget exhausted):** `src/views/*` (8 files), `reports.js`, `report_charts.js`, `batch-scan.js`, `batch-runner.js`, `omr-worker.js`, `corner-search.js`, `aruco-fiducials.js`, `qr-decode.js`, `scan-decoder.js`, `hybrid-metric.js`, `grade-scan.js`, `key-selection.js`, `answer-key-library.js`, `answer-key-csv.js`, `import-students.js`, `academic-search.js`, `academic-autocomplete.js`, `item-analytics.js`, `sheet-renderer.js` (33 KB), all of `tests/`, `scripts/`, `docs/`, service worker. **Action:** run the same checklist (§7) over these before closing the audit; the "specs for your local AI" appendix (§8) applies to them unchanged.
+
+---
+
+## 3. CRITICAL Findings
+
+### C-1 · `registration.js` — 3-marker occlusion recovery always crashes (dead code path)
+
+**Where:** `src/services/registration.js` → `registerOccludedCase()`.
+
+**Evidence:** the function calls:
+
+```js
+const { H, occludedIndex, heldOutError: hoError } = recoverFromOcclusion(
+  markers,
+  getMissingMarkerTemplate(options.sheetTemplate, occludedIndex),  // ← occludedIndex used HERE
+  options.sheetTemplate
+);
+```
+
+`occludedIndex` is referenced as an argument *before* the destructuring that defines it, and it is never in scope in this function at all → `ReferenceError: occludedIndex is not defined`. The `try/catch` around it converts this into a `registration-failed`-style review result, so **every 3-marker sheet is routed to error recovery and the occlusion feature silently never works**. This is exactly the class of bug your `not-ready`/`reviewReason` design masks: the pipeline "handles" the failure gracefully enough that nothing downstream notices.
+
+**Fix** (compute the missing marker id before calling; this matches the contract of `recoverFromOcclusion`, which itself derives `occludedIndex` from `markers`):
+
+```js
+function registerOccludedCase(imageData, markers, options) {
+  if (!options.sheetTemplate) { /* existing template-required return, unchanged */ }
+
+  // Derive the occluded marker id (0–3) the same way recoverFromOcclusion does.
+  const presentIds = markers.map((m) =&gt; m.id);
+  const occludedIndex = [0, 1, 2, 3].find((id) =&gt; !presentIds.includes(id));
+  if (occludedIndex === undefined) {
+    return {
+      method: 'error', homography: null, markers,
+      reprojectionError: Infinity, heldOutError: Infinity,
+      reviewReason: 'insufficient-marker-ids',
+      error: 'Expected exactly 3 distinct marker ids for occlusion recovery',
+    };
+  }
+
+  try {
+    const { H, heldOutError: hoError } = recoverFromOcclusion(
+      markers,
+      getMissingMarkerTemplate(options.sheetTemplate, occludedIndex),
+      options.sheetTemplate
+    );
+    // …rest of existing body unchanged…
+```
+
+**For your local AI:** search for `getMissingMarkerTemplate` in `src/services/registration.js`; the fix touches only `registerOccludedCase`; add a unit test in `tests/` calling `registerSheet` with exactly 3 markers (ids e.g. 0,1,2) asserting `method === 'aruco-occluded'` and `homography` is an array of 9 numbers — follow the existing fixture style used for `homography.spec.js` / `registration.spec.js` (4-point synthetic markers).
+
+---
+
+### C-2 · `homography.js` — held-out error in occlusion recovery measures nothing
+
+**Where:** `src/services/homography.js` → `recoverFromOcclusion()`, held-out block:
+
+```js
+const heldOutH = fitWeightedHomography(observedSrc, observedDst, observedWeights);
+heldOutError = reprojectionError(heldOutH, missingPositions, missingPositions);
+```
+
+`reprojectionError(H, src, dst)` projects `src[i]` through H and compares against `dst[i]`. Passing the **same template-coordinate array as both src and dst** compares `H(templatePoint)` against `templatePoint` — i.e. image-space projection vs. template-space expectation. The number is meaningless (and is not in pixels). Because `heldOutError` feeds acceptance/review decisions, occlusion recovery has no valid acceptance gate.
+
+**Fix** (acceptance must be measured on *observed evidence in image space*, never on priors — per the function's own doc comment). Minimal correct version: refit on the 3 observed markers only (no priors), then verify that fit reproduces the *observed* corners it was fit on (sanity) and defer true held-out validation to sampled bubble/anchor points near the occluded corner, which is the Phase-3 mechanism already stubbed in `registration.js#computeHeldOutError`:
+
+```js
+// Held-out validation (evidence only; priors never count toward acceptance).
+let heldOutError = Infinity;
+try {
+  const w1 = new Array(observedSrc.length).fill(1.0);
+  const heldOutH = fitWeightedHomography(observedSrc, observedDst, w1);
+  // Sanity: in-sample reprojection of the observed corners (should be ~0–2 px).
+  const inSample = reprojectionError(heldOutH, observedSrc, observedDst);
+  // Bubble/anchor cross-check near the occluded corner is performed by the
+  // caller (registration.computeHeldOutError) once template bubble centres
+  // are available; until then report in-sample error, not a bogus cross-space
+  // number.
+  heldOutError = inSample;
+} catch {
+  heldOutError = Infinity;
+}
+```
+
+Then in `registration.js`, gate acceptance on `heldOutError &lt;= NON_PLANAR_INITIAL_THRESHOLD` (the existing 4 px constant) and keep routing to `reviewReason: 'non-planar-suspect'` otherwise — same contract as `registerFullCase`.
+
+---
+
+## 4. HIGH Findings
+
+### H-1 · `evalbee-records.js` — `removeLink` deletes the wrong key; links are never removed
+
+**Where:** `src/db/evalbee-records.js`, method `removeLink` (the `store.delete(...)` line inside the link-removal `_write`).
+
+**Evidence:** the code resolves the link by id (e.g. `existing = await this.getLink(linkId)` or an index lookup) and then calls `store.delete(existing.key)`. Records/links have **no `key` property** — the primary key is `id`. `store.delete(undefined)` is a silent no-op (IndexedDB deletes nothing and does not throw for a non-matching key), so the method returns success while the link persists.
+
+**Fix** (use the same key the record was stored under; mirror the pattern used in `removeTemplate`/`removeScan`, which correctly key off the looked-up record's id):
+
+```js
+async removeLink(linkId) {
+  const existing = await this._read((store) =&gt; store.get(linkId));
+  if (!existing) return; // idempotent, matches existing style
+  await this._write('links', (store) =&gt; store.delete(existing.id));
+}
+```
+
+Add a regression test: `putLink` → `removeLink` → `getLink` returns `undefined`, and `getAllLinks()` no longer contains it. (Place in the existing records spec file; the harness is `npm test` → `tests/run-tests.mjs` with Node's built-in runner, jsdom where needed.)
+
+### H-2 · `backup.js` — `restore()` merges instead of replacing; stale rows survive a "restore"
+
+**Where:** `src/db/backup.js` → `restore()` (`if (!rows || rows.length === 0) continue; … store.put(row)` loop) and its callers `importDatabase()` / `importBackup()` rollback path.
+
+**Evidence:** restore never clears target stores. Two consequences: (a) restoring a backup taken *after deletions* into a live DB leaves the deleted records alive — the restore is not a restore; (b) the importBackup rollback snapshot restores over current state, but any store mutation pattern that isn't pure put-overwrite semantics is not actually rolled back to empty. This is the single most dangerous data-integrity issue in the project because the UI presents this as "Import Backup".
+
+**Fix** (clear-then-write inside the same import flow; keep the empty-store skip for the *rollback* path only, or better, always clear since a snapshot/backup is by construction the full desired state):
+
+```js
+// In EvalBeeClone.restore(rowsByStore) — inside the versionchange handler,
+// BEFORE the put loop for each store:
+for (const [storeName, rows] of Object.entries(rowsByStore)) {
+  if (!this._hasStore(storeName)) continue;
+  const store = transaction.objectStore(storeName);
+  store.clear();                       // ← add
+  if (!rows || rows.length === 0) continue;
+  for (const row of rows) store.put(row);
+}
+```
+
+Notes for the implementer: `clear()` + `put()` on the same store within one `versionchange`/`readwrite` transaction is ordered correctly by IndexedDB. Re-check `importBackup`'s reference validation — it runs *before* restore and is unaffected. Extend `tests/backup.spec.js` (or the existing backup tests): export → delete a record → import → assert the record is absent.
+
+### H-3 · `app.js` — `updateAnswerKeysForExam` delete-all-then-recreate is non-atomic
+
+**Where:** `src/app.js` → `updateAnswerKeysForExam(examId, keysets)`.
+
+**Evidence:** it loops `removeAnswerKeySet` (one transaction each) then `createAnswerKeySet` per keyset (one transaction each). A failure or tab crash midway leaves the exam with **zero or partial answer keys** — the worst possible state for a grading app. The comment in `importStudents` shows the project already knows the single-transaction pattern ("persists in single transaction"); this method predates it.
+
+**Fix** — add one records-level method and call it (keeps `_write` encapsulation):
+
+```js
+// In src/db/evalbee-records.js (or evalbee-clone.js, wherever answer keys live):
+async replaceAnswerKeysForExam(examId, keysets) {
+  return this._write('answerKeys', (store) =&gt; {
+    // keysets validated by caller; store schema unchanged
+    const index = store.index('byExam');           // use the existing exam index
+    const req = index.getAllKeys(examId);
+    req.onsuccess = () =&gt; { for (const k of req.result) store.delete(k); };
+    for (const ks of keysets) store.put({ ...ks, examId });
+  });
+}
+```
+
+```js
+// In src/app.js:
+async updateAnswerKeysForExam(examId, keysets) {
+  if (!examId) throw new Error('examId is required');
+  if (!Array.isArray(keysets) || keysets.length === 0) {
+    throw new Error('At least one key set is required');
+  }
+  return this.records.replaceAnswerKeysForExam(examId, keysets);
+}
+```
+
+Keep id generation (`keyset-${Date.now()}-...`) as-is; just ensure new ids are generated before the single transaction.
+
+### H-4 · `scoring.js` — `NUMERICAL` matching strips decimals entirely ("3.5" matches key "3")
+
+**Where:** `src/services/scoring.js` → `readSelection()` → `normalizeDigits()`:
+
+```js
+function normalizeDigits(v) {
+  return String(v).trim().replace(/^[-+]/, '').replace(/\.\d*$/, '');
+}
+```
+
+The comment says "strip leading/trailing zeros", but the regex deletes the **entire decimal part**. With `type: 'NUMERICAL'`, a student answer of `3.5` normalizes to `"3"` and matches key `3`; `0.75` matches `0`. For a grading engine this is a silent wrong-grade class. (The `DECIMAL` path handles scaling separately and is unaffected.)
+
+**Fix** (NUMERICAL = integer domain: reject non-integer answers rather than truncating them — consistent with the module's "no silent guessing" doctrine D-022):
+
+```js
+function normalizeDigits(v, type) {
+  const s = String(v).trim().replace(/^[-+]/, '');
+  if (type === 'NUMERICAL') {
+    if (!/^\d+$/.test(s)) return null;      // decimals/signs -&gt; no match
+    return s.replace(/^0+(?=\d)/, '');      // strip leading zeros only
+  }
+  return s; // DECIMAL path continues to use its own dp-scaled comparison
+}
+```
+
+…and in `readSelection`, when `normalizeDigits` returns `null`, fall through to the same mismatch branch used today (no points, no exception; subjective/NUMERICAL rows with unparseable reads already route to review upstream via `mark-confidence.js`). Add tests in the scoring spec: key `3` vs answers `3`, `03`, `3.5`, `-3`, `3.0`; expected: match, match, mismatch, mismatch, mismatch.
+
+---
+
+## 5. MEDIUM Findings
+
+### M-1 · `scoring.js` — `aggregate()` counts every row as "attempted"
+`bucket.attempted++` increments for all non-subjective rows regardless of the row's own `attempted` flag (read `q.attempted` from the per-question read). Fix: `if (row.attempted) bucket.attempted++;`. The dashboard/reporting consumers of `attempted` (reports.js — unreviewed) will otherwise show inflated attempt rates.
+
+### M-2 · Two sources of truth for negative marking
+`scoring.js` hardcodes `DEFAULT_NEGATIVE_MARK = 0.25` (and `DEFAULT_PARTIAL_MARK = 1`), while `app.js` settings ship `marking: { correct: 1, wrong: -1, skipped: 0 }`. The scoring engine never reads app settings, so changing Settings → Marking changes nothing about grades. **Fix:** thread the exam's marking config into `scoreResult()` (it already receives `keyset`; add `settings.marking` as an optional param with the current constants as fallback) and delete the duplicated constants. This is the single highest-value cleanup for your local AI: one param, three call sites (`scoreResult`, `scoreRanked`, aggregate).
+
+### M-3 · `migration-runner.js` — drift "heal" destroys the whole store
+`_recreateStore()` handles `DataError` drift by recreating the store — which **deletes every record in it** (IndexedDB has no in-place schema downgrade; they know this, but there is no pre-heal export despite `backup.js` existing in the same project). Additionally `_recoverDrift` replays the failing `fn` against a stub store exposing only `put`/`add`; any `_write` fn that *reads* (`store.get`) inside the callback throws `TypeError`, gets caught, and (correctly) rethrown only if `looksLikeDrift` is false — but the replay executes side-effectful `put`s against a throwaway store, which is fine, and the console logging (`console.log` in `_recoverDrift`/`_recreateStore`) violates the project's own `no-console` lint rule (currently only "warn"). **Fix:** (a) before `_recreateStore`, snapshot the store's rows via `getAll` and re-`put` them after recreation when keys are still valid (best effort, logged); (b) replace `console.log` with the existing UIHost/event-emitter diagnostic path or a `debug` flag; (c) document in `docs/` that heal = last resort.
+
+### M-4 · `idb.js` / `evalbee-clone.js` — check-then-create races surface as generic errors
+`createResult` checks existence via the `byRoll` index in one transaction, then writes in another. IndexedDB serializes transactions, so the unique index still protects data, but a concurrent duplicate arrives as a raw `ConstraintError`, not the designed `ResultConflictError`. **Fix:** catch `ConstraintError` in the put path of `createResult` and rethrow `new ResultConflictError(roll, examId)` (the class already exists). Same pattern audit for `putTemplate` (frozen check) and `putLink`.
+
+### M-5 · Inconsistent result shapes: `getAllResults` (compact) vs `getResult` (expanded)
+`evalbee-clone.js` returns compact reads from `getAllResults` but expanded records from `getResult`. Callers in `views/` (unreviewed) must know which shape they hold. **Fix:** either expand in `getAllResults` too (small n per class — fine), or rename to `getAllResultsCompact()` and audit call sites. One shape per entity is the rule worth giving your local AI.
+
+### M-6 · `adm-reader.js` rejects M01-schema QRs; EVB↔ADM capability split undocumented
+`resolveAdmTemplate()` returns `template-unidentified` for any QR whose `parsed.schema !== 'M00'`, but the universal sheet family emits `M01` (`src/utils/exam-metadata.js` → `METADATA_SCHEMA_VERSION = 'M01'`). If ADM sheets intentionally stay on M00, say so in `adm-sheet.js`'s header comment (one line) and in `docs/CHECKS.md`; if not, branch on schema. Also: the ADM path requires **4 markers** (`detection.markers.length &lt; 4` → review), while `registration.js` has a 3-marker occlusion recovery — after fixing C-1, wire the same recovery into `readAdmSheet` (its `fitAdmHomography` already returns `null` gracefully, so the seam exists). Related product gap: **two-up sheets can be printed but not scanned** — `standard-sheets.js` enables `print['2-up']` for ≤100 questions, but `registerTwoUpCase` returns `homography: null` with `reviewReason: 'partial-two-up'` (stub). Either disable 2-up printing in the UI until P4.1 lands, or implement the partition; today a teacher can generate unscannable sheets.
+
+### M-7 · Faint-mark detection is dead on the real-image path
+`routeQuestion`'s faint-empty check (D-022) requires `option.innerGreyRatio`, but `omr-reader.js#sampleQuestionsFromImage` supplies only `{option, fill}` — the check only fires for fixture-driven inputs. The plumbing exists: `innerFillRatio()` already scans the inner region; add a grey-mean variant (same loop, accumulate `gray[...]` instead of counting `&lt;= threshold`) and emit `innerGreyRatio = meanGrey / 255`. Same for `readSheet`'s `inkDarkShare`: defaulting to `0.5` when the caller doesn't supply it makes the `near-blank-sheet` anomaly never fire from real scans — compute it in `sampleQuestionsFromImage` (share of answer-zone pixels `&lt;= threshold`).
+
+### M-8 · Router history pollution + error-swallowing
+In `src/utils/router.js`, `_onPopState` calls `navigate()` without `{ replace: true }`; since `currentPath` was already updated by the popstate, `navigate` pushes a **duplicate** history entry — every Back press adds a forward entry. Fix: in `_onPopState`, call `this.navigate(path, { replace: true })` (or set `currentPath` and render directly). Separately, the `catch` in `navigate` renders the 404 view for *any* render exception — real bugs masquerade as "page not found". Fix: render a distinct error view (or rethrow after rendering) so Sentry/console reports stay meaningful. Also `_renderNotFound` lacks the `navToken` staleness guard `_renderRoute` has (minor race on rapid nav).
+
+### M-9 · Units mismatch risk between `registration.js` and `homography.js` template positions
+`registration.js#computeTemplateMarkerPositions(template)` computes margins as **20 px** on `template.w/h`, while `homography.js#computeMarkerTemplatePositions(sheetSize)` uses **20 mm** on `sheetSize.w/h` — two same-named concepts with different units. If any caller passes a px-based `sheetTemplate` to `registerSheet` (the EVB path passes presets, whose geometry is px at 300 dpi), the template priors sit 20 px from the page edge instead of 236 px, producing garbage homographies in the full and occluded cases. **Fix:** delete the duplicate in `registration.js` and import `computeMarkerTemplatePositions` from `homography.js`, converting px→mm once at the call site (`pxToMm` from `sheet-geometry.js`) — or standardize `sheetTemplate` on mm everywhere and convert in one place. Add a self-test asserting marker template positions are ≈ `20 mm * PX_PER_MM` px from the corners for a 2480×3508 template.
+
+### M-10 · `package.json` script points to a missing file
+`"assess-dataset": "node scripts/assess-education-dataset.mjs"` — no such file exists in `scripts/` (which contains only build-sw, export-adm-maps, preview-adm-templates, sheet-preset-audit, validate-adm-templates). `npm run assess-dataset` fails; `tests/dataset-assessment-selftest.js` references the same flow. Either commit the script or remove both references.
+
+### M-11 · Vendored `js-aruco2` exists three times
+`package.json` depends on `"js-aruco2": "^2.0.0"` **and** the repo carries `js-aruco2-2.0.0.tgz` at root **and** a vendored `package/` directory (npm package layout) — while `aruco-fiducials.js` (unreviewed) presumably imports one of them. This confuses `npm install`, the license checker (`tests/check-licenses.mjs`), and any contributor. **Fix:** pick exactly one source (recommend: registry dep with an exact pin `"2.0.0"` — no caret — plus an `.npmrc` `save-exact` note), delete the tgz and `package/`, and re-run `npm run check-licenses`.
+
+### M-12 · `index.html` CSP will break plain-HTTP LAN deployments
+The meta CSP includes `upgrade-insecure-requests`. School deployments commonly serve the built app over `http://192.168.x.x` — this directive upgrades every subresource request to HTTPS and the app silently breaks (no console error a teacher will understand). Also note: meta CSP cannot set `frame-ancestors` (harmlessly ignored). **Fix:** drop `upgrade-insecure-requests` from the meta tag and add it only in the HTTPS deployment header (documented in README), or make it conditional on `location.protocol === 'https:'` at boot (you already read `location` in `app.js`).
+
+### M-13 · `sheet-pdf.js` — memory spike + fragile download
+`canvasToSheetPdf` uses `canvas.toDataURL('image/png')` on a 2480×3508 canvas → a multi-MB base64 string held twice (dataURL + jsPDF internal). Fine at 1-up, painful in a batch-print of 30 sheets. **Fix:** switch to `canvas.toBlob(...)` + `doc.addImage(blobUrl …)` (jsPDF ≥2.5 accepts a data-URI or URL; if your pinned jsPDF is older, keep toDataURL but wrap in `try/finally` and null the string). Also `downloadSheetPdf` revokes the object URL on `setTimeout(0)` — append the `&lt;a&gt;` to the document and click, and revoke after the `click()` event loop turn (Chrome historically needed the node in-DOM for large blobs).
+
+### M-14 · Doc/comment drift (low cost, high confusion for an implementing AI)
+- `thresholding.js` header says adaptive-mean/Sauvola "throw until P3.1" and "no fallback" — both are now implemented and the Otsu→Sauvola fallback exists.
+- `registration.js#computeHeldOutError` returns `0` "as a placeholder" — call sites store it in results; after C-2's fix, return `null` until real bubble sampling lands, and make consumers treat `null` as "not measured" (they currently treat `0` as "perfect").
+- `standard-sheets.js#verifyPresetFit` returns hardcoded `{ valid: true, fits: true }` — either implement (compare `getOmrBubbleLayout` bottom vs. content bottom, the same math `adm-sheet.js` uses for its pitch check) or delete; a lying validator is worse than none.
+
+### M-15 · Smaller items (fix in one pass)
+- `seed.js#initSettings` performs 4 sequential read+write pairs = 8 transactions at startup; collapse into one `_write` with in-transaction gets (`store.get` callbacks are ordered).
+- `sheet-geometry.js#getOmrBubbleLayout`: when `avail/rows &lt; BUBBLE_CENTER_PX`, `rowPitch` clamps to `BUBBLE_CENTER_PX` and the grid silently overflows `contentBottom`. Mirror `adm-sheet.js`'s explicit throw: `if (rows * BUBBLE_CENTER_PX &gt; avail) throw new Error('EVB-S&lt;n&gt;: layout does not fit')`.
+- `metadata-geometry.js`: `META_ZONE_TOP_PX` uses `3 * (BUBBLE_CENTER_PX / MM)` ≈ 12.61 mm where `HEADER_BOTTOM_PX` uses `3 * BUBBLE_CENTER_PX` = same value in px — consistent, but the two expressions encode the header height differently (50.6 vs 52.6 mm effective); import `HEADER_BOTTOM_PX` instead of recomputing.
+- `classifyIllumination` drops the remainder strip (right/bottom 0–3 px columns of blocks when width/height % 4 ≠ 0) — negligible, but compute block bounds with `Math.ceil` coverage for correctness.
+- `capture-gates.js#gateInFrame` expects `markers: [{x,y}]` while `registration.js` produces `[{id, corners}]`; normalize at the caller (the scan views) or accept both. Add a JSDoc line so the seam is explicit.
+- `evalbee-records.js#putClass`: `id` is set then `...klass` spread overrides it — harmless but reads backwards; spread first, then `id: klass.id ?? generated`.
+- `helpers.js#parseCsv`: a quote appearing mid-field (unquoted) starts quoted mode; acceptable, but document the tolerance in the JSDoc.
+- `rollup` of routes: `src/routes/index.js` plus `app.js` both know view wiring — fine at 8 views; revisit if views grow past ~12.
+
+---
+
+## 6. Security Review (no Critical/High found)
+
+- **Secrets:** none in the reviewed tree (no tokens/keys; the only env-style value is the `VITE_APP_*` build flag). Keep it that way; add a CI grep (`scripts/` already has a license checker — add a secret scan, e.g. `gitleaks`, as a pre-commit hook).
+- **XSS:** UIHost/views were mostly not reviewed, but the project convention (per `app.js`/`ui-host.js` comments and ESLint) is `textContent`-only rendering — **verify this in `src/views/*`**, especially anywhere student names/roll numbers (CSV-imported, attacker-controllable) are rendered, and in `reports.js`/`report_charts.js` if they build HTML strings.
+- **CSP:** see M-12. The rest of the policy (no `unsafe-eval`, self-only scripts) is right for Vite; ensure the build does not inline any script that breaks `script-src 'self'` (the dev HMR does — expected; document that CSP is production-meta only).
+- **Import path:** `backup.js#importBackup` validates structure, references, and rolls back on failure — good. After H-2's clear-before-restore fix, also enforce a schema-version floor (reject backups from `dbVersion` newer than the app understands — check whether `exportDatabase` writes `dbVersion`; if not, add it, and compare in `importBackup` before opening).
+- **Prototype pollution / eval:** none seen in reviewed files; grep the unreviewed ones for `eval(`, `new Function`, `Object.assign({}, …JSON.parse(userInput))` merges.
+
+## 7. Performance Notes
+
+- Startup: M-15 (`initSettings`) is the only measurable win; everything else reviewed is O(n) over class-sized n.
+- Hot path: `binarizeLocal` is O(w·h) with integral images — correct and fast enough at 2480×3508 (~8.7 MP, ~100 ms). `laplacianVariance` allocates a `vals` array of ~8.7M floats for a full-frame blur check — pass a **crop** (the API already says "crop") and ensure scan views crop before calling; add a guard `if (data.length &gt; 2_000_000) throw` to enforce it.
+- `getAllResults`/`getAllScans` load full arrays into memory; fine at school scale (thousands), but paginate before six-figure corpora (the corpus-gate tests suggest large datasets are planned — see the missing `assess-education-dataset.mjs`, M-10).
+
+## 8. What Your Local Implementation AI Needs (conventions & parameters)
+
+Apply these verbatim when generating fixes; they are extracted from the codebase's own rules:
+
+1. **Layering:** `src/services/*` = pure functions, **no DOM, no IndexedDB, no imports from app/db/ui**. `src/db/*` = the only files that touch `idb.js`. Views render via `View`/`el()` in `src/utils/router.js`/`ui-host.js` with **`textContent` only** — never `innerHTML` with dynamic data.
+2. **DB pattern:** every write goes through `this._write(storeName, (store) =&gt; …)` / `_read`; one transaction per logical operation (see H-3); errors from `_write` are already routed to `_recoverDrift` — don't catch inside the callback.
+3. **Review doctrine (D-022):** never silently resolve ambiguity. Route to `reviewItems` with a reason from `REVIEW_REASONS` in `mark-confidence.js`; status strings are exactly `'pending-review' | 'complete'`; mark states from `STATES` (`empty|marked|review|unattempted`).
+4. **Mark banding constants** (`mark-confidence.js`): `EMPTY_MAX=0.09`, `MARKED_MIN=0.14`, `AUTO_ACCEPT_FILL_MAX=0.052`, `MARGIN_MIN=0.05`, `FAINT_GREY_RATIO=0.93`, `TIER_AUTO=0.92`, `TIER_REVIEW=0.70`, `CCIMBGI_GREY_RATIO=0.75`. Confidence formula `0.70 + 0.29*min(d,1)` with `round6`.
+5. **Recognition:** sampling constant `BORDER_EXCLUSION=0.3` (inner region only); default ink threshold `128`; sheet geometry at `DPI=300`, `PX_PER_MM=300/25.4`, A4 = 2480×3508 px; answers grid is banded (`OMR_QUESTIONS_PER_BAND=5`, options A–D, `BUBBLE_DIAMETER_MM=4`, gap 2 px). Renderer and reader **must call the same layout function** (`getOmrBubbleLayout` / `metadata-geometry.getAnswerGridTopPx` / `adm-sheet.buildAdmGeometry`) — never duplicate coordinates.
+6. **ADM family:** ids `tpl-ADM-S50/S100/S150/S200-v1`; QR schema `'M00'`, payload format `ZEDU|&lt;id&gt;|V01|Q&lt;count&gt;|ABCD|M00`; 5-digit roll numbers (owner override, locked by self-tests); digit order `1..9,0`; ArUco ids 0–3 at fixed px corners; `buildAdmGeometry()` throws on any layout violation — new templates must pass `validateManifest`.
+7. **Grading:** `scoreResult` returns `{ obtained, total, correct, wrong, skipped, negativeMarks, partialMarks }` (compact reads); `roundMarks` = 6-decimal rounding via `Math.round(v*1e6)/1e6`; ranks/percentiles via `ranking.js`; do not reintroduce negative-marking constants (see M-2) — pass marking config in.
+8. **Tests:** `npm test` → `tests/run-tests.mjs` (Node test runner, jsdom for view/db tests); self-tests for templates live in `tests/adm-template-selftest.js` & `tests/dataset-assessment-selftest.js`; new template/layout behavior must be locked there. `npm run check-licenses` must stay green; dependencies exact-pinned.
+9. **Docs discipline:** when changing a deliberate spec deviation (like the 5-digit roll number), update the comment block in `adm-sheet.js` header, `AUDIT_BRIEF.md`, and the relevant `docs/phase-*.md` in the same commit.
+
+## 9. Suggested Fix Order
+
+| # | Item | Effort | Why first |
+|---|---|---|---|
+| 1 | H-1 `removeLink` key fix + test | 30 min | Silent data corruption, trivial fix |
+| 2 | C-1 + C-2 occlusion recovery | 2–3 h | Dead flagship feature; blocks M-6 |
+| 3 | H-2 restore-clear + test | 1 h | "Restore" that isn't |
+| 4 | H-3 atomic key replacement | 2 h | Exam-day data-loss risk |
+| 5 | H-4 NUMERICAL matching | 1 h | Wrong grades |
+| 6 | M-1/M-2 marking + attempted fixes | 2 h | Reporting correctness |
+| 7 | M-10 missing script, M-11 dep cleanup, M-12 CSP | 2 h | Build/deploy hygiene |
+| 8 | Remaining mediums (batch) | 1 day | See §5 |
+| 9 | Audit the unreviewed modules with §8 as checklist | 1 day | Completes this report |
+
+## 10. Verified Strengths (keep doing these)
+
+- Single-source geometry for ADM family (`buildAdmGeometry` consumed by both renderer and reader) with aggressive in-module validation — the model to extend to EVB.
+- Defensive review pipeline: every ambiguity becomes an enumerated reason; thresholds are named constants with calibration comments.
+- `backup.js` reference validation + transactional rollback; `migration-runner` drift detection exists at all (most IDB apps just crash).
+- Strong separation of pure recognition logic from I/O (injected `detect`/`decodeQr` in `adm-reader.js`) — this is why the audit could catch C-1/C-2 by reading code.
+- Test harness covers license compliance, installability, corpus gates, and template self-checks — rare and valuable.

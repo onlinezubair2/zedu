@@ -1,0 +1,77 @@
+{
+  "normalization": "NFKC, remove whitespace, Arabic presentation forms retained; reverse per Arabic word only for comparison",
+  "classFound": [
+    {
+      "name": "Alice Johnson",
+      "charSetPresent": true,
+      "exactOrder": true
+    },
+    {
+      "name": "عائشة خان",
+      "charSetPresent": true,
+      "exactOrder": false
+    },
+    {
+      "name": "李小龙",
+      "charSetPresent": true,
+      "exactOrder": true
+    },
+    {
+      "name": "محمد Ali Hassan",
+      "charSetPresent": true,
+      "exactOrder": false
+    },
+    {
+      "name": "فاطمة 2026",
+      "charSetPresent": true,
+      "exactOrder": false
+    },
+    {
+      "name": "王小明 Wang",
+      "charSetPresent": true,
+      "exactOrder": false
+    },
+    {
+      "name": "عبد الرحمن محمد عبد الله الحسيني الطويل",
+      "charSetPresent": true,
+      "exactOrder": false
+    },
+    {
+      "name": "欧阳娜娜·阿卜杜拉·买买提·穆罕默德",
+      "charSetPresent": true,
+      "exactOrder": false
+    },
+    {
+      "name": "Renée O’Connor–Łukasz “Ł”",
+      "charSetPresent": true,
+      "exactOrder": false
+    },
+    {
+      "name": "Muhammad محمد 王",
+      "charSetPresent": true,
+      "exactOrder": false
+    }
+  ],
+  "allClassNormalized": false,
+  "individual": {
+    "ar": {
+      "pages": 1,
+      "text": "物理测试   / Physics   ء / ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ر ا ﺎ ﺒ ﺘ ﺧ ا  Class 9-A  Complete: 1   Pending/excluded: 0   Mean: 85.00   Median: 85.00  000702   ن · ﺎ ﺧ   ﺔ ﺸ ﺋ ﺎ ﻋ  Exam:   ء ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ر ا ﺎ ﺒ ﺘ ﺧ ا   /   物理测试   / Physics   Score: 85 / 100 Percentage: 85.00%   Grade: A Rank: 2   Review status: complete Class: Class 9-A\n"
+    },
+    "zh": {
+      "pages": 1,
+      "text": "物理测试   / Physics   ء / ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ر ا ﺎ ﺒ ﺘ ﺧ ا  Class 9-A  Complete: 1   Pending/excluded: 0   Mean: 80.00   Median: 80.00  李小龙   · 000703  Exam:   ء ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ر ا ﺎ ﺒ ﺘ ﺧ ا   /   物理测试   / Physics   Score: 80 / 100 Percentage: 80.00%   Grade: A Rank: 3   Review status: complete Class: Class 9-A\n"
+    },
+    "punct": {
+      "pages": 1,
+      "text": "物理测试   / Physics   ء / ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ر ا ﺎ ﺒ ﺘ ﺧ ا  Class 9-A  Complete: 1   Pending/excluded: 0   Mean: 50.00   Median: 50.00  Renée O’Connor–Łukasz “Ł” · 000709  Exam:   ء ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ر ا ﺎ ﺒ ﺘ ﺧ ا   /   物理测试   / Physics   Score: 50 / 100 Percentage: 50.00%   Grade: B Rank: 9   Review status: complete Class: Class 9-A\n"
+    }
+  },
+  "individualMatches": {
+    "ar": true,
+    "zh": true,
+    "punct": true
+  },
+  "allClassCharSet": true,
+  "note": "Arabic text extraction preserves characters (NFKC) but may expose presentation forms/visual order; exactOrder is reported separately."
+}

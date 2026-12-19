@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-12-18T08:09:46.537Z",
+  "workspaces": [
+    {
+      "workspace": "zedu-night-01-autonomous-programme",
+      "manifest": "NIGHT_01_INTEGRITY_MANIFEST.json",
+      "total": 45,
+      "ok": false,
+      "bad": [
+        {
+          "file": "NIGHT_01_BACKUP_RESTORE_REPORT.md",
+          "status": "modified"
+        },
+        {
+          "file": "NIGHT_01_RELEASE_CANDIDATE_ASSESSMENT.md",
+          "status": "modified"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-night-02-release-qualification",
+      "manifest": "NIGHT_02_INTEGRITY_MANIFEST.json",
+      "total": 11,
+      "ok": true,
+      "bad": []
+    },
+    {
+      "workspace": "zedu-night-03-real-workflow-qualification",
+      "manifest": "NIGHT_03_INTEGRITY_MANIFEST.json",
+      "total": 37,
+      "ok": false,
+      "bad": [
+        {
+          "file": "evidence/01-exams-list.png",
+          "status": "modified"
+        },
+        {
+          "file": "evidence/03-review-before.png",
+          "status": "modified"
+        },
+        {
+          "file": "evidence/04-exam-locked.png",
+          "status": "modified"
+        },
+        {
+          "file": "evidence/05-locked-review-attempt.png",
+          "status": "modified"
+        },
+        {
+          "file": "evidence/06-results-after-reload.png",
+          "status": "modified"
+        },
+        {
+          "file": "evidence/results.csv",
+          "status": "modified"
+        },
+        {
+          "file": "evidence/results.json",
+          "status": "modified"
+        },
+        {
+          "file": "evidence/results.pdf",
+          "status": "modified"
+        },
+        {
+          "file": "evidence/results.xlsx",
+          "status": "modified"
+        },
+        {
+          "file": "test-results/populated-workflow.json",
+          "status": "modified"
+        },
+        {
+          "file": "tests/populated-workflow.mjs",
+          "status": "modified"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-night-04-review-result-integrity",
+      "manifest": "NIGHT_04_INTEGRITY_MANIFEST.json",
+      "total": 34,
+      "ok": true,
+      "bad": []
+    }
+  ]
+}

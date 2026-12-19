@@ -1,0 +1,91 @@
+{
+  "institutionName": "Local institution",
+  "filters": {
+    "classId": "lc1",
+    "examId": null
+  },
+  "overview": {
+    "classes": 1,
+    "students": 2,
+    "exams": 2,
+    "completedExams": 0,
+    "pendingExams": 1,
+    "noResultExams": 1,
+    "completeResults": 1,
+    "pendingResults": 1
+  },
+  "exams": [
+    {
+      "id": "lc1-e2",
+      "name": "Leadership Class A Final",
+      "classId": "lc1",
+      "className": "Leadership Class A",
+      "maxMarks": 50,
+      "locked": false,
+      "status": "no-results",
+      "completed": false,
+      "totalResults": 0,
+      "completeResults": 0,
+      "pendingResults": 0,
+      "href": "/results?examId=lc1-e2"
+    },
+    {
+      "id": "lc1-e1",
+      "name": "Leadership Class A Midterm",
+      "classId": "lc1",
+      "className": "Leadership Class A",
+      "maxMarks": 100,
+      "locked": false,
+      "status": "pending-review",
+      "completed": false,
+      "totalResults": 2,
+      "completeResults": 1,
+      "pendingResults": 1,
+      "href": "/results?examId=lc1-e1"
+    }
+  ],
+  "classes": [
+    {
+      "id": "lc1",
+      "name": "Leadership Class A",
+      "students": 2,
+      "exams": 2,
+      "validResults": 1,
+      "pendingResults": 1,
+      "averagePercentage": 80,
+      "gradeDistribution": {
+        "A": 1
+      },
+      "incomplete": true,
+      "href": "/register/class?classId=lc1"
+    }
+  ],
+  "gradeDistribution": {
+    "A": 1
+  },
+  "subjectSummary": [
+    {
+      "subject": "Physics",
+      "score": 80,
+      "max": 100,
+      "results": 1,
+      "percentage": 80
+    }
+  ],
+  "attention": [
+    {
+      "severity": "medium",
+      "kind": "no-results",
+      "name": "Leadership Class A Final",
+      "count": 0,
+      "href": "/results?examId=lc1-e2"
+    },
+    {
+      "severity": "high",
+      "kind": "pending-review",
+      "name": "Leadership Class A Midterm",
+      "count": 1,
+      "href": "/results?examId=lc1-e1"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "status": "pass",
+  "screenshots": [
+    "screenshots/classes.png",
+    "screenshots/class-detail.png",
+    "screenshots/exam-detail.png",
+    "screenshots/results.png",
+    "screenshots/result-detail.png",
+    "screenshots/review-after.png",
+    "screenshots/after-restart.png"
+  ],
+  "exports": {
+    "jsonRows": 2,
+    "jsonHasComplete": true,
+    "xlsxRows": 3,
+    "csv": true
+  },
+  "steps": [
+    {
+      "step": "seed",
+      "status": "pass"
+    },
+    {
+      "step": "classes-ui",
+      "status": "pass"
+    },
+    {
+      "step": "students-ui",
+      "status": "pass"
+    },
+    {
+      "step": "exam-ui",
+      "status": "pass"
+    },
+    {
+      "step": "results-ui",
+      "status": "pass"
+    },
+    {
+      "step": "result-detail-ui",
+      "status": "pass"
+    },
+    {
+      "step": "review-correction-ui",
+      "status": "pass",
+      "reviewState": {
+        "history": 1,
+        "status": "complete",
+        "state": "resolved"
+      }
+    },
+    {
+      "step": "locked-reconcile",
+      "status": "pass",
+      "lockState": {
+        "locked": true,
+        "attachment": "done",
+        "history": 1
+      }
+    },
+    {
+      "step": "exports-ui",
+      "status": "pass",
+      "jsonRows": 2,
+      "jsonHasComplete": true,
+      "xlsxRows": 3,
+      "csv": true
+    },
+    {
+      "step": "pdf-smoke",
+      "status": "pass",
+      "classBytes": 33197,
+      "cardBytes": 27584
+    },
+    {
+      "step": "restart-ui",
+      "status": "pass",
+      "restartState": {
+        "history": 1,
+        "status": "complete",
+        "locked": true,
+        "lockedAttachment": "done",
+        "count": 2
+      }
+    }
+  ]
+}

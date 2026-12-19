@@ -1,0 +1,132 @@
+[
+  {
+    "students": 100,
+    "median": 253,
+    "min": 252,
+    "max": 258,
+    "runs": [
+      {
+        "ms": 258,
+        "ok": true,
+        "errors": [],
+        "rows": 100
+      },
+      {
+        "ms": 253,
+        "ok": true,
+        "errors": [],
+        "rows": 100
+      },
+      {
+        "ms": 252,
+        "ok": true,
+        "errors": [],
+        "rows": 100
+      }
+    ]
+  },
+  {
+    "students": 300,
+    "median": 323,
+    "min": 318,
+    "max": 341,
+    "runs": [
+      {
+        "ms": 341,
+        "ok": true,
+        "errors": [],
+        "rows": 300
+      },
+      {
+        "ms": 318,
+        "ok": true,
+        "errors": [],
+        "rows": 300
+      },
+      {
+        "ms": 323,
+        "ok": true,
+        "errors": [],
+        "rows": 300
+      }
+    ]
+  },
+  {
+    "students": 500,
+    "median": 435,
+    "min": 416,
+    "max": 443,
+    "runs": [
+      {
+        "ms": 416,
+        "ok": true,
+        "errors": [],
+        "rows": 500
+      },
+      {
+        "ms": 443,
+        "ok": true,
+        "errors": [],
+        "rows": 500
+      },
+      {
+        "ms": 435,
+        "ok": true,
+        "errors": [],
+        "rows": 500
+      }
+    ]
+  },
+  {
+    "students": 1000,
+    "median": 648,
+    "min": 641,
+    "max": 659,
+    "runs": [
+      {
+        "ms": 648,
+        "ok": true,
+        "errors": [],
+        "rows": 1000
+      },
+      {
+        "ms": 641,
+        "ok": true,
+        "errors": [],
+        "rows": 1000
+      },
+      {
+        "ms": 659,
+        "ok": true,
+        "errors": [],
+        "rows": 1000
+      }
+    ]
+  },
+  {
+    "students": 3000,
+    "median": 1591,
+    "min": 1492,
+    "max": 1639,
+    "runs": [
+      {
+        "ms": 1591,
+        "ok": true,
+        "errors": [],
+        "rows": 3000
+      },
+      {
+        "ms": 1639,
+        "ok": true,
+        "errors": [],
+        "rows": 3000
+      },
+      {
+        "ms": 1492,
+        "ok": true,
+        "errors": [],
+        "rows": 3000
+      }
+    ]
+  }
+]

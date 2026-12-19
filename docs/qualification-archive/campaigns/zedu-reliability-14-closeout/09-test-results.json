@@ -1,0 +1,191 @@
+{
+  "campaign": "ZEDU-RELIABILITY-14-CLOSEOUT",
+  "generatedAt": "2026-12-19T00:47:45.407Z",
+  "baseline": {
+    "commit": "06a53cdc35ac810af4106bcffe2e6ba5c4a08d40",
+    "appHash": "42C030D2BDEDA13A562FF368CEB3727E352A96A811B67A52CB9D27553B6D2203"
+  },
+  "allowLocked": {
+    "status": "pass",
+    "tests": [
+      {
+        "name": "allowlocked-focused",
+        "status": "pass",
+        "result": {
+          "unauthorized": "Results for this examination are locked.",
+          "authorizedAttachment": "done",
+          "reviewRejected": "Results for this examination are locked.",
+          "reconcileFailure": "injected",
+          "pendingAttachment": "pending",
+          "first": {
+            "completed": 1,
+            "repaired": 1,
+            "removed": 0,
+            "examsUpdated": 0
+          },
+          "second": {
+            "completed": 0,
+            "repaired": 0,
+            "removed": 0,
+            "examsUpdated": 0
+          },
+          "links": 1,
+          "final": {
+            "id": "al-r",
+            "examId": "al-exam",
+            "rollNumber": "000901",
+            "studentId": "al-s",
+            "studentName": "Allowed Student",
+            "totalScore": 5,
+            "maxMarks": 10,
+            "percentage": 50,
+            "grade": "C",
+            "status": "complete",
+            "attachment": "done",
+            "reviewItems": [],
+            "reviewHistory": [
+              {
+                "decision": "accepted",
+                "at": 1
+              }
+            ],
+            "reads": [],
+            "metadata": null,
+            "metadataCorrections": [],
+            "lastBackupAt": null,
+            "resultsSinceBackup": 0,
+            "updatedAt": 1797641012273
+          }
+        }
+      },
+      {
+        "name": "reload",
+        "status": "pass",
+        "afterReload": {
+          "attachment": "done",
+          "history": 1,
+          "links": 1
+        }
+      },
+      {
+        "name": "restart",
+        "status": "pass",
+        "afterRestart": {
+          "attachment": "done",
+          "history": 1,
+          "links": 1
+        }
+      }
+    ]
+  },
+  "uiRecovery": {
+    "status": "pass",
+    "screenshots": [
+      "screenshots/classes.png",
+      "screenshots/class-detail.png",
+      "screenshots/exam-detail.png",
+      "screenshots/results.png",
+      "screenshots/result-detail.png",
+      "screenshots/review-after.png",
+      "screenshots/after-restart.png"
+    ],
+    "exports": {
+      "jsonRows": 2,
+      "jsonHasComplete": true,
+      "xlsxRows": 3,
+      "csv": true
+    },
+    "steps": [
+      {
+        "step": "seed",
+        "status": "pass"
+      },
+      {
+        "step": "classes-ui",
+        "status": "pass"
+      },
+      {
+        "step": "students-ui",
+        "status": "pass"
+      },
+      {
+        "step": "exam-ui",
+        "status": "pass"
+      },
+      {
+        "step": "results-ui",
+        "status": "pass"
+      },
+      {
+        "step": "result-detail-ui",
+        "status": "pass"
+      },
+      {
+        "step": "review-correction-ui",
+        "status": "pass",
+        "reviewState": {
+          "history": 1,
+          "status": "complete",
+          "state": "resolved"
+        }
+      },
+      {
+        "step": "locked-reconcile",
+        "status": "pass",
+        "lockState": {
+          "locked": true,
+          "attachment": "done",
+          "history": 1
+        }
+      },
+      {
+        "step": "exports-ui",
+        "status": "pass",
+        "jsonRows": 2,
+        "jsonHasComplete": true,
+        "xlsxRows": 3,
+        "csv": true
+      },
+      {
+        "step": "pdf-smoke",
+        "status": "pass",
+        "classBytes": 33197,
+        "cardBytes": 27584
+      },
+      {
+        "step": "restart-ui",
+        "status": "pass",
+        "restartState": {
+          "history": 1,
+          "status": "complete",
+          "locked": true,
+          "lockedAttachment": "done",
+          "count": 2
+        }
+      }
+    ]
+  },
+  "regression": {
+    "suites": 104,
+    "assertions": 5193,
+    "failed": 0,
+    "check": true,
+    "lint": true,
+    "build": true,
+    "verify": true
+  },
+  "capabilities": {
+    "allowLocked": "VERIFIED",
+    "uiRecovery": "VERIFIED",
+    "reloadRestart": "VERIFIED",
+    "legacyMigration": "EVIDENCE-BLOCKED",
+    "quotaExhaustion": "EVIDENCE-BLOCKED",
+    "hardProcessTermination": "EVIDENCE-BLOCKED",
+    "powerLoss": "DEFERRED",
+    "multilingualArabic": "LIMITED ACCEPTANCE"
+  },
+  "productionChanges": [
+    "retained RELIABILITY-14 src/app.js allowLocked forwarding"
+  ],
+  "overall": "RELIABILITY GATE PARTIALLY PASSED"
+}

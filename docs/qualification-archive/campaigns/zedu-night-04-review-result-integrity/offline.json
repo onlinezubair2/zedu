@@ -1,0 +1,35 @@
+{
+  "sw": {
+    "scope": "http://localhost:8806/",
+    "active": "activating",
+    "caches": [
+      "evalbee-clone-precache-v2-http://localhost:8806/"
+    ]
+  },
+  "routes": [
+    {
+      "route": "/",
+      "h1": "Zedu",
+      "ok": true,
+      "url": "http://localhost:8806/"
+    },
+    {
+      "route": "/register",
+      "h1": "Dashboard",
+      "ok": true,
+      "url": "http://localhost:8806/register"
+    },
+    {
+      "route": "/exams/create",
+      "h1": "New Exam",
+      "ok": true,
+      "url": "http://localhost:8806/exams/create"
+    },
+    {
+      "route": "/results",
+      "h1": "Exams",
+      "ok": true,
+      "url": "http://localhost:8806/exams"
+    }
+  ]
+}

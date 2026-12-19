@@ -1,0 +1,124 @@
+{
+  "fixtures": [
+    {
+      "id": "en",
+      "roll": "000701",
+      "name": "Alice Johnson",
+      "score": 90
+    },
+    {
+      "id": "ar",
+      "roll": "000702",
+      "name": "عائشة خان",
+      "score": 85
+    },
+    {
+      "id": "zh",
+      "roll": "000703",
+      "name": "李小龙",
+      "score": 80
+    },
+    {
+      "id": "ar-en",
+      "roll": "000704",
+      "name": "محمد Ali Hassan",
+      "score": 75
+    },
+    {
+      "id": "ar-num",
+      "roll": "000705",
+      "name": "فاطمة 2026",
+      "score": 70
+    },
+    {
+      "id": "zh-en",
+      "roll": "000706",
+      "name": "王小明 Wang",
+      "score": 65
+    },
+    {
+      "id": "ar-long",
+      "roll": "000707",
+      "name": "عبد الرحمن محمد عبد الله الحسيني الطويل",
+      "score": 60
+    },
+    {
+      "id": "zh-long",
+      "roll": "000708",
+      "name": "欧阳娜娜·阿卜杜拉·买买提·穆罕默德",
+      "score": 55
+    },
+    {
+      "id": "punct",
+      "roll": "000709",
+      "name": "Renée O’Connor–Łukasz “Ł”",
+      "score": 50
+    },
+    {
+      "id": "mixed",
+      "roll": "000710",
+      "name": "Muhammad محمد 王",
+      "score": 45
+    }
+  ],
+  "pdfs": {
+    "class": {
+      "bytes": 87716,
+      "path": "multilingual-class.pdf"
+    },
+    "ar": {
+      "bytes": 48376,
+      "path": "individual-ar.pdf"
+    },
+    "zh": {
+      "bytes": 48929,
+      "path": "individual-zh.pdf"
+    },
+    "punct": {
+      "bytes": 49276,
+      "path": "individual-punct.pdf"
+    }
+  },
+  "pages": {
+    "count": 3,
+    "pageOf": {
+      "arabic": 1,
+      "chinese": 1,
+      "mixed": 1
+    }
+  },
+  "fonts": {
+    "embeddedFontFiles": 4,
+    "names": [
+      "AAAAAA+SegoeUI-Bold",
+      "BAAAAA+MicrosoftYaHei-Bold",
+      "CAAAAA+SegoeUI",
+      "DAAAAA+MicrosoftYaHei"
+    ]
+  },
+  "images": {
+    "english": "page-english.png",
+    "arabic": "page-arabic.png",
+    "chinese": "page-chinese.png",
+    "mixed": "page-mixed.png"
+  },
+  "resultDetail": {
+    "arabicVisible": true,
+    "text": "1\nExam\n2\nPrepare Sheets\n3\nScan Sheets\n4\nReview Scans\n5\nResults\nDownload result card (PDF)\nShare card\nExport HTML card\nStudent Information\nExamination\nاختبار الفيزياء / 物理测试 / Physics\nClass\nClass 9-A\nName\nعائشة خان\nRoll\n000702\nSheet\nsheet-ar\nScore\n85\nMaximum marks\n100 marks\nPercentage\n85.00%\nGrade\nA\nRank\n#2\nPercentile\n95.00\nStatus\nComplete\nScore Breakdown\nQuestion Score Breakdown\nQuestion\nAnswer\nAn"
+  },
+  "extraction": {
+    "allNamesFound": false,
+    "missing": [
+      "عائشة خان",
+      "محمد Ali Hassan",
+      "فاطمة 2026",
+      "王小明 Wang",
+      "عبد الرحمن محمد عبد الله الحسيني الطويل",
+      "欧阳娜娜·阿卜杜拉·买买提·穆罕默德",
+      "Muhammad محمد 王"
+    ],
+    "replacementChars": 0,
+    "sample": "ر ﺎ ﺒ ﺘ ﺧ ا   ء ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ا   /   物理测试   / Physics  Class 9-A  Complete: 10   Pending/excluded: 0   Mean: 67.50   Median: 67.50  Rank   Roll   Student   Obtained   Percent   Grade   Status  2   000702   ن ﺎ ﺧ   ﺔ ﺸ ﺋ ﺎ ﻋ   85 / 100   85.00%   A   complete 4   000704   ﺪ ﻤ ﺤ ﻣ   Ali Hassan 75 / 100   75.00%   B   complete 7   000707   ﻦ ﻤ ﺣ ﺮ ﻟ ا   ﺪ ﺒ ﻋ  ﻪ ﻠ ﻟ ا   ﺪ ﺒ ﻋ   ﺪ ﻤ ﺤ ﻣ  ﻞ ﻳ ﻮ ﻄ ﻟ ا   ﻲ ﻨ ﻴ ﺴ ﺤ ﻟ ا  60 / 100   60.00%   B   complete 5   000705   ﺔ ﻤ ﻃ ﺎ ﻓ   2026   70 / 100   70.00%   B   complete 1   000701   Alice Johnson   90 / 100   90.00%   A   complete 10   000710   Muhammad  ﺪ ﻤ ﺤ ﻣ   王  45 / 100   45.00%   B   complete 9   000709   Renée O’Connor– Łukasz “Ł” 50 / 100   50.00%   B   complete 3   000703   李小龙   80 / 100   80.00%   A   complete 6   000706   王小明   Wang   65 / 100   65.00%   B   complete 8   000708   欧阳娜娜 · 阿卜 杜拉 · 买买提 · 穆 罕默德  55 / 100   55.00%   B   complete  ن ﺎ ﺧ   ﺔ ﺸ ﺋ ﺎ ﻋ   · 000702  Exam:   ر ﺎ ﺒ ﺘ ﺧ ا   ء ﺎ ﻳ ﺰ ﻴ ﻔ ﻟ ا   /   物理测试   / Physics   Sco"
+  },
+  "status": "generated"
+}

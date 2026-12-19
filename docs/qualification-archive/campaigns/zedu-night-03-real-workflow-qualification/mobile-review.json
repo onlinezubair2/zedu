@@ -1,0 +1,35 @@
+[
+  {
+    "width": 360,
+    "height": 640,
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "ok": true,
+    "buttons": [
+      "Accept",
+      "Reject"
+    ]
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "ok": true,
+    "buttons": [
+      "Accept",
+      "Reject"
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "ok": true,
+    "buttons": [
+      "Accept",
+      "Reject"
+    ]
+  }
+]

@@ -1,0 +1,417 @@
+{
+  "generatedAt": "2026-12-19T01:12:30.979Z",
+  "manifests": [
+    {
+      "workspace": "omr-c4-erased-mark-forensics-01",
+      "manifests": [
+        {
+          "file": "INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ]
+    },
+    {
+      "workspace": "omr-c4-historical-stress-01",
+      "manifests": [
+        {
+          "file": "INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ]
+    },
+    {
+      "workspace": "omr-c4-independence-audit-01",
+      "manifests": [
+        {
+          "file": "INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ]
+    },
+    {
+      "workspace": "omr-e2-generalization-01",
+      "manifests": [
+        {
+          "file": "E2_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ]
+    },
+    {
+      "workspace": "omr-e2-physical-validation-01",
+      "manifests": [
+        {
+          "file": "INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ]
+    },
+    {
+      "workspace": "omr-p010-e2-adapter-01",
+      "manifests": [
+        {
+          "file": "P010_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ]
+    },
+    {
+      "workspace": "omr-p011-adapter-reliability-01",
+      "manifests": [
+        {
+          "file": "P011_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ]
+    },
+    {
+      "workspace": "omr-p012-browser-adapter-01",
+      "manifests": [
+        {
+          "file": "P012_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ]
+    },
+    {
+      "workspace": "omr-p013-registration-geometry-01",
+      "manifests": [
+        {
+          "file": "P013_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ]
+    },
+    {
+      "workspace": "omr-p014-geometry-recovery-01",
+      "manifests": [
+        {
+          "file": "P014_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ]
+    },
+    {
+      "workspace": "omr-p015-geometry-authority-01",
+      "manifests": [
+        {
+          "file": "P015_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ]
+    },
+    {
+      "workspace": "omr-p016-independent-geometry-spec-01",
+      "manifests": [
+        {
+          "file": "P016_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ]
+    },
+    {
+      "workspace": "omr-p017-independent-geometry-verification-01",
+      "manifests": [
+        {
+          "file": "P017_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ]
+    },
+    {
+      "workspace": "omr-p018-geometry-correction-01",
+      "manifests": [
+        {
+          "file": "P018_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ]
+    },
+    {
+      "workspace": "omr-p019-admx50-prototype-01",
+      "manifests": [
+        {
+          "file": "P019_INTEGRITY_MANIFEST.json",
+          "total": 6,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "workspace": "omr-p020-label-separation-01",
+      "manifests": [
+        {
+          "file": "P020_INTEGRITY_MANIFEST.json",
+          "total": 24,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "workspace": "omr-p021-ambiguity-marker-integrity-01",
+      "manifests": [
+        {
+          "file": "P021_INTEGRITY_MANIFEST.json",
+          "total": 32,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "workspace": "omr-p09-e2-integration-01",
+      "manifests": [
+        {
+          "file": "P09_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ]
+    },
+    {
+      "workspace": "omr-physical-stage1-execution-01",
+      "manifests": [
+        {
+          "file": "INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-institutional-readiness-01",
+      "manifests": [
+        {
+          "file": "14-integrity-manifest.json",
+          "total": 27,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-leadership-01",
+      "manifests": [
+        {
+          "file": "13-integrity-manifest.json",
+          "total": 26,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-night-01-autonomous-programme",
+      "manifests": [
+        {
+          "file": "NIGHT_01_INTEGRITY_MANIFEST.json",
+          "total": 45,
+          "modified": 2,
+          "missing": 0,
+          "status": "FAILED"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-night-02-release-qualification",
+      "manifests": [
+        {
+          "file": "NIGHT_02_INTEGRITY_MANIFEST.json",
+          "total": 11,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-night-03-real-workflow-qualification",
+      "manifests": [
+        {
+          "file": "NIGHT_03_INTEGRITY_MANIFEST.json",
+          "total": 37,
+          "modified": 11,
+          "missing": 0,
+          "status": "FAILED"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-night-04-review-result-integrity",
+      "manifests": [
+        {
+          "file": "NIGHT_04_INTEGRITY_MANIFEST.json",
+          "total": 34,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-night-05-data-integrity-export-qualification",
+      "manifests": [
+        {
+          "file": "NIGHT_05_INTEGRITY_MANIFEST.json",
+          "total": 38,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-night-06-result-consistency-reliability",
+      "manifests": [
+        {
+          "file": "NIGHT_06_INTEGRITY_MANIFEST.json",
+          "total": 45,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-night-07-final-application-reliability",
+      "manifests": [
+        {
+          "file": "NIGHT_07_INTEGRITY_MANIFEST.json",
+          "total": 50,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-night-08-release-candidate-readiness",
+      "manifests": [
+        {
+          "file": "NIGHT_08_INTEGRITY_MANIFEST.json",
+          "total": 41,
+          "modified": 12,
+          "missing": 0,
+          "status": "FAILED"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-night-09-reliability-closeout",
+      "manifests": [
+        {
+          "file": "NIGHT_09_INTEGRITY_MANIFEST.json",
+          "total": 51,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-night-10-final-closeout",
+      "manifests": [
+        {
+          "file": "NIGHT_10_INTEGRITY_MANIFEST.json",
+          "total": 58,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-night-11-targeted-release-gates",
+      "manifests": [
+        {
+          "file": "NIGHT_11_INTEGRITY_MANIFEST.json",
+          "total": 55,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-night-12-multilingual-pdf-qualification",
+      "manifests": [
+        {
+          "file": "NIGHT_12_INTEGRITY_MANIFEST.json",
+          "total": 40,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-night-13-arabic-extraction-followup",
+      "manifests": [
+        {
+          "file": "NIGHT_13_FOLLOWUP_INTEGRITY_MANIFEST.json",
+          "total": 52,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-night-13-multilingual-export-closure",
+      "manifests": [
+        {
+          "file": "NIGHT_13_INTEGRITY_MANIFEST.json",
+          "total": 45,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-reliability-14-closeout",
+      "manifests": [
+        {
+          "file": "10-integrity-manifest.json",
+          "total": 31,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "workspace": "zedu-reliability-14-storage-durability",
+      "manifests": [
+        {
+          "file": "14-integrity-manifest.json",
+          "total": 22,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ]
+    }
+  ]
+}

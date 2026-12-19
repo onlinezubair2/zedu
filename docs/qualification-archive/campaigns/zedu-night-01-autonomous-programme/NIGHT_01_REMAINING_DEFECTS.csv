@@ -1,0 +1,8 @@
+"ID","Priority","Area","Defect","Current state","Next action"
+"P0N-04","P2","Bundle","Chunks >500 kB","Open","Lazy-load export modules"
+"P0N-05","P1","OMR","ADM-X50-v3 not physically validated/integrated","Blocked by physical validation","Run physical plan"
+"P0N-06","P2","Offline","Full cold-offline/CSP route matrix not run","Open","Automated offline matrix"
+"P0N-07","P2","Results","Historical result shape normalization remains distributed","Partial","Canonical result view-model refactor"
+"P0N-08","P1","Review","Populated mobile review and real flagged-image workflow not browser-tested","Open","Playwright with seeded scan result"
+"P0N-09","P1","Backup","Large/corrupt/interrupted backup not tested","Open","Scale + fault injection"
+"P0N-10","P2","Exports","PDF/Excel not reopened in desktop applications","Open","Manual/automated desktop round-trip"

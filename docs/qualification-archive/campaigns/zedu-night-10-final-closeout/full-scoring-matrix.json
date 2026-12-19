@@ -1,0 +1,709 @@
+{
+  "scenarios": [
+    {
+      "name": "wrong-to-correct",
+      "state": {
+        "total": 5,
+        "max": 5,
+        "percent": 100,
+        "grade": "A+",
+        "history": 1,
+        "state": "resolved",
+        "answer": "A",
+        "rank": 1,
+        "all": [
+          {
+            "id": "r01",
+            "total": 5,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "total": 5,
+        "max": 5,
+        "percent": 100,
+        "grade": "A+",
+        "history": 1,
+        "answer": "A"
+      },
+      "checks": {
+        "total": true,
+        "max": true,
+        "percent": true,
+        "grade": true,
+        "history": true,
+        "state": true,
+        "answer": true
+      },
+      "pass": true
+    },
+    {
+      "name": "correct-to-wrong",
+      "state": {
+        "total": 0,
+        "max": 5,
+        "percent": 0,
+        "grade": "F",
+        "history": 1,
+        "state": "resolved",
+        "answer": "B",
+        "rank": 1,
+        "all": [
+          {
+            "id": "r02",
+            "total": 0,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "total": 0,
+        "max": 5,
+        "percent": 0,
+        "grade": "F",
+        "history": 1,
+        "answer": "B"
+      },
+      "checks": {
+        "total": true,
+        "max": true,
+        "percent": true,
+        "grade": true,
+        "history": true,
+        "state": true,
+        "answer": true
+      },
+      "pass": true
+    },
+    {
+      "name": "marked-to-empty",
+      "state": {
+        "total": 0,
+        "max": 5,
+        "percent": 0,
+        "grade": "F",
+        "history": 1,
+        "state": "resolved",
+        "answer": null,
+        "rank": 1,
+        "all": [
+          {
+            "id": "r03",
+            "total": 0,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "total": 0,
+        "max": 5,
+        "percent": 0,
+        "grade": "F",
+        "history": 1,
+        "answer": null
+      },
+      "checks": {
+        "total": true,
+        "max": true,
+        "percent": true,
+        "grade": true,
+        "history": true,
+        "state": true,
+        "answer": true
+      },
+      "pass": true
+    },
+    {
+      "name": "unanswered-to-marked",
+      "state": {
+        "total": 5,
+        "max": 5,
+        "percent": 100,
+        "grade": "A+",
+        "history": 1,
+        "state": "resolved",
+        "answer": "A",
+        "rank": 1,
+        "all": [
+          {
+            "id": "r04",
+            "total": 5,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "total": 5,
+        "max": 5,
+        "percent": 100,
+        "grade": "A+",
+        "history": 1,
+        "answer": "A"
+      },
+      "checks": {
+        "total": true,
+        "max": true,
+        "percent": true,
+        "grade": true,
+        "history": true,
+        "state": true,
+        "answer": true
+      },
+      "pass": true
+    },
+    {
+      "name": "ambiguous-resolved",
+      "state": {
+        "total": 5,
+        "max": 5,
+        "percent": 100,
+        "grade": "A+",
+        "history": 1,
+        "state": "resolved",
+        "answer": "A",
+        "rank": 1,
+        "all": [
+          {
+            "id": "r05",
+            "total": 5,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "total": 5,
+        "max": 5,
+        "percent": 100,
+        "grade": "A+",
+        "history": 1,
+        "answer": "A"
+      },
+      "checks": {
+        "total": true,
+        "max": true,
+        "percent": true,
+        "grade": true,
+        "history": true,
+        "state": true,
+        "answer": true
+      },
+      "pass": true
+    },
+    {
+      "name": "negative",
+      "state": {
+        "total": 5,
+        "max": 5,
+        "percent": 100,
+        "grade": "A+",
+        "history": 1,
+        "state": "resolved",
+        "answer": "A",
+        "rank": 1,
+        "all": [
+          {
+            "id": "r06",
+            "total": 5,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "total": 5,
+        "max": 5,
+        "percent": 100,
+        "grade": "A+",
+        "history": 1,
+        "answer": "A"
+      },
+      "checks": {
+        "total": true,
+        "max": true,
+        "percent": true,
+        "grade": true,
+        "history": true,
+        "state": true,
+        "answer": true
+      },
+      "pass": true
+    },
+    {
+      "name": "partial",
+      "state": {
+        "total": 3,
+        "max": 6,
+        "percent": 50,
+        "grade": "D",
+        "history": 1,
+        "state": "resolved",
+        "answer": "A",
+        "rank": 1,
+        "all": [
+          {
+            "id": "r07",
+            "total": 3,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "total": 3,
+        "max": 6,
+        "percent": 50,
+        "grade": "D",
+        "history": 1,
+        "answer": "A"
+      },
+      "checks": {
+        "total": true,
+        "max": true,
+        "percent": true,
+        "grade": true,
+        "history": true,
+        "state": true,
+        "answer": true
+      },
+      "pass": true
+    },
+    {
+      "name": "weights",
+      "state": {
+        "total": 15,
+        "max": 15,
+        "percent": 100,
+        "grade": "A+",
+        "history": 2,
+        "state": "resolved",
+        "answer": "A",
+        "rank": 1,
+        "all": [
+          {
+            "id": "r08",
+            "total": 15,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "total": 15,
+        "max": 15,
+        "percent": 100,
+        "grade": "A+",
+        "history": 2,
+        "answer": [
+          "A",
+          "B"
+        ]
+      },
+      "checks": {
+        "total": true,
+        "max": true,
+        "percent": true,
+        "grade": true,
+        "history": true,
+        "state": true,
+        "answer": true
+      },
+      "pass": true
+    },
+    {
+      "name": "negative-partial",
+      "state": {
+        "total": 8,
+        "max": 11,
+        "percent": 72.727273,
+        "grade": "B",
+        "history": 2,
+        "state": "resolved",
+        "answer": "A",
+        "rank": 1,
+        "all": [
+          {
+            "id": "r09",
+            "total": 8,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "total": 8,
+        "max": 11,
+        "percent": 72.73,
+        "grade": "B",
+        "history": 2,
+        "answer": [
+          "A",
+          "A"
+        ]
+      },
+      "checks": {
+        "total": true,
+        "max": true,
+        "percent": true,
+        "grade": true,
+        "history": true,
+        "state": true,
+        "answer": true
+      },
+      "pass": true
+    },
+    {
+      "name": "multiple-questions",
+      "state": {
+        "total": 10,
+        "max": 10,
+        "percent": 100,
+        "grade": "A+",
+        "history": 2,
+        "state": "resolved",
+        "answer": "A",
+        "rank": 1,
+        "all": [
+          {
+            "id": "r10",
+            "total": 10,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "total": 10,
+        "max": 10,
+        "percent": 100,
+        "grade": "A+",
+        "history": 2,
+        "answer": [
+          "A",
+          "B"
+        ]
+      },
+      "checks": {
+        "total": true,
+        "max": true,
+        "percent": true,
+        "grade": true,
+        "history": true,
+        "state": true,
+        "answer": true
+      },
+      "pass": true
+    },
+    {
+      "name": "repeat-twice",
+      "state": {
+        "total": 0,
+        "max": 5,
+        "percent": 0,
+        "grade": "F",
+        "history": 2,
+        "state": "resolved",
+        "answer": "B",
+        "rank": 1,
+        "all": [
+          {
+            "id": "r11",
+            "total": 0,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "total": 0,
+        "max": 5,
+        "percent": 0,
+        "grade": "F",
+        "history": 2,
+        "answer": "B"
+      },
+      "checks": {
+        "total": true,
+        "max": true,
+        "percent": true,
+        "grade": true,
+        "history": true,
+        "state": true,
+        "answer": true
+      },
+      "pass": true
+    },
+    {
+      "name": "repeat-three",
+      "state": {
+        "total": 0,
+        "max": 5,
+        "percent": 0,
+        "grade": "F",
+        "history": 3,
+        "state": "resolved",
+        "answer": "C",
+        "rank": 1,
+        "all": [
+          {
+            "id": "r12",
+            "total": 0,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "total": 0,
+        "max": 5,
+        "percent": 0,
+        "grade": "F",
+        "history": 3,
+        "answer": "C"
+      },
+      "checks": {
+        "total": true,
+        "max": true,
+        "percent": true,
+        "grade": true,
+        "history": true,
+        "state": true,
+        "answer": true
+      },
+      "pass": true
+    },
+    {
+      "name": "grade-up",
+      "state": {
+        "total": 100,
+        "max": 100,
+        "percent": 100,
+        "grade": "A+",
+        "history": 1,
+        "state": "resolved",
+        "answer": "A",
+        "rank": 1,
+        "all": [
+          {
+            "id": "r13",
+            "total": 100,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "total": 100,
+        "max": 100,
+        "percent": 100,
+        "grade": "A+",
+        "history": 1,
+        "answer": "A"
+      },
+      "checks": {
+        "total": true,
+        "max": true,
+        "percent": true,
+        "grade": true,
+        "history": true,
+        "state": true,
+        "answer": true
+      },
+      "pass": true
+    },
+    {
+      "name": "grade-down",
+      "state": {
+        "total": 0,
+        "max": 100,
+        "percent": 0,
+        "grade": "F",
+        "history": 1,
+        "state": "resolved",
+        "answer": "B",
+        "rank": 1,
+        "all": [
+          {
+            "id": "r14",
+            "total": 0,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "total": 0,
+        "max": 100,
+        "percent": 0,
+        "grade": "F",
+        "history": 1,
+        "answer": "B"
+      },
+      "checks": {
+        "total": true,
+        "max": true,
+        "percent": true,
+        "grade": true,
+        "history": true,
+        "state": true,
+        "answer": true
+      },
+      "pass": true
+    },
+    {
+      "name": "zero-score",
+      "state": {
+        "total": 0,
+        "max": 10,
+        "percent": 0,
+        "grade": "F",
+        "history": 1,
+        "state": "resolved",
+        "answer": null,
+        "rank": 1,
+        "all": [
+          {
+            "id": "r15",
+            "total": 0,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "total": 0,
+        "max": 10,
+        "percent": 0,
+        "grade": "F",
+        "history": 1,
+        "answer": null
+      },
+      "checks": {
+        "total": true,
+        "max": true,
+        "percent": true,
+        "grade": true,
+        "history": true,
+        "state": true,
+        "answer": true
+      },
+      "pass": true
+    },
+    {
+      "name": "full-score",
+      "state": {
+        "total": 10,
+        "max": 10,
+        "percent": 100,
+        "grade": "A+",
+        "history": 1,
+        "state": "resolved",
+        "answer": "A",
+        "rank": 1,
+        "all": [
+          {
+            "id": "r16",
+            "total": 10,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "total": 10,
+        "max": 10,
+        "percent": 100,
+        "grade": "A+",
+        "history": 1,
+        "answer": "A"
+      },
+      "checks": {
+        "total": true,
+        "max": true,
+        "percent": true,
+        "grade": true,
+        "history": true,
+        "state": true,
+        "answer": true
+      },
+      "pass": true
+    },
+    {
+      "name": "rank-tie-remove",
+      "state": {
+        "total": 10,
+        "max": 10,
+        "percent": 100,
+        "grade": "A+",
+        "history": 2,
+        "state": "resolved",
+        "answer": "A",
+        "rank": 1,
+        "all": [
+          {
+            "id": "r17a",
+            "total": 5,
+            "rank": 2
+          },
+          {
+            "id": "r17b",
+            "total": 10,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "total": 10,
+        "max": 10,
+        "percent": 100,
+        "grade": "A+",
+        "history": 2,
+        "answer": [
+          "A",
+          "B"
+        ],
+        "rank": 1,
+        "otherRank": 2
+      },
+      "checks": {
+        "total": true,
+        "max": true,
+        "percent": true,
+        "grade": true,
+        "history": true,
+        "state": true,
+        "answer": true
+      },
+      "pass": true
+    },
+    {
+      "name": "locked-reject",
+      "state": {
+        "total": 0,
+        "max": 5,
+        "percent": 0,
+        "grade": "F",
+        "history": 0,
+        "state": "open",
+        "answer": "B",
+        "rank": 1,
+        "all": [
+          {
+            "id": "r18",
+            "total": 0,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "total": 0,
+        "max": 5,
+        "percent": 0,
+        "grade": "F",
+        "history": 0,
+        "answer": "B",
+        "state": "open"
+      },
+      "checks": {
+        "total": true,
+        "max": true,
+        "percent": true,
+        "grade": true,
+        "history": true,
+        "state": true,
+        "answer": true
+      },
+      "pass": true
+    }
+  ],
+  "errors": []
+}

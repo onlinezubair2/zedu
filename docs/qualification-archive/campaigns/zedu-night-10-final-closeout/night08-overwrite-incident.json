@@ -1,0 +1,11 @@
+{
+  "workspace": "zedu-night-08-release-candidate-readiness",
+  "manifest": "NIGHT_08_INTEGRITY_MANIFEST.json",
+  "original_night09_error": "Night 09 wrote to Night 08 paths.",
+  "night10_repeat": "The copied populated-workflow.mjs retained OUT=Night 08 and was run twice before correction.",
+  "effect": "Rewrote Night 08 artifacts that were already in the 12-file modified set; no new Night 08 files entered the modified set.",
+  "current_modified_count": 12,
+  "original_bytes_available": false,
+  "recovery_possible": false,
+  "corrective_action": "Night 10 script OUT corrected to the Night 10 workspace; no further Night 08 writes permitted."
+}

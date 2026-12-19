@@ -1,0 +1,1 @@
+{"capturedAt":"2026-12-18","environment":"Windows host, headless Chromium","mediaDevicesAvailable":false,"videoInputs":0,"physicalCameraPresent":false,"realCapturePerformed":false,"reason":"No camera device exposed to the test environment; navigator.mediaDevices unavailable in the headless browser and no PnP camera was found."}

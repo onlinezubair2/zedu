@@ -1,0 +1,2 @@
+captureId,evidenceClass,phone,browser,lighting,printer,paper,capturePath,imageFilename,imageWidth,imageHeight,sha256,capturedAt,status,notes
+DIGITAL-REF-01,DIGITAL_REFERENCE_TEST,digital,not-applicable,digital-reference,not-applicable,not-applicable,digital-export,originals/DIGITAL-REF-01.jpg,,,,,MISSING,Digital JPG exported directly from bubble-sheet-corrected.pdf; not physical evidence

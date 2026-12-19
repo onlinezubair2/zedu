@@ -1,0 +1,133 @@
+{
+  "schema": "zedu-p0-8-stage-1-manifest/v1",
+  "stage": "stage-1-bubble-only",
+  "note": "Stage 1 bubble-only. Markers are used only for alignment; marker detection is not a Stage 1 acceptance criterion.",
+  "testMode": false,
+  "groundTruth": {
+    "stage": "stage-1-bubble-only",
+    "question": "Q1",
+    "options": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J"
+    ],
+    "source": "digital corrected bubble-sheet reference (bubble-sheet-corrected.html / bubble-ground-truth.json); physical sheet owner confirmation required",
+    "ownerConfirmed": true,
+    "confirmedAt": "2026-12-15T17:37:24.426Z",
+    "confirmationRequired": true,
+    "bubbles": [
+      {
+        "label": "A",
+        "expected": "filled"
+      },
+      {
+        "label": "B",
+        "expected": "empty"
+      },
+      {
+        "label": "C",
+        "expected": "filled"
+      },
+      {
+        "label": "D",
+        "expected": "empty"
+      },
+      {
+        "label": "E",
+        "expected": "filled"
+      },
+      {
+        "label": "F",
+        "expected": "empty"
+      },
+      {
+        "label": "G",
+        "expected": "filled"
+      },
+      {
+        "label": "H",
+        "expected": "empty"
+      },
+      {
+        "label": "I",
+        "expected": "filled"
+      },
+      {
+        "label": "J",
+        "expected": "empty"
+      }
+    ]
+  },
+  "captures": [
+    {
+      "captureId": "BUBBLE-ONLY-01",
+      "stage": "stage-1-bubble-only",
+      "evidenceClass": "physical_validation",
+      "sheet": "bubble",
+      "phone": "phone1",
+      "device": "phone1",
+      "deviceModel": "Google Pixel 8 Pro",
+      "osVersion": "Android (exact version not independently verified)",
+      "browser": "unknown",
+      "browserVersion": "unknown",
+      "lighting": "ordinary-room",
+      "printer": "printer1",
+      "paper": "paper1",
+      "capturePath": "unknown",
+      "file": "originals/BUBBLE-ONLY-01.jpg",
+      "width": 1065,
+      "height": 1500,
+      "sha256": "8ce006bfa5333d512200c772c5749dfb51d72842a34d4a12b0cc46dd4643f959",
+      "capturedAt": "unknown"
+    },
+    {
+      "captureId": "BUBBLE-ONLY-02",
+      "stage": "stage-1-bubble-only",
+      "evidenceClass": "physical_validation",
+      "sheet": "bubble",
+      "phone": "phone1",
+      "device": "phone1",
+      "deviceModel": "Google Pixel 8 Pro",
+      "osVersion": "Android (exact version not independently verified)",
+      "browser": "unknown",
+      "browserVersion": "unknown",
+      "lighting": "ordinary-room",
+      "printer": "printer1",
+      "paper": "paper1",
+      "capturePath": "unknown",
+      "file": "originals/BUBBLE-ONLY-02.jpg",
+      "width": 1065,
+      "height": 1500,
+      "sha256": "7ac9b9df60e5e52c800255899f8cc2e76c4ae19eac073361f80c5cca06067ae2",
+      "capturedAt": "unknown"
+    },
+    {
+      "captureId": "BUBBLE-ONLY-03",
+      "stage": "stage-1-bubble-only",
+      "evidenceClass": "physical_validation",
+      "sheet": "bubble",
+      "phone": "phone1",
+      "device": "phone1",
+      "deviceModel": "Google Pixel 8 Pro",
+      "osVersion": "Android (exact version not independently verified)",
+      "browser": "unknown",
+      "browserVersion": "unknown",
+      "lighting": "ordinary-room",
+      "printer": "printer1",
+      "paper": "paper1",
+      "capturePath": "unknown",
+      "file": "originals/BUBBLE-ONLY-03.jpg",
+      "width": 1058,
+      "height": 1500,
+      "sha256": "54a6bb98b835de322df4e4067f52d5d14516a328df4b277688776fb12b67bd01",
+      "capturedAt": "unknown"
+    }
+  ]
+}

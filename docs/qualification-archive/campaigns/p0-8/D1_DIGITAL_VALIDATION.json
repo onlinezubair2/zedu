@@ -1,0 +1,1456 @@
+{
+  "generatedAt": "2026-12-14T19:59:58.314Z",
+  "files": {
+    "bubble-sheet.png": {
+      "sha256": "91202B6A630DC0E336D68E6DD1697203A558DF5B89413DA2E81EA2FA54806EB1",
+      "size": {
+        "width": 2481,
+        "height": 3509
+      },
+      "dpi": 300.08,
+      "id3": [
+        {
+          "r": 0,
+          "bits": "BBBBBBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 2,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 3,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 4,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        },
+        {
+          "r": 1,
+          "bits": "BWBBBBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 0,
+              "bit": "W"
+            },
+            {
+              "c": 2,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 3,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 4,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        },
+        {
+          "r": 2,
+          "bits": "BWBBBBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 0,
+              "bit": "W"
+            },
+            {
+              "c": 2,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 3,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 4,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        },
+        {
+          "r": 3,
+          "bits": "BWBBBBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 0,
+              "bit": "W"
+            },
+            {
+              "c": 2,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 3,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 4,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        },
+        {
+          "r": 4,
+          "bits": "BWBBBBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 0,
+              "bit": "W"
+            },
+            {
+              "c": 2,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 3,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 4,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        },
+        {
+          "r": 5,
+          "bits": "BBWWWBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 2,
+              "dark": 0.093,
+              "bit": "W"
+            },
+            {
+              "c": 3,
+              "dark": 0.213,
+              "bit": "W"
+            },
+            {
+              "c": 4,
+              "dark": 0.197,
+              "bit": "W"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        },
+        {
+          "r": 6,
+          "bits": "BBBBBBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 2,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 3,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 4,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        }
+      ],
+      "id3Bits": [
+        "BBBBBBB",
+        "BWBBBBB",
+        "BWBBBBB",
+        "BWBBBBB",
+        "BWBBBBB",
+        "BBWWWBB",
+        "BBBBBBB"
+      ],
+      "footerTextBBox": {
+        "minX": 31,
+        "maxX": 174.95,
+        "minY": 276.2,
+        "maxY": 278.85,
+        "n": 29709
+      },
+      "id3RightQuietDark": 0.089,
+      "id3BottomQuietDark": 0,
+      "id2QuietDark": 0.016,
+      "ruler": {
+        "firstMm": 55.020000000000785,
+        "lastMm": 154.98000000000326,
+        "lengthMm": 99.96
+      },
+      "bubbles": [
+        {
+          "label": "A",
+          "expected": "filled",
+          "dark": 1,
+          "correct": true
+        },
+        {
+          "label": "B",
+          "expected": "empty",
+          "dark": 0,
+          "correct": true
+        },
+        {
+          "label": "C",
+          "expected": "filled",
+          "dark": 1,
+          "correct": true
+        },
+        {
+          "label": "D",
+          "expected": "empty",
+          "dark": 0.004,
+          "correct": true
+        },
+        {
+          "label": "E",
+          "expected": "filled",
+          "dark": 1,
+          "correct": true
+        },
+        {
+          "label": "F",
+          "expected": "empty",
+          "dark": 0.006,
+          "correct": true
+        },
+        {
+          "label": "G",
+          "expected": "filled",
+          "dark": 1,
+          "correct": true
+        },
+        {
+          "label": "H",
+          "expected": "empty",
+          "dark": 0,
+          "correct": true
+        },
+        {
+          "label": "I",
+          "expected": "filled",
+          "dark": 1,
+          "correct": true
+        },
+        {
+          "label": "J",
+          "expected": "empty",
+          "dark": 0.004,
+          "correct": true
+        }
+      ],
+      "bubblesCorrect": 10,
+      "bubblesTotal": 10,
+      "detection": [
+        {
+          "id": 0,
+          "hamming": 0,
+          "corners": [
+            {
+              "x": 214,
+              "y": 214
+            },
+            {
+              "x": 355,
+              "y": 214
+            },
+            {
+              "x": 355,
+              "y": 355
+            },
+            {
+              "x": 214,
+              "y": 355
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "hamming": 0,
+          "corners": [
+            {
+              "x": 2126,
+              "y": 214
+            },
+            {
+              "x": 2267,
+              "y": 214
+            },
+            {
+              "x": 2267,
+              "y": 355
+            },
+            {
+              "x": 2126,
+              "y": 355
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "hamming": 0,
+          "corners": [
+            {
+              "x": 214,
+              "y": 3154
+            },
+            {
+              "x": 355,
+              "y": 3155
+            },
+            {
+              "x": 355,
+              "y": 3295
+            },
+            {
+              "x": 214,
+              "y": 3296
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hamming": 0,
+          "corners": [
+            {
+              "x": 2127,
+              "y": 3154
+            },
+            {
+              "x": 2267,
+              "y": 3154
+            },
+            {
+              "x": 2267,
+              "y": 3296
+            },
+            {
+              "x": 2126,
+              "y": 3295
+            }
+          ]
+        }
+      ]
+    },
+    "marker-sheet.png": {
+      "sha256": "3789C3AE1069418CF88030B045D9AA6E4B2C4172C52F78D2D921CDC7C9BA2F9A",
+      "size": {
+        "width": 2481,
+        "height": 3509
+      },
+      "dpi": 300.08,
+      "id3": [
+        {
+          "r": 0,
+          "bits": "BBBBBBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 2,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 3,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 4,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        },
+        {
+          "r": 1,
+          "bits": "BWBBBBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 0,
+              "bit": "W"
+            },
+            {
+              "c": 2,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 3,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 4,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        },
+        {
+          "r": 2,
+          "bits": "BWBBBBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 0,
+              "bit": "W"
+            },
+            {
+              "c": 2,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 3,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 4,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        },
+        {
+          "r": 3,
+          "bits": "BWBBBBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 0,
+              "bit": "W"
+            },
+            {
+              "c": 2,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 3,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 4,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        },
+        {
+          "r": 4,
+          "bits": "BWBBBBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 0,
+              "bit": "W"
+            },
+            {
+              "c": 2,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 3,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 4,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        },
+        {
+          "r": 5,
+          "bits": "BBWWWBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 2,
+              "dark": 0,
+              "bit": "W"
+            },
+            {
+              "c": 3,
+              "dark": 0,
+              "bit": "W"
+            },
+            {
+              "c": 4,
+              "dark": 0,
+              "bit": "W"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        },
+        {
+          "r": 6,
+          "bits": "BBBBBBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 2,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 3,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 4,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        }
+      ],
+      "id3Bits": [
+        "BBBBBBB",
+        "BWBBBBB",
+        "BWBBBBB",
+        "BWBBBBB",
+        "BWBBBBB",
+        "BBWWWBB",
+        "BBBBBBB"
+      ],
+      "footerTextBBox": {
+        "n": 0
+      },
+      "id3RightQuietDark": 0.037,
+      "id3BottomQuietDark": 0.032,
+      "id2QuietDark": 0,
+      "ruler": {
+        "firstMm": 55.020000000000785,
+        "lastMm": 154.98000000000326,
+        "lengthMm": 99.96
+      },
+      "bubbles": [
+        {
+          "label": "A",
+          "expected": "filled",
+          "dark": 0,
+          "correct": false
+        },
+        {
+          "label": "B",
+          "expected": "empty",
+          "dark": 0,
+          "correct": true
+        },
+        {
+          "label": "C",
+          "expected": "filled",
+          "dark": 0,
+          "correct": false
+        },
+        {
+          "label": "D",
+          "expected": "empty",
+          "dark": 0,
+          "correct": true
+        },
+        {
+          "label": "E",
+          "expected": "filled",
+          "dark": 0,
+          "correct": false
+        },
+        {
+          "label": "F",
+          "expected": "empty",
+          "dark": 0,
+          "correct": true
+        },
+        {
+          "label": "G",
+          "expected": "filled",
+          "dark": 0,
+          "correct": false
+        },
+        {
+          "label": "H",
+          "expected": "empty",
+          "dark": 0,
+          "correct": true
+        },
+        {
+          "label": "I",
+          "expected": "filled",
+          "dark": 0,
+          "correct": false
+        },
+        {
+          "label": "J",
+          "expected": "empty",
+          "dark": 0,
+          "correct": true
+        }
+      ],
+      "bubblesCorrect": 5,
+      "bubblesTotal": 10,
+      "detection": [
+        {
+          "id": 0,
+          "hamming": 0,
+          "corners": [
+            {
+              "x": 214,
+              "y": 214
+            },
+            {
+              "x": 355,
+              "y": 214
+            },
+            {
+              "x": 355,
+              "y": 355
+            },
+            {
+              "x": 214,
+              "y": 355
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "hamming": 0,
+          "corners": [
+            {
+              "x": 2126,
+              "y": 214
+            },
+            {
+              "x": 2267,
+              "y": 214
+            },
+            {
+              "x": 2267,
+              "y": 355
+            },
+            {
+              "x": 2126,
+              "y": 355
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "hamming": 0,
+          "corners": [
+            {
+              "x": 214,
+              "y": 3154
+            },
+            {
+              "x": 355,
+              "y": 3155
+            },
+            {
+              "x": 355,
+              "y": 3295
+            },
+            {
+              "x": 214,
+              "y": 3296
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hamming": 0,
+          "corners": [
+            {
+              "x": 2127,
+              "y": 3154
+            },
+            {
+              "x": 2267,
+              "y": 3154
+            },
+            {
+              "x": 2267,
+              "y": 3296
+            },
+            {
+              "x": 2126,
+              "y": 3295
+            }
+          ]
+        }
+      ]
+    },
+    "bubble-sheet-corrected.png": {
+      "sha256": "C6B107DFE1A096A008705AFC3E74A1B8254030CECE607198C76A356D64AE6C5D",
+      "size": {
+        "width": 2481,
+        "height": 3509
+      },
+      "dpi": 300.08,
+      "id3": [
+        {
+          "r": 0,
+          "bits": "BBBBBBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 2,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 3,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 4,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        },
+        {
+          "r": 1,
+          "bits": "BWBBBBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 0,
+              "bit": "W"
+            },
+            {
+              "c": 2,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 3,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 4,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        },
+        {
+          "r": 2,
+          "bits": "BWBBBBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 0,
+              "bit": "W"
+            },
+            {
+              "c": 2,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 3,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 4,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        },
+        {
+          "r": 3,
+          "bits": "BWBBBBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 0,
+              "bit": "W"
+            },
+            {
+              "c": 2,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 3,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 4,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        },
+        {
+          "r": 4,
+          "bits": "BWBBBBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 0,
+              "bit": "W"
+            },
+            {
+              "c": 2,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 3,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 4,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        },
+        {
+          "r": 5,
+          "bits": "BBWWWBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 2,
+              "dark": 0,
+              "bit": "W"
+            },
+            {
+              "c": 3,
+              "dark": 0,
+              "bit": "W"
+            },
+            {
+              "c": 4,
+              "dark": 0,
+              "bit": "W"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        },
+        {
+          "r": 6,
+          "bits": "BBBBBBB",
+          "cells": [
+            {
+              "c": 0,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 1,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 2,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 3,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 4,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 5,
+              "dark": 1,
+              "bit": "B"
+            },
+            {
+              "c": 6,
+              "dark": 1,
+              "bit": "B"
+            }
+          ]
+        }
+      ],
+      "id3Bits": [
+        "BBBBBBB",
+        "BWBBBBB",
+        "BWBBBBB",
+        "BWBBBBB",
+        "BWBBBBB",
+        "BBWWWBB",
+        "BBBBBBB"
+      ],
+      "footerTextBBox": {
+        "minX": 31,
+        "maxX": 174.95,
+        "minY": 286.2,
+        "maxY": 288.85,
+        "n": 29678
+      },
+      "id3RightQuietDark": 0.037,
+      "id3BottomQuietDark": 0,
+      "id2QuietDark": 0,
+      "ruler": {
+        "firstMm": 55.020000000000785,
+        "lastMm": 154.98000000000326,
+        "lengthMm": 99.96
+      },
+      "bubbles": [
+        {
+          "label": "A",
+          "expected": "filled",
+          "dark": 1,
+          "correct": true
+        },
+        {
+          "label": "B",
+          "expected": "empty",
+          "dark": 0,
+          "correct": true
+        },
+        {
+          "label": "C",
+          "expected": "filled",
+          "dark": 1,
+          "correct": true
+        },
+        {
+          "label": "D",
+          "expected": "empty",
+          "dark": 0.004,
+          "correct": true
+        },
+        {
+          "label": "E",
+          "expected": "filled",
+          "dark": 1,
+          "correct": true
+        },
+        {
+          "label": "F",
+          "expected": "empty",
+          "dark": 0.006,
+          "correct": true
+        },
+        {
+          "label": "G",
+          "expected": "filled",
+          "dark": 1,
+          "correct": true
+        },
+        {
+          "label": "H",
+          "expected": "empty",
+          "dark": 0,
+          "correct": true
+        },
+        {
+          "label": "I",
+          "expected": "filled",
+          "dark": 1,
+          "correct": true
+        },
+        {
+          "label": "J",
+          "expected": "empty",
+          "dark": 0.004,
+          "correct": true
+        }
+      ],
+      "bubblesCorrect": 10,
+      "bubblesTotal": 10,
+      "detection": [
+        {
+          "id": 0,
+          "hamming": 0,
+          "corners": [
+            {
+              "x": 214,
+              "y": 214
+            },
+            {
+              "x": 355,
+              "y": 214
+            },
+            {
+              "x": 355,
+              "y": 355
+            },
+            {
+              "x": 214,
+              "y": 355
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "hamming": 0,
+          "corners": [
+            {
+              "x": 2126,
+              "y": 214
+            },
+            {
+              "x": 2267,
+              "y": 214
+            },
+            {
+              "x": 2267,
+              "y": 355
+            },
+            {
+              "x": 2126,
+              "y": 355
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "hamming": 0,
+          "corners": [
+            {
+              "x": 214,
+              "y": 3154
+            },
+            {
+              "x": 355,
+              "y": 3155
+            },
+            {
+              "x": 355,
+              "y": 3295
+            },
+            {
+              "x": 214,
+              "y": 3296
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hamming": 0,
+          "corners": [
+            {
+              "x": 2127,
+              "y": 3154
+            },
+            {
+              "x": 2267,
+              "y": 3154
+            },
+            {
+              "x": 2267,
+              "y": 3296
+            },
+            {
+              "x": 2126,
+              "y": 3295
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "evidenceClass": "synthetic_self_check",
+  "physical": false,
+  "pdf": {
+    "original": {
+      "str": "Bubble sheet: Q1, options A-J, five filled (A C E G I) and five empty (B D F H J). Ground truth: bubble-ground-truth.json.",
+      "transform": [
+        8.497499570937503,
+        0,
+        0,
+        8.497499570937503,
+        56.68359138818359,
+        52.920012875
+      ],
+      "width": 448.21306077854194,
+      "height": 8.497499570937503
+    },
+    "corrected": {
+      "str": "Bubble sheet: Q1, options A-J, five filled (A C E G I) and five empty (B D F H J). Ground truth: bubble-ground-truth.json.",
+      "transform": [
+        8.497499570937503,
+        0,
+        0,
+        8.497499570937503,
+        56.68359138818359,
+        24.42001406250006
+      ],
+      "width": 448.21306077854194,
+      "height": 8.497499570937503
+    }
+  }
+}

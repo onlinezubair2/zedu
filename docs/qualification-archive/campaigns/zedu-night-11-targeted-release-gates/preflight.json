@@ -1,0 +1,12 @@
+{
+  "workspace": "D:\\REA cloned apps\\spikes\\zedu-night-11-targeted-release-gates",
+  "resolved": {
+    "evidence": "D:\\REA cloned apps\\spikes\\zedu-night-11-targeted-release-gates\\evidence",
+    "test-results": "D:\\REA cloned apps\\spikes\\zedu-night-11-targeted-release-gates\\test-results",
+    "tests": "D:\\REA cloned apps\\spikes\\zedu-night-11-targeted-release-gates\\tests",
+    "pdf-package": "D:\\REA cloned apps\\spikes\\zedu-night-11-targeted-release-gates\\pdf-package"
+  },
+  "historicalPathRejected": true,
+  "scriptsReferencingHistoricalPaths": [],
+  "status": "ok"
+}

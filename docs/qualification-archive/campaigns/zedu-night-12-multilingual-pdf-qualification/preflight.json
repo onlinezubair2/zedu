@@ -1,0 +1,12 @@
+{
+  "workspace": "D:\\REA cloned apps\\spikes\\zedu-night-12-multilingual-pdf-qualification",
+  "resolved": {
+    "evidence": "D:\\REA cloned apps\\spikes\\zedu-night-12-multilingual-pdf-qualification\\evidence",
+    "test-results": "D:\\REA cloned apps\\spikes\\zedu-night-12-multilingual-pdf-qualification\\test-results",
+    "tests": "D:\\REA cloned apps\\spikes\\zedu-night-12-multilingual-pdf-qualification\\tests",
+    "pdf-package": "D:\\REA cloned apps\\spikes\\zedu-night-12-multilingual-pdf-qualification\\pdf-package"
+  },
+  "historicalPathRejected": true,
+  "scriptsReferencingHistoricalPaths": [],
+  "status": "ok"
+}

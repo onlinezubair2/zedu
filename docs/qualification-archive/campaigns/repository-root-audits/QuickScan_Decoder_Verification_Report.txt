@@ -1,0 +1,265 @@
+==============================================================
+ Zedu Quick Scan Decoder - Verification
+ Started: 2026-12-10 19:02:11
+==============================================================
+
+Project folder: D:\REA cloned apps\evalBee v2
+
+== Environment ==
+Node.js: v24.14.0 (C:\Program Files\nodejs\node.exe)
+npm: 11.9.0 (C:\Program Files\nodejs\npm.ps1)
+
+== Required source files ==
+  OK   src/services/pdf-intake.js
+  OK   src/services/scan-batch.js
+  OK   src/services/scan-decoder.js
+  OK   src/services/adm-reader.js
+  OK   src/services/qr-decode.js
+  OK   src/services/aruco-fiducials.js
+  OK   src/services/homography.js
+  OK   src/services/sheet-intake.js
+  OK   src/services/omr-reader.js
+  OK   src/components/answer-key-editor.js
+  OK   src/views/quick-scan-view.js
+  OK   tests/adm-reader-scale-selftest.js
+  OK   tests/quick-scan-workflow-selftest.js
+  OK   scripts/verify-quickscan-decoder.mjs
+-> PASS
+
+== Project tests (npm test) ==
+
+> evalbee-clone@0.0.0 test
+> node tests/run-tests.mjs
+
+Running 66 self-test suite(s)...
+
+PASS  D:\REA cloned apps\evalBee v2\tests\academic-search-selftest.js  (33 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\adm-reader-scale-selftest.js  (71 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\adm-reader-selftest.js  (32 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\adm-sheet-selftest.js  (158 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\answer-key-import-selftest.js  (75 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\answer-key-library-selftest.js  (38 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\answer-key-template-selftest.js  (51 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\arithmetic-selftest.js  (6 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\authorization-selftest.js  (54 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\backup-import-reject-selftest.js  (11 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\backup-validation-selftest.js  (23 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\batch-scan-selftest.js  (52 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\billing-disabled-selftest.js  (24 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\bubble-sheet-generation-selftest.js  (33 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\capture-gates-selftest.js  (44 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\ccimbgi-selftest.js  (21 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\dataset-assessment-selftest.js  (16 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\delivery-html-selftest.js  (48 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\delivery-html-wire-selftest.js  (29 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\delivery-selftest.js  (21 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\exam-context-selftest.js  (24 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\exam-detail-backlink-selftest.js  (5 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\exam-generation-selftest.js  (45 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\exam-key-view-selftest.js  (18 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\exam-metadata-db-selftest.js  (43 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\generated-exam-handoff-selftest.js  (10 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\generated-exam-transaction-selftest.js  (28 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\generation-end-to-end-selftest.js  (15 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\generation-search-selftest.js  (32 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\grade-scan-selftest.js  (35 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\hybrid-metric-selftest.js  (21 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\idb-selftest.js  (14 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\import-students-selftest.js  (74 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\institution-snapshot-selftest.js  (31 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\mark-confidence-selftest.js  (60 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\metadata-geometry-selftest.js  (41 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\omr-reader-selftest.js  (29 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\pack-selftest.js  (116 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\question-bank-selftest.js  (39 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\question-import-selftest.js  (61 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\question-paper-docx-selftest.js  (26 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\question-review-selftest.js  (14 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\quick-scan-workflow-selftest.js  (86 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\records-templates-selftest.js  (39 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\register-selftest.js  (39 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\reports-selftest.js  (21 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\robustness-harness-selftest.js  (50 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\router-nav-selftest.js  (4 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\scan-chooser-selftest.js  (11 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\scan-decoder-selftest.js  (19 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\scan-key-selection-selftest.js  (58 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\scan-review-selftest.js  (13 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\schema-drift-heal-selftest.js  (7 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\sheet-catalogue-selftest.js  (61 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\sheet-geometry-selftest.js  (116 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\sheet-pdf-selftest.js  (11 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\sheet-renderer-selftest.js  (119 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\standard-sheets-selftest.js  (189 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\student-migration-selftest.js  (7 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\student-template-selftest.js  (30 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\syllabus-version-selftest.js  (31 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\teacher-academic-db-selftest.js  (37 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\thresholding-selftest.js  (47 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\ui-redesign-selftest.js  (38 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\user-membership-selftest.js  (61 assertions)
+PASS  D:\REA cloned apps\evalBee v2\tests\views-selftest.js  (168 assertions)
+
+-> PASS
+
+== Lint (npm run lint) ==
+
+> evalbee-clone@0.0.0 lint
+> eslint src
+
+-> PASS
+
+== Import checks (npm run check) ==
+
+> evalbee-clone@0.0.0 check
+> node tests/check-imports.mjs && node tests/check-missing-imports.mjs && node tests/check-deps.mjs
+
+✓ all 111 modules resolve
+✓ all 7 bare imports are declared
+✓ all 7 runtime dependencies are used
+-> PASS
+
+== Build (npm run build) ==
+
+> evalbee-clone@0.0.0 build
+> vite build && node scripts/build-sw.mjs
+
+[36mvite v5.4.21 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 498 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                                [39m[1m[2m    0.97 kB[22m[1m[22m[2m │ gzip:   0.50 kB[22m
+[2mdist/[22m[32massets/pdf.worker.min-yatZIOMy.mjs        [39m[1m[2m1,375.84 kB[22m[1m[22m
+[2mdist/[22m[35massets/index-Bn_Vs5nf.css                 [39m[1m[2m   34.12 kB[22m[1m[22m[2m │ gzip:   6.27 kB[22m
+[2mdist/[22m[36massets/pdf.worker.min-J5hfpf8E.js         [39m[1m[2m    0.12 kB[22m[1m[22m[2m │ gzip:   0.13 kB[22m[2m │ map:     0.27 kB[22m
+[2mdist/[22m[36massets/_commonjsHelpers-BQgJ-FLU.js       [39m[1m[2m    0.29 kB[22m[1m[22m[2m │ gzip:   0.23 kB[22m[2m │ map:     0.11 kB[22m
+[2mdist/[22m[36massets/download-8DPzEET1.js               [39m[1m[2m    0.33 kB[22m[1m[22m[2m │ gzip:   0.27 kB[22m[2m │ map:     1.72 kB[22m
+[2mdist/[22m[36massets/results-yNXD80Ys.js                [39m[1m[2m    0.41 kB[22m[1m[22m[2m │ gzip:   0.29 kB[22m[2m │ map:     5.01 kB[22m
+[2mdist/[22m[36massets/coming-soon-view-9gZMPPYn.js       [39m[1m[2m    0.61 kB[22m[1m[22m[2m │ gzip:   0.34 kB[22m[2m │ map:     1.57 kB[22m
+[2mdist/[22m[36massets/sheet-pdf-BLd6-eR2.js              [39m[1m[2m    0.85 kB[22m[1m[22m[2m │ gzip:   0.55 kB[22m[2m │ map:     3.48 kB[22m
+[2mdist/[22m[36massets/helpers-BYW3iQod.js                [39m[1m[2m    0.97 kB[22m[1m[22m[2m │ gzip:   0.56 kB[22m[2m │ map:     7.42 kB[22m
+[2mdist/[22m[36massets/home-view-D52lAHdf.js              [39m[1m[2m    1.03 kB[22m[1m[22m[2m │ gzip:   0.46 kB[22m[2m │ map:     2.74 kB[22m
+[2mdist/[22m[36massets/historical-snapshot-DPMCn_PQ.js    [39m[1m[2m    1.07 kB[22m[1m[22m[2m │ gzip:   0.47 kB[22m[2m │ map:     5.09 kB[22m
+[2mdist/[22m[36massets/subjects-view-CLvU0RX7.js          [39m[1m[2m    1.47 kB[22m[1m[22m[2m │ gzip:   0.65 kB[22m[2m │ map:     4.53 kB[22m
+[2mdist/[22m[36massets/dashboard-view-1LnMSEmO.js         [39m[1m[2m    1.55 kB[22m[1m[22m[2m │ gzip:   0.69 kB[22m[2m │ map:     4.60 kB[22m
+[2mdist/[22m[36massets/workflow-bar-Bjz3vBJ9.js           [39m[1m[2m    1.56 kB[22m[1m[22m[2m │ gzip:   0.69 kB[22m[2m │ map:     5.11 kB[22m
+[2mdist/[22m[36massets/scan-diagnostics-view-DNEO0x1E.js  [39m[1m[2m    1.63 kB[22m[1m[22m[2m │ gzip:   0.65 kB[22m[2m │ map:     4.19 kB[22m
+[2mdist/[22m[36massets/class-detail-view-CNpnkEns.js      [39m[1m[2m    2.14 kB[22m[1m[22m[2m │ gzip:   0.85 kB[22m[2m │ map:     6.15 kB[22m
+[2mdist/[22m[36massets/exams-list-view-CcHGdzBY.js        [39m[1m[2m    2.24 kB[22m[1m[22m[2m │ gzip:   0.89 kB[22m[2m │ map:     5.95 kB[22m
+[2mdist/[22m[36massets/register-ui-DQ5H3sxR.js            [39m[1m[2m    2.29 kB[22m[1m[22m[2m │ gzip:   0.82 kB[22m[2m │ map:     6.56 kB[22m
+[2mdist/[22m[36massets/profile-view-CWfMzZeh.js           [39m[1m[2m    2.63 kB[22m[1m[22m[2m │ gzip:   1.03 kB[22m[2m │ map:     7.69 kB[22m
+[2mdist/[22m[36massets/classes-view-oICk2hLQ.js           [39m[1m[2m    2.78 kB[22m[1m[22m[2m │ gzip:   1.11 kB[22m[2m │ map:     7.56 kB[22m
+[2mdist/[22m[36massets/mark-confidence-BTWQaezo.js        [39m[1m[2m    3.31 kB[22m[1m[22m[2m │ gzip:   1.48 kB[22m[2m │ map:    18.52 kB[22m
+[2mdist/[22m[36massets/academic-autocomplete-CB7Ve04a.js  [39m[1m[2m    3.39 kB[22m[1m[22m[2m │ gzip:   1.55 kB[22m[2m │ map:    13.73 kB[22m
+[2mdist/[22m[36massets/results-list-view-BmVvB_yy.js      [39m[1m[2m    3.82 kB[22m[1m[22m[2m │ gzip:   1.59 kB[22m[2m │ map:    27.45 kB[22m
+[2mdist/[22m[36massets/question-review-view-PASm-5C3.js   [39m[1m[2m    4.31 kB[22m[1m[22m[2m │ gzip:   1.52 kB[22m[2m │ map:    10.85 kB[22m
+[2mdist/[22m[36massets/exam-detail-view-0l4Sli2m.js       [39m[1m[2m    4.36 kB[22m[1m[22m[2m │ gzip:   1.20 kB[22m[2m │ map:    11.61 kB[22m
+[2mdist/[22m[36massets/register-view-GBwRhOdH.js          [39m[1m[2m    4.48 kB[22m[1m[22m[2m │ gzip:   1.59 kB[22m[2m │ map:    13.28 kB[22m
+[2mdist/[22m[36massets/settings-view-Cn3JUZ3D.js          [39m[1m[2m    5.11 kB[22m[1m[22m[2m │ gzip:   1.62 kB[22m[2m │ map:    14.02 kB[22m
+[2mdist/[22m[36massets/scan-review-view-DFndFq93.js       [39m[1m[2m    5.81 kB[22m[1m[22m[2m │ gzip:   2.01 kB[22m[2m │ map:    14.86 kB[22m
+[2mdist/[22m[36massets/exam-key-view-Cn3jZ1H0.js          [39m[1m[2m    6.40 kB[22m[1m[22m[2m │ gzip:   2.32 kB[22m[2m │ map:    17.92 kB[22m
+[2mdist/[22m[36massets/teacher-profile-view-BdNE3XVn.js   [39m[1m[2m    6.71 kB[22m[1m[22m[2m │ gzip:   1.94 kB[22m[2m │ map:    17.56 kB[22m
+[2mdist/[22m[36massets/result-detail-view-Vc7CN3FB.js     [39m[1m[2m    7.08 kB[22m[1m[22m[2m │ gzip:   1.65 kB[22m[2m │ map:    18.31 kB[22m
+[2mdist/[22m[36massets/exam-form-view-BXJYz2xK.js         [39m[1m[2m    9.94 kB[22m[1m[22m[2m │ gzip:   2.92 kB[22m[2m │ map:    26.90 kB[22m
+[2mdist/[22m[36massets/sheets-view-Bgn4MEfg.js            [39m[1m[2m   10.31 kB[22m[1m[22m[2m │ gzip:   3.17 kB[22m[2m │ map:    28.26 kB[22m
+[2mdist/[22m[36massets/browser-DiOOzMMT.js                [39m[1m[2m   13.05 kB[22m[1m[22m[2m │ gzip:   6.36 kB[22m[2m │ map:   123.99 kB[22m
+[2mdist/[22m[36massets/import-view-DgMVIaAX.js            [39m[1m[2m   14.55 kB[22m[1m[22m[2m │ gzip:   5.03 kB[22m[2m │ map:    46.17 kB[22m
+[2mdist/[22m[36massets/key-selection-CZ1eD72W.js          [39m[1m[2m   17.33 kB[22m[1m[22m[2m │ gzip:   6.88 kB[22m[2m │ map:   100.84 kB[22m
+[2mdist/[22m[36massets/scan-view-DRuPkw-o.js              [39m[1m[2m   18.19 kB[22m[1m[22m[2m │ gzip:   6.46 kB[22m[2m │ map:    81.42 kB[22m
+[2mdist/[22m[36massets/question-import-view-4vJKXO9f.js   [39m[1m[2m   20.20 kB[22m[1m[22m[2m │ gzip:   7.30 kB[22m[2m │ map:    63.76 kB[22m
+[2mdist/[22m[36massets/exam-generate-view-C36SH_fb.js     [39m[1m[2m   20.36 kB[22m[1m[22m[2m │ gzip:   7.44 kB[22m[2m │ map:    74.82 kB[22m
+[2mdist/[22m[36massets/answer-key-editor-CDk_yt37.js      [39m[1m[2m   21.05 kB[22m[1m[22m[2m │ gzip:   7.37 kB[22m[2m │ map:    68.53 kB[22m
+[2mdist/[22m[36massets/quick-scan-view-hbZRMsDM.js        [39m[1m[2m   23.92 kB[22m[1m[22m[2m │ gzip:   7.28 kB[22m[2m │ map:    75.85 kB[22m
+[2mdist/[22m[36massets/aruco-C9kJXJWv.js                  [39m[1m[2m   26.13 kB[22m[1m[22m[2m │ gzip:  10.30 kB[22m[2m │ map:    75.58 kB[22m
+[2mdist/[22m[36massets/purify.es-BA1tGvxA.js              [39m[1m[2m   31.60 kB[22m[1m[22m[2m │ gzip:  12.27 kB[22m[2m │ map:   141.66 kB[22m
+[2mdist/[22m[36massets/sheet-templates-WUqssSmT.js        [39m[1m[2m   38.32 kB[22m[1m[22m[2m │ gzip:  13.80 kB[22m[2m │ map:   171.67 kB[22m
+[2mdist/[22m[36massets/index-CEMs7Mv8.js                  [39m[1m[2m   94.81 kB[22m[1m[22m[2m │ gzip:  28.27 kB[22m[2m │ map:   281.71 kB[22m
+[2mdist/[22m[36massets/qr-decode-BgDPnQgj.js              [39m[1m[2m  143.95 kB[22m[1m[22m[2m │ gzip:  51.69 kB[22m[2m │ map:   451.54 kB[22m
+[2mdist/[22m[36massets/index.es-Csw7W3aO.js               [39m[1m[2m  150.98 kB[22m[1m[22m[2m │ gzip:  51.70 kB[22m[2m │ map:   638.22 kB[22m
+[2mdist/[22m[36massets/html2canvas.esm-CW3Edo1w.js        [39m[1m[2m  201.46 kB[22m[1m[22m[2m │ gzip:  48.07 kB[22m[2m │ map:   602.25 kB[22m
+[2mdist/[22m[36massets/pdf-DuKPLqkV.js                    [39m[1m[2m  334.13 kB[22m[1m[22m[2m │ gzip:  98.32 kB[22m[2m │ map: 1,142.25 kB[22m
+[2mdist/[22m[36massets/jspdf.es.min-DBMKDzL8.js           [39m[1m[2m  383.11 kB[22m[1m[22m[2m │ gzip: 125.17 kB[22m[2m │ map: 1,177.77 kB[22m
+[2mdist/[22m[36massets/exceljs.min-DMuKJigN.js            [39m[1m[33m  938.10 kB[39m[22m[2m │ gzip: 270.86 kB[22m[2m │ map: 2,087.37 kB[22m
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 5.64s[39m
+[build-sw] Cached 54 files (2566 KB)
+-> PASS
+
+== ADM decoder regression suite ==
+
+71 assertions passed
+-> PASS
+
+== Real-file Quick Scan decode ==
+Quick Scan decoder — real-file verification
+Input folder: D:\Users\muhammadzubair.iuic\Downloads\files\zedu_omr_test_pack\pdf
+Files: 15
+
+D:\Users\muhammadzubair.iuic\Downloads\files\zedu_omr_test_pack\pdf\Student_01_92361.pdf — 1 page(s)
+  page 1: OK  complete  template=tpl-ADM-S50-v1 roll=92361 testId=001 set=01 attempted=50 ambiguous=0 review=0
+
+D:\Users\muhammadzubair.iuic\Downloads\files\zedu_omr_test_pack\pdf\Student_02_68579.pdf — 1 page(s)
+  page 1: OK  complete  template=tpl-ADM-S50-v1 roll=68579 testId=001 set=01 attempted=50 ambiguous=0 review=0
+
+D:\Users\muhammadzubair.iuic\Downloads\files\zedu_omr_test_pack\pdf\Student_03_87881.pdf — 1 page(s)
+  page 1: OK  complete  template=tpl-ADM-S50-v1 roll=87881 testId=001 set=01 attempted=50 ambiguous=0 review=0
+
+D:\Users\muhammadzubair.iuic\Downloads\files\zedu_omr_test_pack\pdf\Student_04_13444.pdf — 1 page(s)
+  page 1: OK  complete  template=tpl-ADM-S50-v1 roll=13444 testId=001 set=01 attempted=50 ambiguous=0 review=0
+
+D:\Users\muhammadzubair.iuic\Downloads\files\zedu_omr_test_pack\pdf\Student_05_94018.pdf — 1 page(s)
+  page 1: OK  complete  template=tpl-ADM-S50-v1 roll=94018 testId=001 set=01 attempted=47 ambiguous=0 review=0
+
+D:\Users\muhammadzubair.iuic\Downloads\files\zedu_omr_test_pack\pdf\Student_06_81567.pdf — 1 page(s)
+  page 1: OK  complete  template=tpl-ADM-S50-v1 roll=81567 testId=001 set=01 attempted=46 ambiguous=0 review=0
+
+D:\Users\muhammadzubair.iuic\Downloads\files\zedu_omr_test_pack\pdf\Student_07_56283.pdf — 1 page(s)
+  page 1: OK  complete  template=tpl-ADM-S50-v1 roll=56283 testId=001 set=01 attempted=47 ambiguous=0 review=0
+
+D:\Users\muhammadzubair.iuic\Downloads\files\zedu_omr_test_pack\pdf\Student_08_61609.pdf — 1 page(s)
+  page 1: OK  complete  template=tpl-ADM-S50-v1 roll=61609 testId=001 set=01 attempted=48 ambiguous=0 review=0
+
+D:\Users\muhammadzubair.iuic\Downloads\files\zedu_omr_test_pack\pdf\Student_09_18666.pdf — 1 page(s)
+  page 1: OK  complete  template=tpl-ADM-S50-v1 roll=18666 testId=001 set=01 attempted=47 ambiguous=0 review=0
+
+D:\Users\muhammadzubair.iuic\Downloads\files\zedu_omr_test_pack\pdf\Student_10_63191.pdf — 1 page(s)
+  page 1: OK  complete  template=tpl-ADM-S50-v1 roll=63191 testId=001 set=01 attempted=46 ambiguous=0 review=0
+
+D:\Users\muhammadzubair.iuic\Downloads\files\zedu_omr_test_pack\pdf\Student_11_30005.pdf — 1 page(s)
+  page 1: OK  complete  template=tpl-ADM-S50-v1 roll=30005 testId=001 set=01 attempted=48 ambiguous=0 review=0
+
+D:\Users\muhammadzubair.iuic\Downloads\files\zedu_omr_test_pack\pdf\Student_12_15992.pdf — 1 page(s)
+  page 1: OK  complete  template=tpl-ADM-S50-v1 roll=15992 testId=001 set=01 attempted=45 ambiguous=0 review=0
+
+D:\Users\muhammadzubair.iuic\Downloads\files\zedu_omr_test_pack\pdf\Student_13_82138.pdf — 1 page(s)
+  page 1: OK  complete  template=tpl-ADM-S50-v1 roll=82138 testId=001 set=01 attempted=44 ambiguous=0 review=0
+
+D:\Users\muhammadzubair.iuic\Downloads\files\zedu_omr_test_pack\pdf\Student_14_91843.pdf — 1 page(s)
+  page 1: OK  complete  template=tpl-ADM-S50-v1 roll=91843 testId=001 set=01 attempted=40 ambiguous=0 review=0
+
+D:\Users\muhammadzubair.iuic\Downloads\files\zedu_omr_test_pack\pdf\Student_15_07395.pdf — 1 page(s)
+  page 1: OK  complete  template=tpl-ADM-S50-v1 roll=07395 testId=001 set=01 attempted=44 ambiguous=0 review=0
+
+RESULT: 15/15 scan units decoded.
+REAL_SHEETS: PASS
+-> PASS
+
+==============================================================
+ SUMMARY
+==============================================================
+  PASS       Required source files
+  PASS       Project tests (npm test)
+  PASS       Lint (npm run lint)
+  PASS       Import checks (npm run check)
+  PASS       Build (npm run build)
+  PASS       ADM decoder regression suite
+  PASS       Real-file Quick Scan decode
+
+RESULT: PASS
+
+Finished: 2026-12-10 19:03:03

@@ -1,0 +1,42 @@
+{
+  "formatVersion": "1.0",
+  "exportedAt": "2026-12-19T00:50:44.156Z",
+  "exam": {
+    "id": "ic-a-exam",
+    "name": "Class 9-A Physics Exam",
+    "classId": "ic-a",
+    "locked": false
+  },
+  "summary": {
+    "complete": 1,
+    "mean": 80,
+    "median": 80,
+    "gradeDistribution": {
+      "A": 1
+    }
+  },
+  "results": [
+    {
+      "rollNumber": "001001",
+      "studentId": "ic-a-s",
+      "studentName": "Class 9-A Student",
+      "className": null,
+      "total": 80,
+      "maxMarks": 100,
+      "totalPercent": 80,
+      "rank": 1,
+      "grade": "A",
+      "status": "complete",
+      "stats": {
+        "correct": 0,
+        "wrong": 0,
+        "unanswered": 0
+      },
+      "outcomes": [],
+      "reads": [],
+      "reviewItems": [],
+      "reviewHistory": [],
+      "latestReviewDecision": null
+    }
+  ]
+}

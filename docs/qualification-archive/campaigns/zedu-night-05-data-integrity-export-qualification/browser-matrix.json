@@ -1,0 +1,60 @@
+{
+  "neg": {
+    "id": "neg",
+    "total": 5,
+    "rank": 1,
+    "history": 1,
+    "state": "resolved"
+  },
+  "partial": {
+    "id": "partial",
+    "total": 3,
+    "rank": 4,
+    "history": 1,
+    "state": "resolved"
+  },
+  "low": {
+    "id": "low",
+    "total": 5,
+    "rank": 1,
+    "history": 1,
+    "state": "resolved"
+  },
+  "high": {
+    "id": "high",
+    "total": 5,
+    "rank": 1,
+    "history": 0,
+    "state": "open"
+  },
+  "all": [
+    {
+      "id": "high",
+      "total": 5,
+      "rank": 1,
+      "history": 0,
+      "state": "open"
+    },
+    {
+      "id": "low",
+      "total": 5,
+      "rank": 1,
+      "history": 1,
+      "state": "resolved"
+    },
+    {
+      "id": "neg",
+      "total": 5,
+      "rank": 1,
+      "history": 1,
+      "state": "resolved"
+    },
+    {
+      "id": "partial",
+      "total": 3,
+      "rank": 4,
+      "history": 1,
+      "state": "resolved"
+    }
+  ]
+}

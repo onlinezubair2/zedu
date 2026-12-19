@@ -1,0 +1,220 @@
+{
+  "dictionary": "ARUCO",
+  "markerIds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "markerSizeMm": 12,
+  "reserveMm": 20,
+  "quietZoneMm": 4,
+  "markerSvgDisplayMm": 15.428571,
+  "pageMm": {
+    "width": 210,
+    "height": 297
+  },
+  "markerCentersMm": {
+    "0": {
+      "x": 24,
+      "y": 24
+    },
+    "1": {
+      "x": 186,
+      "y": 24
+    },
+    "2": {
+      "x": 186,
+      "y": 273
+    },
+    "3": {
+      "x": 24,
+      "y": 273
+    }
+  },
+  "markerCornersMm": {
+    "0": [
+      {
+        "x": 18,
+        "y": 18
+      },
+      {
+        "x": 30,
+        "y": 18
+      },
+      {
+        "x": 30,
+        "y": 30
+      },
+      {
+        "x": 18,
+        "y": 30
+      }
+    ],
+    "1": [
+      {
+        "x": 180,
+        "y": 18
+      },
+      {
+        "x": 192,
+        "y": 18
+      },
+      {
+        "x": 192,
+        "y": 30
+      },
+      {
+        "x": 180,
+        "y": 30
+      }
+    ],
+    "2": [
+      {
+        "x": 180,
+        "y": 267
+      },
+      {
+        "x": 192,
+        "y": 267
+      },
+      {
+        "x": 192,
+        "y": 279
+      },
+      {
+        "x": 180,
+        "y": 279
+      }
+    ],
+    "3": [
+      {
+        "x": 18,
+        "y": 267
+      },
+      {
+        "x": 30,
+        "y": 267
+      },
+      {
+        "x": 30,
+        "y": 279
+      },
+      {
+        "x": 18,
+        "y": 279
+      }
+    ]
+  },
+  "markerCenterDistanceMm": {
+    "horizontal": 162,
+    "vertical": 249
+  },
+  "bubblePitchMm": 4.148667,
+  "bubbleRadiusMm": 2,
+  "bubbles": [
+    {
+      "index": 0,
+      "label": "A",
+      "centerMm": {
+        "x": 86.331,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": true
+    },
+    {
+      "index": 1,
+      "label": "B",
+      "centerMm": {
+        "x": 90.47966666666667,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": false
+    },
+    {
+      "index": 2,
+      "label": "C",
+      "centerMm": {
+        "x": 94.62833333333333,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": true
+    },
+    {
+      "index": 3,
+      "label": "D",
+      "centerMm": {
+        "x": 98.777,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": false
+    },
+    {
+      "index": 4,
+      "label": "E",
+      "centerMm": {
+        "x": 102.92566666666667,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": true
+    },
+    {
+      "index": 5,
+      "label": "F",
+      "centerMm": {
+        "x": 107.07433333333333,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": false
+    },
+    {
+      "index": 6,
+      "label": "G",
+      "centerMm": {
+        "x": 111.223,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": true
+    },
+    {
+      "index": 7,
+      "label": "H",
+      "centerMm": {
+        "x": 115.37166666666667,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": false
+    },
+    {
+      "index": 8,
+      "label": "I",
+      "centerMm": {
+        "x": 119.52033333333333,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": true
+    },
+    {
+      "index": 9,
+      "label": "J",
+      "centerMm": {
+        "x": 123.669,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": false
+    }
+  ],
+  "renderDpi": 300,
+  "stage": "stage-1-bubble-only",
+  "source": "existing p0-8 geometry; bubble positions unchanged"
+}

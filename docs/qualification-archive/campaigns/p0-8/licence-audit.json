@@ -1,0 +1,68 @@
+{
+  "package": "js-aruco2",
+  "version": "2.0.0",
+  "tarball": "js-aruco2-2.0.0.tgz",
+  "tarballSha256": "CA2FE6599C160D3EEC93F54E109BDDE2548520F3692DD7DAFBF422E3DF4823AB",
+  "licenseFile": "licence/package/LICENSE.txt",
+  "licenseFileSha256": "1A304E21BCE4169C8BD6DAC5AA8AAE843BBB9D8A5193FBE50AB8D64242A0D76C",
+  "packageJsonLicense": "MIT",
+  "vendoredTreeMatchesTarball": true,
+  "vendoredFiles": 28,
+  "tarballFiles": 28,
+  "sourceFileHeaders": "MIT (aruco.js, cv.js, posit1.js, posit2.js, svd.js)",
+  "bundledNotices": [
+    { "component": "js-aruco2 / js-aruco", "license": "MIT", "evidence": "LICENSE.txt lines 1-21 and source headers" },
+    { "component": "ArUco", "license": "BSD", "evidence": "LICENSE.txt lines 23-25" },
+    { "component": "OpenCV", "license": "BSD (OpenCV 1.x/2.x agreement)", "evidence": "LICENSE.txt lines 28-68" },
+    { "component": "AForge.NET", "license": "LGPL-3.0", "evidence": "LICENSE.txt lines 69-128; posit1.js/posit2.js reference aforgenet.com POSIT and require ./svd" },
+    { "component": "StackBoxBlur", "license": "MIT", "evidence": "LICENSE.txt lines 130-152" }
+  ],
+  "fileUsage": {
+    "packageMain": "src/aruco.js",
+    "arucoJsRequires": ["./cv"],
+    "cvJsRequires": [],
+    "posit1JsRequires": ["./svd"],
+    "posit2JsRequires": ["./svd"],
+    "importsOfPosit": "none found in the package; README mentions POSIT as an optional namespace",
+    "applicationUse": "src/services/aruco-fiducials.js imports js-aruco2 and uses AR.Detector / AR.Marker / AR.Dictionary only",
+    "productionBundle": "dist/assets/aruco-C9kJXJWv.js (26,129 bytes) contains no AForge, aforgenet, POSIT, posit or svd strings"
+  },
+  "distributionAnalysis": {
+    "appBuild": "The AForge-derived POSIT files are not imported by aruco.js and are absent from the production bundle; the built app distributes the MIT/BSD detector path only.",
+    "sourcePackage": "The repository's package/ tree and the npm tarball include posit1.js, posit2.js and the LGPL-3.0 notice. Anyone distributing those source files distributes the notice and the referenced component."
+  },
+  "scanTerms": ["LGPL", "GNU Lesser", "GPL", "GNU General", "AGPL", "Affero", "copyleft", "AForge", "OpenCV", "MIT License", "Permission is hereby granted"],
+  "scanResult": {
+    "lgpl": true,
+    "gpl": true,
+    "agpl": false,
+    "copyleftNotice": true,
+    "note": "The GPL strings occur inside the bundled LGPL-3.0 text. No AGPL text was found."
+  },
+  "disposition": "RETAIN_CONDITIONAL",
+  "reason": "The runtime application uses only the MIT/BSD detector path; the AForge-derived POSIT files are not imported and are absent from the production bundle. The source package still contains the POSIT files and the bundled AForge.NET LGPL-3.0 notice, so source-distribution obligations remain and specialist legal interpretation is required. No legal clearance is claimed.",
+  "fallbacks": {
+    "jcmellado-js-aruco": {
+      "license": "Other / NOASSERTION (GitHub licence API)",
+      "finding": "The upstream LICENSE.txt contains the same bundled AForge.NET LGPL-3.0 notice, so it is not a cleaner fallback under the current policy.",
+      "adopted": false
+    },
+    "techstark-opencv-js": {
+      "license": "Apache-2.0",
+      "finding": "Clean under the current allow-list, but it is an 8-10 MB WASM OpenCV.js runtime with a bundle-budget and architecture impact. It requires the OpenCV.js trigger decision and is not installed by P0.8.",
+      "adopted": false
+    },
+    "trimmed-vendored-js-aruco2": {
+      "license": "MIT/BSD (AForge POSIT files excluded)",
+      "finding": "A source copy containing aruco.js, cv.js, the dictionaries and the remaining notices would remove the AForge-derived files. It is a dependency/distribution change and is not adopted automatically.",
+      "adopted": false
+    }
+  },
+  "legalQuestions": [
+    "Whether the bundled AForge.NET notice applies to the MIT-declared posit2.js port or only to the referenced AForge article.",
+    "Whether distributing the unmodified source package (with the LGPL notice) satisfies LGPL-3.0 source/notice/relink obligations, or whether the POSIT files should be excluded."
+  ],
+  "policyChange": false,
+  "checkLicensesWeakened": false,
+  "recommendation": "Retain js-aruco2 for the current runtime build with its complete LICENSE.txt notice. Before v1.0, obtain specialist review of the bundled AForge notice or ship a trimmed source copy excluding posit1.js/posit2.js/svd.js, or evaluate @techstark/opencv-js under the D-019 OpenCV.js trigger. Do not remove notices or misclassify the package."
+}

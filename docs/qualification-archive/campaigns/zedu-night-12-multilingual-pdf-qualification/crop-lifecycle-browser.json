@@ -1,0 +1,38 @@
+{
+  "steps": [
+    {
+      "step": "generate",
+      "generated": {
+        "created": 2,
+        "total": 2
+      },
+      "imageId": "sheetimg-crop-test"
+    },
+    {
+      "step": "persist",
+      "count": 2,
+      "valid": true,
+      "originalSize": 179994,
+      "originalWidth": 2480,
+      "cropIds": [
+        "crop-ri-crop-1",
+        "crop-ri-crop-2"
+      ]
+    },
+    {
+      "step": "review-before-reload",
+      "cropImages": 2
+    },
+    {
+      "step": "review-after-reload",
+      "cropImages": 2
+    },
+    {
+      "step": "review-after-browser-restart",
+      "cropImages": 2,
+      "count": 2,
+      "originalSize": 179994
+    }
+  ],
+  "status": "pass"
+}

@@ -1,0 +1,46 @@
+{
+  "status": "pass",
+  "steps": [
+    {
+      "step": "seed",
+      "status": "pass"
+    },
+    {
+      "step": "classes",
+      "status": "pass"
+    },
+    {
+      "step": "class-a-isolation",
+      "status": "pass"
+    },
+    {
+      "step": "class-b-isolation",
+      "status": "pass"
+    },
+    {
+      "step": "analysis",
+      "status": "pass"
+    },
+    {
+      "step": "institution-profile",
+      "status": "pass",
+      "hasLeadershipRoute": false
+    },
+    {
+      "step": "export-isolation",
+      "status": "pass",
+      "rows": 1
+    },
+    {
+      "step": "pdf",
+      "status": "pass",
+      "bytes": 27756
+    }
+  ],
+  "screenshots": [
+    "screenshots/classes.png",
+    "screenshots/results-a.png",
+    "screenshots/analysis-a.png",
+    "screenshots/teacher-profile.png"
+  ]
+}

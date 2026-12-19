@@ -1,0 +1,18 @@
+{
+  "jsonResults": 9,
+  "csvRows": 9,
+  "match": true,
+  "rolls": [
+    "000104",
+    "000108",
+    "000101",
+    "000103",
+    "000105",
+    "000106",
+    "000107",
+    "000109",
+    "000110"
+  ],
+  "leadingZeroPreserved": true,
+  "unicodePreserved": true
+}

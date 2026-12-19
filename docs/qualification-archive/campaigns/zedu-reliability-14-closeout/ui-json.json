@@ -1,0 +1,157 @@
+{
+  "formatVersion": "1.0",
+  "exportedAt": "2026-12-19T00:42:26.808Z",
+  "exam": {
+    "id": "ui-exam",
+    "name": "UI Reliability Exam",
+    "classId": "ui-c1",
+    "locked": true
+  },
+  "summary": {
+    "complete": 2,
+    "mean": 40,
+    "median": 80,
+    "gradeDistribution": {
+      "A": 1,
+      "F": 1
+    }
+  },
+  "results": [
+    {
+      "rollNumber": "000801",
+      "studentId": "ui-s1",
+      "studentName": "Alice UI",
+      "className": "UI Class 9-A",
+      "total": 80,
+      "maxMarks": 100,
+      "totalPercent": 80,
+      "rank": 1,
+      "percentile": 75,
+      "grade": "A",
+      "status": "complete",
+      "stats": {
+        "correct": 1,
+        "wrong": 0,
+        "unanswered": 0
+      },
+      "outcomes": [
+        {
+          "questionId": 1,
+          "marks": 80,
+          "max": 100,
+          "outcome": "correct"
+        }
+      ],
+      "reads": [],
+      "reviewItems": [],
+      "reviewHistory": [],
+      "latestReviewDecision": null
+    },
+    {
+      "rollNumber": "000802",
+      "studentId": "ui-s2",
+      "studentName": "عائشة UI",
+      "className": null,
+      "total": 0,
+      "maxMarks": 100,
+      "totalPercent": 0,
+      "rank": 2,
+      "percentile": 25,
+      "grade": "F",
+      "status": "complete",
+      "stats": {
+        "correct": 0,
+        "wrong": 1,
+        "unanswered": 0
+      },
+      "outcomes": [
+        {
+          "questionId": 1,
+          "marks": 0,
+          "max": 100,
+          "outcome": "incorrect",
+          "correctAnswer": null,
+          "studentAnswer": "B",
+          "state": "wrong",
+          "attempted": true,
+          "reviewed": true,
+          "previousAnswer": null,
+          "reviewedAnswer": "B"
+        }
+      ],
+      "sectionTotals": [
+        {
+          "section": "Unclassified",
+          "score": 0,
+          "max": 100,
+          "attempted": 1,
+          "correct": 0,
+          "wrong": 1
+        }
+      ],
+      "subjectTotals": [
+        {
+          "subject": "Unclassified",
+          "score": 0,
+          "max": 100,
+          "attempted": 1,
+          "unanswered": 0
+        }
+      ],
+      "reads": [
+        {
+          "questionId": 1,
+          "fills": {
+            "B": 1
+          },
+          "confidences": {
+            "B": 1
+          },
+          "states": {
+            "B": "reviewed"
+          }
+        }
+      ],
+      "reviewItems": [
+        {
+          "id": "ui-ri2",
+          "questionId": 1,
+          "option": "B",
+          "reason": "ambiguous",
+          "state": "resolved",
+          "resolution": {
+            "decision": "corrected",
+            "previousAnswer": null,
+            "newAnswer": "B",
+            "note": "",
+            "reviewedBy": "local-reviewer",
+            "reviewedAt": 1797640944606
+          }
+        }
+      ],
+      "reviewHistory": [
+        {
+          "id": "rvh-1797640944606-6820ik",
+          "resultId": "ui-r2",
+          "examId": "ui-exam",
+          "questionId": 1,
+          "previousAnswer": null,
+          "newAnswer": "B",
+          "previousReviewState": "open",
+          "decision": "corrected",
+          "note": "",
+          "reviewer": "local-reviewer",
+          "at": 1797640944606,
+          "locked": false,
+          "scoringImpact": {
+            "previousMarks": 70,
+            "newMarks": 0,
+            "previousTotal": 70,
+            "newTotal": 0
+          }
+        }
+      ],
+      "latestReviewDecision": "corrected"
+    }
+  ]
+}

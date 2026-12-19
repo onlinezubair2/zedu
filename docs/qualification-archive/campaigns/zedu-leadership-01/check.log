@@ -1,0 +1,7 @@
+
+> evalbee-clone@0.0.0 check
+> node tests/check-imports.mjs && node tests/check-missing-imports.mjs && node tests/check-deps.mjs
+
+✓ all 138 modules resolve
+✓ all 7 bare imports are declared
+✓ all 7 runtime dependencies are used

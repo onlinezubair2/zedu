@@ -1,0 +1,29 @@
+[
+  {
+    "width": 360,
+    "height": 640,
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "images": 2,
+    "hasAccept": true,
+    "hasApply": true
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "images": 2,
+    "hasAccept": true,
+    "hasApply": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "images": 2,
+    "hasAccept": true,
+    "hasApply": true
+  }
+]

@@ -1,0 +1,25 @@
+captureId,phone,browser,lighting,printer,paper,capturePath,imageFilename,imageWidth,imageHeight,sha256,capturedAt,status,notes
+P1-PRN1-DAY-1,phone1,iOS Safari,daylight,printer1,paper1,,originals/P1-PRN1-DAY-1.jpg,1600,1204,3afff5be0fb04e6a0cc080e0c75d1e969b35174dc5971a87f9c224ead08d4207,,READY,record device model/OS/browser version
+P1-PRN1-DAY-2,phone1,iOS Safari,daylight,printer1,paper1,,originals/P1-PRN1-DAY-2.jpg,1600,1204,5c0b52debe930ba4f75e56d66d581f12903284a2ea378bc626271dcdb6c8507f,,READY,
+P1-PRN1-DAY-3,phone1,iOS Safari,daylight,printer1,paper1,,originals/P1-PRN1-DAY-3.jpg,1083,1507,28560c9b37f435a31b326e1dba17941d7469bbb071ad5a92b67b71e409742ded,,READY,
+P1-PRN1-TUBE-1,phone1,iOS Safari,indoor-tube,printer1,paper1,,originals/P1-PRN1-TUBE-1.jpg,1600,1204,61e8dddd6716ef2c8aaf7152903f5bdd6adfb3a0198e474b01533fa0f0306de8,,READY,
+P1-PRN1-TUBE-2,phone1,iOS Safari,indoor-tube,printer1,paper1,,originals/P1-PRN1-TUBE-2.jpg,1204,1600,d715fc8d513963a5c8b524a30c95cf994276c115beefebb03046788b128fb968,,READY,
+P1-PRN1-TUBE-3,phone1,iOS Safari,indoor-tube,printer1,paper1,,originals/P1-PRN1-TUBE-3.jpg,1204,1600,044f71f0b2a7cd825843a85cb7708fd0835a80562a11c44052e2e934fe90262f,,READY,
+P1-PRN2-DAY-1,phone1,iOS Safari,daylight,printer2,paper2,,originals/P1-PRN2-DAY-1.jpg,,,,,MISSING,second printer/paper
+P1-PRN2-DAY-2,phone1,iOS Safari,daylight,printer2,paper2,,originals/P1-PRN2-DAY-2.jpg,1066,1500,2be741497fe791e5e45650a1ca75b820c9137f90af6938b9731d6d052e5475c8,,READY,
+P1-PRN2-DAY-3,phone1,iOS Safari,daylight,printer2,paper2,,originals/P1-PRN2-DAY-3.jpg,1058,1500,9e833e1f87d2f401daa7985fe9d3867e921adcdbddceb23e083a52687ad93778,,READY,
+P1-PRN2-TUBE-1,phone1,iOS Safari,indoor-tube,printer2,paper2,,originals/P1-PRN2-TUBE-1.jpg,,,,,MISSING,
+P1-PRN2-TUBE-2,phone1,iOS Safari,indoor-tube,printer2,paper2,,originals/P1-PRN2-TUBE-2.jpg,,,,,MISSING,
+P1-PRN2-TUBE-3,phone1,iOS Safari,indoor-tube,printer2,paper2,,originals/P1-PRN2-TUBE-3.jpg,1061,1500,f6487a497dbd16e3e82dcf73951089dea54e47e0250f3defd83d215896073248,,READY,
+P2-PRN1-DAY-1,phone2,Android Chrome,daylight,printer1,paper1,,originals/P2-PRN1-DAY-1.jpg,,,,,MISSING,record device model/OS/browser version
+P2-PRN1-DAY-2,phone2,Android Chrome,daylight,printer1,paper1,,originals/P2-PRN1-DAY-2.jpg,,,,,MISSING,
+P2-PRN1-DAY-3,phone2,Android Chrome,daylight,printer1,paper1,,originals/P2-PRN1-DAY-3.jpg,,,,,MISSING,
+P2-PRN1-TUBE-1,phone2,Android Chrome,indoor-tube,printer1,paper1,,originals/P2-PRN1-TUBE-1.jpg,,,,,MISSING,
+P2-PRN1-TUBE-2,phone2,Android Chrome,indoor-tube,printer1,paper1,,originals/P2-PRN1-TUBE-2.jpg,,,,,MISSING,
+P2-PRN1-TUBE-3,phone2,Android Chrome,indoor-tube,printer1,paper1,,originals/P2-PRN1-TUBE-3.jpg,,,,,MISSING,
+P2-PRN2-DAY-1,phone2,Android Chrome,daylight,printer2,paper2,,originals/P2-PRN2-DAY-1.jpg,,,,,MISSING,second printer/paper
+P2-PRN2-DAY-2,phone2,Android Chrome,daylight,printer2,paper2,,originals/P2-PRN2-DAY-2.jpg,,,,,MISSING,
+P2-PRN2-DAY-3,phone2,Android Chrome,daylight,printer2,paper2,,originals/P2-PRN2-DAY-3.jpg,,,,,MISSING,
+P2-PRN2-TUBE-1,phone2,Android Chrome,indoor-tube,printer2,paper2,,originals/P2-PRN2-TUBE-1.jpg,,,,,MISSING,
+P2-PRN2-TUBE-2,phone2,Android Chrome,indoor-tube,printer2,paper2,,originals/P2-PRN2-TUBE-2.jpg,,,,,MISSING,
+P2-PRN2-TUBE-3,phone2,Android Chrome,indoor-tube,printer2,paper2,,originals/P2-PRN2-TUBE-3.jpg,,,,,MISSING,

@@ -1,0 +1,111 @@
+
+> evalbee-clone@0.0.0 verify
+> npm run build && node tests/verify-app.mjs
+
+
+> evalbee-clone@0.0.0 build
+> vite build && node scripts/build-sw.mjs
+
+[36mvite v5.4.21 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 530 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                                [39m[1m[2m    0.97 kB[22m[1m[22m[2m │ gzip:   0.49 kB[22m
+[2mdist/[22m[32massets/pdf.worker.min-yatZIOMy.mjs        [39m[1m[2m1,375.84 kB[22m[1m[22m
+[2mdist/[22m[35massets/index-Dercwhgw.css                 [39m[1m[2m   37.90 kB[22m[1m[22m[2m │ gzip:   6.89 kB[22m
+[2mdist/[22m[36massets/pdf.worker.min-J5hfpf8E.js         [39m[1m[2m    0.12 kB[22m[1m[22m[2m │ gzip:   0.13 kB[22m[2m │ map:     0.27 kB[22m
+[2mdist/[22m[36massets/result-card-BdP2sGJY.js            [39m[1m[2m    0.22 kB[22m[1m[22m[2m │ gzip:   0.21 kB[22m[2m │ map:     1.75 kB[22m
+[2mdist/[22m[36massets/_commonjsHelpers-BQgJ-FLU.js       [39m[1m[2m    0.29 kB[22m[1m[22m[2m │ gzip:   0.23 kB[22m[2m │ map:     0.11 kB[22m
+[2mdist/[22m[36massets/download-8DPzEET1.js               [39m[1m[2m    0.33 kB[22m[1m[22m[2m │ gzip:   0.27 kB[22m[2m │ map:     1.72 kB[22m
+[2mdist/[22m[36massets/branding-image-sN7bNlaY.js         [39m[1m[2m    0.52 kB[22m[1m[22m[2m │ gzip:   0.37 kB[22m[2m │ map:     1.96 kB[22m
+[2mdist/[22m[36massets/coming-soon-view-D93Jul-T.js       [39m[1m[2m    0.61 kB[22m[1m[22m[2m │ gzip:   0.34 kB[22m[2m │ map:     1.57 kB[22m
+[2mdist/[22m[36massets/home-view-Bp0NWOdN.js              [39m[1m[2m    1.03 kB[22m[1m[22m[2m │ gzip:   0.46 kB[22m[2m │ map:     2.74 kB[22m
+[2mdist/[22m[36massets/sheet-pdf-ClGmB5hr.js              [39m[1m[2m    1.44 kB[22m[1m[22m[2m │ gzip:   0.70 kB[22m[2m │ map:     5.99 kB[22m
+[2mdist/[22m[36massets/subjects-view-Bgx8Pmcd.js          [39m[1m[2m    1.47 kB[22m[1m[22m[2m │ gzip:   0.65 kB[22m[2m │ map:     4.53 kB[22m
+[2mdist/[22m[36massets/dashboard-view-DA_i8rpv.js         [39m[1m[2m    1.55 kB[22m[1m[22m[2m │ gzip:   0.68 kB[22m[2m │ map:     4.60 kB[22m
+[2mdist/[22m[36massets/workflow-bar-Mds8es51.js           [39m[1m[2m    1.56 kB[22m[1m[22m[2m │ gzip:   0.68 kB[22m[2m │ map:     5.11 kB[22m
+[2mdist/[22m[36massets/scan-diagnostics-view-U6c7xlJT.js  [39m[1m[2m    1.63 kB[22m[1m[22m[2m │ gzip:   0.65 kB[22m[2m │ map:     4.19 kB[22m
+[2mdist/[22m[36massets/batch-scan-DRnXDdQc.js             [39m[1m[2m    1.73 kB[22m[1m[22m[2m │ gzip:   0.87 kB[22m[2m │ map:     9.77 kB[22m
+[2mdist/[22m[36massets/class-detail-view-Dt9NUzaA.js      [39m[1m[2m    2.14 kB[22m[1m[22m[2m │ gzip:   0.85 kB[22m[2m │ map:     6.15 kB[22m
+[2mdist/[22m[36massets/exams-list-view-b_7p0Faq.js        [39m[1m[2m    2.24 kB[22m[1m[22m[2m │ gzip:   0.89 kB[22m[2m │ map:     5.95 kB[22m
+[2mdist/[22m[36massets/scan-batch-HfrqyIM8.js             [39m[1m[2m    2.24 kB[22m[1m[22m[2m │ gzip:   1.16 kB[22m[2m │ map:    10.11 kB[22m
+[2mdist/[22m[36massets/register-ui-RAxiuCT7.js            [39m[1m[2m    2.29 kB[22m[1m[22m[2m │ gzip:   0.82 kB[22m[2m │ map:     6.56 kB[22m
+[2mdist/[22m[36massets/profile-view-11N-1x2S.js           [39m[1m[2m    2.63 kB[22m[1m[22m[2m │ gzip:   1.03 kB[22m[2m │ map:     7.69 kB[22m
+[2mdist/[22m[36massets/classes-view-YfhJWvLq.js           [39m[1m[2m    2.78 kB[22m[1m[22m[2m │ gzip:   1.11 kB[22m[2m │ map:     7.56 kB[22m
+[2mdist/[22m[36massets/topic-analytics-C5vTSSnR.js        [39m[1m[2m    3.07 kB[22m[1m[22m[2m │ gzip:   1.17 kB[22m[2m │ map:    10.71 kB[22m
+[2mdist/[22m[36massets/mark-confidence-BTWQaezo.js        [39m[1m[2m    3.31 kB[22m[1m[22m[2m │ gzip:   1.48 kB[22m[2m │ map:    18.52 kB[22m
+[2mdist/[22m[36massets/academic-autocomplete-CB7Ve04a.js  [39m[1m[2m    3.39 kB[22m[1m[22m[2m │ gzip:   1.55 kB[22m[2m │ map:    13.73 kB[22m
+[2mdist/[22m[36massets/report-model-DC1AaT3U.js           [39m[1m[2m    3.88 kB[22m[1m[22m[2m │ gzip:   1.67 kB[22m[2m │ map:    14.08 kB[22m
+[2mdist/[22m[36massets/question-review-view-CrDtRyLz.js   [39m[1m[2m    4.31 kB[22m[1m[22m[2m │ gzip:   1.52 kB[22m[2m │ map:    10.85 kB[22m
+[2mdist/[22m[36massets/register-view-CyRKy488.js          [39m[1m[2m    4.48 kB[22m[1m[22m[2m │ gzip:   1.59 kB[22m[2m │ map:    13.28 kB[22m
+[2mdist/[22m[36massets/sheet-annotation-C8ahXFS_.js       [39m[1m[2m    4.92 kB[22m[1m[22m[2m │ gzip:   2.15 kB[22m[2m │ map:    17.55 kB[22m
+[2mdist/[22m[36massets/exam-detail-view-BSfc5LBl.js       [39m[1m[2m    5.02 kB[22m[1m[22m[2m │ gzip:   1.35 kB[22m[2m │ map:    13.35 kB[22m
+[2mdist/[22m[36massets/print-report-view-DIGI8rXr.js      [39m[1m[2m    5.77 kB[22m[1m[22m[2m │ gzip:   2.16 kB[22m[2m │ map:    13.09 kB[22m
+[2mdist/[22m[36massets/delivery-relay-CRnMgOqm.js         [39m[1m[2m    6.11 kB[22m[1m[22m[2m │ gzip:   2.66 kB[22m[2m │ map:    21.41 kB[22m
+[2mdist/[22m[36massets/exam-key-view-B0098Z2w.js          [39m[1m[2m    6.37 kB[22m[1m[22m[2m │ gzip:   2.31 kB[22m[2m │ map:    17.92 kB[22m
+[2mdist/[22m[36massets/teacher-profile-view-DT2M0dhj.js   [39m[1m[2m    6.71 kB[22m[1m[22m[2m │ gzip:   1.94 kB[22m[2m │ map:    17.56 kB[22m
+[2mdist/[22m[36massets/scan-decoder-CAjsAq7o.js           [39m[1m[2m    9.32 kB[22m[1m[22m[2m │ gzip:   3.80 kB[22m[2m │ map:    49.81 kB[22m
+[2mdist/[22m[36massets/scan-bulk-view-T0DpAHvA.js         [39m[1m[2m   11.41 kB[22m[1m[22m[2m │ gzip:   4.08 kB[22m[2m │ map:    33.88 kB[22m
+[2mdist/[22m[36massets/browser-DiOOzMMT.js                [39m[1m[2m   13.05 kB[22m[1m[22m[2m │ gzip:   6.36 kB[22m[2m │ map:   123.99 kB[22m
+[2mdist/[22m[36massets/exam-form-view-BBUWwRAI.js         [39m[1m[2m   13.12 kB[22m[1m[22m[2m │ gzip:   3.72 kB[22m[2m │ map:    35.95 kB[22m
+[2mdist/[22m[36massets/leadership-view-P5q886te.js        [39m[1m[2m   14.50 kB[22m[1m[22m[2m │ gzip:   4.13 kB[22m[2m │ map:    39.76 kB[22m
+[2mdist/[22m[36massets/import-view-9nHRZb98.js            [39m[1m[2m   14.51 kB[22m[1m[22m[2m │ gzip:   5.02 kB[22m[2m │ map:    46.16 kB[22m
+[2mdist/[22m[36massets/analysis-view-DpSdtoPS.js          [39m[1m[2m   14.64 kB[22m[1m[22m[2m │ gzip:   4.28 kB[22m[2m │ map:    41.98 kB[22m
+[2mdist/[22m[36massets/scan-review-view-CoHhpcn1.js       [39m[1m[2m   15.64 kB[22m[1m[22m[2m │ gzip:   5.31 kB[22m[2m │ map:    43.96 kB[22m
+[2mdist/[22m[36massets/sheets-view-dON7PTST.js            [39m[1m[2m   16.53 kB[22m[1m[22m[2m │ gzip:   4.99 kB[22m[2m │ map:    45.62 kB[22m
+[2mdist/[22m[36massets/result-detail-view-DxM8wnp-.js     [39m[1m[2m   17.21 kB[22m[1m[22m[2m │ gzip:   5.34 kB[22m[2m │ map:    46.16 kB[22m
+[2mdist/[22m[36massets/settings-view-mnVNLp7I.js          [39m[1m[2m   18.05 kB[22m[1m[22m[2m │ gzip:   3.90 kB[22m[2m │ map:    43.01 kB[22m
+[2mdist/[22m[36massets/scan-view-C1rY6wsH.js              [39m[1m[2m   19.11 kB[22m[1m[22m[2m │ gzip:   6.33 kB[22m[2m │ map:    71.21 kB[22m
+[2mdist/[22m[36massets/results-list-view-DC_nDrZR.js      [39m[1m[2m   19.25 kB[22m[1m[22m[2m │ gzip:   6.11 kB[22m[2m │ map:    57.37 kB[22m
+[2mdist/[22m[36massets/reports-Dx5QuQ5a.js                [39m[1m[2m   19.54 kB[22m[1m[22m[2m │ gzip:   7.07 kB[22m[2m │ map:    81.30 kB[22m
+[2mdist/[22m[36massets/question-import-view-Fozl5H5B.js   [39m[1m[2m   20.16 kB[22m[1m[22m[2m │ gzip:   7.28 kB[22m[2m │ map:    63.76 kB[22m
+[2mdist/[22m[36massets/exam-generate-view-DH4YghaV.js     [39m[1m[2m   20.36 kB[22m[1m[22m[2m │ gzip:   7.44 kB[22m[2m │ map:    74.82 kB[22m
+[2mdist/[22m[36massets/answer-key-editor-PMxu3O1P.js      [39m[1m[2m   21.01 kB[22m[1m[22m[2m │ gzip:   7.35 kB[22m[2m │ map:    68.53 kB[22m
+[2mdist/[22m[36massets/aruco-C9kJXJWv.js                  [39m[1m[2m   26.13 kB[22m[1m[22m[2m │ gzip:  10.30 kB[22m[2m │ map:    75.58 kB[22m
+[2mdist/[22m[36massets/purify.es-BA1tGvxA.js              [39m[1m[2m   31.60 kB[22m[1m[22m[2m │ gzip:  12.27 kB[22m[2m │ map:   141.66 kB[22m
+[2mdist/[22m[36massets/quick-scan-view-CfJ6sXYi.js        [39m[1m[2m   31.63 kB[22m[1m[22m[2m │ gzip:   8.26 kB[22m[2m │ map:    88.88 kB[22m
+[2mdist/[22m[36massets/sheet-templates-EMgfn5-L.js        [39m[1m[2m   38.35 kB[22m[1m[22m[2m │ gzip:  13.82 kB[22m[2m │ map:   171.67 kB[22m
+[2mdist/[22m[36massets/qr-decode-9-qpMmWj.js              [39m[1m[2m  134.34 kB[22m[1m[22m[2m │ gzip:  48.94 kB[22m[2m │ map:   420.87 kB[22m
+[2mdist/[22m[36massets/index.es-BWe15GVV.js               [39m[1m[2m  150.98 kB[22m[1m[22m[2m │ gzip:  51.70 kB[22m[2m │ map:   638.22 kB[22m
+[2mdist/[22m[36massets/index-CUvkwlmf.js                  [39m[1m[2m  169.99 kB[22m[1m[22m[2m │ gzip:  51.96 kB[22m[2m │ map:   530.58 kB[22m
+[2mdist/[22m[36massets/html2canvas.esm-CW3Edo1w.js        [39m[1m[2m  201.46 kB[22m[1m[22m[2m │ gzip:  48.07 kB[22m[2m │ map:   602.25 kB[22m
+[2mdist/[22m[36massets/demo-school-seed-D3Onese0.js       [39m[1m[2m  332.07 kB[22m[1m[22m[2m │ gzip:  28.09 kB[22m[2m │ map: 1,030.32 kB[22m
+[2mdist/[22m[36massets/pdf-DuKPLqkV.js                    [39m[1m[2m  334.13 kB[22m[1m[22m[2m │ gzip:  98.32 kB[22m[2m │ map: 1,142.25 kB[22m
+[2mdist/[22m[36massets/jspdf.es.min-VS_DzoRE.js           [39m[1m[2m  383.11 kB[22m[1m[22m[2m │ gzip: 125.18 kB[22m[2m │ map: 1,177.77 kB[22m
+[2mdist/[22m[36massets/exceljs.min-DMuKJigN.js            [39m[1m[33m  938.10 kB[39m[22m[2m │ gzip: 270.86 kB[22m[2m │ map: 2,087.37 kB[22m
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[32m✓ built in 6.13s[39m
+[build-sw] Cached 66 files (3103 KB)
+
+=== Render check (all views) ===
+PASS    render:/                  title=[Zedu] ctrl=14 nav=10 err=0
+PASS    render:/register          title=[Dashboard] ctrl=16 nav=10 err=0
+PASS    render:/register/classes  title=[Classes] ctrl=21 nav=10 err=0
+PASS    render:/register/subjects title=[Subjects] ctrl=14 nav=10 err=0
+PASS    render:/exams             title=[Exams] ctrl=11 nav=10 err=0
+PASS    render:/exams/create      title=[New Exam] ctrl=23 nav=10 err=0
+PASS    render:/scan              title=[Scan Sheets] ctrl=14 nav=10 err=0
+PASS    render:/scan/bulk         title=[Bulk PDF / Image Intake] ctrl=13 nav=10 err=0
+PASS    render:/scan/review       title=[Review Queue] ctrl=14 nav=10 err=0
+PASS    render:/quick-scan        title=[Quick Scan] ctrl=22 nav=10 err=0
+PASS    render:/results           title=[Exams] ctrl=11 nav=10 err=0
+PASS    render:/settings          title=[Settings] ctrl=58 nav=10 err=0
+PASS    render:/teacher/profile   title=[Teacher Profile] ctrl=27 nav=10 err=0
+
+RENDER OK (0 errors)
+
+=== Interaction check ===
+PASS    nav: open Exams list
+PASS    create-exam: saved to /exams=true card=true toast=true
+PASS    theme-dark: applied=true
+PASS    theme-persist: still dark after reload=true url=http://localhost:8797/settings
+PASS    sheets-realflow: h1=[Generate Sheets] ok=true
+
+==========================================
+ALL CHECKS PASSED  (app builds, renders, and works)
+==========================================

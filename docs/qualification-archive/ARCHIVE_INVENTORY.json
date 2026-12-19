@@ -1,0 +1,1086 @@
+{
+  "generatedAt": "2026-12-19T01:12:30.979Z",
+  "sourceRoot": "D:/REA cloned apps/spikes",
+  "campaigns": [
+    {
+      "campaign": "omr-autonomous-reliability-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-autonomous-reliability-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-16",
+      "classification": "UNKNOWN",
+      "original_manifests": [],
+      "original_manifest_status": [],
+      "archived_files": 22,
+      "archived_bytes": 45637,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-c4-erased-mark-forensics-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-c4-erased-mark-forensics-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ],
+      "archived_files": 4,
+      "archived_bytes": 10867,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-c4-historical-stress-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-c4-historical-stress-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ],
+      "archived_files": 4,
+      "archived_bytes": 10939,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-c4-independence-audit-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-c4-independence-audit-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ],
+      "archived_files": 8,
+      "archived_bytes": 21221,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-candidate-workspace",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-candidate-workspace",
+      "found": true,
+      "latest_evidence_date": "2026-12-16",
+      "classification": "UNKNOWN",
+      "original_manifests": [],
+      "original_manifest_status": [],
+      "archived_files": 163,
+      "archived_bytes": 199347,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-commercial-readiness",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-commercial-readiness",
+      "found": true,
+      "latest_evidence_date": "2026-12-16",
+      "classification": "UNKNOWN",
+      "original_manifests": [],
+      "original_manifest_status": [],
+      "archived_files": 108,
+      "archived_bytes": 355550,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-deep-4h",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-deep-4h",
+      "found": true,
+      "latest_evidence_date": "2026-12-15",
+      "classification": "UNKNOWN",
+      "original_manifests": [],
+      "original_manifest_status": [],
+      "archived_files": 15,
+      "archived_bytes": 36371,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-e2-generalization-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-e2-generalization-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "E2_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "E2_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ],
+      "archived_files": 3,
+      "archived_bytes": 7954,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-e2-physical-validation-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-e2-physical-validation-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ],
+      "archived_files": 7,
+      "archived_bytes": 12534,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-overnight-campaign",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-overnight-campaign",
+      "found": true,
+      "latest_evidence_date": "2026-12-15",
+      "classification": "UNKNOWN",
+      "original_manifests": [],
+      "original_manifest_status": [],
+      "archived_files": 3,
+      "archived_bytes": 7920,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-p010-e2-adapter-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-p010-e2-adapter-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "P010_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "P010_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ],
+      "archived_files": 6,
+      "archived_bytes": 7196,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-p011-adapter-reliability-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-p011-adapter-reliability-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "P011_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "P011_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ],
+      "archived_files": 8,
+      "archived_bytes": 7829,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-p012-browser-adapter-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-p012-browser-adapter-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "P012_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "P012_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ],
+      "archived_files": 8,
+      "archived_bytes": 8478,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-p013-registration-geometry-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-p013-registration-geometry-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "P013_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "P013_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ],
+      "archived_files": 8,
+      "archived_bytes": 8336,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-p014-geometry-recovery-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-p014-geometry-recovery-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "P014_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "P014_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ],
+      "archived_files": 6,
+      "archived_bytes": 6155,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-p015-geometry-authority-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-p015-geometry-authority-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "P015_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "P015_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ],
+      "archived_files": 11,
+      "archived_bytes": 12765,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-p016-independent-geometry-spec-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-p016-independent-geometry-spec-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "P016_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "P016_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ],
+      "archived_files": 8,
+      "archived_bytes": 10346,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-p017-independent-geometry-verification-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-p017-independent-geometry-verification-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "P017_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "P017_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ],
+      "archived_files": 10,
+      "archived_bytes": 11446,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-p018-geometry-correction-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-p018-geometry-correction-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "P018_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "P018_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ],
+      "archived_files": 12,
+      "archived_bytes": 12431,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-p019-admx50-prototype-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-p019-admx50-prototype-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "P019_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "P019_INTEGRITY_MANIFEST.json",
+          "total": 6,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ],
+      "archived_files": 2,
+      "archived_bytes": 6728,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-p020-label-separation-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-p020-label-separation-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "P020_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "P020_INTEGRITY_MANIFEST.json",
+          "total": 24,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ],
+      "archived_files": 9,
+      "archived_bytes": 28098,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-p021-ambiguity-marker-integrity-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-p021-ambiguity-marker-integrity-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "P021_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "P021_INTEGRITY_MANIFEST.json",
+          "total": 32,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ],
+      "archived_files": 11,
+      "archived_bytes": 24712,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-p09-e2-integration-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-p09-e2-integration-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "P09_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "P09_INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ],
+      "archived_files": 8,
+      "archived_bytes": 11083,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-physical-stage1-execution-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-physical-stage1-execution-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-17",
+      "classification": "UNKNOWN",
+      "original_manifests": [
+        "INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "INTEGRITY_MANIFEST.json",
+          "status": "UNVERIFIABLE",
+          "note": "no artifacts map"
+        }
+      ],
+      "archived_files": 9,
+      "archived_bytes": 9359,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "omr-stress-forensics",
+      "workspace": "D:\\REA cloned apps\\spikes\\omr-stress-forensics",
+      "found": true,
+      "latest_evidence_date": "2026-12-16",
+      "classification": "UNKNOWN",
+      "original_manifests": [],
+      "original_manifest_status": [],
+      "archived_files": 1,
+      "archived_bytes": 9910,
+      "evidence_scope": "reports, integrity manifests and small JSON test results only; large OMR datasets omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "p0-8",
+      "workspace": "D:\\REA cloned apps\\spikes\\p0-8",
+      "found": true,
+      "latest_evidence_date": "2026-12-15",
+      "classification": "UNKNOWN — historical P0.8 evidence workspace",
+      "original_manifests": [],
+      "original_manifest_status": [],
+      "archived_files": 83,
+      "archived_bytes": 2197003,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": "historical workspace classification not independently re-derived"
+    },
+    {
+      "campaign": "p0-8-progressive-validation",
+      "workspace": "D:\\REA cloned apps\\spikes\\p0-8-progressive-validation",
+      "found": true,
+      "latest_evidence_date": "2026-12-15",
+      "classification": "UNKNOWN — historical P0.8 evidence workspace",
+      "original_manifests": [],
+      "original_manifest_status": [],
+      "archived_files": 73,
+      "archived_bytes": 1766177,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": "historical workspace classification not independently re-derived"
+    },
+    {
+      "campaign": "repository-root-audits",
+      "workspace": "D:/REA cloned apps/evalBee v2",
+      "found": true,
+      "latest_evidence_date": "2026-12-18",
+      "classification": "UNKNOWN — repository-root audit/verification documents; no single campaign classification",
+      "original_manifests": [],
+      "original_manifest_status": [],
+      "archived_files": 37,
+      "archived_bytes": 528270,
+      "evidence_scope": "selected root audit/verification/maturity reports",
+      "known_limitations": "not a single campaign; reports retain their own status"
+    },
+    {
+      "campaign": "zedu-directives-and-plans",
+      "workspace": "D:/REA cloned apps/ZEDECO + Zedu Additional steps",
+      "found": true,
+      "latest_evidence_date": "2026-12-18",
+      "classification": "UNKNOWN — directives, plans and audit inputs",
+      "original_manifests": [],
+      "original_manifest_status": [],
+      "archived_files": 6,
+      "archived_bytes": 198698,
+      "evidence_scope": "selected top-level directive/plan/audit documents",
+      "known_limitations": "not a qualification campaign; planning inputs only"
+    },
+    {
+      "campaign": "zedu-institutional-readiness-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\zedu-institutional-readiness-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-19",
+      "classification": "PARTIALLY MATURE — TARGETED IMPROVEMENTS REQUIRED",
+      "original_manifests": [
+        "14-integrity-manifest.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "14-integrity-manifest.json",
+          "total": 27,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ],
+      "archived_files": 28,
+      "archived_bytes": 330625,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "zedu-leadership-01",
+      "workspace": "D:\\REA cloned apps\\spikes\\zedu-leadership-01",
+      "found": true,
+      "latest_evidence_date": "2026-12-19",
+      "classification": "LEADERSHIP DASHBOARD PARTIALLY QUALIFIED",
+      "original_manifests": [
+        "13-integrity-manifest.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "13-integrity-manifest.json",
+          "total": 26,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ],
+      "archived_files": 27,
+      "archived_bytes": 424565,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "zedu-night-01-autonomous-programme",
+      "workspace": "D:\\REA cloned apps\\spikes\\zedu-night-01-autonomous-programme",
+      "found": true,
+      "latest_evidence_date": "2026-12-18",
+      "classification": "APPLICATION REPAIRS COMPLETE — VALIDATION INCOMPLETE",
+      "original_manifests": [
+        "NIGHT_01_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "NIGHT_01_INTEGRITY_MANIFEST.json",
+          "total": 45,
+          "modified": 2,
+          "missing": 0,
+          "status": "FAILED"
+        }
+      ],
+      "archived_files": 46,
+      "archived_bytes": 140467,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "zedu-night-02-release-qualification",
+      "workspace": "D:\\REA cloned apps\\spikes\\zedu-night-02-release-qualification",
+      "found": true,
+      "latest_evidence_date": "2026-12-18",
+      "classification": "SUBSTANTIAL VALIDATION PROGRESS — GAPS REMAIN",
+      "original_manifests": [
+        "NIGHT_02_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "NIGHT_02_INTEGRITY_MANIFEST.json",
+          "total": 11,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ],
+      "archived_files": 12,
+      "archived_bytes": 35734,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "zedu-night-03-real-workflow-qualification",
+      "workspace": "D:\\REA cloned apps\\spikes\\zedu-night-03-real-workflow-qualification",
+      "found": true,
+      "latest_evidence_date": "2026-12-18",
+      "classification": "SUBSTANTIAL VALIDATION PROGRESS — GAPS REMAIN",
+      "original_manifests": [
+        "NIGHT_03_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "NIGHT_03_INTEGRITY_MANIFEST.json",
+          "total": 37,
+          "modified": 11,
+          "missing": 0,
+          "status": "FAILED"
+        }
+      ],
+      "archived_files": 40,
+      "archived_bytes": 668305,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "zedu-night-04-review-result-integrity",
+      "workspace": "D:\\REA cloned apps\\spikes\\zedu-night-04-review-result-integrity",
+      "found": true,
+      "latest_evidence_date": "2026-12-18",
+      "classification": "REVIEW-TO-RESULT LIFECYCLE QUALIFIED — OTHER RELEASE GAPS REMAIN",
+      "original_manifests": [
+        "NIGHT_04_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "NIGHT_04_INTEGRITY_MANIFEST.json",
+          "total": 34,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ],
+      "archived_files": 35,
+      "archived_bytes": 665353,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "zedu-night-05-data-integrity-export-qualification",
+      "workspace": "D:\\REA cloned apps\\spikes\\zedu-night-05-data-integrity-export-qualification",
+      "found": true,
+      "latest_evidence_date": "2026-12-18",
+      "classification": "SUBSTANTIAL VALIDATION PROGRESS — GAPS REMAIN",
+      "original_manifests": [
+        "NIGHT_05_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "NIGHT_05_INTEGRITY_MANIFEST.json",
+          "total": 38,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ],
+      "archived_files": 39,
+      "archived_bytes": 732376,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "zedu-night-06-result-consistency-reliability",
+      "workspace": "D:\\REA cloned apps\\spikes\\zedu-night-06-result-consistency-reliability",
+      "found": true,
+      "latest_evidence_date": "2026-12-18",
+      "classification": "SUBSTANTIAL VALIDATION PROGRESS — GAPS REMAIN",
+      "original_manifests": [
+        "NIGHT_06_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "NIGHT_06_INTEGRITY_MANIFEST.json",
+          "total": 45,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ],
+      "archived_files": 46,
+      "archived_bytes": 1071061,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "zedu-night-07-final-application-reliability",
+      "workspace": "D:\\REA cloned apps\\spikes\\zedu-night-07-final-application-reliability",
+      "found": true,
+      "latest_evidence_date": "2026-12-18",
+      "classification": "SUBSTANTIAL VALIDATION PROGRESS — GAPS REMAIN",
+      "original_manifests": [
+        "NIGHT_07_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "NIGHT_07_INTEGRITY_MANIFEST.json",
+          "total": 50,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ],
+      "archived_files": 51,
+      "archived_bytes": 1471183,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "zedu-night-08-release-candidate-readiness",
+      "workspace": "D:\\REA cloned apps\\spikes\\zedu-night-08-release-candidate-readiness",
+      "found": true,
+      "latest_evidence_date": "2026-12-18",
+      "classification": "APPLICATION FUNCTIONALITY QUALIFIED — RELIABILITY GAPS REMAIN",
+      "original_manifests": [
+        "NIGHT_08_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "NIGHT_08_INTEGRITY_MANIFEST.json",
+          "total": 41,
+          "modified": 12,
+          "missing": 0,
+          "status": "FAILED"
+        }
+      ],
+      "archived_files": 43,
+      "archived_bytes": 1086583,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "zedu-night-09-reliability-closeout",
+      "workspace": "D:\\REA cloned apps\\spikes\\zedu-night-09-reliability-closeout",
+      "found": true,
+      "latest_evidence_date": "2026-12-18",
+      "classification": "APPLICATION FUNCTIONALITY QUALIFIED — RELIABILITY GAPS REMAIN",
+      "original_manifests": [
+        "NIGHT_09_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "NIGHT_09_INTEGRITY_MANIFEST.json",
+          "total": 51,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ],
+      "archived_files": 52,
+      "archived_bytes": 1482557,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "zedu-night-10-final-closeout",
+      "workspace": "D:\\REA cloned apps\\spikes\\zedu-night-10-final-closeout",
+      "found": true,
+      "latest_evidence_date": "2026-12-18",
+      "classification": "C — APPLICATION FUNCTIONALITY QUALIFIED — RELIABILITY GAPS REMAIN",
+      "original_manifests": [
+        "NIGHT_10_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "NIGHT_10_INTEGRITY_MANIFEST.json",
+          "total": 58,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ],
+      "archived_files": 59,
+      "archived_bytes": 1507300,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "zedu-night-11-targeted-release-gates",
+      "workspace": "D:\\REA cloned apps\\spikes\\zedu-night-11-targeted-release-gates",
+      "found": true,
+      "latest_evidence_date": "2026-12-18",
+      "classification": "C — APPLICATION FUNCTIONALITY QUALIFIED — RELIABILITY GAPS REMAIN",
+      "original_manifests": [
+        "NIGHT_11_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "NIGHT_11_INTEGRITY_MANIFEST.json",
+          "total": 55,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ],
+      "archived_files": 56,
+      "archived_bytes": 1041160,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "zedu-night-12-multilingual-pdf-qualification",
+      "workspace": "D:\\REA cloned apps\\spikes\\zedu-night-12-multilingual-pdf-qualification",
+      "found": true,
+      "latest_evidence_date": "2026-12-18",
+      "classification": "C — APPLICATION FUNCTIONALITY QUALIFIED — RELIABILITY GAPS REMAIN",
+      "original_manifests": [
+        "NIGHT_12_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "NIGHT_12_INTEGRITY_MANIFEST.json",
+          "total": 40,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ],
+      "archived_files": 41,
+      "archived_bytes": 844006,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "zedu-night-13-arabic-extraction-followup",
+      "workspace": "D:\\REA cloned apps\\spikes\\zedu-night-13-arabic-extraction-followup",
+      "found": true,
+      "latest_evidence_date": "2026-12-19",
+      "classification": "LIMITED ACCEPTANCE — visual PDF supported; exact Arabic logical extraction not guaranteed; no production changes",
+      "original_manifests": [
+        "NIGHT_13_FOLLOWUP_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "NIGHT_13_FOLLOWUP_INTEGRITY_MANIFEST.json",
+          "total": 52,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ],
+      "archived_files": 53,
+      "archived_bytes": 1343043,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "zedu-night-13-multilingual-export-closure",
+      "workspace": "D:\\REA cloned apps\\spikes\\zedu-night-13-multilingual-export-closure",
+      "found": true,
+      "latest_evidence_date": "2026-12-18",
+      "classification": "C — APPLICATION FUNCTIONALITY QUALIFIED — RELIABILITY GAPS REMAIN",
+      "original_manifests": [
+        "NIGHT_13_INTEGRITY_MANIFEST.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "NIGHT_13_INTEGRITY_MANIFEST.json",
+          "total": 45,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ],
+      "archived_files": 46,
+      "archived_bytes": 911883,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "zedu-reliability-14-closeout",
+      "workspace": "D:\\REA cloned apps\\spikes\\zedu-reliability-14-closeout",
+      "found": true,
+      "latest_evidence_date": "2026-12-19",
+      "classification": "RELIABILITY GATE PARTIALLY PASSED",
+      "original_manifests": [
+        "10-integrity-manifest.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "10-integrity-manifest.json",
+          "total": 31,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ],
+      "archived_files": 32,
+      "archived_bytes": 506688,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": ""
+    },
+    {
+      "campaign": "zedu-reliability-14-storage-durability",
+      "workspace": "D:\\REA cloned apps\\spikes\\zedu-reliability-14-storage-durability",
+      "found": true,
+      "latest_evidence_date": "2026-12-19",
+      "classification": "RELIABILITY GATE PARTIALLY PASSED",
+      "original_manifests": [
+        "14-integrity-manifest.json"
+      ],
+      "original_manifest_status": [
+        {
+          "file": "14-integrity-manifest.json",
+          "total": 22,
+          "modified": 0,
+          "missing": 0,
+          "status": "VERIFIED"
+        }
+      ],
+      "archived_files": 23,
+      "archived_bytes": 72719,
+      "evidence_scope": "full workspace except disposable profiles/caches; files over 8 MB omitted",
+      "known_limitations": ""
+    }
+  ],
+  "omittedLargeFiles": [],
+  "omittedLargeEvidence": {
+    "reason": "Large OMR image/PDF datasets were not copied; reports, manifests and small JSON evidence are archived.",
+    "workspaces": [
+      {
+        "workspace": "omr-autonomous-reliability-01",
+        "fullBytes": 196195475,
+        "fullMB": 187.11
+      },
+      {
+        "workspace": "omr-c4-erased-mark-forensics-01",
+        "fullBytes": 2196507,
+        "fullMB": 2.09
+      },
+      {
+        "workspace": "omr-c4-historical-stress-01",
+        "fullBytes": 70963627,
+        "fullMB": 67.68
+      },
+      {
+        "workspace": "omr-c4-independence-audit-01",
+        "fullBytes": 65673889,
+        "fullMB": 62.63
+      },
+      {
+        "workspace": "omr-candidate-workspace",
+        "fullBytes": 12711535431,
+        "fullMB": 12122.66
+      },
+      {
+        "workspace": "omr-commercial-readiness",
+        "fullBytes": 3218032103,
+        "fullMB": 3068.95
+      },
+      {
+        "workspace": "omr-deep-4h",
+        "fullBytes": 760443784,
+        "fullMB": 725.22
+      },
+      {
+        "workspace": "omr-e2-generalization-01",
+        "fullBytes": 304234684,
+        "fullMB": 290.14
+      },
+      {
+        "workspace": "omr-e2-physical-validation-01",
+        "fullBytes": 38792,
+        "fullMB": 0.04
+      },
+      {
+        "workspace": "omr-overnight-campaign",
+        "fullBytes": 58607091,
+        "fullMB": 55.89
+      },
+      {
+        "workspace": "omr-p010-e2-adapter-01",
+        "fullBytes": 22703,
+        "fullMB": 0.02
+      },
+      {
+        "workspace": "omr-p011-adapter-reliability-01",
+        "fullBytes": 17387,
+        "fullMB": 0.02
+      },
+      {
+        "workspace": "omr-p012-browser-adapter-01",
+        "fullBytes": 5098654,
+        "fullMB": 4.86
+      },
+      {
+        "workspace": "omr-p013-registration-geometry-01",
+        "fullBytes": 12675,
+        "fullMB": 0.01
+      },
+      {
+        "workspace": "omr-p014-geometry-recovery-01",
+        "fullBytes": 12819,
+        "fullMB": 0.01
+      },
+      {
+        "workspace": "omr-p015-geometry-authority-01",
+        "fullBytes": 16662,
+        "fullMB": 0.02
+      },
+      {
+        "workspace": "omr-p016-independent-geometry-spec-01",
+        "fullBytes": 200753,
+        "fullMB": 0.19
+      },
+      {
+        "workspace": "omr-p017-independent-geometry-verification-01",
+        "fullBytes": 29225,
+        "fullMB": 0.03
+      },
+      {
+        "workspace": "omr-p018-geometry-correction-01",
+        "fullBytes": 215531,
+        "fullMB": 0.21
+      },
+      {
+        "workspace": "omr-p019-admx50-prototype-01",
+        "fullBytes": 17006030,
+        "fullMB": 16.22
+      },
+      {
+        "workspace": "omr-p020-label-separation-01",
+        "fullBytes": 62650368,
+        "fullMB": 59.75
+      },
+      {
+        "workspace": "omr-p021-ambiguity-marker-integrity-01",
+        "fullBytes": 75192786,
+        "fullMB": 71.71
+      },
+      {
+        "workspace": "omr-p09-e2-integration-01",
+        "fullBytes": 65050,
+        "fullMB": 0.06
+      },
+      {
+        "workspace": "omr-physical-stage1-execution-01",
+        "fullBytes": 13545,
+        "fullMB": 0.01
+      },
+      {
+        "workspace": "omr-stress-forensics",
+        "fullBytes": 76972825,
+        "fullMB": 73.41
+      }
+    ]
+  }
+}

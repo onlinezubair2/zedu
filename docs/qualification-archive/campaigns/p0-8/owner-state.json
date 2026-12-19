@@ -1,0 +1,34 @@
+{
+  "noSecondSetup": false,
+  "provenanceConfirmed": true,
+  "checklist": {
+    "printed1": false,
+    "ruler1": false,
+    "printed2": false,
+    "ruler2": false
+  },
+  "devices": {
+    "phone1": {
+      "model": "",
+      "os": "",
+      "browser": "iOS Safari",
+      "capturePath": "unknown"
+    },
+    "phone2": {
+      "model": "",
+      "os": "",
+      "browser": "Android Chrome",
+      "capturePath": "unknown"
+    }
+  },
+  "printers": {
+    "printer1": {
+      "model": "",
+      "paper": ""
+    },
+    "printer2": {
+      "model": "",
+      "paper": ""
+    }
+  }
+}

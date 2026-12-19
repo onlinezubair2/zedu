@@ -1,0 +1,38 @@
+{
+  "classes": 2,
+  "students": 20,
+  "examId": "exam-1797593585665-x88w",
+  "resultRows": 10,
+  "reviewState": {
+    "state": "resolved",
+    "total": 5,
+    "history": 1
+  },
+  "reviewTotalDelta": 5,
+  "reviewHistory": 1,
+  "rankExact": true,
+  "evidenceImages": 2,
+  "sheetEvidence": 1,
+  "cropEvidence": 1,
+  "locked": true,
+  "postLock": "open",
+  "downloads": {
+    "results.pdf": "D:\\REA cloned apps\\spikes\\zedu-night-10-final-closeout\\evidence\\results.pdf",
+    "results.xlsx": "D:\\REA cloned apps\\spikes\\zedu-night-10-final-closeout\\evidence\\results.xlsx",
+    "results.json": "D:\\REA cloned apps\\spikes\\zedu-night-10-final-closeout\\evidence\\results.json",
+    "results.csv": "D:\\REA cloned apps\\spikes\\zedu-night-10-final-closeout\\evidence\\results.csv"
+  },
+  "csvLines": 10,
+  "jsonResults": 9,
+  "xlsxRows": 10,
+  "pdfPages": 11,
+  "consumerChecks": {
+    "detailName": true,
+    "detailScore": true,
+    "resultsName": true,
+    "resultsRoll": true,
+    "analysisStudents": true,
+    "reviewLocked": true
+  },
+  "errors": []
+}

@@ -1,0 +1,117 @@
+{
+  "question": "Q1",
+  "options": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J"
+  ],
+  "bubbles": [
+    {
+      "index": 0,
+      "label": "A",
+      "centerMm": {
+        "x": 86.331,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": true
+    },
+    {
+      "index": 1,
+      "label": "B",
+      "centerMm": {
+        "x": 90.47966666666667,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": false
+    },
+    {
+      "index": 2,
+      "label": "C",
+      "centerMm": {
+        "x": 94.62833333333333,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": true
+    },
+    {
+      "index": 3,
+      "label": "D",
+      "centerMm": {
+        "x": 98.777,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": false
+    },
+    {
+      "index": 4,
+      "label": "E",
+      "centerMm": {
+        "x": 102.92566666666667,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": true
+    },
+    {
+      "index": 5,
+      "label": "F",
+      "centerMm": {
+        "x": 107.07433333333333,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": false
+    },
+    {
+      "index": 6,
+      "label": "G",
+      "centerMm": {
+        "x": 111.223,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": true
+    },
+    {
+      "index": 7,
+      "label": "H",
+      "centerMm": {
+        "x": 115.37166666666667,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": false
+    },
+    {
+      "index": 8,
+      "label": "I",
+      "centerMm": {
+        "x": 119.52033333333333,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": true
+    },
+    {
+      "index": 9,
+      "label": "J",
+      "centerMm": {
+        "x": 123.669,
+        "y": 150
+      },
+      "radiusMm": 2,
+      "filled": false
+    }
+  ]
+}

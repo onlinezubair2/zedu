@@ -1,0 +1,12 @@
+{
+  "workspace": "D:\\REA cloned apps\\spikes\\zedu-night-13-arabic-extraction-followup",
+  "resolved": {
+    "evidence": "D:\\REA cloned apps\\spikes\\zedu-night-13-arabic-extraction-followup\\evidence",
+    "test-results": "D:\\REA cloned apps\\spikes\\zedu-night-13-arabic-extraction-followup\\test-results",
+    "tests": "D:\\REA cloned apps\\spikes\\zedu-night-13-arabic-extraction-followup\\tests",
+    "pdf-package": "D:\\REA cloned apps\\spikes\\zedu-night-13-arabic-extraction-followup\\pdf-package"
+  },
+  "historicalPathRejected": true,
+  "scriptsReferencingHistoricalPaths": [],
+  "status": "ok"
+}

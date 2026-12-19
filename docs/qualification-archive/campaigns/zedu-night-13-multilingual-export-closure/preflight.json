@@ -1,0 +1,12 @@
+{
+  "workspace": "D:\\REA cloned apps\\spikes\\zedu-night-13-multilingual-export-closure",
+  "resolved": {
+    "evidence": "D:\\REA cloned apps\\spikes\\zedu-night-13-multilingual-export-closure\\evidence",
+    "test-results": "D:\\REA cloned apps\\spikes\\zedu-night-13-multilingual-export-closure\\test-results",
+    "tests": "D:\\REA cloned apps\\spikes\\zedu-night-13-multilingual-export-closure\\tests",
+    "pdf-package": "D:\\REA cloned apps\\spikes\\zedu-night-13-multilingual-export-closure\\pdf-package"
+  },
+  "historicalPathRejected": true,
+  "scriptsReferencingHistoricalPaths": [],
+  "status": "ok"
+}

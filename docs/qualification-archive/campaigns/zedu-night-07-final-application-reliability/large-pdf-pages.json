@@ -1,0 +1,36 @@
+{
+  "pages": 62,
+  "tablePages": [
+    1,
+    2
+  ],
+  "titlePages": [
+    1
+  ],
+  "first": [
+    {
+      "page": 1,
+      "hasTable": true,
+      "hasTitle": true,
+      "sample": "Zedu — local-first OMR grading Zedu Class Results Report Large PDF Exam With A Very Long Title That Tests Wrapping · Class: C1 Subject: — El"
+    },
+    {
+      "page": 2,
+      "hasTable": true,
+      "hasTitle": false,
+      "sample": "Zedu — local-first OMR grading Rank Roll Student Obtained Percent Grade Status 27 000126 Siobhan OBrien 27 25/100 25.0% F COMPLETE 28 000127"
+    },
+    {
+      "page": 3,
+      "hasTable": false,
+      "hasTitle": false,
+      "sample": "Zedu — local-first OMR grading Zedu Annotated original bubble sheet Large PDF Exam With A Very Long Title That Tests Wrapping · Student: Jos"
+    },
+    {
+      "page": 4,
+      "hasTable": false,
+      "hasTitle": false,
+      "sample": "Zedu — local-first OMR grading Zedu Annotated original bubble sheet Large PDF Exam With A Very Long Title That Tests Wrapping · Student: Sio"
+    }
+  ]
+}
